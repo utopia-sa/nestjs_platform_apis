@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { appSchema } from './sections/app/app.schema';
+import { databaseSchema } from './sections/database/database.schema';
 // import { appSchema } from './sections/app/app.schema';
 // import { databaseSchema } from './sections/database/database.schema';
 // import { mailProviderSchema } from './sections/mail-providors/mail-provider.schema';
@@ -7,4 +8,5 @@ import { appSchema } from './sections/app/app.schema';
 
 export const envSchema = z.object({
   ...appSchema.shape,
+  ...databaseSchema.shape,
 });
