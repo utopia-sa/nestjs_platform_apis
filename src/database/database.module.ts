@@ -1,10 +1,23 @@
+// src/database/database.module.ts
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '../config/config.module'; // Make sure this exists and exports ConfigService
-import { databaseProvider } from './database.provider';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule } from '../config/config.module'; // Import your ConfigModule
+import { DatabaseConfigService } from './database.service';
+import { ConfigService } from '../config/config.service';
+
+// ```typescript src/database/database.module.ts
+// ... existing code ...
 
 @Module({
-  imports: [ConfigModule],
-  providers: [databaseProvider],
-  exports: ['DATABASE_CONNECTION'],
+  imports: [
+    ConfigModule, // Import the ConfigModule
+    TypeOrmModule.forRootAsync({
+      useClass: DatabaseConfigService,
+      inject: [ConfigService], // Injecting the ConfigService directly
+    }),
+  ],
+  providers: [DatabaseConfigService],
 })
 export class DatabaseModule {}
+
+// ... rest of code ...
