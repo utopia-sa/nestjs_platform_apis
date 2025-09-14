@@ -1,4 +1,3 @@
-// src/database/typeorm.config.ts
 import { DataSource } from 'typeorm';
 import { ConfigService } from '../config/config.service';
 import { NestFactory } from '@nestjs/core';

@@ -1,6 +1,6 @@
 import { Entity, Column, BeforeInsert, BeforeUpdate } from 'typeorm';
 import { RoleEnum } from './role.enum';
-import { BaseEntity } from 'src/database/base-entity';
+import { BaseEntity } from '../database/base-entity';
 import { Exclude } from 'class-transformer';
 
 @Entity('users')

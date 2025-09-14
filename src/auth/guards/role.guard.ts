@@ -1,6 +1,6 @@
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { RoleEnum } from 'src/user/role.enum';
+import { RoleEnum } from '../../user/role.enum';
 // import { Role } from './roles.enum';
 
 @Injectable()

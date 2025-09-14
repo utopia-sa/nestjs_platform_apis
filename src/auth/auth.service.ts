@@ -5,13 +5,13 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { RegisterDto } from './dto/register-user.dto';
-import { UserService } from 'src/user/user.service';
-import { CreateUserDto } from 'src/user/dto/create-user.dto';
-import { RoleEnum } from 'src/user/role.enum';
+import { UserService } from '../user/user.service';
+import { CreateUserDto } from '../user/dto/create-user.dto';
+import { RoleEnum } from '../user/role.enum';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login-user.dto';
 import { JwtService } from '@nestjs/jwt';
-import { UserEntity } from 'src/user/user.entity';
+import { UserEntity } from '../user/user.entity';
 import { JwtPayload } from './pyload/jwt.payload';
 
 @Injectable()

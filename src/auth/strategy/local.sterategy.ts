@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-local';
 import { AuthService } from '../auth.service';
-import { UserEntity } from 'src/user/user.entity';
+import { UserEntity } from '../../user/user.entity';
 // import { AuthService } from '../auth.service';
 // import { User } from '../../app/users/users.entity';
 
