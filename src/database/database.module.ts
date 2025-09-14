@@ -11,13 +11,14 @@ import { ConfigService } from '../config/config.service';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
-        const dbUrl = configService.database.databaseUrl;
         return {
           type: 'postgres',
-          url: dbUrl,
-          schema: 'public',
+          url: configService.database.databaseUrl,
+          schema: 'utopia_platform',
           entities: [__dirname + '/../**/*.entity{.ts,.js}'],
-          synchronize: true,
+          autoLoadEntities: true,
+          synchronize: false,
+          migrations: [__dirname + '/migrations/*{.ts,.js}'],
         };
       },
     }),

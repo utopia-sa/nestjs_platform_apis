@@ -1,0 +1,30 @@
+// src/database/typeorm.config.ts
+import { DataSource } from 'typeorm';
+import { ConfigService } from '../config/config.service';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from '../app.module';
+
+async function createDataSource() {
+  const app = await NestFactory.createApplicationContext(AppModule, {
+    logger: false,
+  });
+
+  const configService = app.get(ConfigService);
+  const dbUrl = configService.database.databaseUrl;
+
+  await app.close();
+
+  return new DataSource({
+    type: 'postgres',
+    url: dbUrl,
+    schema: 'utopia_platform',
+    entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+    synchronize: false,
+    migrationsRun: false,
+    migrations: [__dirname + '/migrations/*{.ts,.js}'],
+    logging: true,
+  });
+}
+
+// ⬇️ Export a promise instead of top-level await
+export default createDataSource();

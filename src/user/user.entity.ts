@@ -1,17 +1,11 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, BeforeInsert, BeforeUpdate } from 'typeorm';
 import { RoleEnum } from './role.enum';
 import { BaseEntity } from 'src/database/base-entity';
 
-@Entity()
+@Entity('users')
 export class UserEntity extends BaseEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
   @Column()
   username: string;
-
-  @Column()
-  password: string;
 
   @Column()
   email: string;
@@ -21,4 +15,9 @@ export class UserEntity extends BaseEntity {
 
   @Column()
   role: RoleEnum;
+
+  @Column()
+  password: string;
+
+  // Optional: method to compare plain password with hashed one
 }
