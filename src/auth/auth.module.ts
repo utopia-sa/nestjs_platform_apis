@@ -5,7 +5,7 @@ import { UserModule } from 'src/user/user.module';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule } from 'src/config/config.module';
 import { ConfigService } from 'src/config/config.service';
-import { LocalStrategy } from './local.sterategy';
+import { LocalStrategy } from './strategy/local.sterategy';
 import { JwtStrategy } from './strategy/Jwt-strategy';
 
 // @Module({
@@ -39,7 +39,7 @@ import { JwtStrategy } from './strategy/Jwt-strategy';
       useFactory: (configService: ConfigService) => ({
         secret: configService.app.jwtSecret,
         signOptions: {
-          expiresIn: configService.app.jwtExpirationTime,
+          expiresIn: configService.app.jwtExpiration,
         },
       }),
     }),

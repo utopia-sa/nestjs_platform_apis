@@ -16,15 +16,15 @@ export class UserService {
   }
 
   async findByUsername(username: string): Promise<UserEntity | null> {
-    return await this.userRepository.findOne({ where: { username } });
+    return await this.userRepository.findOne({ where: { username: username } });
   }
 
   async getUserWithPasswordByUserName(
     username: string,
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
-      select: { password: true },
-      where: { username },
+      select: { password: true, role: true, username: true, id: true },
+      where: { username: username },
     });
   }
 }

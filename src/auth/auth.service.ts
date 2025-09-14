@@ -12,6 +12,7 @@ import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login-user.dto';
 import { JwtService } from '@nestjs/jwt';
 import { UserEntity } from 'src/user/user.entity';
+import { JwtPayload } from './pyload/jwt.payload';
 
 @Injectable()
 export class AuthService {
@@ -39,6 +40,7 @@ export class AuthService {
     const user = await this.userService.getUserWithPasswordByUserName(
       loginDto.username,
     ); // Mock login logic
+    console.log(user);
     if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
       // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
@@ -73,7 +75,11 @@ export class AuthService {
   }
 
   generateJwt(user: UserEntity) {
-    const payload = { username: user.username, sub: user.id, role: user.role };
+    const payload: JwtPayload = {
+      username: user.username,
+      sub: user.id,
+      role: user.role,
+    };
     return this.jwtService.sign(payload);
   }
 

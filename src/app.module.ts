@@ -9,10 +9,10 @@ import { RolesGuard } from './auth/guards/role.guard';
 @Module({
   imports: [ConfigModule, DatabaseModule, AuthModule, UserModule],
   providers: [
-    {
-      provide: APP_GUARD,
-      useClass: RolesGuard,
-    },
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: RolesGuard,
+    // },
   ],
 })
 export class AppModule {}

@@ -5,6 +5,8 @@ import { LoginDto } from './dto/login-user.dto';
 import { RolesGuard } from './guards/role.guard';
 import { Roles } from './decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
+import { JwtAuthGuard } from './guards/auth.guard';
+import { User } from './decorators/user.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -17,13 +19,16 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() loginDto: LoginDto) {
+    console.log('HI IN LOGIN');
     return this.authService.login(loginDto);
   }
 
   @Get('me')
-  @UseGuards(RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.USER)
-  getMe() {
+  @UseGuards(JwtAuthGuard)
+  // @Roles(RoleEnum.ADMIN, RoleEnum.USER, RoleEnum.MODERATOR)
+  getMe(@User() user) {
+    // console.log(user);
+    return user;
     // return req.user; // Assume user object is attached by middleware
   }
 }
