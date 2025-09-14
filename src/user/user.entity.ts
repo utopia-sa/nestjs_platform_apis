@@ -1,6 +1,7 @@
 import { Entity, Column, BeforeInsert, BeforeUpdate } from 'typeorm';
 import { RoleEnum } from './role.enum';
 import { BaseEntity } from 'src/database/base-entity';
+import { Exclude } from 'class-transformer';
 
 @Entity('users')
 export class UserEntity extends BaseEntity {
@@ -16,8 +17,8 @@ export class UserEntity extends BaseEntity {
   @Column()
   role: RoleEnum;
 
-  @Column()
+  // @Column()
+  @Column({ select: false }) // 🔒 won't be selected unless explicitly requested
+  @Exclude() // 🚫 excluded when returning JSON
   password: string;
-
-  // Optional: method to compare plain password with hashed one
 }

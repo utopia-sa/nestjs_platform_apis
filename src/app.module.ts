@@ -4,7 +4,7 @@ import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { UserModule } from './user/user.module';
 import { APP_GUARD } from '@nestjs/core';
-import { RolesGuard } from './user/role.guard';
+import { RolesGuard } from './auth/guards/role.guard';
 
 @Module({
   imports: [ConfigModule, DatabaseModule, AuthModule, UserModule],

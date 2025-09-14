@@ -1,19 +1,65 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
 import { RegisterDto } from './dto/register-user.dto';
 import { UserService } from 'src/user/user.service';
 import { CreateUserDto } from 'src/user/dto/create-user.dto';
 import { RoleEnum } from 'src/user/role.enum';
 import * as bcrypt from 'bcrypt';
+import { LoginDto } from './dto/login-user.dto';
+import { JwtService } from '@nestjs/jwt';
+import { UserEntity } from 'src/user/user.entity';
 
 @Injectable()
 export class AuthService {
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    private jwtService: JwtService,
+  ) {}
   async register(createUserDto: RegisterDto) {
+    const isUserExist = await this.userService.findByUsername(
+      createUserDto.username,
+    );
+    if (isUserExist) {
+      throw new HttpException(
+        'Username already exists',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     const user: CreateUserDto = createUserDto as CreateUserDto;
     user.role = RoleEnum.USER;
     user.password = await this.hashPassword(createUserDto.password);
     return this.userService.createUser(user);
   }
+
+  async login(loginDto: LoginDto) {
+    const user = await this.userService.getUserWithPasswordByUserName(
+      loginDto.username,
+    ); // Mock login logic
+    if (!user) {
+      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+      // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
+    }
+
+    const isPasswordValid = this.comparePassword(
+      loginDto.password,
+      user.password,
+    );
+    if (!isPasswordValid) {
+      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+    }
+
+    const token = this.generateJwt(user);
+    return { message: 'Login successful', token };
+  }
+
+  //   private generateToken(user: any): string {
+  //     // Logic for token generation (JWT or other)
+  //     return 'jwt-token'; // Placeholder for a generated token
+  //   }
 
   async hashPassword(password: string) {
     if (password) {
@@ -25,16 +71,22 @@ export class AuthService {
   comparePassword(plain: string, hashedPassword: string): boolean {
     return bcrypt.compare(plain, hashedPassword);
   }
-  //   async login(loginDto: any) {
-  //     const user = this.users.find((u) => u.username === loginDto.username); // Mock login logic
-  //     if (user) {
-  //       return { message: 'Login successful', token: this.generateToken(user) };
-  //     }
-  //     throw new Error('Invalid credentials');
-  //   }
 
-  //   private generateToken(user: any): string {
-  //     // Logic for token generation (JWT or other)
-  //     return 'jwt-token'; // Placeholder for a generated token
-  //   }
+  generateJwt(user: UserEntity) {
+    const payload = { username: user.username, sub: user.id, role: user.role };
+    return this.jwtService.sign(payload);
+  }
+
+  async validateUser(userName: string, password: string): Promise<UserEntity> {
+    const user: UserEntity | null =
+      await this.userService.getUserWithPasswordByUserName(userName);
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+    const isMatch: boolean = bcrypt.compareSync(password, user.password);
+    if (!isMatch) {
+      throw new BadRequestException('Password does not match');
+    }
+    return user;
+  }
 }
