@@ -1,23 +1,26 @@
 // src/database/database.module.ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule } from '../config/config.module'; // Import your ConfigModule
-import { DatabaseConfigService } from './database.service';
+import { ConfigModule } from '../config/config.module';
 import { ConfigService } from '../config/config.service';
-
-// ```typescript src/database/database.module.ts
-// ... existing code ...
 
 @Module({
   imports: [
-    ConfigModule, // Import the ConfigModule
+    ConfigModule,
     TypeOrmModule.forRootAsync({
-      useClass: DatabaseConfigService,
-      inject: [ConfigService], // Injecting the ConfigService directly
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const dbUrl = configService.database.databaseUrl;
+        return {
+          type: 'postgres',
+          url: dbUrl,
+          schema: 'public',
+          entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+          synchronize: true,
+        };
+      },
     }),
   ],
-  providers: [DatabaseConfigService],
 })
 export class DatabaseModule {}
-
-// ... rest of code ...
