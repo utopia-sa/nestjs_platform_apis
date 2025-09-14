@@ -2,9 +2,6 @@ import { Controller, Post, Body, Get, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register-user.dto';
 import { LoginDto } from './dto/login-user.dto';
-import { RolesGuard } from './guards/role.guard';
-import { Roles } from './decorators/role.decorator';
-import { RoleEnum } from 'src/user/role.enum';
 import { JwtAuthGuard } from './guards/auth.guard';
 import { User } from './decorators/user.decorator';
 
