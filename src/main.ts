@@ -1,12 +1,35 @@
 import { NestFactory } from '@nestjs/core';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
 // import { AuthMiddleware } from './auth/auth.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // app.use(AuthMiddleware); // Apply the middleware globally
+
+  const config = new DocumentBuilder()
+    .setTitle('Utopia APIS')
+    .setDescription('This is the API documentation for Utopia')
+    .setVersion('1.0')
+    .addTag('Utopia')
+    .build();
+  const theme = new SwaggerTheme();
+  const options = {
+    explorer: true,
+    customCss: theme.getBuffer(SwaggerThemeNameEnum.DARK),
+    jsonDocumentUrl: 'docs/json',
+    // ui: false, // Swagger UI is disabled
+  };
+
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('docs', app, documentFactory, options);
   await app.listen(process.env.PORT ?? 3000);
 
+  console.log(
+    'Swagger is running on http://localhost:' +
+      (process.env.PORT ?? 3000) +
+      '/docs',
+  );
   console.log(
     'App is running on http://localhost:' + (process.env.PORT ?? 3000),
   );
