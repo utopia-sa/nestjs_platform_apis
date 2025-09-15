@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { CreateInstituteDto } from './dto/create-institute.dto';
 import { InstituteService } from './institute.service';
 import { User } from 'src/auth/decorators/user.decorator';
@@ -11,15 +11,26 @@ import { RolesGuard } from 'src/auth/guards/role.guard';
 @Controller('institute')
 export class InstituteController {
   constructor(private instituteService: InstituteService) {}
+
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
-  async createInstitute(
+  createInstitute(
     @User() user: JwtPayload,
     @Body() instituteInfo: CreateInstituteDto,
   ) {
-    // console.log('User Info from JWT:', user);
-    // return user;
-    return await this.instituteService.createInstitute(instituteInfo, user);
+    return this.instituteService.createInstitute(instituteInfo, user);
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  getInstituteById(@Param('id') id: number) {
+    return this.instituteService.getInstituteById(id);
+  }
+
+  @Get()
+  @UseGuards(JwtAuthGuard)
+  getInstitutes() {
+    return this.instituteService.getInstitutes();
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { InstituteEntity } from './institute.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -15,6 +15,15 @@ export class InstituteService {
 
   async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
     // console.log('user ', user);
+    const isInstituteExist = await this.instituteRepository.findOne({
+      where: { name: instituteInfo.name },
+    });
+    if (isInstituteExist) {
+      throw new HttpException(
+        'Institute with this name already exists',
+        HttpStatus.CONFLICT,
+      );
+    }
     const institute: InstituteEntity = this.instituteRepository.create({
       ...instituteInfo,
       owner: { id: user.id },
@@ -22,5 +31,16 @@ export class InstituteService {
     });
     // console.log('institute entity', institute);
     return await this.instituteRepository.save(institute);
+  }
+
+  async getInstitutes() {
+    return await this.instituteRepository.find();
+  }
+
+  async getInstituteById(id: number) {
+    return await this.instituteRepository.findOne({
+      where: { id: id },
+      relations: { owner: false },
+    });
   }
 }

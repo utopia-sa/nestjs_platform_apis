@@ -5,7 +5,7 @@ import { InstituteTypeEnum } from './institute-type.enum';
 
 @Entity('institutes')
 export class InstituteEntity extends BaseEntity {
-  @Column()
+  @Column({ unique: true })
   name: string;
 
   @Column()
@@ -17,7 +17,7 @@ export class InstituteEntity extends BaseEntity {
   @Column()
   ownerName: string;
 
-  @ManyToOne(() => UserEntity, { eager: true })
+  @ManyToOne(() => UserEntity)
   @JoinColumn()
   owner: UserEntity;
 }
