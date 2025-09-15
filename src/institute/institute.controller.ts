@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { CreateInstituteDto } from './dto/create-institute.dto';
 import { InstituteService } from './institute.service';
 import { User } from 'src/auth/decorators/user.decorator';
@@ -22,9 +30,16 @@ export class InstituteController {
     return this.instituteService.createInstitute(instituteInfo, user);
   }
 
+  @Get('deleted')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  getDeletedInstitutes() {
+    return this.instituteService.getDeletedInstitutes();
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard)
-  getInstituteById(@Param('id') id: number) {
+  getInstituteById(@Param('id') id: string) {
     return this.instituteService.getInstituteById(id);
   }
 
@@ -32,5 +47,12 @@ export class InstituteController {
   @UseGuards(JwtAuthGuard)
   getInstitutes() {
     return this.instituteService.getInstitutes();
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  deleteInstitute(@Param('id') id: string) {
+    return this.instituteService.deleteInstitute(id);
   }
 }

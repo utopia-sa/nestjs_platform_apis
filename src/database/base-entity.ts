@@ -7,7 +7,7 @@ import {
 
 export class BaseEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: number;
+  id: string;
 
   @CreateDateColumn()
   createdDate: Date;
@@ -17,6 +17,4 @@ export class BaseEntity {
 
   @DeleteDateColumn()
   deletedDate: Date;
-
-  isDeleted: boolean;
 }

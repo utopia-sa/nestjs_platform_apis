@@ -2,6 +2,7 @@ import { DataSource } from 'typeorm';
 import { ConfigService } from '../config/config.service';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 async function createDataSource() {
   const app = await NestFactory.createApplicationContext(AppModule, {
@@ -22,6 +23,7 @@ async function createDataSource() {
     migrationsRun: false,
     migrations: [__dirname + '/migrations/*{.ts,.js}'],
     logging: true,
+    namingStrategy: new SnakeNamingStrategy(),
   });
 }
 

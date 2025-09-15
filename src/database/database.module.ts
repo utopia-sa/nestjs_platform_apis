@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '../config/config.module';
 import { ConfigService } from '../config/config.service';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ConfigService } from '../config/config.service';
           autoLoadEntities: true,
           synchronize: false,
           migrations: [__dirname + '/migrations/*{.ts,.js}'],
+          namingStrategy: new SnakeNamingStrategy(),
         };
       },
     }),

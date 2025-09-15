@@ -1,10 +1,14 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import { InstituteEntity } from './institute.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateInstituteDto } from './dto/create-institute.dto';
 import { JwtPayload } from 'src/auth/pyload/jwt.payload';
 import id from 'zod/v4/locales/id.js';
+import {
+  createMessageResponse,
+  MessageResponse,
+} from 'src/utils/response-message.util';
 
 @Injectable()
 export class InstituteService {
@@ -37,10 +41,29 @@ export class InstituteService {
     return await this.instituteRepository.find();
   }
 
-  async getInstituteById(id: number) {
+  async getInstituteById(id: string) {
     return await this.instituteRepository.findOne({
       where: { id: id },
       relations: { owner: false },
+    });
+  }
+
+  async deleteInstitute(id: string) {
+    const institute = await this.instituteRepository.findOne({
+      where: { id: id },
+    });
+    console.log(institute);
+    if (!institute) {
+      throw new HttpException('Institute not found', HttpStatus.NOT_FOUND);
+    }
+    await this.instituteRepository.softDelete(institute.id);
+    return createMessageResponse('Institute deleted successfully');
+  }
+
+  async getDeletedInstitutes(): Promise<InstituteEntity[]> {
+    return await this.instituteRepository.find({
+      where: { deletedDate: Not(IsNull()) },
+      withDeleted: true,
     });
   }
 }
