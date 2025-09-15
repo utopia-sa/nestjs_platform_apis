@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -54,5 +55,16 @@ export class InstituteController {
   @Roles(RoleEnum.ADMIN)
   deleteInstitute(@Param('id') id: string) {
     return this.instituteService.deleteInstitute(id);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  updateInstitute(
+    @Param('id') id: string,
+    @Body() body: Partial<CreateInstituteDto>,
+  ) {
+    // Implement update logic here
+    return this.instituteService.updateInstitute(id, body);
   }
 }
