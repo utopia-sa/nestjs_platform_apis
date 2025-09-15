@@ -77,7 +77,7 @@ export class AuthService {
   generateJwt(user: UserEntity) {
     const payload: JwtPayload = {
       username: user.username,
-      sub: user.id,
+      id: user.id,
       role: user.role,
     };
     return this.jwtService.sign(payload);
