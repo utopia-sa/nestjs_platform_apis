@@ -40,7 +40,7 @@ export class AuthService {
     const user = await this.userService.getUserWithPasswordByUserName(
       loginDto.username,
     ); // Mock login logic
-    console.log(user);
+    // console.log(user);
     if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
       // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
