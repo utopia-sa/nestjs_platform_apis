@@ -4,10 +4,11 @@ import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { UserModule } from './user/user.module';
 import { InstituteModule } from './institute/institute.module';
-import { APP_GUARD } from '@nestjs/core';
-import { RolesGuard } from './auth/guards/role.guard';
+// import { APP_GUARD } from '@nestjs/core';
+// import { RolesGuard } from './auth/guards/role.guard';
 import { ZohoModule } from './zoho/zoho.module';
 import { CategoryModule } from './category/category.module';
+import { ServiceModule } from './service/service.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { CategoryModule } from './category/category.module';
     InstituteModule,
     ZohoModule,
     CategoryModule,
+    ServiceModule,
   ],
   providers: [
     // {
@@ -25,6 +27,5 @@ import { CategoryModule } from './category/category.module';
     //   useClass: RolesGuard,
     // },
   ],
-  // controllers: [ServiceCategoryController],
 })
 export class AppModule {}

@@ -1,6 +1,14 @@
 import { BaseEntity } from 'src/database/base-entity';
+import { ServiceEntity } from 'src/service/service.entity';
 import { UserEntity } from 'src/user/user.entity';
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+} from 'typeorm';
 
 @Entity('category')
 @Index('IDX_UNIQUE_CATEGORY_NAME', ['name'], {
@@ -17,4 +25,7 @@ export class CategoryEntity extends BaseEntity {
   @ManyToOne(() => UserEntity)
   @JoinColumn()
   owner: UserEntity;
+
+  @OneToMany(() => ServiceEntity, (service) => service.category)
+  services: ServiceEntity[];
 }
