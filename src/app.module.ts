@@ -4,6 +4,9 @@ import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { UserModule } from './user/user.module';
 import { InstituteModule } from './institute/institute.module';
+import { APP_GUARD } from '@nestjs/core';
+import { RolesGuard } from './auth/guards/role.guard';
+import { ZohoModule } from './zoho/zoho.module';
 
 @Module({
   imports: [
@@ -12,6 +15,7 @@ import { InstituteModule } from './institute/institute.module';
     AuthModule,
     UserModule,
     InstituteModule,
+    ZohoModule,
   ],
   providers: [
     // {

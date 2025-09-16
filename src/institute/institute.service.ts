@@ -5,12 +5,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CreateInstituteDto } from './dto/create-institute.dto';
 import { JwtPayload } from 'src/auth/pyload/jwt.payload';
 import { createMessageResponse } from 'src/utils/response-message.util';
+import { ZohoService } from 'src/zoho/zoho.service';
 
 @Injectable()
 export class InstituteService {
   constructor(
     @InjectRepository(InstituteEntity)
     private instituteRepository: Repository<InstituteEntity>,
+    private readonly zohoService: ZohoService,
   ) {}
 
   async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
@@ -30,7 +32,16 @@ export class InstituteService {
       ownerName: user.username,
     });
     // console.log('institute entity', institute);
-    return await this.instituteRepository.save(institute);
+    const instituteRecord = await this.instituteRepository.save(institute);
+
+    await this.zohoService.createAccount({
+      Account_Name: instituteRecord.name,
+      Website: instituteRecord.website,
+      Phone: instituteRecord.phone,
+      Billing_City: instituteRecord.city,
+    });
+
+    return instituteRecord;
   }
 
   async getInstitutes() {

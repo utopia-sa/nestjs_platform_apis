@@ -80,7 +80,9 @@ export class AuthService {
       id: user.id,
       role: user.role,
     };
-    return this.jwtService.sign(payload);
+    console.log('payload', payload);
+    const token = this.jwtService.sign(payload);
+    return token;
   }
 
   async validateUser(userName: string, password: string): Promise<UserEntity> {

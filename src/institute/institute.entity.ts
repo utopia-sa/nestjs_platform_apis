@@ -20,4 +20,10 @@ export class InstituteEntity extends BaseEntity {
   @ManyToOne(() => UserEntity)
   @JoinColumn()
   owner: UserEntity;
+
+  @Column()
+  city: string;
+
+  @Column()
+  phone: string;
 }

@@ -28,6 +28,8 @@ export class InstituteController {
     @User() user: JwtPayload,
     @Body() instituteInfo: CreateInstituteDto,
   ) {
+    // console.log(user);
+    // return user;
     return this.instituteService.createInstitute(instituteInfo, user);
   }
 

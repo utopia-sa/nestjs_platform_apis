@@ -27,4 +27,20 @@ export class CreateInstituteDto {
     enum: InstituteTypeEnum,
   })
   type: InstituteTypeEnum;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    example: 'New York',
+    description: 'City where the institute is located',
+  })
+  city: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    example: '+1234567890',
+    description: 'Phone Number of the institute owner',
+  })
+  phone: string;
 }
