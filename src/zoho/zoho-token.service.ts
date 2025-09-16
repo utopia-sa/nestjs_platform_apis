@@ -24,7 +24,7 @@ export class ZohoTokenService {
    */
   async getAccessToken(): Promise<string> {
     const now = Date.now();
-    console.log(this.clientId);
+    // console.log(this.clientId);
 
     // Use cached token if still valid
     if (this.accessToken && this.tokenExpiry && now < this.tokenExpiry) {

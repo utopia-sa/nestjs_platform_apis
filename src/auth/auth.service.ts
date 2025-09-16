@@ -80,7 +80,7 @@ export class AuthService {
       id: user.id,
       role: user.role,
     };
-    console.log('payload', payload);
+    // console.log('payload', payload);
     const token = this.jwtService.sign(payload);
     return token;
   }

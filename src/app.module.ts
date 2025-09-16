@@ -7,6 +7,7 @@ import { InstituteModule } from './institute/institute.module';
 import { APP_GUARD } from '@nestjs/core';
 import { RolesGuard } from './auth/guards/role.guard';
 import { ZohoModule } from './zoho/zoho.module';
+import { CategoryModule } from './category/category.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { ZohoModule } from './zoho/zoho.module';
     UserModule,
     InstituteModule,
     ZohoModule,
+    CategoryModule,
   ],
   providers: [
     // {
@@ -23,5 +25,6 @@ import { ZohoModule } from './zoho/zoho.module';
     //   useClass: RolesGuard,
     // },
   ],
+  // controllers: [ServiceCategoryController],
 })
 export class AppModule {}
