@@ -6,6 +6,7 @@ import { CreateInstituteDto } from './dto/create-institute.dto';
 import { JwtPayload } from 'src/auth/pyload/jwt.payload';
 import { createMessageResponse } from 'src/utils/response-message.util';
 import { ZohoService } from 'src/zoho/zoho.service';
+import { checkUpdateBody } from 'src/utils/check-partial-update.util';
 
 @Injectable()
 export class InstituteService {
@@ -75,7 +76,7 @@ export class InstituteService {
   }
 
   async updateInstitute(id: string, body: Partial<CreateInstituteDto>) {
-    this.checkUpdateBody(body);
+    checkUpdateBody(body);
     const institute = await this.instituteRepository.findOne({
       where: { id: id },
     });
@@ -85,18 +86,5 @@ export class InstituteService {
     }
     const updatedInstitute = Object.assign(institute, body);
     return await this.instituteRepository.save(updatedInstitute);
-  }
-
-  checkUpdateBody(body: Partial<CreateInstituteDto>) {
-    if (
-      !body ||
-      Object.keys(body).length === 0 ||
-      Object.values(body).every((val) => val === undefined)
-    ) {
-      throw new HttpException(
-        'At -- least one parameter must be provided to update.',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
   }
 }

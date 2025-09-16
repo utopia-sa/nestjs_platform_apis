@@ -1,4 +1,13 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { CategoryService } from './category.service';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
@@ -20,5 +29,35 @@ export class CategoryController {
     @User() user: JwtPayload,
   ) {
     return this.categoryService.createCategory(categoryDto, user);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  deleteCategory(@Param('id') id: string) {
+    // console.log(id);
+    return this.categoryService.deleteCategory(id);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  updateCategory(
+    @Param('id') id: string,
+    @Body() categoryDto: Partial<CreateCategoryDto>,
+  ) {
+    return this.categoryService.updateCategory(id, categoryDto);
+  }
+
+  @Get()
+  @UseGuards(JwtAuthGuard)
+  getCategories() {
+    return this.categoryService.getCategories();
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  getCategoryById(@Param('id') id: string) {
+    return this.categoryService.getCategoryById(id);
   }
 }

@@ -4,6 +4,10 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { JwtPayload } from 'src/auth/pyload/jwt.payload';
+import { createMessageResponse } from 'src/utils/response-message.util';
+import { check } from 'zod';
+import { checkUpdateBody } from 'src/utils/check-partial-update.util';
+import is from 'zod/v4/locales/is.js';
 
 @Injectable()
 export class CategoryService {
@@ -11,22 +15,87 @@ export class CategoryService {
     @InjectRepository(CategoryEntity)
     private categoryRepository: Repository<CategoryEntity>,
   ) {}
-  async findCategoryByName(name: string) {
-    return await this.categoryRepository.findOne({ where: { name: name } });
+  async findCategoryByNameWithDeleted(name: string) {
+    return await this.categoryRepository.findOne({
+      where: { name: name },
+      withDeleted: true,
+    });
+  }
+
+  private async restoreDeletedCategory(
+    category: CategoryEntity,
+    user: JwtPayload,
+  ) {
+    const restoredCategory = this.categoryRepository.create({
+      ...category,
+      deletedDate: null,
+      owner: { id: user.id },
+    });
+    // console.log('restoredCategory', restoredCategory);
+    return await this.categoryRepository.save(restoredCategory);
   }
 
   async createCategory(createCategory: CreateCategoryDto, user: JwtPayload) {
-    const isCategoryExist = await this.findCategoryByName(createCategory.name);
-    if (isCategoryExist) {
+    const category = await this.findCategoryByNameWithDeleted(
+      createCategory.name,
+    );
+    // console.log('category', category);
+
+    if (category) {
+      const isDeleted = category?.deletedDate ? true : false;
+      //   console.log('isDeleted', isDeleted);
+
+      if (isDeleted) {
+        return await this.restoreDeletedCategory(category, user);
+      }
+
       throw new HttpException(
         'Category with this name already exists',
         HttpStatus.BAD_REQUEST,
       );
     }
+
     const categoryMeta = this.categoryRepository.create({
       ...createCategory,
       owner: { id: user.id },
     });
     return await this.categoryRepository.save(categoryMeta);
+  }
+
+  async deleteCategory(id: string) {
+    const category = await this.categoryRepository.findOne({
+      where: { id: id },
+    });
+    if (!category) {
+      throw new HttpException('Category not found', HttpStatus.NOT_FOUND);
+    }
+    await this.categoryRepository.softDelete(category.id);
+    return createMessageResponse('Category deleted successfully');
+  }
+
+  async updateCategory(id: string, categoryDto: Partial<CreateCategoryDto>) {
+    checkUpdateBody(categoryDto);
+    const category = await this.categoryRepository.findOne({
+      where: { id: id },
+    });
+    if (!category) {
+      throw new HttpException('Category not found', HttpStatus.NOT_FOUND);
+    }
+    Object.assign(category, categoryDto);
+    return await this.categoryRepository.save(category);
+  }
+
+  getCategories() {
+    return this.categoryRepository.find();
+  }
+
+  async getCategoryById(id: string) {
+    const category = await this.categoryRepository.findOne({
+      where: { id: id },
+    });
+    if (!category) {
+      throw new HttpException('Category not found', HttpStatus.NOT_FOUND);
+    }
+    return category;
   }
 }

@@ -16,5 +16,5 @@ export class BaseEntity {
   updatedDate: Date;
 
   @DeleteDateColumn()
-  deletedDate: Date;
+  deletedDate: Date | null;
 }
