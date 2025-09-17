@@ -87,6 +87,10 @@ export class CategoryService {
     return this.categoryRepository.find();
   }
 
+  getCategoriesWithServices() {
+    return this.categoryRepository.find({ relations: { services: true } });
+  }
+
   async getCategoryById(id: string) {
     const category = await this.categoryRepository.findOne({
       where: { id: id },

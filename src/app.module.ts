@@ -9,6 +9,7 @@ import { InstituteModule } from './institute/institute.module';
 import { ZohoModule } from './zoho/zoho.module';
 import { CategoryModule } from './category/category.module';
 import { ServiceModule } from './service/service.module';
+import { ApplicationModule } from './application/application.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ServiceModule } from './service/service.module';
     ZohoModule,
     CategoryModule,
     ServiceModule,
+    ApplicationModule,
   ],
   providers: [
     // {

@@ -55,6 +55,12 @@ export class CategoryController {
     return this.categoryService.getCategories();
   }
 
+  @Get('services')
+  @UseGuards(JwtAuthGuard)
+  getCategoriesWithServices() {
+    return this.categoryService.getCategoriesWithServices();
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard)
   getCategoryById(@Param('id') id: string) {

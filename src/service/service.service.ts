@@ -47,11 +47,14 @@ export class ServiceService {
   }
 
   getServices() {
-    return this.serviceRepository.find();
+    return this.serviceRepository.find({ relations: { category: true } });
   }
 
   async getServiceById(id: string) {
-    const service = await this.serviceRepository.findOne({ where: { id: id } });
+    const service = await this.serviceRepository.findOne({
+      where: { id: id },
+      relations: { category: true },
+    });
     if (!service) {
       throw new HttpException('Service not found', HttpStatus.NOT_FOUND);
     }

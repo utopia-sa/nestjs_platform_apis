@@ -1,0 +1,7 @@
+export enum StatusEnum {
+  NOT_COMPLETED = 'NOT_COMPLETED',
+  PENDING = 'PENDING',
+  PROCESSING = 'PROCESSING',
+  CANCELED = 'CANCELED',
+  DEAL = 'DEAL',
+}
