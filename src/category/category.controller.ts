@@ -15,7 +15,7 @@ import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { User } from 'src/auth/decorators/user.decorator';
-import { JwtPayload } from 'src/auth/pyload/jwt.payload';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
 
 @Controller('category')
 export class CategoryController {

@@ -12,7 +12,7 @@ import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login-user.dto';
 import { JwtService } from '@nestjs/jwt';
 import { UserEntity } from '../user/user.entity';
-import { JwtPayload } from './pyload/jwt.payload';
+import { JwtPayload } from './payload/jwt.payload';
 
 @Injectable()
 export class AuthService {

@@ -3,7 +3,7 @@ import { IsNull, Not, Repository } from 'typeorm';
 import { InstituteEntity } from './institute.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateInstituteDto } from './dto/create-institute.dto';
-import { JwtPayload } from 'src/auth/pyload/jwt.payload';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { createMessageResponse } from 'src/utils/response-message.util';
 import { ZohoService } from 'src/zoho/zoho.service';
 import { checkUpdateBody } from 'src/utils/check-partial-update.util';

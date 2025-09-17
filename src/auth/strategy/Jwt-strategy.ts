@@ -4,7 +4,7 @@ import { Strategy, ExtractJwt } from 'passport-jwt';
 // import { ConfigService } from '@nestjs/config';
 // import { AccessTokenPayload } from '../types/AccessTokenPayload';
 import { ConfigService } from '../../config/config.service';
-import { JwtPayload } from '../pyload/jwt.payload';
+import { JwtPayload } from '../payload/jwt.payload';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
