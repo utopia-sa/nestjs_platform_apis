@@ -16,24 +16,58 @@ export class InstituteService {
     private readonly zohoService: ZohoService,
   ) {}
 
-  async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
-    // console.log('user ', user);
-    const isInstituteExist = await this.instituteRepository.findOne({
-      where: { name: instituteInfo.name },
+  async getInstituteWithNameEvenIfDeleted(name: string) {
+    return await this.instituteRepository.findOne({
+      where: { name: name },
+      withDeleted: true,
     });
-    if (isInstituteExist) {
-      throw new HttpException(
-        'Institute with this name already exists',
-        HttpStatus.CONFLICT,
-      );
+  }
+
+  private restoreDeletedInstitute(
+    institute: InstituteEntity,
+    user: JwtPayload,
+  ) {
+    return this.instituteRepository.create({
+      ...institute,
+      deletedDate: null,
+      owner: { id: user.id },
+    });
+  }
+
+  private handleExistingInstitute(
+    existingInstitute: InstituteEntity,
+    user: JwtPayload,
+  ) {
+    if (existingInstitute.deletedDate) {
+      return this.restoreDeletedInstitute(existingInstitute, user);
     }
-    const institute: InstituteEntity = this.instituteRepository.create({
+    throw new HttpException(
+      'Institute with this name already exists',
+      HttpStatus.CONFLICT,
+    );
+  }
+
+  private createNewInstitute(
+    instituteInfo: CreateInstituteDto,
+    user: JwtPayload,
+  ) {
+    return this.instituteRepository.create({
       ...instituteInfo,
       owner: { id: user.id },
       ownerName: user.username,
     });
-    // console.log('institute entity', institute);
-    const instituteRecord = await this.instituteRepository.save(institute);
+  }
+
+  async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
+    const existingInstitute = await this.getInstituteWithNameEvenIfDeleted(
+      instituteInfo.name,
+    );
+    const pendingInstitute = existingInstitute
+      ? this.handleExistingInstitute(existingInstitute, user)
+      : this.createNewInstitute(instituteInfo, user);
+
+    const instituteRecord =
+      await this.instituteRepository.save(pendingInstitute);
 
     await this.zohoService.createAccount({
       Account_Name: instituteRecord.name,
@@ -60,7 +94,6 @@ export class InstituteService {
     const institute = await this.instituteRepository.findOne({
       where: { id: id },
     });
-    console.log(institute);
     if (!institute) {
       throw new HttpException('Institute not found', HttpStatus.NOT_FOUND);
     }

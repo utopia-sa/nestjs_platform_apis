@@ -3,6 +3,7 @@ export interface IZohoConfig {
   clientSecret: string;
   redirectUri: string;
   refreshToken: string;
+  enabled: boolean;
 }
 
 // ZOHO_CLIENT_ID=1000.I5N9RGWWVQW0KVVQ3TXK3F64WD7Y9W

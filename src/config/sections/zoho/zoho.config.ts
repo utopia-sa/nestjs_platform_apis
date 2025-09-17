@@ -4,5 +4,6 @@ export const zohoConfig = () => ({
     clientSecret: process.env.ZOHO_CLIENT_SECRET,
     redirectUri: process.env.ZOHO_REDIRECT_URI,
     refreshToken: process.env.ZOHO_REFRESH_TOKEN,
+    enabled: process.env.ZOHO_ENABLED?.toLowerCase() === 'true' || false,
   },
 });

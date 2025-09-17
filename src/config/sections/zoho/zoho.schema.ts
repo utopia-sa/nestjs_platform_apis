@@ -6,6 +6,7 @@ export const zohoSchema = z.object({
   ZOHO_CLIENT_SECRET: z.string(),
   ZOHO_REDIRECT_URI: z.string().url(),
   ZOHO_REFRESH_TOKEN: z.string(),
+  ZOHO_ENABLED: z.string().optional().default('false'),
 });
 
 // ZOHO_CLIENT_ID=1000.I5N9RGWWVQW0KVVQ3TXK3F64WD7Y9W
