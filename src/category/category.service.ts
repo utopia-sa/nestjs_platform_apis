@@ -5,9 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { createMessageResponse } from 'src/utils/response-message.util';
-import { check } from 'zod';
 import { checkUpdateBody } from 'src/utils/check-partial-update.util';
-import is from 'zod/v4/locales/is.js';
 
 @Injectable()
 export class CategoryService {

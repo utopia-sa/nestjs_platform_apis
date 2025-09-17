@@ -13,11 +13,28 @@ export class CreateServiceDto {
   @IsString()
   @IsNotEmpty()
   @ApiProperty({
+    example: 'دورة مكثفة',
+    description: 'Name of the service in arabic',
+  })
+  nameAr: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
     example:
       'A comprehensive course designed to provide in-depth knowledge and skills in a specific subject area over a short period of time.',
     description: 'Description of the service',
   })
   description?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    example:
+      'دورة شاملة مصممة لتوفير معرفة ومهارات متعمقة في مجال موضوع معين خلال فترة زمنية قصيرة.',
+    description: 'Description of the service in arabic',
+  })
+  descriptionAr?: string;
 
   @IsNotEmpty()
   @IsUUID()

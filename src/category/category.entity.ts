@@ -19,8 +19,14 @@ export class CategoryEntity extends BaseEntity {
   @Column()
   name: string;
 
+  @Column()
+  nameAr: string;
+
   @Column({ nullable: true })
   description: string;
+
+  @Column({ nullable: true })
+  descriptionAr: string;
 
   @ManyToOne(() => UserEntity)
   @JoinColumn()

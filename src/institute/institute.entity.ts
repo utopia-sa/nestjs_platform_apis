@@ -22,6 +22,9 @@ export class InstituteEntity extends BaseEntity {
   owner: UserEntity;
 
   @Column()
+  country: string;
+
+  @Column()
   city: string;
 
   @Column()

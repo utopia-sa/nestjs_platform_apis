@@ -8,8 +8,14 @@ export class ServiceEntity extends BaseEntity {
   @Column({ unique: true })
   name: string;
 
+  @Column({ unique: true })
+  nameAr: string;
+
   @Column({ nullable: true })
   description: string;
+
+  @Column({ nullable: true })
+  descriptionAr: string;
 
   @ManyToOne(() => CategoryEntity, { nullable: false })
   @JoinColumn()

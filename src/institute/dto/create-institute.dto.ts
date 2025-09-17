@@ -31,6 +31,14 @@ export class CreateInstituteDto {
   @IsString()
   @IsNotEmpty()
   @ApiProperty({
+    example: 'united states of america',
+    description: 'country where the institute is located',
+  })
+  country: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
     example: 'New York',
     description: 'City where the institute is located',
   })

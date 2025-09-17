@@ -5,16 +5,32 @@ export class CreateCategoryDto {
   @IsString()
   @IsNotEmpty()
   @ApiProperty({
-    example: 'Tech University',
-    description: 'Name of the institute',
+    example: 'Language',
+    description: 'Name of the category',
   })
   name: string;
 
   @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    example: 'اللغات',
+    description: 'Name of the category in Arabic',
+  })
+  nameAr: string;
+
+  @IsString()
   @IsOptional()
   @ApiProperty({
-    example: 'A leading tech institute',
+    example: 'language category for various courses',
     description: 'Description of the category',
   })
   description?: string;
+
+  @IsString()
+  @IsOptional()
+  @ApiProperty({
+    example: 'فئة اللغات لمختلف الدورات',
+    description: 'Description of the category in Arabic',
+  })
+  descriptionAr?: string;
 }
