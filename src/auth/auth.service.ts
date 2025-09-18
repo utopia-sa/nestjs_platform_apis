@@ -13,6 +13,7 @@ import { LoginDto } from './dto/login-user.dto';
 import { JwtService } from '@nestjs/jwt';
 import { UserEntity } from '../user/user.entity';
 import { JwtPayload } from './payload/jwt.payload';
+import { CreateProfileDto } from 'src/profile/dto/create-profile.dto';
 
 @Injectable()
 export class AuthService {
@@ -36,7 +37,10 @@ export class AuthService {
     const user: CreateUserDto = createUserDto as CreateUserDto;
     user.role = RoleEnum.USER;
     user.password = await this.hashPassword(createUserDto.password);
-    return this.userService.createUser(user);
+
+    const profile: CreateProfileDto = createUserDto as CreateProfileDto;
+
+    return this.userService.createUser(user, profile);
   }
 
   async login(loginDto: LoginDto) {
@@ -79,7 +83,6 @@ export class AuthService {
 
   generateJwt(user: UserEntity) {
     const payload: JwtPayload = {
-      name: user.name,
       phone: user.phone,
       email: user.email,
       id: user.id,

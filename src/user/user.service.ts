@@ -3,6 +3,7 @@ import { Repository } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
+import { CreateProfileDto } from 'src/profile/dto/create-profile.dto';
 
 @Injectable()
 export class UserService {
@@ -11,8 +12,12 @@ export class UserService {
     private userRepository: Repository<UserEntity>,
   ) {}
 
-  async createUser(user: CreateUserDto) {
-    return await this.userRepository.save(user);
+  async createUser(user: CreateUserDto, profile: CreateProfileDto) {
+    const userEntity = this.userRepository.create({
+      ...user,
+      profile: { ...profile },
+    });
+    return await this.userRepository.save(userEntity);
   }
 
   async findByEmail(email: string): Promise<UserEntity | null> {
@@ -38,7 +43,6 @@ export class UserService {
         id: true,
         email: true,
         password: true,
-        name: true,
         role: true,
         phone: true,
       },

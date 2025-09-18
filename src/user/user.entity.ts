@@ -1,13 +1,11 @@
-import { Entity, Column } from 'typeorm';
+import { Entity, Column, OneToOne } from 'typeorm';
 import { RoleEnum } from './role.enum';
 import { BaseEntity } from '../database/base-entity';
 import { Exclude } from 'class-transformer';
+import { ProfileEntity } from 'src/profile/profile.entity';
 
 @Entity('users')
 export class UserEntity extends BaseEntity {
-  @Column()
-  name: string;
-
   @Column({ unique: true })
   email: string;
 
@@ -17,8 +15,12 @@ export class UserEntity extends BaseEntity {
   @Column()
   role: RoleEnum;
 
-  // @Column()
-  @Column({ select: false }) // 🔒 won't be selected unless explicitly requested
-  @Exclude() // 🚫 excluded when returning JSON
+  @Column({ select: false })
+  @Exclude()
   password: string;
+
+  @OneToOne(() => ProfileEntity, (profile) => profile.user, {
+    cascade: ['insert'],
+  })
+  profile: ProfileEntity;
 }

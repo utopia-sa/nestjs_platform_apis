@@ -1,4 +1,4 @@
-export class CreateAccountDto {
+export class CreateZohoAccountDto {
   Account_Name: string;
   Website: string;
   Phone: string;

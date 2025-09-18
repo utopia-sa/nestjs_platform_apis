@@ -10,6 +10,7 @@ import { ZohoModule } from './zoho/zoho.module';
 import { CategoryModule } from './category/category.module';
 import { ServiceModule } from './service/service.module';
 import { ApplicationModule } from './application/application.module';
+import { ProfileModule } from './profile/profile.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { ApplicationModule } from './application/application.module';
     CategoryModule,
     ServiceModule,
     ApplicationModule,
+    ProfileModule,
   ],
   providers: [
     // {

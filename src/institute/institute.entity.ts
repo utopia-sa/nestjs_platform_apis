@@ -14,9 +14,6 @@ export class InstituteEntity extends BaseEntity {
   @Column()
   type: InstituteTypeEnum;
 
-  @Column()
-  ownerName: string;
-
   @ManyToOne(() => UserEntity)
   @JoinColumn()
   owner: UserEntity;

@@ -2,8 +2,9 @@
 import { Injectable, HttpException } from '@nestjs/common';
 import axios from 'axios';
 import { ZohoTokenService } from './zoho-token.service';
-import { CreateAccountDto } from './dto/create-account.dto';
+import { CreateZohoAccountDto } from './dto/create-zoho-account.dto';
 import { ConfigService } from '../config/config.service';
+import { CreateZohoContactDto } from './dto/create-zoho-contact.dto';
 
 @Injectable()
 export class ZohoService {
@@ -14,7 +15,7 @@ export class ZohoService {
     private config: ConfigService,
   ) {}
 
-  async createAccount(accountData: CreateAccountDto) {
+  async createAccount(accountData: CreateZohoAccountDto) {
     const isZohoEnabled: boolean = this.config.zoho.enabled;
     if (!isZohoEnabled) {
       console.log('Zoho integration is disabled.');
@@ -27,6 +28,29 @@ export class ZohoService {
       const res = await axios.post(
         `${this.baseUrl}/Accounts`,
         { data: [accountData] },
+        {
+          headers: { Authorization: `Zoho-oauthtoken ${token}` },
+        },
+      );
+      return res.data;
+    } catch (err) {
+      throw new HttpException(err.response?.data || 'Zoho error', 400);
+    }
+  }
+
+  // ... existing code ...
+
+  async createContact(contactData: CreateZohoContactDto) {
+    const isZohoEnabled: boolean = this.config.zoho.enabled;
+    if (!isZohoEnabled) {
+      console.log('Zoho integration is disabled.');
+      return null;
+    }
+    const token = await this.tokenService.getAccessToken();
+    try {
+      const res = await axios.post(
+        `${this.baseUrl}/Contacts`,
+        { data: [contactData] },
         {
           headers: { Authorization: `Zoho-oauthtoken ${token}` },
         },
