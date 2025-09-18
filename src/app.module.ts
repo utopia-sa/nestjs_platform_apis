@@ -11,6 +11,7 @@ import { CategoryModule } from './category/category.module';
 import { ServiceModule } from './service/service.module';
 import { ApplicationModule } from './application/application.module';
 import { ProfileModule } from './profile/profile.module';
+import { LocationModule } from './location/location.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ProfileModule } from './profile/profile.module';
     ServiceModule,
     ApplicationModule,
     ProfileModule,
+    LocationModule,
   ],
   providers: [
     // {
