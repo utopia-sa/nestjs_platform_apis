@@ -15,16 +15,34 @@ export class UserService {
     return await this.userRepository.save(user);
   }
 
-  async findByUsername(username: string): Promise<UserEntity | null> {
-    return await this.userRepository.findOne({ where: { username: username } });
+  async findByEmail(email: string): Promise<UserEntity | null> {
+    return await this.userRepository.findOne({ where: { email: email } });
   }
 
-  async getUserWithPasswordByUserName(
-    username: string,
+  async findByPhone(phone: string) {
+    return await this.userRepository.findOne({ where: { phone: phone } });
+  }
+
+  async findByEmailOrPhone(
+    email: string,
+    phone: string,
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
-      select: { password: true, role: true, username: true, id: true },
-      where: { username: username },
+      where: [{ email }, { phone }],
+    });
+  }
+
+  async getUserWithPasswordByEmail(email: string): Promise<UserEntity | null> {
+    return await this.userRepository.findOne({
+      select: {
+        id: true,
+        email: true,
+        password: true,
+        name: true,
+        role: true,
+        phone: true,
+      },
+      where: { email: email },
     });
   }
 }

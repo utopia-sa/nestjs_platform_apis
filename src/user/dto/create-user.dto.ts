@@ -11,7 +11,7 @@ import { RoleEnum } from '../role.enum';
 export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
-  username: string;
+  name: string;
 
   @IsString()
   @IsNotEmpty()
@@ -24,7 +24,7 @@ export class CreateUserDto {
 
   @IsPhoneNumber()
   @IsNotEmpty()
-  mobile: string;
+  phone: string;
 
   @IsEnum(RoleEnum)
   @IsNotEmpty()

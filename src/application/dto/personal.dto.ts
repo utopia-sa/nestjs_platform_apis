@@ -4,6 +4,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsOptional,
+  isString,
   IsString,
   Max,
   Min,
@@ -32,4 +33,7 @@ export class PersonalInfoDto {
   @IsString()
   @IsOptional()
   nationality: string;
+
+  @IsString()
+  address: string;
 }

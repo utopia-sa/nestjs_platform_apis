@@ -2,10 +2,11 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
   IsNotEmpty,
-  IsPhoneNumber,
+  // IsPhoneNumber,
   IsString,
   Length,
 } from 'class-validator';
+import { Phone } from '../../utils/decorator/phone.decorator';
 
 export class RegisterDto {
   @IsString()
@@ -14,7 +15,8 @@ export class RegisterDto {
     example: 'john_doe',
     description: 'Unique username for the user',
   })
-  username: string;
+  name: string;
+
   @ApiProperty({
     example: 'strongPassword123',
     description: 'Password (6-20 characters)',
@@ -36,7 +38,8 @@ export class RegisterDto {
     example: '+1234567890',
     description: 'Valid mobile phone number',
   })
-  @IsPhoneNumber()
+  // @IsPhoneNumber()
   @IsNotEmpty()
-  mobile: string;
+  @Phone() // 👈 much cleaner!
+  phone: string;
 }

@@ -6,13 +6,13 @@ import { Exclude } from 'class-transformer';
 @Entity('users')
 export class UserEntity extends BaseEntity {
   @Column()
-  username: string;
+  name: string;
 
-  @Column()
+  @Column({ unique: true })
   email: string;
 
-  @Column()
-  mobile: string;
+  @Column({ unique: true })
+  phone: string;
 
   @Column()
   role: RoleEnum;

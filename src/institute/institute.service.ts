@@ -54,7 +54,7 @@ export class InstituteService {
     return this.instituteRepository.create({
       ...instituteInfo,
       owner: { id: user.id },
-      ownerName: user.username,
+      ownerName: user.name,
     });
   }
 

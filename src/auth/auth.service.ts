@@ -20,16 +20,19 @@ export class AuthService {
     private userService: UserService,
     private jwtService: JwtService,
   ) {}
+
   async register(createUserDto: RegisterDto) {
-    const isUserExist = await this.userService.findByUsername(
-      createUserDto.username,
+    const isUserExist = await this.userService.findByEmailOrPhone(
+      createUserDto.email,
+      createUserDto.phone,
     );
     if (isUserExist) {
       throw new HttpException(
-        'Username already exists',
+        'Account already exists with the provided credentials',
         HttpStatus.BAD_REQUEST,
       );
     }
+
     const user: CreateUserDto = createUserDto as CreateUserDto;
     user.role = RoleEnum.USER;
     user.password = await this.hashPassword(createUserDto.password);
@@ -37,8 +40,8 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
-    const user = await this.userService.getUserWithPasswordByUserName(
-      loginDto.username,
+    const user = await this.userService.getUserWithPasswordByEmail(
+      loginDto.email,
     ); // Mock login logic
     // console.log(user);
     if (!user) {
@@ -76,7 +79,9 @@ export class AuthService {
 
   generateJwt(user: UserEntity) {
     const payload: JwtPayload = {
-      username: user.username,
+      name: user.name,
+      phone: user.phone,
+      email: user.email,
       id: user.id,
       role: user.role,
     };
@@ -85,9 +90,9 @@ export class AuthService {
     return token;
   }
 
-  async validateUser(userName: string, password: string): Promise<UserEntity> {
+  async validateUser(email: string, password: string): Promise<UserEntity> {
     const user: UserEntity | null =
-      await this.userService.getUserWithPasswordByUserName(userName);
+      await this.userService.getUserWithPasswordByEmail(email);
     if (!user) {
       throw new BadRequestException('User not found');
     }
