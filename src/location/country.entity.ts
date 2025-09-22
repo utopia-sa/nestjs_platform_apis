@@ -1,26 +1,36 @@
-import { BaseEntity } from 'src/database/base-entity';
-import { Column, Entity } from 'typeorm';
+import { Entity, Column, OneToMany } from 'typeorm';
 
-@Entity()
-export class Country extends BaseEntity {
-  @Column()
+import { BaseEntity } from '../database/base-entity';
+import { TimezoneEntity } from './timezone.entity';
+
+@Entity('countries')
+export class CountryEntity extends BaseEntity {
+  @Column({ length: 100 })
   name: string;
 
-  @Column({ length: 2 })
-  code: string;
+  @Column({ length: 100, nullable: true })
+  nameLowerCase: string;
 
-  @Column()
-  currency: string;
+  @Column({ length: 2, unique: true })
+  isoCode: string;
 
-  @Column()
+  @Column({ length: 10, nullable: true })
+  flag: string;
+
+  @Column({ length: 10, nullable: true })
   phoneCode: string;
 
-  @Column()
-  continent: string;
+  @Column({ length: 10, nullable: true })
+  currency: string;
 
-  @Column()
-  capital: string;
+  @Column('decimal', { precision: 10, scale: 8, nullable: true })
+  latitude: number;
 
-  @Column({ default: true })
-  isActive: boolean;
+  @Column('decimal', { precision: 11, scale: 8, nullable: true })
+  longitude: number;
+
+  @OneToMany(() => TimezoneEntity, (timezone) => timezone.country, {
+    cascade: true,
+  })
+  timezones: TimezoneEntity[];
 }

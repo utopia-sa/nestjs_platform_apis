@@ -14,7 +14,7 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
         return {
           type: 'postgres',
           url: configService.database.databaseUrl,
-          schema: 'utopia_platform',
+          schema: configService.database.databaseSchema,
           entities: [__dirname + '/../**/*.entity{.ts,.js}'],
           autoLoadEntities: true,
           synchronize: false,
@@ -26,3 +26,13 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
   ],
 })
 export class DatabaseModule {}
+
+// type: 'postgres',
+//     url: dbUrl,
+//     schema: schema,
+//     entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+//     synchronize: false,
+//     migrationsRun: false,
+//     migrations: [__dirname + '/migrations/*{.ts,.js}'],
+//     logging: true,
+//     namingStrategy: new SnakeNamingStrategy(),

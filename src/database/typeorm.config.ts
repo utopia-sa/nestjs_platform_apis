@@ -11,13 +11,13 @@ async function createDataSource() {
 
   const configService = app.get(ConfigService);
   const dbUrl = configService.database.databaseUrl;
-
+  const schema = configService.database.databaseSchema;
   await app.close();
 
   return new DataSource({
     type: 'postgres',
     url: dbUrl,
-    schema: 'utopia_platform',
+    schema: schema,
     entities: [__dirname + '/../**/*.entity{.ts,.js}'],
     synchronize: false,
     migrationsRun: false,

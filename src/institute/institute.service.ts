@@ -7,6 +7,8 @@ import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { createMessageResponse } from 'src/utils/response-message.util';
 import { ZohoService } from 'src/zoho/zoho.service';
 import { checkUpdateBody } from 'src/utils/check-partial-update.util';
+import { LocationService } from 'src/location/location.service';
+import { CountryEntity } from 'src/location/country.entity';
 
 @Injectable()
 export class InstituteService {
@@ -14,6 +16,7 @@ export class InstituteService {
     @InjectRepository(InstituteEntity)
     private instituteRepository: Repository<InstituteEntity>,
     private readonly zohoService: ZohoService,
+    private readonly locationService: LocationService,
   ) {}
 
   async getInstituteWithNameEvenIfDeleted(name: string) {
@@ -49,10 +52,12 @@ export class InstituteService {
 
   private createNewInstitute(
     instituteInfo: CreateInstituteDto,
+    countryRecord: CountryEntity,
     user: JwtPayload,
   ) {
     return this.instituteRepository.create({
       ...instituteInfo,
+      country: countryRecord,
       owner: { id: user.id },
     });
   }
@@ -61,9 +66,28 @@ export class InstituteService {
     const existingInstitute = await this.getInstituteWithNameEvenIfDeleted(
       instituteInfo.name,
     );
-    const pendingInstitute = existingInstitute
-      ? this.handleExistingInstitute(existingInstitute, user)
-      : this.createNewInstitute(instituteInfo, user);
+
+    // FIX: Only fetch countryRecord when creating a NEW institute.
+    const countryRecord = !existingInstitute
+      ? await this.locationService.getCountryRecord(instituteInfo.country)
+      : null;
+    // if (!existingInstitute && !countryRecord) {
+    //   throw new HttpException('', HttpStatus.BAD_REQUEST);
+    // }
+
+    let pendingInstitute;
+    if (existingInstitute) {
+      pendingInstitute = this.handleExistingInstitute(existingInstitute, user);
+    } else {
+      if (!countryRecord) {
+        throw new HttpException('Invalid country', HttpStatus.BAD_REQUEST);
+      }
+      pendingInstitute = this.createNewInstitute(
+        instituteInfo,
+        countryRecord,
+        user,
+      );
+    }
 
     const instituteRecord =
       await this.instituteRepository.save(pendingInstitute);

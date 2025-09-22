@@ -1,9 +1,14 @@
 import { Module } from '@nestjs/common';
 import { LocationService } from './location.service';
 import { LocationController } from './location.controller';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CountryEntity } from './country.entity';
+import { TimezoneEntity } from './timezone.entity';
 
 @Module({
   providers: [LocationService],
-  controllers: [LocationController]
+  controllers: [LocationController],
+  imports: [TypeOrmModule.forFeature([CountryEntity, TimezoneEntity])],
+  exports: [LocationService],
 })
 export class LocationModule {}
