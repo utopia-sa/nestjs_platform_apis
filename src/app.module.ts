@@ -12,6 +12,7 @@ import { ServiceModule } from './service/service.module';
 import { ApplicationModule } from './application/application.module';
 import { ProfileModule } from './profile/profile.module';
 import { LocationModule } from './location/location.module';
+import { InstituteBranchesModule } from './institute-branch/institute-branch.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { LocationModule } from './location/location.module';
     ApplicationModule,
     ProfileModule,
     LocationModule,
+    InstituteBranchesModule,
   ],
   providers: [
     // {

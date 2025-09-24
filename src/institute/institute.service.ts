@@ -7,8 +7,10 @@ import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { createMessageResponse } from 'src/utils/response-message.util';
 import { ZohoService } from 'src/zoho/zoho.service';
 import { checkUpdateBody } from 'src/utils/check-partial-update.util';
-import { LocationService } from 'src/location/location.service';
+
 import { CountryEntity } from 'src/location/country.entity';
+import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
+import { InstituteBranchesService } from 'src/institute-branch/institute-branch.service';
 
 @Injectable()
 export class InstituteService {
@@ -16,7 +18,7 @@ export class InstituteService {
     @InjectRepository(InstituteEntity)
     private instituteRepository: Repository<InstituteEntity>,
     private readonly zohoService: ZohoService,
-    private readonly locationService: LocationService,
+    private readonly branchesService: InstituteBranchesService,
   ) {}
 
   async getInstituteWithNameEvenIfDeleted(name: string) {
@@ -52,12 +54,12 @@ export class InstituteService {
 
   private createNewInstitute(
     instituteInfo: CreateInstituteDto,
-    countryRecord: CountryEntity,
     user: JwtPayload,
+    branches?: InstituteBranchesEntity[],
   ) {
     return this.instituteRepository.create({
       ...instituteInfo,
-      country: countryRecord,
+      branches: branches,
       owner: { id: user.id },
     });
   }
@@ -67,26 +69,14 @@ export class InstituteService {
       instituteInfo.name,
     );
 
-    // FIX: Only fetch countryRecord when creating a NEW institute.
-    const countryRecord = !existingInstitute
-      ? await this.locationService.getCountryRecord(instituteInfo.country)
-      : null;
-    // if (!existingInstitute && !countryRecord) {
-    //   throw new HttpException('', HttpStatus.BAD_REQUEST);
-    // }
-
     let pendingInstitute;
     if (existingInstitute) {
       pendingInstitute = this.handleExistingInstitute(existingInstitute, user);
     } else {
-      if (!countryRecord) {
-        throw new HttpException('Invalid country', HttpStatus.BAD_REQUEST);
-      }
-      pendingInstitute = this.createNewInstitute(
-        instituteInfo,
-        countryRecord,
-        user,
-      );
+      const branches: InstituteBranchesEntity[] = instituteInfo.branches
+        ? this.branchesService.createBranchesEntity(instituteInfo.branches)
+        : [];
+      pendingInstitute = this.createNewInstitute(instituteInfo, user, branches);
     }
 
     const instituteRecord =

@@ -20,6 +20,7 @@ import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
           synchronize: false,
           migrations: [__dirname + '/migrations/*{.ts,.js}'],
           namingStrategy: new SnakeNamingStrategy(),
+          logging: true,
         };
       },
     }),

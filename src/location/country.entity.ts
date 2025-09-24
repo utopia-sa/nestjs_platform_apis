@@ -2,6 +2,7 @@ import { Entity, Column, OneToMany } from 'typeorm';
 
 import { BaseEntity } from '../database/base-entity';
 import { TimezoneEntity } from './timezone.entity';
+import { CityEntity } from './city.entity';
 
 @Entity('countries')
 export class CountryEntity extends BaseEntity {
@@ -33,4 +34,9 @@ export class CountryEntity extends BaseEntity {
     cascade: true,
   })
   timezones: TimezoneEntity[];
+
+  @OneToMany(() => CityEntity, (city) => city.country, {
+    cascade: true,
+  })
+  cities: CityEntity[];
 }

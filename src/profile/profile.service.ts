@@ -16,6 +16,7 @@ export class ProfileService {
   async getProfile(userId: string) {
     return await this.profileRepository.findOne({
       where: { user: { id: userId } },
+      relations: { user: true },
     });
   }
 

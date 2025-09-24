@@ -1,8 +1,9 @@
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from 'src/user/user.entity';
 import { InstituteTypeEnum } from './institute-type.enum';
 import { CountryEntity } from 'src/location/country.entity';
+import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
 
 @Entity('institutes')
 export class InstituteEntity extends BaseEntity {
@@ -19,13 +20,11 @@ export class InstituteEntity extends BaseEntity {
   @JoinColumn()
   owner: UserEntity;
 
-  @ManyToOne(() => CountryEntity)
-  @JoinColumn()
-  country: CountryEntity;
+  @OneToMany(() => InstituteBranchesEntity, (branch) => branch.institute, {
+    cascade: true,
+  })
+  branches: InstituteBranchesEntity[];
 
-  @Column()
-  city: string;
-
-  @Column()
-  phone: string;
+  @Column('text', { array: true })
+  uniPhones: string[];
 }

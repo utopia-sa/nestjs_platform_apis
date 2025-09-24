@@ -1,18 +1,16 @@
-import { Controller, Get } from '@nestjs/common';
-import { getNames, getCities } from 'country-list';
-import { City, Country, State } from 'country-state-city';
+import { Controller, Get, Param } from '@nestjs/common';
+import { LocationService } from './location.service';
 
 @Controller('location')
 export class LocationController {
-  @Get()
+  constructor(private locationService: LocationService) {}
+  @Get('countries')
   getAllCountries() {
-    // return getNames();
-    return Country.getAllCountries();
+    return this.locationService.getCountries();
   }
 
-  @Get('city')
-  getAllCities() {
-    return State.getStatesOfCountry('IN');
-    // return getCities('france');
+  @Get('cities/:country')
+  getAllCities(@Param('country') country: string) {
+    return this.locationService.getStates(country);
   }
 }

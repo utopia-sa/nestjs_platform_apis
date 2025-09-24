@@ -1,6 +1,16 @@
-import { IsEnum, IsNotEmpty, IsString, IsUrl } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+  ValidateNested,
+} from 'class-validator';
 import { InstituteTypeEnum } from '../institute-type.enum';
 import { ApiProperty } from '@nestjs/swagger';
+import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
+import { Type } from 'class-transformer';
 
 export class CreateInstituteDto {
   @IsString()
@@ -28,27 +38,18 @@ export class CreateInstituteDto {
   })
   type: InstituteTypeEnum;
 
-  @IsString()
+  // @IsString()
   @IsNotEmpty()
+  @IsArray()
   @ApiProperty({
-    example: 'united states of america',
-    description: 'country where the institute is located',
-  })
-  country: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: 'New York',
-    description: 'City where the institute is located',
-  })
-  city: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: '+1234567890',
+    example: ['+1234567890', '+1987654321'],
     description: 'Phone Number of the institute owner',
   })
-  phone: string;
+  uniPhones: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateInstituteBranchDto)
+  branches?: CreateInstituteBranchDto[];
 }
