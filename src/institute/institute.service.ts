@@ -11,6 +11,7 @@ import { checkUpdateBody } from 'src/utils/check-partial-update.util';
 import { CountryEntity } from 'src/location/country.entity';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { InstituteBranchesService } from 'src/institute-branch/institute-branch.service';
+import { CreateZohoAccountDto } from 'src/zoho/dto/create-zoho-account.dto';
 
 @Injectable()
 export class InstituteService {
@@ -65,31 +66,40 @@ export class InstituteService {
   }
 
   async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
-    const existingInstitute = await this.getInstituteWithNameEvenIfDeleted(
-      instituteInfo.name,
+    const pendingInstitute = await this.preparePendingInstitute(
+      instituteInfo,
+      user,
     );
-
-    let pendingInstitute;
-    if (existingInstitute) {
-      pendingInstitute = this.handleExistingInstitute(existingInstitute, user);
-    } else {
-      const branches: InstituteBranchesEntity[] = instituteInfo.branches
-        ? this.branchesService.createBranchesEntity(instituteInfo.branches)
-        : [];
-      pendingInstitute = this.createNewInstitute(instituteInfo, user, branches);
-    }
 
     const instituteRecord =
       await this.instituteRepository.save(pendingInstitute);
 
-    await this.zohoService.createAccount({
+    const accountData: CreateZohoAccountDto = {
       Account_Name: instituteRecord.name,
       Website: instituteRecord.website,
-      Phone: instituteRecord.phone,
-      Billing_City: instituteRecord.city,
-    });
+      Phone: '',
+      Billing_City: '',
+    };
+
+    await this.zohoService.createAccount(accountData);
 
     return instituteRecord;
+  }
+
+  private async preparePendingInstitute(
+    instituteInfo: CreateInstituteDto,
+    user: JwtPayload,
+  ) {
+    const existingInstitute = await this.getInstituteWithNameEvenIfDeleted(
+      instituteInfo.name,
+    );
+    if (existingInstitute) {
+      return this.handleExistingInstitute(existingInstitute, user);
+    }
+    const branches = instituteInfo.branches
+      ? this.branchesService.createBranchesEntity(instituteInfo.branches)
+      : [];
+    return this.createNewInstitute(instituteInfo, user, branches);
   }
 
   async getInstitutes() {

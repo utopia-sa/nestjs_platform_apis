@@ -40,6 +40,6 @@ export class RegisterDto {
   })
   // @IsPhoneNumber()
   @IsNotEmpty()
-  @Phone() // 👈 much cleaner!
+  @Phone()
   phone: string;
 }
