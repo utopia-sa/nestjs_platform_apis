@@ -13,6 +13,7 @@ import { ApplicationModule } from './application/application.module';
 import { ProfileModule } from './profile/profile.module';
 import { LocationModule } from './location/location.module';
 import { InstituteBranchesModule } from './institute-branch/institute-branch.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { InstituteBranchesModule } from './institute-branch/institute-branch.mod
     ProfileModule,
     LocationModule,
     InstituteBranchesModule,
+    ChatModule,
   ],
   providers: [
     // {

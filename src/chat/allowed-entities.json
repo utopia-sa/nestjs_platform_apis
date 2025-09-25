@@ -1,0 +1,4 @@
+{
+  "institutes": ["id", "name", "website", "type", "ownerId", "uniPhones", "createdAt", "updatedAt"],
+  "institute_branches": ["id", "name", "website", "phones", "countryId", "cityId", "instituteId", "email", "createdAt", "updatedAt"]
+}

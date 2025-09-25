@@ -3,4 +3,5 @@ export interface IAppConfig {
   port: number;
   jwtSecret: string;
   jwtExpiration: string;
+  apiKey: string;
 }
