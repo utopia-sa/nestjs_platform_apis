@@ -1,11 +1,12 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { UserEntity } from 'src/user/user.entity';
+import { UserEntity } from '../user/user.entity';
 import { InstituteTypeEnum } from './institute-type.enum';
-import { CountryEntity } from 'src/location/country.entity';
 import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
+import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('institutes')
+@AIQueryable()
 export class InstituteEntity extends BaseEntity {
   @Column({ unique: true })
   name: string;
