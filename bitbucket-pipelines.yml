@@ -1,0 +1,13 @@
+image: atlassian/default-image:4
+
+pipelines:
+  default:
+    - step:
+        name: Push to GitHub
+        script:
+          - git config --global user.name "utopia-master"
+          - git config --global user.email "admin@utopia.sa"
+          - git remote add github https://utopia-master:${GH_TOKEN}@github.com/utopia-master/utopia_platform_nestjs.git
+          - git add .
+          - git diff --cached --quiet || git commit -m "Automated update from Bitbucket Pipeline"
+          - git push github HEAD:main
