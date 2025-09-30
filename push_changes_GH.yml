@@ -13,4 +13,4 @@ pipelines:
             # Push all branches and tags to GitHub
             - git push github --all
             - git push github --tags
-            
+            # test
