@@ -1,22 +1,26 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-
-import { OpenAI } from 'openai';
-import { AI_QUERYABLE_KEY } from '../utils/decorator/ai.decorator';
 import { DataSource } from 'typeorm';
 import { ConfigService } from '../config/config.service';
 
+// These are placeholders! Import your own implementations where available.
+// import { BasicMessageDto } from './dtos/basic-message.dto'; // adjust path if needed
+
+import { ChatOpenAI } from '@langchain/openai';
+import { HttpResponseOutputParser } from 'langchain/output_parsers';
+import { BasicMessageDto } from './dto/Basic-Message.dto';
+import { langChainPrompt } from './prompet';
+
+// Placeholders for your util/constants
+// import customMessage from 'src/utils/responses/customMessage.response';
+// import { MESSAGES } from 'src/utils/constants/messages.constants';
+// import { openAI } from 'src/utils/constants/openAI.constants';
+
 @Injectable()
 export class ChatService {
-  private openai: OpenAI;
-
   constructor(
     private readonly configService: ConfigService,
     private readonly dataSource: DataSource,
-  ) {
-    this.openai = new OpenAI({
-      apiKey: this.configService.app.apiKey,
-    });
-  }
+  ) {}
 
   private generateSchemaDescription(): string {
     const schemaLines: string[] = ['Database schema:'];
@@ -24,11 +28,10 @@ export class ChatService {
 
     for (const entity of entityMetadatas) {
       const target = entity.target as NewableFunction;
-
-      if (!Reflect.getMetadata(AI_QUERYABLE_KEY, target)) continue;
-
-      const tableName = entity.tableName; // usually snake_case and prefixed if needed
-      const columns = entity.columns.map((col) => col.databaseName); // .databaseName is snake_case actual db column name
+      // If a decorator filtering is needed, leave as is or adjust.
+      if (!Reflect.getMetadata('AI_QUERYABLE_KEY', target)) continue;
+      const tableName = entity.tableName;
+      const columns = entity.columns.map((col) => col.databaseName);
       schemaLines.push(
         `Table: utopia_platform.${tableName} (${columns.join(', ')})`,
       );
@@ -48,101 +51,87 @@ export class ChatService {
     return schemaLines.join('\n');
   }
 
-  async ask(question: string): Promise<any> {
-    const schemaDescription = this.generateSchemaDescription();
-    const completion = await this.openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'system',
-          content: `
-You are a SQL generator.
-Respond ONLY with a JSON object in this format:
-{
-  "SqlQuery": "<the SQL query if possible, otherwise empty>",
-  "chat": "<if you can't generate SQL, explain here, otherwise empty>"
-}
-If you can answer with SQL, fill "SqlQuery" and leave "chat" empty.
-If not, fill "chat" with a helpful message and leave "SqlQuery" empty.
-DO NOT respond with anything else.
-Example success: { "SqlQuery": "SELECT * FROM users;", "chat": "" }
-Example failure: { "SqlQuery": "", "chat": "I don't have info for this question" }
-`,
-        },
-        { role: 'assistant', content: schemaDescription },
-        { role: 'user', content: question },
-      ],
-    });
-    console.log('Without Trim', completion.choices[0].message.content);
-    const responseContent = completion.choices[0].message.content;
-    let result: { SqlQuery: string; chat: string };
+  async ask(basicMessageDto: BasicMessageDto) {
     try {
-      result = JSON.parse(responseContent || '');
-    } catch (e) {
-      throw new Error('AI response could not be parsed as JSON');
-    }
-    if (
-      !result ||
-      typeof result !== 'object' ||
-      !('SqlQuery' in result) ||
-      !('chat' in result)
-    ) {
-      throw new Error('AI response did not match the expected format');
-    }
-    if (result.chat) {
-      return result.chat;
-    }
+      const schemaDescription = this.generateSchemaDescription();
 
-    const sqlQuery = result.SqlQuery;
-    console.log('Generated SQL:', sqlQuery);
+      const model = new ChatOpenAI({
+        temperature: +0.7,
+        modelName: 'gpt-4o',
+        openAIApiKey: this.configService.app.apiKey,
+      });
 
-    try {
-      if (!sqlQuery) {
+      // const outputParser = new HttpResponseOutputParser();
+      const chain = langChainPrompt.pipe(model);
+
+      const response = await chain.invoke({
+        schema: schemaDescription,
+        input: basicMessageDto.user_query,
+      });
+      let result: { SqlQuery: string; chat: string };
+      try {
+        console.log(response);
+        result =
+          typeof response.content === 'string'
+            ? JSON.parse(response.content)
+            : response.content;
+      } catch (error) {
+        throw new HttpException(`Error Parcing ${error}`, HttpStatus.CONFLICT);
+      }
+      // try {
+      //   console.log(response);
+      // result = JSON.parse(
+      // typeof response === 'string' ? response : String(response),
+      // );
+      // } catch (e: unknown) {
+      //   console.log(e);
+      //   throw new HttpException(
+      //     'AI response could not be parsed as JSON',
+      //     HttpStatus.INTERNAL_SERVER_ERROR,
+      //   );
+      // }
+      // const result =
+      if (
+        !result ||
+        typeof result !== 'object' ||
+        !('SqlQuery' in result) ||
+        !('chat' in result)
+      ) {
         throw new HttpException(
-          `Can't generate sql query`,
-          HttpStatus.CONFLICT,
+          'AI response did not match the expected format',
+          HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
-      const nativeSql = this.extractSQL(sqlQuery);
-      console.log('sql BEFORE EXCUTE', `${nativeSql}`);
-      const result = await this.dataSource.query(nativeSql);
-      const sqlAnalysic = await this.openai.chat.completions.create({
-        model: 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'system',
-            content: `You are an expert assistant who answers user questions concisely and clearly based only on the provided SQL result as human been`,
-          },
-          {
-            role: 'user',
-            content: [
-              `User question: ${question}`,
-              `Generated SQL: ${nativeSql}`,
-              `SQL Result: ${JSON.stringify(result)}`,
-              `Please answer the user's question based strictly on the SQL result above as human been`,
-            ].join('\n\n'),
-          },
-        ],
-      });
-      // return { sqlAnalysic.choices[0].message.content };
-      return { response: sqlAnalysic.choices[0].message.content };
-    } catch (error) {
-      return { error: error.message, sql: sqlQuery };
+      if (result.chat) {
+        // return customMessage(HttpStatus.OK, MESSAGES.SUCCESS, result.chat);
+        return result.chat;
+      }
+
+      const nativeSql = this.extractSQL(result.SqlQuery);
+      const sqlResult = await this.dataSource.query(nativeSql);
+
+      // Optional: Analyze SQL result with a follow-up prompt to OpenAI as in your previous service
+      // return customMessage(HttpStatus.OK, MESSAGES.SUCCESS, sqlResult);
+      return sqlResult;
+    } catch (e: any) {
+      throw new HttpException(
+        e.message || 'Unknown Error',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
   extractSQL(text: string): string {
-    // Remove triple backtick blocks
     let match = text.match(/```sql\s*([\s\S]+?)```/i);
     if (match) return match[1].trim();
-
-    // Remove preceding 'sql BEFORE EXCUTE' if present
     text = text.replace(/^sql BEFORE EXCUTE\s*/i, '');
-
-    // Optionally remove any other markdown or comments
-    // You can further sanitize here as needed
-
     return text.trim();
+  }
+  stripCodeFence(input: string): string {
+    return input
+      .replace(/^```(json)?\s*/i, '') // remove opening ``` or ```json
+      .replace(/\s*```$/, '') // remove closing ```
+      .trim();
   }
 }
