@@ -12,4 +12,13 @@ Database schema:{schema}
 
 User: {input}
 `,
+  SQL_DATA_ANALYSIS_TEMPLATE = `
+You are a data analyst. Given the following SQL query results, analyze the data and answer the user's question. Use only the provided data—do not add any information not present in the table. Be concise, precise, and directly answer the question.
+
+Data from executed SQL query:
+{data}
+
+User question:
+{user_question}
+`,
 }

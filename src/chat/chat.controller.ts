@@ -9,6 +9,6 @@ export class ChatController {
 
   @Post()
   async chat(@Body() question: BasicMessageDto) {
-    return this.chatService.aiSqlChat(question);
+    return this.chatService.askAi(question);
   }
 }
