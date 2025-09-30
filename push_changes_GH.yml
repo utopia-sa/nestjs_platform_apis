@@ -1,0 +1,16 @@
+image: atlassian/default-image:3
+
+pipelines:
+  branches:
+    main:
+      - step:
+          name: Mirror to GitHub
+          script:
+            - git config --global user.email "admin@utopia.sa"
+            - git config --global user.name "utopia-master"
+            # Add the GitHub remote using token auth
+            - git remote add github https://${GITHUB_USER}:${GITHUB_TOKEN}@github.com/utopia-master/utopia_platform_nestjs.git
+            # Push all branches and tags to GitHub
+            - git push github --all
+            - git push github --tags
+            
