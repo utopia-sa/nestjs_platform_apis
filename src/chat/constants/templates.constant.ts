@@ -1,17 +1,15 @@
-export enum TEMPLATES {
-  BASIC_CHAT_TEMPLATE = `You are an expert software engineer, give concise response.
-   User: {input}
-   AI:`,
-  CONTEXT_AWARE_CHAT_TEMPLATE = `You are an expert software engineer, give concise response.
-  
-   Current conversation:
-   {chat_history}
-   
-   User: {input}
-   AI:`,
+export enum templateEnum {
+  SQL_QUERY_GENERATION_TEMPLATE = `
+You are an expert PostgreSQL engineer.
 
-  DOCUMENT_CONTEXT_CHAT_TEMPLATE = `Answer the question based only on the following context:
-   {context}
-   
-   Question: {question}`,
+- Use only the listed tables and columns from the provided schema.
+- Use PostgreSQL SELECT queries only.
+- Limit results to 20 unless specified.
+- Never use camelCase.
+Return only the SQL query without adding any thing to it cause it will be excuted directly.
+
+Database schema:{schema}
+
+User: {input}
+`,
 }
