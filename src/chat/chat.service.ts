@@ -78,6 +78,7 @@ export class ChatService {
       } catch (error) {
         throw new HttpException(`Error Parcing ${error}`, HttpStatus.CONFLICT);
       }
+      console.log('Tesr');
       // try {
       //   console.log(response);
       // result = JSON.parse(
