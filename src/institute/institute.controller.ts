@@ -10,12 +10,13 @@ import {
 } from '@nestjs/common';
 import { CreateInstituteDto } from './dto/create-institute.dto';
 import { InstituteService } from './institute.service';
-import { User } from 'src/auth/decorators/user.decorator';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RoleEnum } from 'src/user/role.enum';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { RolesGuard } from 'src/auth/guards/role.guard';
+import { User } from '../auth/decorators/user.decorator';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RoleEnum } from '../user/role.enum';
+import { Roles } from '../auth/decorators/role.decorator';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 
 @Controller('institute')
 export class InstituteController {
@@ -50,6 +51,13 @@ export class InstituteController {
   @UseGuards(JwtAuthGuard)
   getInstitutes() {
     return this.instituteService.getInstitutes();
+  }
+
+  @Delete('multiple')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  deleteInstitutes(@Body() deleteInstituteDto: DeleteInstitutesDto) {
+    return this.instituteService.deleteMultipleInstitutes(deleteInstituteDto);
   }
 
   @Delete(':id')

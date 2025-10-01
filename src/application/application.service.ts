@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { CreateApplicationDto } from './dto/create-application.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { JwtPayload } from '../auth/payload/jwt.payload';
 import { ApplicationEntity } from './application.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';

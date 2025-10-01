@@ -1,12 +1,12 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ApplicationService } from './application.service';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
-import { Roles } from 'src/auth/decorators/role.decorator';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { RoleEnum } from '../user/role.enum';
+import { Roles } from '../auth/decorators/role.decorator';
 import { CreateApplicationDto } from './dto/create-application.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { User } from 'src/auth/decorators/user.decorator';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { User } from '../auth/decorators/user.decorator';
 
 @Controller('application')
 export class ApplicationController {

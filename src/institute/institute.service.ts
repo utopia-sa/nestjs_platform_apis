@@ -3,15 +3,14 @@ import { IsNull, Not, Repository } from 'typeorm';
 import { InstituteEntity } from './institute.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateInstituteDto } from './dto/create-institute.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { createMessageResponse } from 'src/utils/response-message.util';
-import { ZohoService } from 'src/zoho/zoho.service';
-import { checkUpdateBody } from 'src/utils/check-partial-update.util';
-
-import { CountryEntity } from 'src/location/country.entity';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { InstituteBranchesService } from 'src/institute-branch/institute-branch.service';
-import { CreateZohoAccountDto } from 'src/zoho/dto/create-zoho-account.dto';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { createMessageResponse } from '../utils/response-message.util';
+import { ZohoService } from '../zoho/zoho.service';
+import { checkUpdateBody } from '../utils/check-partial-update.util';
+import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
+import { InstituteBranchesService } from '../institute-branch/institute-branch.service';
+import { CreateZohoAccountDto } from '../zoho/dto/create-zoho-account.dto';
+import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 
 @Injectable()
 export class InstituteService {
@@ -122,6 +121,15 @@ export class InstituteService {
     }
     await this.instituteRepository.softDelete(institute.id);
     return createMessageResponse('Institute deleted successfully');
+  }
+
+  async deleteMultipleInstitutes(deleteInstituteDto: DeleteInstitutesDto) {
+    const ids = deleteInstituteDto.ids;
+    await this.branchesService.deleteMultipleBranchesUsingInstituteId(ids);
+    await this.instituteRepository.softDelete(ids);
+    return createMessageResponse(
+      `${ids.length} institutes deleted successfully`,
+    );
   }
 
   async getDeletedInstitutes(): Promise<InstituteEntity[]> {

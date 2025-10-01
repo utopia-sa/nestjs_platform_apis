@@ -1,10 +1,12 @@
-import { CategoryEntity } from 'src/category/category.entity';
+import { CategoryEntity } from '../category/category.entity';
 import { BaseEntity } from '../database/base-entity';
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
-import { UserEntity } from 'src/user/user.entity';
-import { ApplicationEntity } from 'src/application/application.entity';
+import { UserEntity } from '../user/user.entity';
+import { ApplicationEntity } from '../application/application.entity';
+import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('services')
+@AIQueryable()
 export class ServiceEntity extends BaseEntity {
   @Column({ unique: true })
   name: string;

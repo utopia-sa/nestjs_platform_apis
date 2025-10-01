@@ -3,7 +3,7 @@ import { ProfileEntity } from './profile.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateProfileDto } from './dto/create-profile.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { JwtPayload } from '../auth/payload/jwt.payload';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Injectable()

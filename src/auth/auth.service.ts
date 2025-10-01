@@ -13,7 +13,7 @@ import { LoginDto } from './dto/login-user.dto';
 import { JwtService } from '@nestjs/jwt';
 import { UserEntity } from '../user/user.entity';
 import { JwtPayload } from './payload/jwt.payload';
-import { CreateProfileDto } from 'src/profile/dto/create-profile.dto';
+import { CreateProfileDto } from '../profile/dto/create-profile.dto';
 
 @Injectable()
 export class AuthService {

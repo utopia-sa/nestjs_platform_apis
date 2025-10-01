@@ -51,7 +51,7 @@ export class ChatService {
         user_question: userQuestion,
       });
       return this.llmService.decodeResponse(response);
-    } catch (e) {
+    } catch (e: unknown) {
       throw this.exceptionHandling(e);
     }
   }
@@ -60,7 +60,7 @@ export class ChatService {
     return new HttpException(
       customMessage(
         HttpStatus.INTERNAL_SERVER_ERROR,
-        MESSAGES.EXTERNAL_SERVER_ERROR,
+        `${MESSAGES.EXTERNAL_SERVER_ERROR} + ${String(e)}`,
       ),
       HttpStatus.INTERNAL_SERVER_ERROR,
     );

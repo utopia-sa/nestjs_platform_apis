@@ -1,10 +1,12 @@
-import { BaseEntity } from 'src/database/base-entity';
-import { ServiceEntity } from 'src/service/service.entity';
-import { UserEntity } from 'src/user/user.entity';
+import { BaseEntity } from '../database/base-entity';
+import { ServiceEntity } from '../service/service.entity';
+import { UserEntity } from '../user/user.entity';
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { StatusEnum } from './status.enum';
+import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('applications')
+@AIQueryable()
 export class ApplicationEntity extends BaseEntity {
   @Column()
   userLegalName: string;

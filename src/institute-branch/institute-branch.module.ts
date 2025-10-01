@@ -3,8 +3,8 @@ import { InstituteBranchesController } from './institute-branch.controller';
 import { InstituteBranchesService } from './institute-branch.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
-import { LocationModule } from 'src/location/location.module';
-import { InstituteEntity } from 'src/institute/institute.entity';
+import { LocationModule } from '../location/location.module';
+import { InstituteEntity } from '../institute/institute.entity';
 
 @Module({
   imports: [

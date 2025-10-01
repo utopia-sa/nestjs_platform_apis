@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import { ProfileService } from './profile.service';
-import { User } from 'src/auth/decorators/user.decorator';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { User } from '../auth/decorators/user.decorator';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Controller('profile')

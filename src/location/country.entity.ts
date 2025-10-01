@@ -3,8 +3,10 @@ import { Entity, Column, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { TimezoneEntity } from './timezone.entity';
 import { CityEntity } from './city.entity';
+import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('countries')
+@AIQueryable()
 export class CountryEntity extends BaseEntity {
   @Column({ length: 100 })
   name: string;

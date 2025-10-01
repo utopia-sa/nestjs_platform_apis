@@ -3,9 +3,10 @@ import { InstituteController } from './institute.controller';
 import { InstituteService } from './institute.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstituteEntity } from './institute.entity';
-import { ZohoModule } from 'src/zoho/zoho.module';
-import { InstituteBranchesModule } from 'src/institute-branch/institute-branch.module';
-// import { LocationModule } from 'src/location/location.module';
+import { ZohoModule } from '../zoho/zoho.module';
+import { InstituteBranchesModule } from '../institute-branch/institute-branch.module';
+
+// import { LocationModule } from '../location/location.module';
 
 @Module({
   imports: [

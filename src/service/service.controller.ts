@@ -11,12 +11,12 @@ import {
 import { ServiceService } from './service.service';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
-import { User } from 'src/auth/decorators/user.decorator';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { Roles } from 'src/auth/decorators/role.decorator';
+import { User } from '../auth/decorators/user.decorator';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { RoleEnum } from '../user/role.enum';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { Roles } from '../auth/decorators/role.decorator';
 
 @Controller('service')
 export class ServiceController {

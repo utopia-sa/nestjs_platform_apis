@@ -9,8 +9,9 @@ import {
 } from 'class-validator';
 import { InstituteTypeEnum } from '../institute-type.enum';
 import { ApiProperty } from '@nestjs/swagger';
-import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
+
 import { Type } from 'class-transformer';
+import { CreateInstituteBranchDto } from '../../institute-branch/dto/create-institute-branch.dto';
 
 export class CreateInstituteDto {
   @IsString()

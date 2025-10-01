@@ -4,9 +4,9 @@ import { UpdateServiceDto } from './dto/update-service.dto';
 import { ServiceEntity } from './service.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { createMessageResponse } from 'src/utils/response-message.util';
-import { checkUpdateBody } from 'src/utils/check-partial-update.util';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { createMessageResponse } from '../utils/response-message.util';
+import { checkUpdateBody } from '../utils/check-partial-update.util';
 
 @Injectable()
 export class ServiceService {

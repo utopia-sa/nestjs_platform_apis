@@ -3,9 +3,9 @@ import { CategoryEntity } from './category.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateCategoryDto } from './dto/create-category.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { createMessageResponse } from 'src/utils/response-message.util';
-import { checkUpdateBody } from 'src/utils/check-partial-update.util';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { createMessageResponse } from '../utils/response-message.util';
+import { checkUpdateBody } from '../utils/check-partial-update.util';
 
 @Injectable()
 export class CategoryService {

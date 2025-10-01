@@ -1,10 +1,10 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
-import { InstituteEntity } from 'src/institute/institute.entity';
+import { InstituteEntity } from '../institute/institute.entity';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -15,10 +15,6 @@ export class InstituteBranchesService {
     private instituteRepository: Repository<InstituteEntity>,
     private readonly locationService: LocationService,
   ) {}
-  //   async createBranch(branchInfo: CreateInstituteBranchDto) {
-  //     const branch = this.instituteRepository.create({ ...branchInfo });
-  //   }
-
   createBranchesEntity(
     branchesInfo: CreateInstituteBranchDto[],
     institute?: InstituteEntity,
@@ -54,5 +50,23 @@ export class InstituteBranchesService {
 
     const branchesEntities = this.createBranchesEntity(branches, institute);
     return await this.branchRepository.save(branchesEntities);
+  }
+
+  async getBranchesOfInstitute(instituteId: string) {
+    return await this.branchRepository.find({
+      where: { institute: { id: instituteId } },
+    });
+  }
+
+  async getBranchesOfMultipleInstitutes(institutesIds: string[]) {
+    return await this.branchRepository.find({
+      where: { institute: { id: In(institutesIds) } },
+    });
+  }
+
+  async deleteMultipleBranchesUsingInstituteId(institutes: string[]) {
+    await this.branchRepository.softDelete({
+      institute: { id: In(institutes) },
+    });
   }
 }

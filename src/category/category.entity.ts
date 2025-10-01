@@ -1,6 +1,7 @@
-import { BaseEntity } from 'src/database/base-entity';
-import { ServiceEntity } from 'src/service/service.entity';
-import { UserEntity } from 'src/user/user.entity';
+import { BaseEntity } from '../database/base-entity';
+import { ServiceEntity } from '../service/service.entity';
+import { UserEntity } from '../user/user.entity';
+import { AIQueryable } from '../utils/decorator/ai.decorator';
 import {
   Column,
   Entity,
@@ -15,6 +16,7 @@ import {
   unique: true,
   where: '"deleted_date" IS NULL',
 })
+@AIQueryable()
 export class CategoryEntity extends BaseEntity {
   @Column()
   name: string;
