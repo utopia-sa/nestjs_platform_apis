@@ -30,6 +30,14 @@ export class CreateInstituteDto {
   })
   website: string;
 
+  @IsUrl()
+  @IsNotEmpty()
+  @ApiProperty({
+    example: 'https://www.techuniversity.edu',
+    description: 'Website URL of the institute',
+  })
+  logoUrl: string;
+
   @IsNotEmpty()
   @ApiProperty({
     example: true,
