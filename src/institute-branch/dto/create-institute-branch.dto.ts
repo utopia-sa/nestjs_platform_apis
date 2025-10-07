@@ -43,6 +43,14 @@ export class CreateInstituteBranchDto {
   countryId: string;
 
   @IsString()
+  @ApiProperty({
+    example: 'New York',
+    description: 'State where the institute is located',
+  })
+  @IsOptional()
+  stateId?: string;
+
+  @IsString()
   @IsNotEmpty()
   @ApiProperty({
     example: 'New York',

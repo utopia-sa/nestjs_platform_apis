@@ -1,13 +1,13 @@
-image: atlassian/default-image:4
+image: alpine/git
 
 pipelines:
   default:
     - step:
-        name: Push to GitHub
+        name: Mirror to GitHub
         script:
-          - git config --global user.name "utopia-master"
-          - git config --global user.email "admin@utopia.sa"
-          - git remote add github https://utopia-master:${GH_TOKEN}@github.com/utopia-master/utopia_platform_nestjs.git
-          - git add .
-          - git diff --cached --quiet || git commit -m "Automated update from Bitbucket Pipeline"
-          - git push github HEAD:main
+          - echo "🔄 Cloning Bitbucket repo..."
+          - git clone --mirror "https://${ADMIN_USER}:${BITBUCKET_TOKEN}@bitbucket.org/utopia-llc/utopia_platform_nestjs.git" repo.git
+          - cd repo.git
+          - echo "🚀 Pushing to GitHub..."
+          - git push --mirror "https://${GITHUB_TOKEN}@github.com/utopia-master/utopia_platform_nestjs.git"
+          

@@ -2,9 +2,17 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CountryEntity } from './country.entity';
 import { Repository } from 'typeorm';
-import { Country, State } from 'country-state-city';
-import { CityEntity } from './city.entity';
+import {
+  Country,
+  State,
+  City,
+  ICountry,
+  IState,
+  ICity,
+} from 'country-state-city';
+import { StateEntity } from './state.entity';
 import { TimezoneEntity } from './timezone.entity';
+import { CityEntity } from './city.entity';
 @Injectable()
 export class LocationService {
   constructor(
@@ -12,42 +20,108 @@ export class LocationService {
     private countryRepository: Repository<CountryEntity>,
     @InjectRepository(TimezoneEntity)
     private timezoneRepository: Repository<TimezoneEntity>,
+    @InjectRepository(StateEntity)
+    private stateRepository: Repository<StateEntity>,
     @InjectRepository(CityEntity)
     private cityRepository: Repository<CityEntity>,
   ) {}
-  async getCountryRecord(country: string) {
-    const countryRecord = await this.countryRepository.findOne({
-      where: { name: country },
-    });
-    if (!countryRecord) {
-      throw new HttpException('country Not Founded', HttpStatus.BAD_REQUEST);
-    }
-    return countryRecord;
-  }
 
   async getCountries() {
-    const countriesRecords = await this.countryRepository.find();
+    const countriesRecords = await this.getAllCountriesRecords();
 
     if (countriesRecords.length > 0) {
       return countriesRecords;
     }
 
-    const countries = Country.getAllCountries();
+    const countriesEntities = this.createCountryEntities(
+      Country.getAllCountries(),
+    );
+    await this.countryRepository.save(countriesEntities);
+  }
 
-    const countriesEntities: CountryEntity[] = [];
-    for (const c of countries) {
-      let timezoneEntities;
-      if (c.timezones) {
-        const timezonesMap = c.timezones.map((tz: any) => ({
-          zoneName: tz.zoneName,
-          gmtOffset: tz.gmtOffset,
-          gmtOffsetName: tz.gmtOffsetName,
-          abbreviation: tz.abbreviation,
-          tzName: tz.tzName,
-        }));
-        //   = timezoneRepo.create(timezones);
-        timezoneEntities = this.timezoneRepository.create(timezonesMap);
+  async getStates(countryId: string) {
+    const countryRecord = await this.countryRepository.findOne({
+      where: { id: countryId },
+    });
+
+    if (!countryRecord) {
+      throw new HttpException('Country Not Founded', HttpStatus.BAD_REQUEST);
+    }
+
+    const statesRecords = await this.getStateRecordsOfCountry(countryId);
+
+    if (statesRecords.length > 0) {
+      console.log('RETRIVED STATES', statesRecords);
+      return statesRecords;
+    }
+    console.log(
+      `States Not Exist and i will start load it ${countryRecord.name}`,
+    );
+
+    const states = State.getStatesOfCountry(countryRecord?.isoCode);
+    // console.log(`STATES IS`, states);
+
+    const stateEntities: StateEntity[] = this.createStateEntities(
+      states,
+      countryId,
+    );
+
+    return await this.stateRepository.save(stateEntities);
+  }
+
+  async getCities(countryId: string, stateId?: string) {
+    const countryRecord = await this.countryRepository.findOne({
+      where: { id: countryId },
+    });
+
+    if (!countryRecord) {
+      throw new HttpException('Country Not Founded', HttpStatus.BAD_REQUEST);
+    }
+
+    // let citiesRecords: CityEntity[];
+
+    const cityRecords = await this.getCityRecordsByStateOrCountry(
+      countryId,
+      stateId,
+    );
+    if (cityRecords.length > 0) {
+      return cityRecords;
+    }
+
+    // const cities: ICity[] = [];
+
+    // if (!stateId) {
+    //   const tempCities = City.getCitiesOfCountry(countryRecord.isoCode);
+    //   if (tempCities) {
+    //     cities.push(...tempCities);
+    //   }
+    // }
+    let stateRecord: StateEntity | null = null;
+    if (stateId) {
+      stateRecord = await this.stateRepository.findOne({
+        where: { id: stateId },
+      });
+      if (!stateRecord) {
+        throw new HttpException('State Not Founded', HttpStatus.BAD_REQUEST);
       }
+    }
+
+    const cities: ICity[] = this.getCitiesByLib(countryRecord, stateRecord);
+
+    const cityEntities = this.createCityEntities(cities, countryId, stateId);
+
+    return await this.cityRepository.save(cityEntities);
+  }
+
+  // Helper FUNC
+  // Countries Func
+  async getAllCountriesRecords() {
+    return this.countryRepository.find();
+  }
+
+  createCountryEntities(countries: ICountry[]) {
+    const countriesEntities: CountryEntity[] = [];
+    countries.map((c) => {
       const country = this.countryRepository.create({
         name: c.name,
         nameLowerCase: c.name.toLowerCase(),
@@ -59,59 +133,119 @@ export class LocationService {
         currency: c.currency,
         latitude: parseFloat(c.latitude),
         longitude: parseFloat(c.longitude),
-        timezones: timezoneEntities ? timezoneEntities : undefined,
       });
       countriesEntities.push(country);
-    }
-
-    await this.countryRepository.save(countriesEntities);
-    // Country.getAllCountries();
+    });
+    return countriesEntities;
   }
 
-  async getStates(countryIso: string) {
+  async getCountryRecord(countryIso: string) {
     const countryRecord = await this.countryRepository.findOne({
-      where: { isoCode: countryIso },
+      where: { isoCode: countryIso.toUpperCase() },
     });
-
     if (!countryRecord) {
-      throw new HttpException('Country Not Founded', HttpStatus.BAD_REQUEST);
+      throw new HttpException('country Not Founded', HttpStatus.BAD_REQUEST);
     }
+    return countryRecord;
+  }
+  // END COUNTRIES
 
-    const citiesRecords = await this.cityRepository.find({
-      where: { country: { id: countryRecord.id } },
+  // states Func
+  async getStateRecordsOfCountry(countryId: string) {
+    return this.stateRepository.find({
+      where: { country: { id: countryId } },
     });
+  }
 
-    console.log(citiesRecords);
-
-    if (citiesRecords.length > 0) {
-      return citiesRecords;
+  async getStateRecord(stateIso: string) {
+    const stateRecord = await this.stateRepository.findOne({
+      where: { isoCode: stateIso.toUpperCase() },
+    });
+    if (!stateRecord) {
+      throw new HttpException('state Not Founded', HttpStatus.BAD_REQUEST);
     }
+    return stateRecord;
+  }
 
-    const states = State.getStatesOfCountry(countryRecord?.isoCode);
-
-    const stateEntities: CityEntity[] = [];
+  createStateEntities(states: IState[], countryId: string) {
+    const stateEntities: StateEntity[] = [];
 
     for (const state of states) {
-      const stateEntity: CityEntity = this.cityRepository.create({
+      const stateEntity: StateEntity = this.stateRepository.create({
         ...state,
         latitude: state.latitude ?? undefined,
         longitude: state.longitude ?? undefined,
-        country: { id: countryRecord.id },
+        country: { id: countryId },
       });
 
       stateEntities.push(stateEntity);
     }
-
-    return await this.cityRepository.save(stateEntities);
+    return stateEntities;
   }
 
-  async getStateRecord(stateName: string) {
+  // END STATE FUNC
+
+  async getCityRecord(cityName: string, stateId: string, countryId: string) {
     const stateRecord = await this.cityRepository.findOne({
-      where: { name: stateName },
+      where: {
+        name: cityName,
+        state: { id: stateId },
+        country: { id: countryId },
+      },
     });
     if (!stateRecord) {
       throw new HttpException('city Not Founded', HttpStatus.BAD_REQUEST);
     }
     return stateRecord;
+  }
+
+  async getCityRecordsByStateOrCountry(countryId: string, stateId?: string) {
+    return this.cityRepository.find({
+      where: { country: { id: countryId }, state: { id: stateId } },
+    });
+  }
+
+  getCitiesByLib(
+    countryRecord: CountryEntity,
+    stateRecord: StateEntity | null,
+  ) {
+    if (!stateRecord) {
+      const cities = City.getCitiesOfCountry(countryRecord.isoCode);
+      if (!cities) {
+        throw new HttpException('Cities Not Founded', HttpStatus.BAD_REQUEST);
+      }
+      return cities;
+    }
+
+    // if (stateId) {
+    // const stateRecord = await this.stateRepository.findOne({
+    //   where: { id: stateId },
+    // });
+    const tempCities = City.getCitiesOfState(
+      countryRecord.isoCode,
+      stateRecord.isoCode,
+    );
+    if (!tempCities) {
+      throw new HttpException('Cities Not Founded', HttpStatus.BAD_REQUEST);
+    }
+    return tempCities;
+    // }
+  }
+
+  createCityEntities(cities: ICity[], countryId: string, stateId?: string) {
+    const cityEntities: CityEntity[] = [];
+
+    for (const city of cities) {
+      const cityEntity = this.cityRepository.create({
+        name: city.name,
+        latitude: city.latitude,
+        longitude: city.longitude,
+        state: stateId ? { id: stateId } : undefined,
+        country: { id: countryId },
+      } as Partial<CityEntity>);
+
+      cityEntities.push(cityEntity);
+    }
+    return cityEntities;
   }
 }

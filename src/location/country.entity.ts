@@ -2,7 +2,7 @@ import { Entity, Column, OneToMany } from 'typeorm';
 
 import { BaseEntity } from '../database/base-entity';
 import { TimezoneEntity } from './timezone.entity';
-import { CityEntity } from './city.entity';
+import { StateEntity } from './state.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('countries')
@@ -37,8 +37,8 @@ export class CountryEntity extends BaseEntity {
   })
   timezones: TimezoneEntity[];
 
-  @OneToMany(() => CityEntity, (city) => city.country, {
+  @OneToMany(() => StateEntity, (city) => city.country, {
     cascade: true,
   })
-  cities: CityEntity[];
+  cities: StateEntity[];
 }

@@ -1,16 +1,14 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
+import { StateEntity } from './state.entity';
 import { CountryEntity } from './country.entity';
 import { BaseEntity } from '../database/base-entity';
-import { AIQueryable } from '../utils/decorator/ai.decorator';
+import { AIQueryable } from 'src/utils/decorator/ai.decorator';
 
 @Entity('cities')
 @AIQueryable()
 export class CityEntity extends BaseEntity {
-  @Column({ length: 100 })
-  name: string;
-
   @Column()
-  isoCode: string;
+  name: string;
 
   @Column()
   latitude: string;
@@ -18,8 +16,11 @@ export class CityEntity extends BaseEntity {
   @Column()
   longitude: string;
 
-  @ManyToOne(() => CountryEntity, (country) => country.timezones, {
-    onDelete: 'CASCADE',
+  @ManyToOne(() => StateEntity, (state) => state.id, {
+    nullable: true,
   })
+  state: StateEntity;
+
+  @ManyToOne(() => CountryEntity, (country) => country.id)
   country: CountryEntity;
 }

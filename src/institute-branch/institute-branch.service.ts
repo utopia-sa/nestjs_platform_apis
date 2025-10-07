@@ -25,6 +25,7 @@ export class InstituteBranchesService {
       const branchEntity = this.branchRepository.create({
         ...branch,
         country: { id: branch.countryId },
+        state: { id: branch.stateId },
         city: { id: branch.cityId },
         institute: { id: institute?.id },
       });
