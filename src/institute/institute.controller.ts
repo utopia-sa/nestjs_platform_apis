@@ -40,6 +40,10 @@ export class InstituteController {
   getDeletedInstitutes() {
     return this.instituteService.getDeletedInstitutes();
   }
+  @Get('Partners')
+  getPartners() {
+    return this.instituteService.getPartners();
+  }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
@@ -51,11 +55,6 @@ export class InstituteController {
   @UseGuards(JwtAuthGuard)
   getInstitutes() {
     return this.instituteService.getInstitutes();
-  }
-
-  @Get('Partners')
-  getPartners() {
-    return this.instituteService.getPartners();
   }
 
   @Delete('multiple')
