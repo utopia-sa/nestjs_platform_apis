@@ -53,6 +53,11 @@ export class InstituteController {
     return this.instituteService.getInstitutes();
   }
 
+  @Get('Partners')
+  getPartners() {
+    return this.instituteService.getPartners();
+  }
+
   @Delete('multiple')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN)

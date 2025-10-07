@@ -11,6 +11,7 @@ import { InstituteBranchesEntity } from '../institute-branch/institute-branch.en
 import { InstituteBranchesService } from '../institute-branch/institute-branch.service';
 import { CreateZohoAccountDto } from '../zoho/dto/create-zoho-account.dto';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
+import { InstituteTypeEnum } from './institute-type.enum';
 
 @Injectable()
 export class InstituteService {
@@ -150,5 +151,12 @@ export class InstituteService {
     }
     const updatedInstitute = Object.assign(institute, body);
     return await this.instituteRepository.save(updatedInstitute);
+  }
+
+  async getPartners() {
+    return await this.instituteRepository.find({
+      select: { name: true },
+      where: { type: InstituteTypeEnum.PARTNER },
+    });
   }
 }
