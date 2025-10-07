@@ -156,7 +156,7 @@ export class InstituteService {
   async getPartners() {
     return await this.instituteRepository.find({
       select: { name: true },
-      where: { type: InstituteTypeEnum.PARTNER },
+      where: { type: InstituteTypeEnum.PARTNER, visibility: true },
     });
   }
 }

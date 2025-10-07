@@ -30,6 +30,16 @@ export class CreateInstituteDto {
   })
   website: string;
 
+  @IsNotEmpty()
+  @ApiProperty({
+    example: true,
+    description:
+      'visibility of the institute (whether it should be publicly shown)',
+    default: false,
+    type: Boolean,
+  })
+  visibility: boolean;
+
   @IsEnum(InstituteTypeEnum)
   @IsNotEmpty()
   @ApiProperty({

@@ -15,6 +15,9 @@ export class InstituteEntity extends BaseEntity {
   website: string;
 
   @Column()
+  visibility: boolean;
+
+  @Column()
   type: InstituteTypeEnum;
 
   @ManyToOne(() => UserEntity)
