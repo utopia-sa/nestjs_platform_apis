@@ -45,6 +45,10 @@ export class ServiceController {
   updateService(@Param('id') id: string, @Body() serviceDto: UpdateServiceDto) {
     return this.serviceService.updateService(id, serviceDto);
   }
+  @Get('public')
+  getPublicServices() {
+    return this.serviceService.getPublicServices();
+  }
 
   @Get()
   @UseGuards(JwtAuthGuard)

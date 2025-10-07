@@ -37,6 +37,16 @@ export class CreateServiceDto {
   descriptionAr?: string;
 
   @IsNotEmpty()
+  @ApiProperty({
+    example: true,
+    description:
+      'visibility of the institute (whether it should be publicly shown)',
+    default: false,
+    type: Boolean,
+  })
+  visibility: boolean;
+
+  @IsNotEmpty()
   @IsUUID()
   @ApiProperty({
     example: 'a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6',

@@ -50,6 +50,18 @@ export class ServiceService {
     return this.serviceRepository.find({ relations: { category: true } });
   }
 
+  getPublicServices() {
+    return this.serviceRepository.find({
+      select: {
+        name: true,
+        nameAr: true,
+        description: true,
+        descriptionAr: true,
+      },
+      where: { visibility: true },
+    });
+  }
+
   async getServiceById(id: string) {
     const service = await this.serviceRepository.findOne({
       where: { id: id },

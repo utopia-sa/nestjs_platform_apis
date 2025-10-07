@@ -20,6 +20,9 @@ export class ServiceEntity extends BaseEntity {
   @Column({ nullable: true })
   descriptionAr: string;
 
+  @Column()
+  visibility: boolean;
+
   @ManyToOne(() => CategoryEntity, { nullable: false })
   @JoinColumn()
   category: CategoryEntity;
