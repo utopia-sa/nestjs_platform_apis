@@ -10,4 +10,5 @@ pipelines:
           - cd repo.git
           - echo "🚀 Pushing to GitHub..."
           - git push --mirror "https://${GITHUB_TOKEN}@github.com/utopia-master/utopia_platform_nestjs.git"
+          - echo "NEST.JS Push Completed Successfully"
           
