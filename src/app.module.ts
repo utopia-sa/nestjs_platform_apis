@@ -14,6 +14,7 @@ import { ProfileModule } from './profile/profile.module';
 import { LocationModule } from './location/location.module';
 import { InstituteBranchesModule } from './institute-branch/institute-branch.module';
 import { ChatModule } from './chat/chat.module';
+import { FormModule } from './form/form.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { ChatModule } from './chat/chat.module';
     LocationModule,
     InstituteBranchesModule,
     ChatModule,
+    FormModule,
   ],
   providers: [
     // {

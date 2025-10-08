@@ -1,0 +1,45 @@
+import { Injectable } from '@nestjs/common';
+import { CreateFormDto } from './dto/create-form.dto';
+import { FormEntity } from './form.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { ZohoService } from 'src/zoho/zoho.service';
+import { ConfigService } from 'src/config/config.service';
+import { CreateZohoContactDto } from 'src/zoho/dto/create-zoho-contact.dto';
+
+@Injectable()
+export class FormService {
+  constructor(
+    @InjectRepository(FormEntity)
+    private formRepository: Repository<FormEntity>,
+    private readonly zohoService: ZohoService,
+    private readonly configService: ConfigService,
+  ) {}
+  async createForm(formInfo: CreateFormDto) {
+    const isCrmEnabled = this.configService.zoho.enabled;
+    const formEntity = this.createFormEntity(formInfo, isCrmEnabled);
+    const savedForm = await this.formRepository.save(formEntity);
+    const zohoData = this.createZohoManipulation(formInfo);
+    await this.zohoService.createContact(zohoData);
+    return savedForm;
+  }
+
+  createFormEntity(formInfo: CreateFormDto, isCrmEnabled: boolean) {
+    return this.formRepository.create({
+      ...formInfo,
+      isPushedToCrm: isCrmEnabled,
+    });
+  }
+
+  createZohoManipulation(formInfo: CreateFormDto) {
+    const [firstName, ...rest] = formInfo.fullName.trim().split(' ');
+    const lastName = rest.join(' ');
+
+    const zohoContact: CreateZohoContactDto = {
+      First_Name: firstName,
+      Last_Name: lastName,
+      Phone: formInfo.phone,
+    };
+    return zohoContact;
+  }
+}
