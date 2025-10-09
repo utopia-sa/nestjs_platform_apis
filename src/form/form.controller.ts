@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { CreateFormDto } from './dto/create-form.dto';
 import { FormService } from './form.service';
 
@@ -10,5 +10,15 @@ export class FormController {
     // console.log(user);
     // return user;
     return this.formService.createForm(formInfo);
+  }
+
+  @Get()
+  admissionType(@Query('lang') lang: string) {
+    return this.formService.getAdmissionType(lang);
+  }
+
+  @Get('Countries')
+  allowedCountries() {
+    return this.formService.allowedCountries();
   }
 }

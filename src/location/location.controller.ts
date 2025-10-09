@@ -22,4 +22,5 @@ export class LocationController {
   ) {
     return this.locationService.getCities(country, state);
   }
+  
 }

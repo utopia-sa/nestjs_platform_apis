@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CountryEntity } from './country.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import {
   Country,
   State,
@@ -247,5 +247,14 @@ export class LocationService {
       cityEntities.push(cityEntity);
     }
     return cityEntities;
+  }
+
+  async allowedCountries() {
+    const gulfIsoCodes = ['SA', 'AE', 'KW', 'OM', 'QA', 'BH'];
+
+    return await this.countryRepository.find({
+      select: { name: true, isoCode: true, flag: true, phoneCode: true },
+      where: { isoCode: In(gulfIsoCodes) },
+    });
   }
 }
