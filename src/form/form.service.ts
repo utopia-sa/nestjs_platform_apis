@@ -20,7 +20,8 @@ export class FormService {
     const formEntity = this.createFormEntity(formInfo, isCrmEnabled);
     const savedForm = await this.formRepository.save(formEntity);
     const zohoData = this.createZohoManipulation(formInfo);
-    await this.zohoService.createContact(zohoData);
+    const zohoRes = await this.zohoService.createContact(zohoData);
+    console.log(zohoRes);
     return savedForm;
   }
 
@@ -39,7 +40,9 @@ export class FormService {
       First_Name: firstName,
       Last_Name: lastName,
       Phone: formInfo.phone,
+      Source_Type: 'Form API',
     };
+    console.log(zohoContact);
     return zohoContact;
   }
 }

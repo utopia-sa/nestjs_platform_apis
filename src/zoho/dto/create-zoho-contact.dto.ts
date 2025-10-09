@@ -5,4 +5,5 @@ export class CreateZohoContactDto {
   Phone?: string;
   Mobile?: string;
   Account_Name?: string;
+  Source_Type?: string = 'Form API';
 }
