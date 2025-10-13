@@ -32,6 +32,9 @@ export class CountryEntity extends BaseEntity {
   @Column('decimal', { precision: 11, scale: 8, nullable: true })
   longitude: number;
 
+  @Column({ type: 'boolean', default: false })
+  isAllowed: boolean;
+
   @OneToMany(() => TimezoneEntity, (timezone) => timezone.country, {
     cascade: true,
   })

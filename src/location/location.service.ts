@@ -250,11 +250,17 @@ export class LocationService {
   }
 
   async allowedCountries() {
-    const gulfIsoCodes = ['SA', 'AE', 'KW', 'OM', 'QA', 'BH'];
+    // const gulfIsoCodes = ['SA', 'AE', 'KW', 'OM', 'QA', 'BH'];
 
     return await this.countryRepository.find({
-      select: { name: true, isoCode: true, flag: true, phoneCode: true },
-      where: { isoCode: In(gulfIsoCodes) },
+      select: {
+        id: true,
+        name: true,
+        isoCode: true,
+        flag: true,
+        phoneCode: true,
+      },
+      where: { isAllowed: true },
     });
   }
 }

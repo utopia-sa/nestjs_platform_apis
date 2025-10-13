@@ -22,4 +22,9 @@ export class LocationController {
   ) {
     return this.locationService.getCities(country, state);
   }
+
+  @Get('allowed-countries')
+  allowedCountries() {
+    return this.locationService.allowedCountries();
+  }
 }

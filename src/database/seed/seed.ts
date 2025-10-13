@@ -1,4 +1,5 @@
 import createDataSource from '../typeorm.config';
+import { allowedCountries } from './allowed-countries.seed';
 import { seedCountries } from './contries.seed';
 async function runSeed() {
   const dataSource = await createDataSource;
@@ -8,6 +9,8 @@ async function runSeed() {
   console.log('🌱 Running seeds...');
 
   await seedCountries(dataSource);
+
+  await allowedCountries(dataSource);
   //   await seedUsers(dataSource);
 
   console.log('✅ Seeding complete');

@@ -11,7 +11,7 @@ import { LocationService } from 'src/location/location.service';
 import { AdmissionTypeEntity } from './admission.entity';
 
 @Injectable()
-export class FormService {
+export class LandingService {
   constructor(
     @InjectRepository(FormEntity)
     private formRepository: Repository<FormEntity>,
@@ -58,7 +58,7 @@ export class FormService {
     });
   }
 
-  async allowedCountries() {
-    return await this.locationService.allowedCountries();
-  }
+  // async allowedCountries() {
+  //   return await this.locationService.allowedCountries();
+  // }
 }
