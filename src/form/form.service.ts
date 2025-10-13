@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CreateFormDto } from './dto/create-form.dto';
 import { FormEntity } from './form.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -6,15 +6,17 @@ import { Repository } from 'typeorm';
 import { ZohoService } from 'src/zoho/zoho.service';
 import { ConfigService } from 'src/config/config.service';
 import { CreateZohoContactDto } from 'src/zoho/dto/create-zoho-contact.dto';
-import { AdmissionTypeMap } from './admission.enum';
 
 import { LocationService } from 'src/location/location.service';
+import { AdmissionTypeEntity } from './admission.entity';
 
 @Injectable()
 export class FormService {
   constructor(
     @InjectRepository(FormEntity)
     private formRepository: Repository<FormEntity>,
+    @InjectRepository(AdmissionTypeEntity)
+    private admissionTypeRepository: Repository<AdmissionTypeEntity>,
     private readonly zohoService: ZohoService,
     private readonly configService: ConfigService,
     private readonly locationService: LocationService,
@@ -50,16 +52,10 @@ export class FormService {
     return zohoContact;
   }
 
-  getAdmissionType(lang: string) {
-    console.log('Lang', lang);
-    const langUpper = lang.toUpperCase();
-    if (!AdmissionTypeMap.has(langUpper)) {
-      throw new HttpException('Lang Not Exist', HttpStatus.BAD_REQUEST);
-    }
-
-    console.log(AdmissionTypeMap.get(langUpper));
-
-    return AdmissionTypeMap.get(langUpper);
+  async getAdmissionType() {
+    return await this.admissionTypeRepository.find({
+      select: { id: true, name: true, nameAr: true },
+    });
   }
 
   async allowedCountries() {
