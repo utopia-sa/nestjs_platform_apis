@@ -1,17 +1,22 @@
 import createDataSource from '../typeorm.config';
-import { allowedCountries } from './allowed-countries.seed';
-import { seedCountries } from './contries.seed';
+import { addAdmissionTypes } from './admission/admission-type.seed';
+import { allowedCountries } from './countries/allowed-countries.seed';
+import { seedCountries } from './countries/contries.seed';
 async function runSeed() {
   const dataSource = await createDataSource;
   //   createDataSource();
   await dataSource.initialize();
 
   console.log('🌱 Running seeds...');
-
+  // COUNTRIES
   await seedCountries(dataSource);
 
   await allowedCountries(dataSource);
-  //   await seedUsers(dataSource);
+  // COUNTRIES
+
+  // ADMISSION
+  await addAdmissionTypes(dataSource);
+  // ADMISSION
 
   console.log('✅ Seeding complete');
 
