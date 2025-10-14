@@ -7,7 +7,7 @@ import {
   IsUUID,
 } from 'class-validator';
 
-export class CreateProgramDto {
+export class CreatePackageDto {
   @IsString()
   @IsNotEmpty()
   name: string;

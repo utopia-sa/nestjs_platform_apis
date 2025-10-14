@@ -1,20 +1,22 @@
 import { Module } from '@nestjs/common';
-import { ProgramsService } from './programs.service';
-import { ProgramsController } from './programs.controller';
+
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ProgramEntity } from './program.entity';
+
+import { packageEntity } from './package.entity';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { ServiceEntity } from 'src/service/service.entity';
+import { PackageService } from './package.service';
+import { packageController } from './package.controller';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      ProgramEntity,
+      packageEntity,
       InstituteBranchesEntity,
       ServiceEntity,
     ]),
   ],
-  providers: [ProgramsService],
-  controllers: [ProgramsController],
+  providers: [PackageService],
+  controllers: [packageController],
 })
-export class ProgramsModule {}
+export class PackageModule {}

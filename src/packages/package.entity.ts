@@ -5,9 +5,9 @@ import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { UserEntity } from 'src/user/user.entity';
 
-@Entity('programs')
+@Entity('packages')
 @AIQueryable()
-export class ProgramEntity extends BaseEntity {
+export class packageEntity extends BaseEntity {
   @Column()
   name: string;
 
@@ -26,8 +26,14 @@ export class ProgramEntity extends BaseEntity {
   @Column({ type: 'numeric' })
   durationInWeeks: number;
 
-  @Column('decimal')
-  price: number;
+  @Column('decimal', { precision: 10, scale: 2 })
+  originalPrice: string;
+
+  @Column('decimal', { precision: 5, scale: 2 })
+  discountPercentage: string;
+
+  @Column('decimal', { precision: 10, scale: 2 })
+  discountAmount: string;
 
   @Column({ nullable: true })
   imgUrl: string;

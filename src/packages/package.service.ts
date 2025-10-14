@@ -1,18 +1,19 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { CreateProgramDto } from './dto/create-program.dto';
+
 import { InjectRepository } from '@nestjs/typeorm';
-import { ProgramEntity } from './program.entity';
 import { Repository } from 'typeorm';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { checkUpdateBody } from 'src/utils/check-partial-update.util';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { ServiceEntity } from 'src/service/service.entity';
+import { packageEntity } from './package.entity';
+import { CreatePackageDto } from './dto/create-package.dto';
 
 @Injectable()
-export class ProgramsService {
+export class PackageService {
   constructor(
-    @InjectRepository(ProgramEntity)
-    private programRepo: Repository<ProgramEntity>,
+    @InjectRepository(packageEntity)
+    private packageRepo: Repository<packageEntity>,
 
     @InjectRepository(InstituteBranchesEntity)
     private instituteBranchRepo: Repository<InstituteBranchesEntity>,
@@ -21,39 +22,39 @@ export class ProgramsService {
     private serviceRepo: Repository<ServiceEntity>,
   ) {}
 
-  async createProgram(user: JwtPayload, createProgramDto: CreateProgramDto) {
+  async createPackage(user: JwtPayload, createPackageDto: CreatePackageDto) {
     const isInstituteBranchExist = await this.instituteBranchRepo.existsBy({
-      id: createProgramDto.instituteBranchId,
+      id: createPackageDto.instituteBranchId,
     });
     if (!isInstituteBranchExist) {
       throw new HttpException(`Institute Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
     const isServiceExist = await this.serviceRepo.existsBy({
-      id: createProgramDto.serviceId,
+      id: createPackageDto.serviceId,
     });
     if (!isServiceExist) {
       throw new HttpException(`Service Not Exist`, HttpStatus.BAD_REQUEST);
     }
-    const programEntity = this.programRepo.create({
-      ...createProgramDto,
+    const packageEntity = this.packageRepo.create({
+      ...createPackageDto,
       owner: { id: user.id },
-      instituteBranch: { id: createProgramDto.instituteBranchId },
-      service: { id: createProgramDto.serviceId },
+      instituteBranch: { id: createPackageDto.instituteBranchId },
+      service: { id: createPackageDto.serviceId },
     });
-    return await this.programRepo.save(programEntity);
+    return await this.packageRepo.save(packageEntity);
   }
 
-  async updateProgram(id: string, body: Partial<CreateProgramDto>) {
+  async updatePackage(id: string, body: Partial<CreatePackageDto>) {
     checkUpdateBody(body);
-    const program = await this.programRepo.findOne({
+    const Package = await this.packageRepo.findOne({
       where: { id: id },
     });
 
-    if (!program) {
-      throw new HttpException('Program not found', HttpStatus.NOT_FOUND);
+    if (!Package) {
+      throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
     }
-    const updatedInstitute = Object.assign(program, body);
-    return await this.programRepo.save(updatedInstitute);
+    const updatedInstitute = Object.assign(Package, body);
+    return await this.packageRepo.save(updatedInstitute);
   }
 }
