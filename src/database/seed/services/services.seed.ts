@@ -29,27 +29,27 @@ export async function seedLanguageServices(dataSource: DataSource) {
   const services = [
     {
       name: 'Intensive',
-      name_ar: 'مكثف',
+      nameAr: 'مكثف',
       description: 'Intensive language learning course.',
-      description_ar: 'دورة تعلم لغة مكثفة.',
+      descriptionAr: 'دورة تعلم لغة مكثفة.',
     },
     {
       name: 'Semi-Intensive',
-      name_ar: 'نصف مكثف',
+      nameAr: 'نصف مكثف',
       description: 'Semi-intensive language learning course.',
-      description_ar: 'دورة تعلم لغة نصف مكثفة.',
+      descriptionAr: 'دورة تعلم لغة نصف مكثفة.',
     },
     {
       name: 'General',
-      name_ar: 'عام',
+      nameAr: 'عام',
       description: 'General language course.',
-      description_ar: 'دورة لغة عامة.',
+      descriptionAr: 'دورة لغة عامة.',
     },
     {
       name: 'IELTS',
-      name_ar: 'آيلتس',
+      nameAr: 'آيلتس',
       description: 'IELTS preparation course.',
-      description_ar: 'دورة تحضيرية لاختبار الآيلتس.',
+      descriptionAr: 'دورة تحضيرية لاختبار الآيلتس.',
     },
   ];
 

@@ -1,9 +1,9 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { ServiceEntity } from '../service/service.entity';
-import { InstituteEntity } from '../institute/institute.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
+import { UserEntity } from 'src/user/user.entity';
 
 @Entity('programs')
 @AIQueryable()
@@ -11,13 +11,13 @@ export class ProgramEntity extends BaseEntity {
   @Column()
   name: string;
 
-  @Column({ nullable: true })
+  @Column()
   nameAr: string;
 
-  @Column('text', { nullable: true })
+  @Column()
   description: string;
 
-  @Column('text', { nullable: true })
+  @Column()
   descriptionAr: string;
 
   @Column({ default: true })
@@ -29,18 +29,18 @@ export class ProgramEntity extends BaseEntity {
   @Column('decimal')
   price: number;
 
-  @Column('decimal')
+  @Column({ nullable: true })
   imgUrl: string;
 
-  @ManyToOne(() => InstituteEntity, { nullable: false })
+  @ManyToOne(() => InstituteBranchesEntity)
   @JoinColumn()
-  institute: InstituteEntity;
+  instituteBranch: InstituteBranchesEntity;
 
-  @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
-  @JoinColumn()
-  branch: InstituteBranchesEntity;
-
-  @ManyToOne(() => ServiceEntity, { nullable: false })
+  @ManyToOne(() => ServiceEntity)
   @JoinColumn()
   service: ServiceEntity;
+
+  @ManyToOne(() => UserEntity)
+  @JoinColumn()
+  owner: UserEntity;
 }

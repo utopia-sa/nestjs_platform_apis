@@ -27,17 +27,17 @@ export async function seedCategories(dataSource: DataSource) {
   const categories = [
     {
       name: 'Language',
-      name_ar: 'اللغه',
+      nameAr: 'اللغه',
       description:
         'Categories related to language learning, teaching, and services.',
-      description_ar: 'الفئات المتعلقة بتعلم وتعليم وخدمات اللغة.',
+      descriptionAr: 'الفئات المتعلقة بتعلم وتعليم وخدمات اللغة.',
       owner: adminUser,
     },
     {
       name: 'Academic',
-      name_ar: 'أكاديمي',
+      nameAr: 'أكاديمي',
       description: 'Categories for academic services and education.',
-      description_ar: 'الفئات الخاصة بالخدمات الأكاديمية والتعليم.',
+      descriptionAr: 'الفئات الخاصة بالخدمات الأكاديمية والتعليم.',
       owner: adminUser,
     },
   ];
