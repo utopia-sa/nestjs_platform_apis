@@ -22,7 +22,7 @@ async function runSeed() {
 
   await dataSource.destroy();
 
-  console.log('SHOW RAWAN BITBUCKET INTEGRATION');
+  console.log('SHOW RAWAN BITBUCKET INTEGRATION again');
 }
 
 runSeed().catch((err) => {
