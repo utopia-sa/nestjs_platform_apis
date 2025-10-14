@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Param,
   Patch,
   Post,
@@ -37,5 +38,10 @@ export class packageController {
     @Body() programBody: Partial<CreatePackageDto>,
   ) {
     return this.packageService.updatePackage(id, programBody);
+  }
+
+  @Get()
+  getPackages() {
+    return this.packageService.getPackages();
   }
 }

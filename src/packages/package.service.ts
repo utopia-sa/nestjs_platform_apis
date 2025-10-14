@@ -74,4 +74,8 @@ export class PackageService {
     }
     // ...rest of your logic...
   }
+
+  async getPackages() {
+    return await this.packageRepo.find();
+  }
 }
