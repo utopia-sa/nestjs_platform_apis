@@ -30,7 +30,15 @@ export class CreatePackageDto {
 
   @IsNumber()
   @IsNotEmpty()
-  price: number;
+  originalPrice: number;
+
+  @IsNumber()
+  @IsOptional()
+  discountPercentage?: number;
+
+  @IsNumber()
+  @IsOptional()
+  discountAmount?: number;
 
   @IsString()
   @IsNotEmpty()

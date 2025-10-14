@@ -23,6 +23,10 @@ export class PackageService {
   ) {}
 
   async createPackage(user: JwtPayload, createPackageDto: CreatePackageDto) {
+    this.checkPricesDiscount(
+      createPackageDto.discountPercentage,
+      createPackageDto.discountAmount,
+    );
     const isInstituteBranchExist = await this.instituteBranchRepo.existsBy({
       id: createPackageDto.instituteBranchId,
     });
@@ -47,6 +51,7 @@ export class PackageService {
 
   async updatePackage(id: string, body: Partial<CreatePackageDto>) {
     checkUpdateBody(body);
+    this.checkPricesDiscount(body.discountPercentage, body.discountAmount);
     const Package = await this.packageRepo.findOne({
       where: { id: id },
     });
@@ -56,5 +61,17 @@ export class PackageService {
     }
     const updatedInstitute = Object.assign(Package, body);
     return await this.packageRepo.save(updatedInstitute);
+  }
+
+  checkPricesDiscount(
+    discountPercentage: number | undefined,
+    discountAmount: number | undefined,
+  ) {
+    if (discountPercentage !== undefined && discountAmount !== undefined) {
+      throw new Error(
+        'Provide only one of: discountPercentage or discountAmount.',
+      );
+    }
+    // ...rest of your logic...
   }
 }

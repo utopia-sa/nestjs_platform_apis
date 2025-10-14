@@ -27,13 +27,13 @@ export class packageEntity extends BaseEntity {
   durationInWeeks: number;
 
   @Column('decimal', { precision: 10, scale: 2 })
-  originalPrice: string;
+  originalPrice: number;
 
-  @Column('decimal', { precision: 5, scale: 2 })
-  discountPercentage: string;
+  @Column('decimal', { precision: 5, scale: 2, nullable: true })
+  discountPercentage: number;
 
-  @Column('decimal', { precision: 10, scale: 2 })
-  discountAmount: string;
+  @Column('decimal', { precision: 10, scale: 2, nullable: true })
+  discountAmount: number;
 
   @Column({ nullable: true })
   imgUrl: string;
