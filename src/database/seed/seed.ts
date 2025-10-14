@@ -21,6 +21,8 @@ async function runSeed() {
   console.log('✅ Seeding complete');
 
   await dataSource.destroy();
+
+  console.log('SHOW RAWAN BITBUCKET INTEGRATION');
 }
 
 runSeed().catch((err) => {
