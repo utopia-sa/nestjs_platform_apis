@@ -1,8 +1,13 @@
 import { NestFactory } from '@nestjs/core';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import {
+  SwaggerModule,
+  DocumentBuilder,
+  SwaggerCustomOptions,
+} from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
 import { ValidationPipe } from '@nestjs/common';
+import { SwaggerUiOptions } from '@nestjs/swagger/dist/interfaces/swagger-ui-options.interface';
 // import { AuthMiddleware } from './auth/auth.middleware';
 
 async function bootstrap() {
@@ -22,11 +27,14 @@ async function bootstrap() {
     .addTag('Utopia')
     .build();
   const theme = new SwaggerTheme();
-  const options = {
+  const swaggerOptions: SwaggerUiOptions = {
+    docExpansion: 'none', // or 'list', 'full'
+  };
+  const options: SwaggerCustomOptions = {
     explorer: true,
     customCss: theme.getBuffer(SwaggerThemeNameEnum.DARK),
     jsonDocumentUrl: 'docs/json',
-    // ui: false, // Swagger UI is disabled
+    swaggerOptions: swaggerOptions,
   };
 
   const documentFactory = () => SwaggerModule.createDocument(app, config);
@@ -42,4 +50,4 @@ async function bootstrap() {
     'App is running on http://localhost:' + (process.env.PORT ?? 3000),
   );
 }
-bootstrap();
+void bootstrap();
