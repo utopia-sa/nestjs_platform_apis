@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CountryEntity } from './country.entity';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import {
   Country,
   State,
@@ -256,6 +256,7 @@ export class LocationService {
       select: {
         id: true,
         name: true,
+        nameAr: true,
         isoCode: true,
         flag: true,
         phoneCode: true,

@@ -4,6 +4,10 @@ import { Country } from 'country-state-city';
 import { CountryEntity } from '../../../location/country.entity';
 import { TimezoneEntity } from '../../../location/timezone.entity';
 import { ICountry, Timezones } from 'country-state-city/lib/interface';
+import * as i18nCountries from 'i18n-iso-countries';
+import arLocale from 'i18n-iso-countries/langs/ar.json';
+
+i18nCountries.registerLocale(arLocale);
 
 export async function seedCountries(dataSource: DataSource) {
   const countryRepo = dataSource.getRepository(CountryEntity);
@@ -59,8 +63,11 @@ function createCountryEntity(
   timezoneEntities: TimezoneEntity[],
 ) {
   const gulfIsoCodes = ['SA', 'AE', 'KW', 'OM', 'QA', 'BH'];
+  const nameAr = i18nCountries.getName(c.isoCode, 'ar') || c.name;
+
   return countryRepo.create({
     name: c.name,
+    nameAr: nameAr,
     nameLowerCase: c.name.toLowerCase(),
     isoCode: c.isoCode,
     flag: c.flag,

@@ -16,6 +16,7 @@ import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { PackageService } from './package.service';
+import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
 
 @Controller('packages')
 export class packageController {
@@ -41,6 +42,8 @@ export class packageController {
   }
 
   @Get()
+  @CacheKey('package')
+  @CacheTTL(10000)
   getPackages() {
     return this.packageService.getPackages();
   }

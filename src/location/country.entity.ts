@@ -11,6 +11,9 @@ export class CountryEntity extends BaseEntity {
   @Column({ length: 100 })
   name: string;
 
+  @Column({ length: 100 })
+  nameAr: string;
+
   @Column({ length: 100, nullable: true })
   nameLowerCase: string;
 
