@@ -129,6 +129,18 @@ export class PackageService {
   }
 
   async getPublicPackages() {
-    return await this.packageRepo.find({ where: { visibility: true } });
+    return await this.packageRepo.find({
+      select: {
+        name: true,
+        nameAr: true,
+        description: true,
+        descriptionAr: true,
+        instituteBranch: true,
+      },
+      where: { visibility: true },
+      relations: {
+        instituteBranch: { country: true, state: true, city: true },
+      },
+    });
   }
 }
