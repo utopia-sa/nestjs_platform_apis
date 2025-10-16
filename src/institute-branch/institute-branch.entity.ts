@@ -15,6 +15,9 @@ export class InstituteBranchesEntity extends BaseEntity {
   @Column({ nullable: true })
   website: string;
 
+  @Column({ nullable: true })
+  email: string;
+
   @Column('text', { array: true })
   phones: string[];
 
@@ -29,7 +32,4 @@ export class InstituteBranchesEntity extends BaseEntity {
 
   @ManyToOne(() => InstituteEntity, (institute) => institute.branches)
   institute: InstituteEntity;
-
-  @Column({ nullable: true })
-  email: string;
 }

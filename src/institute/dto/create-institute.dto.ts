@@ -30,6 +30,10 @@ export class CreateInstituteDto {
   })
   website: string;
 
+  @IsString()
+  @IsOptional()
+  email?: string;
+
   @IsUrl()
   @IsNotEmpty()
   @ApiProperty({

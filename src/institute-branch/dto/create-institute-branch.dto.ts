@@ -59,5 +59,6 @@ export class CreateInstituteBranchDto {
   cityId: string;
 
   @IsString()
-  email: string;
+  @IsOptional()
+  email?: string;
 }
