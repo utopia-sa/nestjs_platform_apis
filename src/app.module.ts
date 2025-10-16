@@ -16,6 +16,9 @@ import { InstituteBranchesModule } from './institute-branch/institute-branch.mod
 import { ChatModule } from './chat/chat.module';
 import { LandingModule } from './landing/landing.module';
 import { PackageModule } from './packages/package.module';
+import { DurationModule } from './duration/duration.module';
+import { FinanceModule } from './finance/finance.module';
+import { FinanceController } from './finance/finance.controller';
 
 @Module({
   imports: [
@@ -34,6 +37,8 @@ import { PackageModule } from './packages/package.module';
     ChatModule,
     LandingModule,
     PackageModule,
+    DurationModule,
+    FinanceModule,
   ],
   providers: [
     // {

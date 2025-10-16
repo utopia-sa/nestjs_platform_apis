@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CountryEntity } from './country.entity';
-import translate from '@iamtraction/google-translate';
+// import translate from '@iamtraction/google-translate';
 import { Repository } from 'typeorm';
 import {
   Country,
@@ -70,7 +70,7 @@ export class LocationService {
     const states = State.getStatesOfCountry(countryRecord?.isoCode);
     // console.log(`STATES IS`, states);
 
-    const stateEntities: StateEntity[] = await this.createStateEntities(
+    const stateEntities: StateEntity[] = this.createStateEntities(
       states,
       countryId,
     );
@@ -117,11 +117,7 @@ export class LocationService {
 
     const cities: ICity[] = this.getCitiesByLib(countryRecord, stateRecord);
 
-    const cityEntities = await this.createCityEntities(
-      cities,
-      countryId,
-      stateId,
-    );
+    const cityEntities = this.createCityEntities(cities, countryId, stateId);
 
     return await this.cityRepository.save(cityEntities);
   }

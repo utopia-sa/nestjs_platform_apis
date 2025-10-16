@@ -7,6 +7,9 @@ import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.e
 import { ServiceEntity } from 'src/service/service.entity';
 import { PackageService } from './package.service';
 import { packageController } from './package.controller';
+import { PackageDurationPriceEntity } from './package-duration-price.entity';
+import { DurationEntity } from 'src/duration/durations.entity';
+import { CurrencyEntity } from 'src/finance/currency.entity';
 
 @Module({
   imports: [
@@ -14,6 +17,9 @@ import { packageController } from './package.controller';
       packageEntity,
       InstituteBranchesEntity,
       ServiceEntity,
+      PackageDurationPriceEntity,
+      DurationEntity,
+      CurrencyEntity,
     ]),
   ],
   providers: [PackageService],

@@ -8,6 +8,10 @@ import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.e
 import { ServiceEntity } from 'src/service/service.entity';
 import { packageEntity } from './package.entity';
 import { CreatePackageDto } from './dto/create-package.dto';
+import { CurrencyEntity } from 'src/finance/currency.entity';
+import { PackageDurationPriceEntity } from './package-duration-price.entity';
+import { DurationEntity } from 'src/duration/durations.entity';
+import { CreatePackageDuration } from './dto/create-package-duration.dto';
 
 @Injectable()
 export class PackageService {
@@ -15,18 +19,23 @@ export class PackageService {
     @InjectRepository(packageEntity)
     private packageRepo: Repository<packageEntity>,
 
+    @InjectRepository(PackageDurationPriceEntity)
+    private packageDurationPriceRepo: Repository<PackageDurationPriceEntity>,
+
+    @InjectRepository(DurationEntity)
+    private durationRepo: Repository<DurationEntity>,
+
     @InjectRepository(InstituteBranchesEntity)
     private instituteBranchRepo: Repository<InstituteBranchesEntity>,
 
     @InjectRepository(ServiceEntity)
     private serviceRepo: Repository<ServiceEntity>,
+
+    @InjectRepository(CurrencyEntity)
+    private currencyRepo: Repository<CurrencyEntity>,
   ) {}
 
   async createPackage(user: JwtPayload, createPackageDto: CreatePackageDto) {
-    this.checkPricesDiscount(
-      createPackageDto.discountPercentage,
-      createPackageDto.discountAmount,
-    );
     const isInstituteBranchExist = await this.instituteBranchRepo.existsBy({
       id: createPackageDto.instituteBranchId,
     });
@@ -40,18 +49,62 @@ export class PackageService {
     if (!isServiceExist) {
       throw new HttpException(`Service Not Exist`, HttpStatus.BAD_REQUEST);
     }
+
+    const packageDurationDto = createPackageDto.packageDurations;
+
+    await this.packageDurationChecker(packageDurationDto);
+    const packageDurationPriceEntities =
+      this.buildPackageDurationPriceEntity(packageDurationDto);
     const packageEntity = this.packageRepo.create({
       ...createPackageDto,
       owner: { id: user.id },
       instituteBranch: { id: createPackageDto.instituteBranchId },
       service: { id: createPackageDto.serviceId },
+      durationPrices: packageDurationPriceEntities,
     });
     return await this.packageRepo.save(packageEntity);
   }
 
+  buildPackageDurationPriceEntity(
+    packageDurationArray: CreatePackageDuration[],
+  ) {
+    const finResult: PackageDurationPriceEntity[] = [];
+    for (const item of packageDurationArray) {
+      const packageDurationPriceEntity = this.packageDurationPriceRepo.create({
+        duration: { id: item.durationId },
+        currency: { id: item.currencyId },
+        price: item.price,
+      });
+
+      finResult.push(packageDurationPriceEntity);
+    }
+    return finResult;
+  }
+
+  async packageDurationChecker(packageDurationArray: CreatePackageDuration[]) {
+    for (const item of packageDurationArray) {
+      const currencyId = item.currencyId;
+      const isCurrencyExist = await this.currencyRepo.existsBy({
+        id: currencyId,
+      });
+      if (!isCurrencyExist) {
+        throw new HttpException(`currency Not Exist`, HttpStatus.BAD_REQUEST);
+      }
+
+      const durationId = item.durationId;
+      const isDurationExist = await this.durationRepo.existsBy({
+        id: durationId,
+      });
+
+      if (!isDurationExist) {
+        throw new HttpException(`duration Not Exist`, HttpStatus.BAD_REQUEST);
+      }
+    }
+  }
+
   async updatePackage(id: string, body: Partial<CreatePackageDto>) {
     checkUpdateBody(body);
-    this.checkPricesDiscount(body.discountPercentage, body.discountAmount);
+    // this.checkPricesDiscount(body.discountPercentage, body.discountAmount);
     const Package = await this.packageRepo.findOne({
       where: { id: id },
     });
@@ -75,7 +128,7 @@ export class PackageService {
     // ...rest of your logic...
   }
 
-  async getPackages() {
-    return await this.packageRepo.find();
+  async getPublicPackages() {
+    return await this.packageRepo.find({ where: { visibility: true } });
   }
 }

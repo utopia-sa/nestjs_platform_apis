@@ -41,10 +41,10 @@ export class packageController {
     return this.packageService.updatePackage(id, programBody);
   }
 
-  @Get()
+  @Get('public')
   @CacheKey('package')
   @CacheTTL(10000)
   getPackages() {
-    return this.packageService.getPackages();
+    return this.packageService.getPublicPackages();
   }
 }

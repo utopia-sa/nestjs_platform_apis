@@ -2,10 +2,13 @@ import {
   IsString,
   IsOptional,
   IsBoolean,
-  IsNumber,
+  IsArray,
+  ValidateNested,
   IsNotEmpty,
   IsUUID,
 } from 'class-validator';
+import { Type } from 'class-transformer';
+import { CreatePackageDuration } from './create-package-duration.dto';
 
 export class CreatePackageDto {
   @IsString()
@@ -24,25 +27,13 @@ export class CreatePackageDto {
   @IsOptional()
   descriptionAr?: string;
 
-  @IsNumber()
-  @IsNotEmpty()
-  durationInWeeks: number;
-
-  @IsNumber()
-  @IsNotEmpty()
-  originalPrice: number;
-
-  @IsNumber()
-  @IsOptional()
-  discountPercentage?: number;
-
-  @IsNumber()
-  @IsOptional()
-  discountAmount?: number;
-
   @IsString()
   @IsNotEmpty()
   imgUrl: string;
+
+  @IsBoolean()
+  @IsOptional()
+  visibility?: boolean;
 
   @IsString()
   @IsNotEmpty()
@@ -54,7 +45,8 @@ export class CreatePackageDto {
   @IsUUID()
   instituteBranchId: string;
 
-  @IsBoolean()
-  @IsOptional()
-  visibility?: boolean;
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreatePackageDuration)
+  packageDurations: CreatePackageDuration[];
 }

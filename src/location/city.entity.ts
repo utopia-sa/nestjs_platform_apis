@@ -10,7 +10,7 @@ export class CityEntity extends BaseEntity {
   @Column()
   name: string;
 
-  @Column()
+  @Column({ nullable: true })
   nameAr: string;
 
   @Column()

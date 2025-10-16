@@ -1,9 +1,10 @@
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { ServiceEntity } from '../service/service.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { UserEntity } from 'src/user/user.entity';
+import { PackageDurationPriceEntity } from './package-duration-price.entity';
 
 @Entity('packages')
 @AIQueryable()
@@ -23,17 +24,12 @@ export class packageEntity extends BaseEntity {
   @Column({ default: true })
   visibility: boolean;
 
-  @Column({ type: 'numeric' })
-  durationInWeeks: number;
-
-  @Column('decimal', { precision: 10, scale: 2 })
-  originalPrice: number;
-
-  @Column('decimal', { precision: 5, scale: 2, nullable: true })
-  discountPercentage: number;
-
-  @Column('decimal', { precision: 10, scale: 2, nullable: true })
-  discountAmount: number;
+  @OneToMany(
+    () => PackageDurationPriceEntity,
+    (durationPrice) => durationPrice.package,
+    { cascade: true },
+  )
+  durationPrices: PackageDurationPriceEntity[];
 
   @Column({ nullable: true })
   imgUrl: string;

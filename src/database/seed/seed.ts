@@ -3,6 +3,7 @@ import { addAdmissionTypes } from './admission/admission-type.seed';
 import { seedCategories } from './categories/categories.seed';
 import { allowedCountries } from './countries/allowed-countries.seed';
 import { seedCountries } from './countries/contries.seed';
+import { loadCurrency } from './currency/currency.seed';
 import { seedLanguageServices } from './services/services.seed';
 import { seedUsers } from './user/user.seed';
 async function runSeed() {
@@ -29,6 +30,8 @@ async function runSeed() {
   await seedCategories(dataSource);
 
   await seedLanguageServices(dataSource);
+
+  await loadCurrency(dataSource);
 
   console.log('✅ Seeding complete');
 
