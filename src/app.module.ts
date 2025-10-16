@@ -19,6 +19,7 @@ import { PackageModule } from './packages/package.module';
 import { DurationModule } from './duration/duration.module';
 import { FinanceModule } from './finance/finance.module';
 import { FinanceController } from './finance/finance.controller';
+import { StoriesModule } from './stories/stories.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { FinanceController } from './finance/finance.controller';
     PackageModule,
     DurationModule,
     FinanceModule,
+    StoriesModule,
   ],
   providers: [
     // {

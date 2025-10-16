@@ -6,6 +6,7 @@ import {
   ValidateNested,
   IsNotEmpty,
   IsUUID,
+  IsNumber,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreatePackageDuration } from './create-package-duration.dto';
@@ -30,6 +31,15 @@ export class CreatePackageDto {
   @IsString()
   @IsNotEmpty()
   imgUrl: string;
+
+  @IsNumber()
+  @IsNotEmpty()
+  price: number;
+
+  @IsString()
+  @IsNotEmpty()
+  @IsUUID()
+  currencyId: string;
 
   @IsBoolean()
   @IsOptional()

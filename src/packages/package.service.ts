@@ -135,10 +135,14 @@ export class PackageService {
         nameAr: true,
         description: true,
         descriptionAr: true,
+        imgUrl: true,
+        price: true,
+        currency: true,
         instituteBranch: true,
       },
       where: { visibility: true },
       relations: {
+        currency: true,
         instituteBranch: { country: true, state: true, city: true },
       },
     });
