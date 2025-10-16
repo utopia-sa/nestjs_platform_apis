@@ -11,6 +11,9 @@ export class CityEntity extends BaseEntity {
   name: string;
 
   @Column()
+  nameAr: string;
+
+  @Column()
   latitude: string;
 
   @Column()

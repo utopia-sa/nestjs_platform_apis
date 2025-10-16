@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CountryEntity } from './country.entity';
+import translate from '@iamtraction/google-translate';
 import { Repository } from 'typeorm';
 import {
   Country,
@@ -10,9 +11,16 @@ import {
   IState,
   ICity,
 } from 'country-state-city';
+
+import * as i18nCountries from 'i18n-iso-countries';
+import arLocale from 'i18n-iso-countries/langs/ar.json';
+
+i18nCountries.registerLocale(arLocale);
+
 import { StateEntity } from './state.entity';
 import { TimezoneEntity } from './timezone.entity';
 import { CityEntity } from './city.entity';
+
 @Injectable()
 export class LocationService {
   constructor(
@@ -33,9 +41,10 @@ export class LocationService {
       return countriesRecords;
     }
 
-    const countriesEntities = this.createCountryEntities(
-      Country.getAllCountries(),
-    );
+    const countries = Country.getAllCountries();
+    // const countriesWithTrans = await getCountries();
+    // countriesWithTrans[0].
+    const countriesEntities = this.createCountryEntities(countries);
     await this.countryRepository.save(countriesEntities);
   }
 
@@ -61,7 +70,7 @@ export class LocationService {
     const states = State.getStatesOfCountry(countryRecord?.isoCode);
     // console.log(`STATES IS`, states);
 
-    const stateEntities: StateEntity[] = this.createStateEntities(
+    const stateEntities: StateEntity[] = await this.createStateEntities(
       states,
       countryId,
     );
@@ -108,7 +117,11 @@ export class LocationService {
 
     const cities: ICity[] = this.getCitiesByLib(countryRecord, stateRecord);
 
-    const cityEntities = this.createCityEntities(cities, countryId, stateId);
+    const cityEntities = await this.createCityEntities(
+      cities,
+      countryId,
+      stateId,
+    );
 
     return await this.cityRepository.save(cityEntities);
   }
@@ -122,8 +135,10 @@ export class LocationService {
   createCountryEntities(countries: ICountry[]) {
     const countriesEntities: CountryEntity[] = [];
     countries.map((c) => {
+      const nameAr = i18nCountries.getName(c.isoCode, 'ar') || c.name;
       const country = this.countryRepository.create({
         name: c.name,
+        nameAr: nameAr,
         nameLowerCase: c.name.toLowerCase(),
         isoCode: c.isoCode,
         flag: c.flag,
@@ -171,8 +186,12 @@ export class LocationService {
     const stateEntities: StateEntity[] = [];
 
     for (const state of states) {
+      // const nameAr = StateTranslate.getStateByCode(state.isoCode)?.name;
+      // const nameAr = await translate(state.name, { to: 'ar' });
+
       const stateEntity: StateEntity = this.stateRepository.create({
         ...state,
+        // nameAr: nameAr.text,
         latitude: state.latitude ?? undefined,
         longitude: state.longitude ?? undefined,
         country: { id: countryId },
@@ -211,6 +230,7 @@ export class LocationService {
   ) {
     if (!stateRecord) {
       const cities = City.getCitiesOfCountry(countryRecord.isoCode);
+
       if (!cities) {
         throw new HttpException('Cities Not Founded', HttpStatus.BAD_REQUEST);
       }
@@ -232,12 +252,35 @@ export class LocationService {
     // }
   }
 
+  //   getCitiesByLib(
+  //   countryRecord: CountryEntity,
+  //   stateRecord: StateEntity | null,
+  // ) {
+  //   let finCities: ICity[] = [];
+  //   let finCitiesAr: ICity[] = [];
+  //   if (!stateRecord) {
+  //     const cities = City.getCitiesOfCountry(countryRecord.isoCode);
+
+  //     const citiesAr = CityTranslate.getCitiesOfCountry(countryRecord.isoCode);
+  //   } else {
+  //     cities = City.getCitiesOfState(countryRecord.isoCode, stateRecord.isoCode);
+  //     citiesAr = CityTranslate.getCititesOfState(countryRecord.isoCode, stateRecord.isoCode) || [];
+  //   }
+  //   if (!cities.length) {
+  //     throw new HttpException('Cities Not Founded', HttpStatus.BAD_REQUEST);
+  //   }
+  //   return { cities, citiesAr };
+  // }
+
   createCityEntities(cities: ICity[], countryId: string, stateId?: string) {
     const cityEntities: CityEntity[] = [];
 
     for (const city of cities) {
+      // const nameAr = CityTranslate.;
+      // const nameAr = await translate(city.name, { to: 'ar' });
       const cityEntity = this.cityRepository.create({
         name: city.name,
+        // nameAr: nameAr.text,
         latitude: city.latitude,
         longitude: city.longitude,
         state: stateId ? { id: stateId } : undefined,

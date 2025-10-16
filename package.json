@@ -25,6 +25,8 @@
     "migration:seed": "ts-node -r tsconfig-paths/register src/database/seed/seed.ts"
   },
   "dependencies": {
+    "@countrystatecity/countries": "^1.0.3",
+    "@iamtraction/google-translate": "^2.0.1",
     "@nestjs/cache-manager": "^3.0.1",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.2",
@@ -41,6 +43,7 @@
     "class-validator": "^0.14.2",
     "country-list": "^2.4.1",
     "country-state-city": "^3.2.1",
+    "country-state-city-translate": "^3.1.6",
     "dotenv": "^17.2.2",
     "i18n-iso-countries": "^7.14.0",
     "langchain": "^0.3.34",

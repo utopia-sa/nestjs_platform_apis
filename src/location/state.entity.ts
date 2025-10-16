@@ -9,6 +9,9 @@ export class StateEntity extends BaseEntity {
   @Column({ nullable: true })
   name: string;
 
+  @Column({ nullable: true })
+  nameAr: string;
+
   @Column()
   isoCode: string;
 
