@@ -11,6 +11,9 @@ export class InstituteEntity extends BaseEntity {
   @Column({ unique: true })
   name: string;
 
+  @Column({ nullable: true })
+  nameAr: string;
+
   @Column()
   website: string;
 

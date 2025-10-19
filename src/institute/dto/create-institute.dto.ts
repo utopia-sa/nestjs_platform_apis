@@ -22,6 +22,14 @@ export class CreateInstituteDto {
   })
   name: string;
 
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    example: 'Tech University',
+    description: 'Name of the institute',
+  })
+  nameAr: string;
+
   @IsUrl()
   @IsNotEmpty()
   @ApiProperty({
