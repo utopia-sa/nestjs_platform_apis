@@ -18,7 +18,7 @@ import { LandingModule } from './landing/landing.module';
 import { PackageModule } from './packages/package.module';
 import { DurationModule } from './duration/duration.module';
 import { FinanceModule } from './finance/finance.module';
-import { FinanceController } from './finance/finance.controller';
+import { StoryModule } from './story/story.module';
 
 @Module({
   imports: [
@@ -39,6 +39,7 @@ import { FinanceController } from './finance/finance.controller';
     PackageModule,
     DurationModule,
     FinanceModule,
+    StoryModule,
   ],
   providers: [
     // {

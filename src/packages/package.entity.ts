@@ -5,6 +5,7 @@ import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { UserEntity } from 'src/user/user.entity';
 import { PackageDurationPriceEntity } from './package-duration-price.entity';
+import { CurrencyEntity } from 'src/finance/currency.entity';
 
 @Entity('packages')
 @AIQueryable()
@@ -20,6 +21,13 @@ export class packageEntity extends BaseEntity {
 
   @Column()
   descriptionAr: string;
+
+  @Column({ nullable: true })
+  price: number;
+
+  @ManyToOne(() => CurrencyEntity, { eager: true })
+  @JoinColumn()
+  currency: CurrencyEntity;
 
   @Column({ default: true })
   visibility: boolean;
