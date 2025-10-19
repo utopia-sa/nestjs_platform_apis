@@ -1,5 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import { FinanceService } from './finance.service';
+import { ConvertMoneyDto } from './dto/convert-money.dto';
 
 @Controller('finance')
 export class FinanceController {
@@ -8,5 +9,10 @@ export class FinanceController {
   @Get('currencies')
   getAllCurrencies() {
     return this.financeService.getCurrencies();
+  }
+
+  @Post('convert')
+  convertMoney(@Body() convertMoneyDto: ConvertMoneyDto) {
+    return this.financeService.convertMoney(convertMoneyDto);
   }
 }
