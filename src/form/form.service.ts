@@ -35,7 +35,7 @@ export class FormService {
     const savedForm = await this.formRepository.save(formEntity);
     const zohoData = this.createZohoManipulation(formInfo);
     const zohoRes = await this.zohoService.createContact(zohoData);
-    console.log(zohoRes);
+    // console.log(zohoRes);
     return savedForm;
   }
 

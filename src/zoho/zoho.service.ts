@@ -38,13 +38,11 @@ export class ZohoService {
     }
   }
 
-  // ... existing code ...
-
   async createContact(contactData: CreateZohoContactDto) {
     const isZohoEnabled: boolean = this.config.zoho.enabled;
     if (!isZohoEnabled) {
       console.log('Zoho integration is disabled.');
-      return null;
+      return;
     }
     const token = await this.tokenService.getAccessToken();
     try {
@@ -55,6 +53,7 @@ export class ZohoService {
           headers: { Authorization: `Zoho-oauthtoken ${token}` },
         },
       );
+      console.log(res.data);
       return res.data;
     } catch (err) {
       throw new HttpException(err.response?.data || 'Zoho error', 400);
