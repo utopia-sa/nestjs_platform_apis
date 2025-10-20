@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CreateFormDto } from './dto/create-form.dto';
 import { FormEntity } from './form.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -22,7 +22,15 @@ export class FormService {
     private readonly locationService: LocationService,
   ) {}
   async createForm(formInfo: CreateFormDto) {
+    const isAdmissionExist = await this.admissionTypeRepository.exists({
+      where: { id: formInfo.admissionId },
+    });
+
     const isCrmEnabled = this.configService.zoho.enabled;
+
+    if (!isAdmissionExist) {
+      throw new HttpException(`Admission Id Not Exist`, HttpStatus.BAD_REQUEST);
+    }
     const formEntity = this.createFormEntity(formInfo, isCrmEnabled);
     const savedForm = await this.formRepository.save(formEntity);
     const zohoData = this.createZohoManipulation(formInfo);
@@ -34,6 +42,8 @@ export class FormService {
   createFormEntity(formInfo: CreateFormDto, isCrmEnabled: boolean) {
     return this.formRepository.create({
       ...formInfo,
+      nationality: { id: formInfo.nationalityId },
+      admission: { id: formInfo.admissionId },
       isPushedToCrm: isCrmEnabled,
     });
   }

@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsNotEmpty, IsString, IsUUID, Length } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -12,12 +12,12 @@ export class CreateFormDto {
   fullName: string;
 
   @IsString()
-  @Length(2, 3) // Assuming ISO codes are 2 or 3 characters long
+  @IsUUID()
   @ApiProperty({
-    description: 'The ISO code of the nationality',
-    example: 'US', // Provide an example value
+    description: 'The ID of the country you belong to',
+    example: '0ead8dd2-fa2a-4d51-8075-6eef717ab255',
   })
-  nationalityIso: string;
+  nationalityId: string;
 
   @IsString()
   @ApiProperty({
