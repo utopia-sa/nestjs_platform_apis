@@ -11,7 +11,7 @@ import { LocationService } from 'src/location/location.service';
 import { CategoryEntity } from 'src/category/category.entity';
 
 @Injectable()
-export class LandingService {
+export class FormService {
   constructor(
     @InjectRepository(FormEntity)
     private formRepository: Repository<FormEntity>,

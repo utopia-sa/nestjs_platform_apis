@@ -1,10 +1,10 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { CreateFormDto } from './dto/create-form.dto';
-import { LandingService } from './landing.service';
+import { FormService } from './form.service';
 
 @Controller('form')
-export class LandingController {
-  constructor(private landingService: LandingService) {}
+export class FormController {
+  constructor(private landingService: FormService) {}
   @Post()
   createInstitute(@Body() formInfo: CreateFormDto) {
     // console.log(user);
