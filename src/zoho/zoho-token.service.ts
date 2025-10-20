@@ -54,6 +54,7 @@ export class ZohoTokenService {
       }
       return this.accessToken;
     } catch (err) {
+      console.log(err);
       throw new HttpException(
         err.response?.data || 'Failed to refresh token',
         HttpStatus.UNAUTHORIZED,
