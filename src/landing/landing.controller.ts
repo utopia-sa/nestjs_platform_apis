@@ -12,6 +12,7 @@ export class LandingController {
     return this.landingService.createForm(formInfo);
   }
 
+  //
   @Get()
   admissionType() {
     return this.landingService.getAdmissionType();

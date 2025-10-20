@@ -33,6 +33,8 @@ export class InstituteBranchesEntity extends BaseEntity {
   @ManyToOne(() => CityEntity)
   city: CityEntity;
 
-  @ManyToOne(() => InstituteEntity, (institute) => institute.branches)
+  @ManyToOne(() => InstituteEntity, (institute) => institute.branches, {
+    nullable: false,
+  })
   institute: InstituteEntity;
 }

@@ -143,7 +143,12 @@ export class PackageService {
       where: { visibility: true },
       relations: {
         currency: true,
-        instituteBranch: { country: true, state: true, city: true },
+        instituteBranch: {
+          country: true,
+          state: true,
+          city: true,
+          institute: true,
+        },
       },
     });
   }
