@@ -84,7 +84,15 @@ export class CategoryService {
   }
 
   getCategories() {
-    return this.categoryRepository.find();
+    return this.categoryRepository.find({
+      select: {
+        id: true,
+        name: true,
+        nameAr: true,
+        description: true,
+        descriptionAr: true,
+      },
+    });
   }
 
   getCategoriesWithServices() {

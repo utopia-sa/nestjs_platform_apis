@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { AdmissionTypeEntity } from './admission.entity';
+import { CategoryEntity } from 'src/category/category.entity';
 
 @Entity('forms')
 export class FormEntity extends BaseEntity {
@@ -10,9 +10,9 @@ export class FormEntity extends BaseEntity {
   @Column()
   nationalityIso: string;
 
-  @ManyToOne(() => AdmissionTypeEntity) // establish relation
+  @ManyToOne(() => CategoryEntity, { nullable: false }) // establish relation
   @JoinColumn()
-  admissionType: AdmissionTypeEntity;
+  admissionType: CategoryEntity;
 
   @Column()
   phone: string;

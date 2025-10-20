@@ -50,7 +50,6 @@ export class CategoryController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard)
   getCategories() {
     return this.categoryService.getCategories();
   }

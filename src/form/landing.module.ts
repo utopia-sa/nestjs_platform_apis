@@ -6,11 +6,11 @@ import { LandingController } from './landing.controller';
 import { FormEntity } from './form.entity';
 import { ConfigModule } from '../config/config.module';
 import { LocationModule } from 'src/location/location.module';
-import { AdmissionTypeEntity } from './admission.entity';
+import { CategoryEntity } from 'src/category/category.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([FormEntity, AdmissionTypeEntity]),
+    TypeOrmModule.forFeature([FormEntity, CategoryEntity]),
     LocationModule,
     ZohoModule,
     ConfigModule,

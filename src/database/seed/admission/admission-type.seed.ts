@@ -1,8 +1,8 @@
-import { AdmissionTypeEntity } from 'src/landing/admission.entity';
+import { CategoryEntity } from 'src/category/category.entity';
 import { DataSource, DeepPartial, Repository } from 'typeorm';
 // import { admissionTypesArray } from './admission-type.array';
 
-export const admissionTypesArray: DeepPartial<AdmissionTypeEntity>[] = [
+export const admissionTypesArray: DeepPartial<CategoryEntity>[] = [
   {
     id: 'e181b3d4-3141-444f-80b1-43d903834112',
     name: 'Language Admission',
@@ -16,7 +16,7 @@ export const admissionTypesArray: DeepPartial<AdmissionTypeEntity>[] = [
 ];
 
 export async function addAdmissionTypes(dataSource: DataSource) {
-  const admissionTypeRepo = dataSource.getRepository(AdmissionTypeEntity);
+  const admissionTypeRepo = dataSource.getRepository(CategoryEntity);
 
   const admissionRecords = await getAdmissionTypeRecords(admissionTypeRepo);
 
@@ -28,7 +28,7 @@ export async function addAdmissionTypes(dataSource: DataSource) {
   const deletedRecords = deleteAdmissionRecords(admissionRecords);
 
   if (newRecords.length > 0 || deletedRecords.length > 0) {
-    const combinedRecords: AdmissionTypeEntity[] = [];
+    const combinedRecords: CategoryEntity[] = [];
     combinedRecords.push(...newRecords);
     combinedRecords.push(...deletedRecords);
     await admissionTypeRepo.save(combinedRecords);
@@ -36,16 +36,16 @@ export async function addAdmissionTypes(dataSource: DataSource) {
 }
 
 async function getAdmissionTypeRecords(
-  admissionTypeRepo: Repository<AdmissionTypeEntity>,
+  admissionTypeRepo: Repository<CategoryEntity>,
 ) {
   return await admissionTypeRepo.find();
 }
 
 function createNewAdmissionEntities(
   existingIds: string[],
-  admissionTypeRepo: Repository<AdmissionTypeEntity>,
+  admissionTypeRepo: Repository<CategoryEntity>,
 ) {
-  const admissionTypeEntity: AdmissionTypeEntity[] = [];
+  const admissionTypeEntity: CategoryEntity[] = [];
   for (const type of admissionTypesArray) {
     if (type.id) {
       if (!existingIds.includes(type.id)) {
@@ -60,10 +60,10 @@ function createNewAdmissionEntities(
 }
 
 function deleteAdmissionRecords(
-  // trustedTypes: AdmissionTypeEntity[],
-  admissionRecords: AdmissionTypeEntity[],
+  // trustedTypes: CategoryEntity[],
+  admissionRecords: CategoryEntity[],
 ) {
-  const removedEntities: AdmissionTypeEntity[] = [];
+  const removedEntities: CategoryEntity[] = [];
   for (const record of admissionRecords) {
     if (!admissionTypesArray.some((type) => type.id === record.id)) {
       // await admissionTypeRepo.remove(record);

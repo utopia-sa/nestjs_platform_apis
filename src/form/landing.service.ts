@@ -8,15 +8,15 @@ import { ConfigService } from 'src/config/config.service';
 import { CreateZohoContactDto } from 'src/zoho/dto/create-zoho-contact.dto';
 
 import { LocationService } from 'src/location/location.service';
-import { AdmissionTypeEntity } from './admission.entity';
+import { CategoryEntity } from 'src/category/category.entity';
 
 @Injectable()
 export class LandingService {
   constructor(
     @InjectRepository(FormEntity)
     private formRepository: Repository<FormEntity>,
-    @InjectRepository(AdmissionTypeEntity)
-    private admissionTypeRepository: Repository<AdmissionTypeEntity>,
+    @InjectRepository(CategoryEntity)
+    private admissionTypeRepository: Repository<CategoryEntity>,
     private readonly zohoService: ZohoService,
     private readonly configService: ConfigService,
     private readonly locationService: LocationService,
@@ -52,13 +52,9 @@ export class LandingService {
     return zohoContact;
   }
 
-  async getAdmissionType() {
-    return await this.admissionTypeRepository.find({
-      select: { id: true, name: true, nameAr: true },
-    });
-  }
-
-  // async allowedCountries() {
-  //   return await this.locationService.allowedCountries();
+  // async getAdmissionType() {
+  //   return await this.admissionTypeRepository.find({
+  //     select: { id: true, name: true, nameAr: true },
+  //   });
   // }
 }

@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { CreateFormDto } from './dto/create-form.dto';
 import { LandingService } from './landing.service';
 
-@Controller('landing')
+@Controller('form')
 export class LandingController {
   constructor(private landingService: LandingService) {}
   @Post()
@@ -11,15 +11,4 @@ export class LandingController {
     // return user;
     return this.landingService.createForm(formInfo);
   }
-
-  //
-  @Get()
-  admissionType() {
-    return this.landingService.getAdmissionType();
-  }
-
-  // @Get('Countries')
-  // allowedCountries() {
-  //   return this.landingService.allowedCountries();
-  // }
 }
