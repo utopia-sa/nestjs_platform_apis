@@ -50,6 +50,7 @@ export class ZohoTokenService {
       this.accessToken = res.data.access_token;
       this.tokenExpiry = now + res.data.expires_in * 1000; // 1h default
       if (!this.accessToken) {
+        console.log(res.data);
         throw new Error('No access token in response');
       }
       return this.accessToken;
