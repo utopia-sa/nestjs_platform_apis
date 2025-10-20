@@ -22,6 +22,7 @@ export class CreateFormDto {
   @IsString()
   @ApiProperty({
     description: 'Type of admission Id',
+    example: '083fb761-e291-48c6-b47e-fe7eba8810f7',
   })
   admissionId: string;
 
