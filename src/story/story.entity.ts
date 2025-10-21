@@ -13,6 +13,9 @@ export class StoryEntity extends BaseEntity {
   review: string;
 
   @Column()
+  reviewAr: string;
+
+  @Column()
   score: number;
 
   @Column()
