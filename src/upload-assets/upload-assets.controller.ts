@@ -2,9 +2,6 @@ import {
   Controller,
   Post,
   Get,
-  Param,
-  Delete,
-  Patch,
   UseInterceptors,
   UploadedFile,
 } from '@nestjs/common';
@@ -19,32 +16,10 @@ export class UploadAssetsController {
   @Post()
   @UseInterceptors(FileInterceptor('file'))
   upload(@UploadedFile() file: Express.Multer.File) {
-    return this.service.upload(file);
+    return this.service.uploadImageKit(file);
   }
-
-  @Get('sync-cloudinary')
-  getCloudinaryFiles() {
-    return this.service.syncCloudinarySystemFiles();
-  }
-
   @Get()
   findAll() {
-    return this.service.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
-  }
-
-  @Patch(':id')
-  @UseInterceptors(FileInterceptor('file'))
-  update(@Param('id') id: string, @UploadedFile() file: Express.Multer.File) {
-    return this.service.update(id, file);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.service.remove(id);
+    return this.service.fetchImageKitAssets();
   }
 }

@@ -1,13 +1,14 @@
 import { Module } from '@nestjs/common';
 import { UploadAssetsService } from './upload-assets.service';
 import { UploadAssetsController } from './upload-assets.controller';
-import { CloudinaryProvider } from './cloudnairy.provider';
+import { CloudinaryProvider } from './providers/cloudnairy.provider';
 import { AssetEntity } from './assets.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ImageKitProvider } from './providers/image-kit.provider';
 
 @Module({
   imports: [TypeOrmModule.forFeature([AssetEntity])],
-  providers: [UploadAssetsService, CloudinaryProvider],
+  providers: [UploadAssetsService, CloudinaryProvider, ImageKitProvider],
   controllers: [UploadAssetsController],
 })
 export class UploadAssetsModule {}
