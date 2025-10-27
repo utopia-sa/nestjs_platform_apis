@@ -1,0 +1,83 @@
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+
+import ImageKit from 'imagekit';
+import { IAssetProvider } from '../interfaces/I-asset-provider';
+import IKResponse from 'imagekit/dist/libs/interfaces/IKResponse';
+import { UploadResponse } from 'imagekit/dist/libs/interfaces';
+import { AssetEntity } from 'src/upload-assets/assets.entity';
+import { ConfigService } from 'src/config/config.service';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+@Injectable()
+export class ImageKitAssetProvider implements IAssetProvider {
+  private imageKit: ImageKit;
+
+  constructor(
+    private config: ConfigService,
+    @InjectRepository(AssetEntity)
+    private readonly assetRepo: Repository<AssetEntity>,
+  ) {
+    this.imageKit = new ImageKit({
+      publicKey: config.imageKit.publicKey,
+      privateKey: config.imageKit.privateKey,
+      urlEndpoint: config.imageKit.urlEndpoint,
+    });
+  }
+
+  async upload(
+    file: Express.Multer.File,
+    folderPath: string,
+  ): Promise<IKResponse<UploadResponse>> {
+    console.log(`Uploading Using Image KIT`);
+    const uploadOptions = {
+      file: file.buffer.toString('base64'),
+      fileName: file.originalname,
+      folder: folderPath,
+    };
+
+    try {
+      const uploadedFile = await this.imageKit.upload(uploadOptions);
+      console.log(uploadedFile);
+      return uploadedFile;
+    } catch (error) {
+      throw new HttpException(
+        `File Can't Be Uploaded ${error}`,
+        HttpStatus.CONFLICT,
+      );
+    }
+  }
+
+  mapResponseToAssetEntity(
+    imageKitResponse: IKResponse<UploadResponse>,
+    userId: string,
+    typeId: string,
+  ): AssetEntity {
+    return this.assetRepo.create({
+      providerIdentifier: imageKitResponse.fileId,
+      name: imageKitResponse.name,
+      size: imageKitResponse.size.toString(),
+      filePath: imageKitResponse.filePath,
+      url: imageKitResponse.url,
+      fileType: imageKitResponse.fileType,
+      user: { id: userId },
+      type: { id: typeId },
+    });
+  }
+}
+
+// import { Provider } from '@nestjs/common';
+// import ImageKit from 'imagekit';
+
+// export const IMAGEKIT = 'IMAGEKIT';
+
+// export const ImageKitProvider: Provider = {
+//   provide: IMAGEKIT,
+//   useFactory: () => {
+//     return new ImageKit({
+//       publicKey: 'public_szkMqPT4sb3iW7UY2qBu6vXRZkc=',
+//       privateKey: 'private_NvKDh2Jr0vA1sldluvo5VYqocXA=',
+//       urlEndpoint: 'https://ik.imagekit.io/utopiallc',
+//     });
+//   },
+// };

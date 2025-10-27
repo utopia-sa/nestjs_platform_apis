@@ -6,46 +6,22 @@ import { AssetTypeEntity } from './asset-type.entity';
 @Entity('assets')
 export class AssetEntity extends BaseEntity {
   @Column()
-  fileId: string; // ImageKit unique asset identifier
+  providerIdentifier: string;
 
   @Column()
-  name: string; // filename or display name
+  name: string;
 
   @Column()
-  fileType: string; // image, video, etc.
+  size: string;
 
   @Column()
-  mime: string; // e.g. image/svg+xml
+  filePath: string;
 
   @Column()
-  url: string; // public asset URL
+  url: string;
 
-  @Column({ nullable: true })
-  thumbnail: string; // thumbnail URL
-
-  @Column({ nullable: true })
-  filePath: string; // e.g. /system/front-end/chose-utopia/support.svg
-
-  @Column({ nullable: true })
-  size: number; // in bytes
-
-  @Column({ nullable: true })
-  width: number;
-
-  @Column({ nullable: true })
-  height: number;
-
-  @Column({ nullable: true })
-  versionId: string;
-
-  @Column({ nullable: true })
-  versionName: string;
-
-  @Column({ type: 'boolean', default: false })
-  isPrivateFile: boolean;
-
-  @Column({ type: 'boolean', default: false })
-  isSystem: boolean;
+  @Column()
+  fileType: string;
 
   @ManyToOne(() => AssetTypeEntity, { nullable: false })
   @JoinColumn()
