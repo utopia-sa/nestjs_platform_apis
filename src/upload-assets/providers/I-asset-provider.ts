@@ -1,11 +1,19 @@
-import { AssetEntity } from '../../../upload-assets/assets.entity';
+import { AssetEntity } from '../assets.entity';
 
 export interface IAssetProvider {
   upload(file: Express.Multer.File, folderPath: string): Promise<unknown>;
+
   mapResponseToAssetEntity(
     uploadResponse: unknown,
     userId: string,
     typeId: string,
   ): AssetEntity;
+
+  main(
+    file: Express.Multer.File,
+    folderPath: string,
+    userId: string,
+    typeId: string,
+  );
   // fetchAssets(options?: any): Promise<any>;
 }

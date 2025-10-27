@@ -6,11 +6,16 @@ import { AssetEntity } from './assets.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '../config/config.module';
 import { ImageKitAssetProvider } from './providers/image-kit/image-kit.provider';
+import { AssetTypeEntity } from './asset-type.entity';
 
 @Module({
-  imports: [ConfigModule, TypeOrmModule.forFeature([AssetEntity])],
+  imports: [
+    ConfigModule,
+    TypeOrmModule.forFeature([AssetEntity, AssetTypeEntity]),
+  ],
   providers: [UploadAssetsService, ImageKitAssetProvider],
   controllers: [UploadAssetsController],
+  exports: [UploadAssetsService],
 })
 export class UploadAssetsModule {}
 

@@ -1,16 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ProfileEntity } from './profile.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UploadAssetsService } from '../upload-assets/upload-assets.service';
 
 @Injectable()
 export class ProfileService {
   constructor(
     @InjectRepository(ProfileEntity)
     private profileRepository: Repository<ProfileEntity>,
+
+    private uploadAsset: UploadAssetsService,
   ) {}
 
   async getProfile(userId: string) {
@@ -30,19 +33,55 @@ export class ProfileService {
 
   async updateProfile(user: JwtPayload, updateProfileDto: UpdateProfileDto) {
     const userId = user.id;
+
+    // console.log(updateProfileDto);
+    const existingProfile = await this.getUserProfileRecord(userId);
+    // const updatingEntity = this.profileRepository.create({
+    //   ...updateProfileDto,
+    //   id: existingProfile?.id,
+    // });
+    // // const updatedProfile = Object.assign(existingProfile, updateProfileDto);
+    // // console.log(updatedProfile);
+    // return await this.profileRepository.save(updatingEntity);
+    return await this.updateUserProfileRecord(existingProfile.id, {
+      ...updateProfileDto,
+    });
+  }
+
+  async uploadAvatar(file: Express.Multer.File, user: JwtPayload) {
+    const userId = user.id;
+
+    const uploadedAsset = await this.uploadAsset.uploadAvatar(file, userId);
+
+    const existingProfile = await this.getUserProfileRecord(userId);
+
+    return await this.updateUserProfileRecord(existingProfile.id, {
+      avatarUrl: uploadedAsset.url,
+    });
+  }
+
+  async getUserProfileRecord(userId: string) {
     const existingProfile = await this.profileRepository.findOne({
       where: { user: { id: userId } },
     });
     if (!existingProfile) {
-      throw new Error('Crack In The System No Profile for Logged In User');
+      throw new HttpException(
+        'Crack In The System No Profile for Logged In User',
+        HttpStatus.BAD_REQUEST,
+      );
     }
-    // console.log(updateProfileDto);
+    return existingProfile;
+  }
+
+  async updateUserProfileRecord(
+    recordId: string,
+    updateData: Partial<ProfileEntity>,
+  ) {
     const updatingEntity = this.profileRepository.create({
-      ...updateProfileDto,
-      id: existingProfile?.id,
+      ...updateData,
+      id: recordId,
     });
-    // const updatedProfile = Object.assign(existingProfile, updateProfileDto);
-    // console.log(updatedProfile);
+
     return await this.profileRepository.save(updatingEntity);
   }
 }

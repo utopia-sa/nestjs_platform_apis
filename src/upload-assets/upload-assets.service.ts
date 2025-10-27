@@ -1,15 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { AssetEntity } from './assets.entity';
 import { ImageKitAssetProvider } from './providers/image-kit/image-kit.provider';
+import { AssetTypeEntity } from './asset-type.entity';
+import { AssetPathEnum } from './assets-path.enum';
+import { AssetTypeEnum } from './asset-type.enum';
 
 @Injectable()
 export class UploadAssetsService {
   constructor(
     @InjectRepository(AssetEntity)
     private readonly assetRepo: Repository<AssetEntity>,
+    @InjectRepository(AssetTypeEntity)
+    private readonly assetTypeRepo: Repository<AssetTypeEntity>,
     private readonly imageKitAssetProvider: ImageKitAssetProvider,
   ) {}
 
@@ -27,17 +32,40 @@ export class UploadAssetsService {
   //     }
   //   }
 
-  //   async uploadAvatar(file: Express.Multer.File, userId: string) {
-  //     console.log(`Uploading Avatar`);
-
-  //     const uploadedAvatar = await this.uploadFile(file, '');
-  //   }
-
-  //   createAssetRecord() {
-  //     const AssetEntity = this.assetRepo.create({});
-  //   }
-
-  async upload(file: Express.Multer.File): Promise<unknown> {
-    return await this.imageKitAssetProvider.upload(file, '');
+  async uploadAvatar(file: Express.Multer.File, userId: string) {
+    console.log(`Uploading Avatar`);
+    const assetTypeRecord = await this.getAssetTypeByName(AssetTypeEnum.AVATAR);
+    // this.isAssetTypeNull(assetType);
+    if (!assetTypeRecord) {
+      throw new HttpException(``, HttpStatus.CONFLICT);
+    }
+    return await this.imageKitAssetProvider.main(
+      file,
+      AssetPathEnum.AVATAR,
+      assetTypeRecord.id,
+      userId,
+    );
   }
+  async getAssetTypeByName(type: AssetTypeEnum) {
+    return await this.assetTypeRepo.findOne({
+      where: { name: type },
+    });
+  }
+
+  async isTypeExist(typeId: string) {
+    const typeRecord = await this.assetTypeRepo.count({
+      where: { id: typeId },
+    });
+    return typeRecord == 1 ? true : false;
+  }
+
+  isAssetTypeNull(assetType: AssetTypeEntity | null) {
+    if (!assetType) {
+      throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
+    }
+  }
+
+  //   async upload(file: Express.Multer.File): Promise<unknown> {
+  //     return await this.imageKitAssetProvider.upload(file, '');
+  //   }
 }

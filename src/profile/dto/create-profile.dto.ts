@@ -19,10 +19,6 @@ export class CreateProfileDto {
 
   @IsString()
   @IsOptional()
-  avatarUrl?: string;
-
-  @IsString()
-  @IsOptional()
   bio?: string;
 
   @IsString()

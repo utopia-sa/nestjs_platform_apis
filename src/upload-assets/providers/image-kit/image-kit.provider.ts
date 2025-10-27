@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 import ImageKit from 'imagekit';
-import { IAssetProvider } from '../interfaces/I-asset-provider';
+import { IAssetProvider } from '../I-asset-provider';
 import IKResponse from 'imagekit/dist/libs/interfaces/IKResponse';
 import { UploadResponse } from 'imagekit/dist/libs/interfaces';
 import { AssetEntity } from 'src/upload-assets/assets.entity';
@@ -23,6 +23,21 @@ export class ImageKitAssetProvider implements IAssetProvider {
       privateKey: config.imageKit.privateKey,
       urlEndpoint: config.imageKit.urlEndpoint,
     });
+  }
+
+  async main(
+    file: Express.Multer.File,
+    folderPath: string,
+    userId: string,
+    typeId: string,
+  ) {
+    const uploadedFile = await this.upload(file, folderPath);
+    const assetEntity = this.mapResponseToAssetEntity(
+      uploadedFile,
+      userId,
+      typeId,
+    );
+    return assetEntity;
   }
 
   async upload(

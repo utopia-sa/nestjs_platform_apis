@@ -14,11 +14,11 @@ import Multer from 'multer';
 export class UploadAssetsController {
   constructor(private readonly service: UploadAssetsService) {}
 
-  @Post()
-  @UseInterceptors(FileInterceptor('file'))
-  upload(@UploadedFile() file: Express.Multer.File): unknown {
-    return this.service.upload(file);
-  }
+  // @Post()
+  // @UseInterceptors(FileInterceptor('file'))
+  // upload(@UploadedFile() file: Express.Multer.File): unknown {
+  //   return this.service.upload(file);
+  // }
 
   // @Get()
   // findAll() {
