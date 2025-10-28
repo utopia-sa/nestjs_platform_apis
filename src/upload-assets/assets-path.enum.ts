@@ -1,5 +1,12 @@
 export enum AssetPathEnum {
-  USER_AVATAR = 'system/back-end/Users/{userId}/avatar',
-  INSTITUTE = 'institute',
-  PACKAGE = 'package',
+  USER_AVATAR = 'Users/{userId}/avatar',
+  INSTITUTE_LOGO = 'institutes/{instituteId}/logo',
+  INSTITUTE_pics = 'institutes/{instituteId}/pics',
+}
+
+export const assetBaseUrl = 'system/back_end/';
+
+export enum placeHolderEnum {
+  USER = '{userId}',
+  INSTITUTE = '{instituteId}',
 }

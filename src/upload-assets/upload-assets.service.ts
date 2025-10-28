@@ -5,7 +5,11 @@ import { Repository } from 'typeorm';
 import { AssetEntity } from './assets.entity';
 import { ImageKitAssetProvider } from './providers/image-kit/image-kit.provider';
 import { AssetTypeEntity } from './asset-type.entity';
-import { AssetPathEnum } from './assets-path.enum';
+import {
+  assetBaseUrl,
+  AssetPathEnum,
+  placeHolderEnum,
+} from './assets-path.enum';
 import { AssetTypeEnum } from './asset-type.enum';
 
 @Injectable()
@@ -40,7 +44,12 @@ export class UploadAssetsService {
     if (!assetTypeRecord) {
       throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
     }
-    const path = this.generateUserPath(AssetPathEnum.USER_AVATAR, userId);
+    const path = this.renderPathWithPlaceHolder(
+      AssetPathEnum.USER_AVATAR,
+      placeHolderEnum.USER,
+      userId,
+    );
+
     return await this.imageKitAssetProvider.main(
       file,
       path,
@@ -67,8 +76,12 @@ export class UploadAssetsService {
     }
   }
 
-  generateUserPath(pathWithPlaceHolder: string, userId: string): string {
-    return pathWithPlaceHolder.replace('{userId}', userId);
+  renderPathWithPlaceHolder(
+    pathWithPlaceHolder: string,
+    placeHolder: string,
+    value: string,
+  ) {
+    return assetBaseUrl + pathWithPlaceHolder.replace(placeHolder, value);
   }
 
   //   async upload(file: Express.Multer.File): Promise<unknown> {
