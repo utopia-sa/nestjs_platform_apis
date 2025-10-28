@@ -56,6 +56,7 @@ export class ProfileService {
     const existingProfile = await this.getUserProfileRecord(userId);
 
     return await this.updateUserProfileRecord(existingProfile.id, {
+      avatar: uploadedAsset,
       avatarUrl: uploadedAsset.url,
     });
   }

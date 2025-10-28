@@ -1,6 +1,7 @@
-import { Entity, Column, OneToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, OneToOne, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from '../user/user.entity';
+import { AssetEntity } from 'src/upload-assets/assets.entity';
 
 @Entity('profiles')
 export class ProfileEntity extends BaseEntity {
@@ -16,8 +17,8 @@ export class ProfileEntity extends BaseEntity {
   @Column({ nullable: true })
   age: string;
 
-  @Column({ nullable: true })
-  avatarUrl: string;
+  // @Column({ nullable: true })
+  // avatarUrl: string;
 
   @Column({ nullable: true })
   bio: string;
@@ -30,6 +31,13 @@ export class ProfileEntity extends BaseEntity {
 
   @Column({ nullable: true })
   address: string;
+
+  @Column({ nullable: true })
+  avatarUrl: string;
+
+  @ManyToOne(() => AssetEntity, { nullable: true })
+  @JoinColumn()
+  avatar: AssetEntity;
 
   @OneToOne(() => UserEntity, (user) => user.profile)
   @JoinColumn()

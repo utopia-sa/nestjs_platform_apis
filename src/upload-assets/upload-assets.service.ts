@@ -35,13 +35,15 @@ export class UploadAssetsService {
   async uploadAvatar(file: Express.Multer.File, userId: string) {
     console.log(`Uploading Avatar`);
     const assetTypeRecord = await this.getAssetTypeByName(AssetTypeEnum.AVATAR);
+    console.log(assetTypeRecord);
     // this.isAssetTypeNull(assetType);
     if (!assetTypeRecord) {
-      throw new HttpException(``, HttpStatus.CONFLICT);
+      throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
     }
+    const path = this.generateUserPath(AssetPathEnum.USER_AVATAR, userId);
     return await this.imageKitAssetProvider.main(
       file,
-      AssetPathEnum.AVATAR,
+      path,
       assetTypeRecord.id,
       userId,
     );
@@ -63,6 +65,10 @@ export class UploadAssetsService {
     if (!assetType) {
       throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
     }
+  }
+
+  generateUserPath(pathWithPlaceHolder: string, userId: string): string {
+    return pathWithPlaceHolder.replace('{userId}', userId);
   }
 
   //   async upload(file: Express.Multer.File): Promise<unknown> {
