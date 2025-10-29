@@ -13,15 +13,23 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { User } from 'src/auth/decorators/user.decorator';
 
 @Controller('stories')
 export class StoryController {
   constructor(private storyService: StoryService) {}
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
+  create(@User() user: JwtPayload, @Body() createStoryDto: CreateStoryDto) {
+    return this.storyService.createStory(user, createStoryDto);
+  }
+
+  @Post('enable')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
-  create(@Body() createStoryDto: CreateStoryDto) {
-    return this.storyService.createStory(createStoryDto);
+  enableStory(@Body('ids') ids: string[]) {
+    return this.storyService.enableStories(ids);
   }
 
   @Get('public')

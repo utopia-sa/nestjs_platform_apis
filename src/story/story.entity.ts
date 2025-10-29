@@ -1,14 +1,9 @@
+import { UserEntity } from 'src/user/user.entity';
 import { BaseEntity } from '../database/base-entity';
-import { Entity, Column } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 
 @Entity('stories')
 export class StoryEntity extends BaseEntity {
-  @Column()
-  firstName: string;
-
-  @Column()
-  lastName: string;
-
   @Column()
   review: string;
 
@@ -18,6 +13,13 @@ export class StoryEntity extends BaseEntity {
   @Column()
   score: number;
 
-  @Column()
-  avatarUrl: string;
+  @Column({ type: 'boolean', default: false })
+  visible: boolean;
+
+  @ManyToOne(() => UserEntity, {
+    eager: false,
+    nullable: false,
+  })
+  @JoinColumn()
+  user: UserEntity;
 }
