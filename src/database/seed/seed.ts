@@ -1,5 +1,6 @@
 import createDataSource from '../typeorm.config';
 import { addAdmissionTypes } from './admission/admission-type.seed';
+import { seedAssetType } from './asset/asset-type.seed';
 import { seedCategories } from './categories/categories.seed';
 import { allowedCountries } from './countries/allowed-countries.seed';
 import { seedCountries } from './countries/contries.seed';
@@ -24,14 +25,16 @@ async function runSeed() {
   // COUNTRIES
 
   // ADMISSION
-  await addAdmissionTypes(dataSource);
+  // await addAdmissionTypes(dataSource);
   // ADMISSION
 
   await seedCategories(dataSource);
 
-  await seedLanguageServices(dataSource);
+  // await seedLanguageServices(dataSource);
 
   await loadCurrency(dataSource);
+
+  await seedAssetType(dataSource);
 
   console.log('✅ Seeding complete');
 
