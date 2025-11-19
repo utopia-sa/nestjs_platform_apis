@@ -25,12 +25,12 @@ async function runSeed() {
   // COUNTRIES
 
   // ADMISSION
-  // await addAdmissionTypes(dataSource);
+  await addAdmissionTypes(dataSource);
   // ADMISSION
 
   await seedCategories(dataSource);
 
-  // await seedLanguageServices(dataSource);
+  await seedLanguageServices(dataSource);
 
   await loadCurrency(dataSource);
 

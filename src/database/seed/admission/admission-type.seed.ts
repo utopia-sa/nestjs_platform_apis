@@ -1,19 +1,7 @@
 import { CategoryEntity } from 'src/category/category.entity';
-import { DataSource, DeepPartial, Repository } from 'typeorm';
+import { admissionTypesArray } from 'src/category/category.map';
+import { DataSource, Repository } from 'typeorm';
 // import { admissionTypesArray } from './admission-type.array';
-
-export const admissionTypesArray: DeepPartial<CategoryEntity>[] = [
-  {
-    id: 'e181b3d4-3141-444f-80b1-43d903834112',
-    name: 'Language Admission',
-    nameAr: 'قبول لغه',
-  },
-  {
-    id: '4019f6b2-037a-4ccc-bf0f-b79cb3ab7b7b',
-    name: 'University Admission',
-    nameAr: 'قبول الجامعة',
-  },
-];
 
 export async function addAdmissionTypes(dataSource: DataSource) {
   const admissionTypeRepo = dataSource.getRepository(CategoryEntity);
