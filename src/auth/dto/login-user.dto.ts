@@ -5,7 +5,7 @@ export class LoginDto {
   @IsString()
   @IsNotEmpty()
   @ApiProperty({
-    example: 'john_doe',
+    example: 'john_doe@example.com',
     description: 'username of the user',
   })
   emailOrPhone: string;
