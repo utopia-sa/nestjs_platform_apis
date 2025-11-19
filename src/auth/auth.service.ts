@@ -44,8 +44,8 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
-    const user = await this.userService.getUserWithPasswordByEmail(
-      loginDto.email,
+    const user = await this.userService.getUserWithPasswordByEmailOrPhone(
+      loginDto.emailOrPhone,
     ); // Mock login logic
     // console.log(user);
     if (!user) {
@@ -93,9 +93,12 @@ export class AuthService {
     return token;
   }
 
-  async validateUser(email: string, password: string): Promise<UserEntity> {
+  async validateUser(
+    emailOrPhone: string,
+    password: string,
+  ): Promise<UserEntity> {
     const user: UserEntity | null =
-      await this.userService.getUserWithPasswordByEmail(email);
+      await this.userService.getUserWithPasswordByEmailOrPhone(emailOrPhone);
     if (!user) {
       throw new BadRequestException('User not found');
     }

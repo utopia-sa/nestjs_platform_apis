@@ -37,7 +37,9 @@ export class UserService {
     });
   }
 
-  async getUserWithPasswordByEmail(email: string): Promise<UserEntity | null> {
+  async getUserWithPasswordByEmailOrPhone(
+    emailOrPhone: string,
+  ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
       select: {
         id: true,
@@ -46,7 +48,7 @@ export class UserService {
         role: true,
         phone: true,
       },
-      where: { email: email },
+      where: [{ email: emailOrPhone }, { phone: emailOrPhone }],
     });
   }
 }

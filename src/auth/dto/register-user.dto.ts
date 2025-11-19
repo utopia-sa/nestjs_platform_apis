@@ -18,6 +18,14 @@ export class RegisterDto {
   name: string;
 
   @ApiProperty({
+    example: 'john@example.com',
+    description: 'Valid email address',
+  })
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+
+  @ApiProperty({
     example: 'strongPassword123',
     description: 'Password (6-20 characters)',
   })
@@ -25,14 +33,6 @@ export class RegisterDto {
   @IsNotEmpty()
   @Length(6, 20)
   password: string;
-
-  @ApiProperty({
-    example: 'john@example.com',
-    description: 'Valid email address',
-  })
-  @IsEmail()
-  @IsNotEmpty()
-  email: string;
 
   @ApiProperty({
     example: '+1234567890',
