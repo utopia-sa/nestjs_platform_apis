@@ -24,10 +24,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.USER, RoleEnum.MODERATOR)
   getMe(@User() user) {
-    // console.log(user);
     return user;
-    // return req.user; // Assume user object is attached by middleware
   }
 }

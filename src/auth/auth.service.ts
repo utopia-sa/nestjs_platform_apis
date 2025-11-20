@@ -48,14 +48,14 @@ export class AuthService {
   async login(loginDto: LoginDto) {
     const user = await this.userService.getUserWithPasswordByEmailOrPhone(
       loginDto.emailOrPhone,
-    ); // Mock login logic
-    // console.log(user);
+    );
+
     if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
       // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
     }
 
-    const isPasswordValid = this.userService.comparePassword(
+    const isPasswordValid = this.comparePassword(
       loginDto.password,
       user.password,
     );

@@ -1,7 +1,7 @@
 export class JwtPayload {
-  name: string | undefined;
+  id: string;
   email: string;
   phone: string;
-  id: string; // user.id, usually number or string depending on your DB
+  name: string | undefined;
   role: string;
 }
