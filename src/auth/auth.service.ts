@@ -14,6 +14,8 @@ import { JwtService } from '@nestjs/jwt';
 import { UserEntity } from '../user/user.entity';
 import { JwtPayload } from './payload/jwt.payload';
 import { CreateProfileDto } from '../profile/dto/create-profile.dto';
+import { LoginResponseDto } from './dto/response/login-response.dto';
+import { UserResponseDto } from 'src/user/dto/response/user-response.dto';
 
 @Injectable()
 export class AuthService {
@@ -53,7 +55,7 @@ export class AuthService {
       // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
     }
 
-    const isPasswordValid = this.comparePassword(
+    const isPasswordValid = this.userService.comparePassword(
       loginDto.password,
       user.password,
     );
@@ -62,7 +64,13 @@ export class AuthService {
     }
 
     const token = this.generateJwt(user);
-    return { message: 'Login successful', token };
+
+    const result = new LoginResponseDto();
+    result.message = 'Login successful';
+    result.token = token;
+    result.user = this.userService.toUserResponse(user);
+
+    return result;
   }
 
   //   private generateToken(user: any): string {
@@ -81,12 +89,13 @@ export class AuthService {
     return bcrypt.compare(plain, hashedPassword);
   }
 
-  generateJwt(user: UserEntity) {
+  generateJwt(user: UserResponseDto) {
     const payload: JwtPayload = {
-      phone: user.phone,
-      email: user.email,
       id: user.id,
+      email: user.email,
+      phone: user.phone,
       role: user.role,
+      name: user.name,
     };
     // console.log('payload', payload);
     const token = this.jwtService.sign(payload);
