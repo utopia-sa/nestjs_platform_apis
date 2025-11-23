@@ -10,7 +10,7 @@ export async function seedLanguageServices(dataSource: DataSource) {
 
   // Find admin user
   const adminUser = await userRepository.findOneBy({
-    email: 'admin@example.com',
+    identifier: 'admin@example.com',
   });
   if (!adminUser) {
     throw new Error('Admin user not found');

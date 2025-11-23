@@ -1,32 +1,16 @@
-import {
-  IsEmail,
-  IsEnum,
-  IsNotEmpty,
-  IsPhoneNumber,
-  IsString,
-  Length,
-} from 'class-validator';
-import { RoleEnum } from '../role.enum';
+import { IsNotEmpty, IsString, Length } from 'class-validator';
+import { UserIdentifierTypeEnum } from '../user-identifier-type.enum';
 
 export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
-  name: string;
+  identifier: string;
+
+  @IsNotEmpty()
+  type: UserIdentifierTypeEnum;
 
   @IsString()
   @IsNotEmpty()
   @Length(6, 20)
   password: string;
-
-  @IsEmail()
-  @IsNotEmpty()
-  email: string;
-
-  @IsPhoneNumber()
-  @IsNotEmpty()
-  phone: string;
-
-  @IsEnum(RoleEnum)
-  @IsNotEmpty()
-  role: RoleEnum;
 }

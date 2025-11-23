@@ -6,13 +6,16 @@ import { ProfileEntity } from '../profile/profile.entity';
 
 @Entity('users')
 export class UserEntity extends BaseEntity {
+  @Column({ nullable: true })
+  identifier: string;
+
   @Column({ unique: true })
   email: string;
 
   @Column({ unique: true })
   phone: string;
 
-  @Column()
+  @Column({ default: RoleEnum.USER })
   role: RoleEnum;
 
   @Column({ select: false })

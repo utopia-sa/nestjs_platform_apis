@@ -6,11 +6,14 @@ import { CreateUserDto } from '../../../user/dto/create-user.dto';
 import { RoleEnum } from '../../../user/role.enum';
 import { UserEntity } from '../../../user/user.entity';
 import { UserService } from '../../../user/user.service';
+import { PendingUserEntity } from 'src/user/pending-user.entity';
+import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
 
 // ... existing code for countries seeding ...
 
 export async function seedUsers(dataSource: DataSource) {
   const userRepo = dataSource.getRepository(UserEntity);
+  const pendingUserRepo = dataSource.getRepository(PendingUserEntity);
   const usersRecords: UserEntity[] = await userRepo.find();
   const isUsersExist: boolean = usersRecords.length > 0 ? true : false;
 
@@ -19,17 +22,17 @@ export async function seedUsers(dataSource: DataSource) {
     return;
   }
 
-  const userService = new UserService(userRepo);
+  const userService = new UserService(userRepo, pendingUserRepo);
   const superPass = 'Secret1544';
   const adminPassword = await bcrypt.hash(superPass, 10);
 
   // Admin user
   const adminUser: CreateUserDto = {
-    name: 'Default Admin',
-    email: 'admin@example.com',
-    phone: '1234567890',
+    identifier: 'admin@example.com',
+    type: UserIdentifierTypeEnum.Email,
+    // phone: '1234567890',
     password: adminPassword,
-    role: RoleEnum.ADMIN,
+    // role: RoleEnum.ADMIN,
   };
 
   const adminProfile: CreateProfileDto = {
@@ -40,11 +43,11 @@ export async function seedUsers(dataSource: DataSource) {
   // Moderator user
   const modPassword = await bcrypt.hash(superPass, 10);
   const modUser: CreateUserDto = {
-    name: 'Default Moderator',
-    email: 'moderator@example.com',
-    phone: '2345678901',
+    identifier: 'moderator@example.com',
+    type: UserIdentifierTypeEnum.Email,
+    // phone: '2345678901',
     password: modPassword,
-    role: RoleEnum.MODERATOR,
+    // role: RoleEnum.MODERATOR,
   };
 
   const modProfile: CreateProfileDto = {

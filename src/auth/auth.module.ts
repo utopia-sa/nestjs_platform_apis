@@ -7,11 +7,15 @@ import { ConfigModule } from '../config/config.module';
 import { ConfigService } from '../config/config.service';
 import { LocalStrategy } from './strategy/local.sterategy';
 import { JwtStrategy } from './strategy/Jwt-strategy';
+import { OtpModule } from 'src/otp/otp.module';
+import { MailModule } from 'src/mail/mail.module';
 
 @Module({
   imports: [
     UserModule,
     ConfigModule,
+    OtpModule,
+    MailModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

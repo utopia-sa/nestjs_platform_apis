@@ -4,31 +4,63 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
-import { RegisterDto } from './dto/register-user.dto';
+
 import { UserService } from '../user/user.service';
-import { CreateUserDto } from '../user/dto/create-user.dto';
-import { RoleEnum } from '../user/role.enum';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login-user.dto';
 import { JwtService } from '@nestjs/jwt';
 import { UserEntity } from '../user/user.entity';
 import { JwtPayload } from './payload/jwt.payload';
-import { CreateProfileDto } from '../profile/dto/create-profile.dto';
 import { LoginResponseDto } from './dto/response/login-response.dto';
 import { UserResponseDto } from 'src/user/dto/response/user-response.dto';
+import { RegisterIdentifierDto } from './dto/register-identifier.dto';
+import { RegisterPasswordDto } from './dto/register-password.dto';
+import { PendingUserDto } from 'src/user/dto/create-pending-user.dto';
+import { OtpService } from 'src/otp/otp.service';
+import { MailService } from 'src/mail/mail.service';
+import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
+import { MailProviderTypeEnum } from 'src/mail/providors.enum';
+import { VerifyOtpDto } from './dto/verify-otp.dto';
+import { PendingUserEntity } from 'src/user/pending-user.entity';
 
 @Injectable()
 export class AuthService {
   constructor(
     private userService: UserService,
     private jwtService: JwtService,
+    private otpService: OtpService,
+    private mailService: MailService,
   ) {}
 
-  async register(createUserDto: RegisterDto) {
+  // async register(createUserDto: RegisterDto) {
+  //   const isUserExist = await this.userService.findByEmailOrPhone(
+  //     createUserDto.email,
+  //     createUserDto.phone,
+  //   );
+  //   if (isUserExist) {
+  //     throw new HttpException(
+  //       'Account already exists with the provided credentials',
+  //       HttpStatus.BAD_REQUEST,
+  //     );
+  //   }
+
+  //   const user: CreateUserDto = createUserDto as CreateUserDto;
+  //   user.role = RoleEnum.USER;
+  //   user.password = await this.hashPassword(createUserDto.password);
+
+  //   const profile: CreateProfileDto = createUserDto as CreateProfileDto;
+
+  //   return this.userService.createUser(user, profile);
+  // }
+
+  async registerIdentifier(userIdentifier: RegisterIdentifierDto) {
+    const { identifier, type } = userIdentifier;
+
     const isUserExist = await this.userService.findByEmailOrPhone(
-      createUserDto.email,
-      createUserDto.phone,
+      identifier,
+      identifier,
     );
+
     if (isUserExist) {
       throw new HttpException(
         'Account already exists with the provided credentials',
@@ -36,13 +68,81 @@ export class AuthService {
       );
     }
 
-    const user: CreateUserDto = createUserDto as CreateUserDto;
-    user.role = RoleEnum.USER;
-    user.password = await this.hashPassword(createUserDto.password);
+    const pendingUser = await this.userService.findPendingUser(identifier);
+    console.log('EXIST', pendingUser);
 
-    const profile: CreateProfileDto = createUserDto as CreateProfileDto;
+    let pendingUserRecord: PendingUserEntity;
+    if (pendingUser) {
+      await this.userService.expandExpiration(pendingUser);
+      pendingUserRecord = pendingUser;
+    } else {
+      const pendingUserDto: PendingUserDto = userIdentifier as PendingUserDto;
 
-    return this.userService.createUser(user, profile);
+      pendingUserRecord =
+        await this.userService.createPendingUser(pendingUserDto);
+      // pendingUserRecord = pendingUser;
+    }
+
+    const otpCode = this.otpService.generateOtp();
+
+    if (type === UserIdentifierTypeEnum.Email) {
+      await this.mailService.sendMail(
+        {
+          to: identifier,
+          subject: 'Otp Verification',
+          text: otpCode,
+        },
+        MailProviderTypeEnum.GMAIL,
+      );
+    }
+
+    await this.otpService.createOtpRecordForPendingUsers(
+      pendingUserRecord,
+      otpCode,
+    );
+  }
+
+  async verifyOtp(verifyOtp: VerifyOtpDto) {
+    const pendingUser = await this.userService.findPendingUser(
+      verifyOtp.identifier,
+    );
+
+    if (!pendingUser) {
+      throw new HttpException(
+        `User Has Been Expired OR User Not Exist`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const isValid = await this.otpService.verifyOtpForPendingUser(
+      pendingUser,
+      verifyOtp.otpCode,
+    );
+    if (!isValid) {
+      throw new HttpException(`OTP Has Been Expired`, HttpStatus.BAD_REQUEST);
+    }
+    await this.userService.makePendingUserVerified(pendingUser);
+  }
+
+  async registerPassword(userPassword: RegisterPasswordDto) {
+    const pendingUser = await this.userService.findPendingUser(
+      userPassword.identifier,
+    );
+
+    if (!pendingUser) {
+      throw new HttpException(
+        `User Has Been Expired OR User Not Exist`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    // pendingUser.type
+    const encryptedPassword = await this.hashPassword(userPassword.password);
+    return await this.userService.createActiveUser({
+      identifier: pendingUser.identifier,
+      type: pendingUser.type,
+      password: encryptedPassword,
+    });
   }
 
   async login(loginDto: LoginDto) {
@@ -63,12 +163,13 @@ export class AuthService {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
     }
 
-    const token = this.generateJwt(user);
+    const userResponse = this.userService.toUserResponse(user);
+    const token = this.generateJwt(userResponse);
 
     const result = new LoginResponseDto();
     result.message = 'Login successful';
     result.token = token;
-    result.user = this.userService.toUserResponse(user);
+    result.user = userResponse;
 
     return result;
   }

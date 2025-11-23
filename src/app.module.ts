@@ -21,6 +21,7 @@ import { FinanceModule } from './finance/finance.module';
 import { StoryModule } from './story/story.module';
 import { UploadAssetsModule } from './upload-assets/upload-assets.module';
 import { MailModule } from './mail/mail.module';
+import { OtpModule } from './otp/otp.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { MailModule } from './mail/mail.module';
     StoryModule,
     UploadAssetsModule,
     MailModule,
+    OtpModule,
   ],
   providers: [
     // {

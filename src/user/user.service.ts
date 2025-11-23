@@ -1,16 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { MoreThan, Repository } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CreateProfileDto } from '../profile/dto/create-profile.dto';
 import * as bcrypt from 'bcrypt';
 import { UserResponseDto } from './dto/response/user-response.dto';
+import { PendingUserEntity } from './pending-user.entity';
+import { PendingUserDto } from './dto/create-pending-user.dto';
 @Injectable()
 export class UserService {
   constructor(
     @InjectRepository(UserEntity)
     private userRepository: Repository<UserEntity>,
+
+    @InjectRepository(PendingUserEntity)
+    private pendingUserRepository: Repository<PendingUserEntity>,
   ) {}
 
   async createUser(user: CreateUserDto, profile: CreateProfileDto) {
@@ -21,12 +26,54 @@ export class UserService {
     return await this.userRepository.save(userEntity);
   }
 
+  async createActiveUser(user: CreateUserDto) {
+    const userEntity = this.userRepository.create({
+      ...user,
+    });
+    return await this.userRepository.save(userEntity);
+  }
+
+  async createPendingUser(pendingUser: PendingUserDto) {
+    const EXPIRATION_TIME_MINUTES = 30; // 30 minutes
+
+    const pendingUserEntity = this.pendingUserRepository.create({
+      ...pendingUser,
+      expiresAt: new Date(Date.now() + EXPIRATION_TIME_MINUTES * 60 * 1000),
+    });
+
+    return await this.pendingUserRepository.save(pendingUserEntity);
+  }
+
+  async findPendingUser(identifier: string) {
+    return await this.pendingUserRepository.findOne({
+      where: {
+        identifier: identifier,
+      },
+    });
+  }
+
+  async expandExpiration(pendingUser: PendingUserEntity) {
+    const EXPIRATION_TIME_MINUTES = 30;
+    return await this.pendingUserRepository.update(
+      { id: pendingUser.id },
+      { expiresAt: new Date(Date.now() + EXPIRATION_TIME_MINUTES * 60 * 1000) },
+    );
+  }
+
+  async makePendingUserVerified(pendingUser: PendingUserEntity) {
+    console.log('Hi');
+    await this.pendingUserRepository.update(
+      { id: pendingUser.id },
+      { isVerified: true },
+    );
+  }
+
   async findByEmail(email: string): Promise<UserEntity | null> {
-    return await this.userRepository.findOne({ where: { email: email } });
+    return await this.userRepository.findOne({ where: { identifier: email } });
   }
 
   async findByPhone(phone: string) {
-    return await this.userRepository.findOne({ where: { phone: phone } });
+    return await this.userRepository.findOne({ where: { identifier: phone } });
   }
 
   async findByEmailOrPhone(
@@ -34,7 +81,7 @@ export class UserService {
     phone: string,
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
-      where: [{ email }, { phone }],
+      where: [{ identifier: email }, { identifier: phone }],
     });
   }
 
@@ -44,13 +91,12 @@ export class UserService {
     return await this.userRepository.findOne({
       select: {
         id: true,
-        email: true,
+        identifier: true,
         password: true,
         role: true,
-        phone: true,
         profile: true,
       },
-      where: [{ email: emailOrPhone }, { phone: emailOrPhone }],
+      where: [{ identifier: emailOrPhone }, { identifier: emailOrPhone }],
       relations: { profile: true },
     });
   }
@@ -63,8 +109,8 @@ export class UserService {
     // return
     const userResponse = new UserResponseDto();
     userResponse.id = user.id;
-    userResponse.email = user.email;
-    userResponse.phone = user.phone;
+    userResponse.email = user.identifier;
+
     userResponse.name = user.profile?.name;
     userResponse.role = user.role;
 

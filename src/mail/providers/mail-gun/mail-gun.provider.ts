@@ -1,7 +1,7 @@
 import { MailProviderOptionDto } from '../mail-provider-option.dto';
-import { MailProvider } from '../providers.interface';
+import { IMailProvider } from '../providers.interface';
 
-export class MailgunProvider implements MailProvider {
+export class MailgunProvider implements IMailProvider {
   sendMail(options: MailProviderOptionDto) {
     // Use mailgun-js for actual implementation.
     // This is a stub.

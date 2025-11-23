@@ -16,7 +16,7 @@ export async function seedCategories(dataSource: DataSource) {
 
   // Find the admin user
   const adminUser = await userRepository.findOneBy({
-    email: 'admin@example.com',
+    identifier: 'admin@example.com',
   });
 
   if (!adminUser) {

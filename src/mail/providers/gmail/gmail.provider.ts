@@ -5,9 +5,10 @@ import * as nodemailer from 'nodemailer';
 import Mail from 'nodemailer/lib/mailer';
 import { ConfigService } from '../../../config/config.service';
 import { MailProviderOptionDto } from '../mail-provider-option.dto';
+import { IMailProvider } from '../providers.interface';
 
 @Injectable()
-export class GmailProvider {
+export class GmailProvider implements IMailProvider {
   private oAuth2Client: any;
   private readonly gmailUser: string;
   private readonly clientId: string;
@@ -29,54 +30,6 @@ export class GmailProvider {
     );
     this.oAuth2Client.setCredentials({ refresh_token: this.refreshToken });
   }
-
-  //   async sendMail({
-  //     to,
-  //     subject,
-  //     text,
-  //     html,
-  //     from,
-  //   }: {
-  //     to: string;
-  //     subject: string;
-  //     text?: string;
-  //     html?: string;
-  //     from?: string;
-  //   }): Promise<boolean> {
-  //     try {
-  //       const accessTokenObj = await this.oAuth2Client.getAccessToken();
-  //       const accessToken =
-  //         typeof accessTokenObj === 'object' && accessTokenObj.token
-  //           ? accessTokenObj.token
-  //           : accessTokenObj;
-
-  //       const transport = nodemailer.createTransport({
-  //         service: 'gmail',
-  //         auth: {
-  //           type: 'OAuth2',
-  //           user: this.gmailUser,
-  //           clientId: this.clientId,
-  //           clientSecret: this.clientSecret,
-  //           refreshToken: this.refreshToken,
-  //           accessToken,
-  //         },
-  //       });
-
-  //       const mailOptions: Mail.Options = {
-  //         from: from || `SENDER NAME <${this.gmailUser}>`,
-  //         to,
-  //         subject,
-  //         text,
-  //         html,
-  //       };
-
-  //       await transport.sendMail(mailOptions);
-  //       return true;
-  //     } catch (error) {
-  //       console.error('Failed to send Gmail:', error);
-  //       return false;
-  //     }
-  //   }
 
   async sendMail(options: MailProviderOptionDto): Promise<boolean> {
     const { to, subject, text, html, from } = options;
