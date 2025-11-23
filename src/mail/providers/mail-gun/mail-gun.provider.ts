@@ -1,13 +1,8 @@
+import { MailProviderOptionDto } from '../mail-provider-option.dto';
 import { MailProvider } from '../providers.interface';
 
 export class MailgunProvider implements MailProvider {
-  async sendMail(options: {
-    to: string;
-    subject: string;
-    text?: string;
-    html?: string;
-    from?: string;
-  }): Promise<boolean> {
+  sendMail(options: MailProviderOptionDto) {
     // Use mailgun-js for actual implementation.
     // This is a stub.
     console.log('Sending via Mailgun:', options);

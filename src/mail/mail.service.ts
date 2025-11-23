@@ -1,15 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { MailProviderOptionDto } from './providers/mail-provider-option.dto';
+import { GmailProvider } from './providers/gmail/gmail.provider';
 
 @Injectable()
 export class MailService {
-  async sendMail(options: {
-    to: string;
-    subject: string;
-    text?: string;
-    html?: string;
-    from?: string;
-  }): Promise<boolean> {
-    // return this.provider.sendMail(options);
-    return true;
+  constructor(private readonly gmailProvider: GmailProvider) {}
+
+  async sendMail(options: MailProviderOptionDto): Promise<boolean> {
+    return this.gmailProvider.sendMail(options);
   }
 }

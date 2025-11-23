@@ -1,9 +1,5 @@
+import { MailProviderOptionDto } from './mail-provider-option.dto';
+
 export interface MailProvider {
-  sendMail(options: {
-    to: string;
-    subject: string;
-    text?: string;
-    html?: string;
-    from?: string;
-  }): Promise<boolean>;
+  sendMail(options: MailProviderOptionDto);
 }

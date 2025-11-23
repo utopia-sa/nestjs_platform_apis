@@ -20,6 +20,7 @@ import { DurationModule } from './duration/duration.module';
 import { FinanceModule } from './finance/finance.module';
 import { StoryModule } from './story/story.module';
 import { UploadAssetsModule } from './upload-assets/upload-assets.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { UploadAssetsModule } from './upload-assets/upload-assets.module';
     FinanceModule,
     StoryModule,
     UploadAssetsModule,
+    MailModule,
   ],
   providers: [
     // {
