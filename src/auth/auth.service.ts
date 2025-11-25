@@ -19,7 +19,7 @@ import { PendingUserDto } from 'src/user/dto/create-pending-user.dto';
 import { OtpService } from 'src/otp/otp.service';
 import { MailService } from 'src/mail/mail.service';
 import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
-import { MailProviderTypeEnum } from 'src/mail/providors.enum';
+import { MailProviderTypeEnum } from 'src/mail/providers/mail-providors.enum';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { PendingUserEntity } from 'src/user/pending-user.entity';
 

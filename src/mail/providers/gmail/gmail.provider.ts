@@ -5,7 +5,7 @@ import * as nodemailer from 'nodemailer';
 import Mail from 'nodemailer/lib/mailer';
 import { ConfigService } from '../../../config/config.service';
 import { MailProviderOptionDto } from '../mail-provider-option.dto';
-import { IMailProvider } from '../providers.interface';
+import { IMailProvider } from '../mail-providers.interface';
 
 @Injectable()
 export class GmailProvider implements IMailProvider {

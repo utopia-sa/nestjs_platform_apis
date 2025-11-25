@@ -1,5 +1,5 @@
 import { MailProviderOptionDto } from '../mail-provider-option.dto';
-import { IMailProvider } from '../providers.interface';
+import { IMailProvider } from '../mail-providers.interface';
 
 export class MailgunProvider implements IMailProvider {
   sendMail(options: MailProviderOptionDto) {

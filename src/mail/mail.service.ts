@@ -1,15 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { MailProviderOptionDto } from './providers/mail-provider-option.dto';
 import { GmailProvider } from './providers/gmail/gmail.provider';
-import { MailProviderTypeEnum } from './providors.enum';
+import { MailProviderTypeEnum } from './providers/mail-providors.enum';
 import { MailgunProvider } from './providers/mail-gun/mail-gun.provider';
-import { IMailProvider } from './providers/providers.interface';
+import { IMailProvider } from './providers/mail-providers.interface';
+import { TemplateService } from '../template/template.service';
 
 @Injectable()
 export class MailService {
   constructor(
     private readonly gmailProvider: GmailProvider,
     private readonly mailgunProvider: MailgunProvider,
+    private readonly templateService: TemplateService,
   ) {}
 
   //   async sendMail(options: MailProviderOptionDto): Promise<boolean> {
@@ -34,5 +36,30 @@ export class MailService {
       default:
         return this.gmailProvider;
     }
+  }
+
+  async sendOtpMail(
+    to: string,
+    otp: string,
+    expiry: number,
+    providerType: MailProviderTypeEnum,
+  ) {
+    const html = await this.templateService.render('otp-email.hbs', {
+      otp,
+      expiry,
+    });
+    // const text = await this.templateService.render('/otp-email.txt.hbs', {
+    //   otp,
+    //   expiry,
+    // });
+
+    const options = {
+      to,
+      subject: 'Your OTP Code from Utopia Company',
+      html,
+      // text,
+    };
+
+    return this.sendMail(options, providerType);
   }
 }
