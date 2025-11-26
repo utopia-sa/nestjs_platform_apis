@@ -1,15 +1,17 @@
 import { Module } from '@nestjs/common';
-import { MailService } from './mail.service';
-import { GmailProvider } from './providers/gmail/gmail.provider';
-import { ConfigService } from '../config/config.service';
-import { MailController } from './mail.controller';
-import { MailgunProvider } from './providers/mail-gun/mail-gun.provider';
-import { TemplateModule } from 'src/template/template.module';
+import { ConfigModule } from '../config/config.module';
+import { TemplateModule } from '../template/template.module';
 
+import { MailController } from './mail.controller';
+
+import { GmailProvider } from './providers/gmail/gmail.provider';
+import { MailgunProvider } from './providers/mail-gun/mail-gun.provider';
+
+import { MailService } from './mail.service';
 @Module({
-  imports: [TemplateModule],
+  imports: [TemplateModule, ConfigModule],
   controllers: [MailController],
-  providers: [MailService, ConfigService, GmailProvider, MailgunProvider],
+  providers: [MailService, GmailProvider, MailgunProvider],
   exports: [MailService],
 })
 export class MailModule {}

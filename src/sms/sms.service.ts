@@ -6,10 +6,10 @@ import { MsegatProvider } from './providers/msegat/msegat.provider';
 @Injectable()
 export class SmsService {
   constructor(private msegatProvider: MsegatProvider) {}
-  sendSms(options: SmsProviderOptionDto, provider: SmsProvidersEnum) {
+  async send(options: SmsProviderOptionDto, provider: SmsProvidersEnum) {
     const providerClass = this.chooseProvider(provider);
 
-    providerClass.sendSms(options);
+    await providerClass.sendSms(options);
   }
 
   private chooseProvider(provider: SmsProvidersEnum) {

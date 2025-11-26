@@ -5,6 +5,7 @@ import { IDatabaseConfig } from './sections/database/database.interface';
 import { IZohoConfig } from './sections/zoho/zoho.interface';
 import { IImageKitConfig } from './sections/image-kit/image-kit.interface';
 import { IMAILConfig } from './sections/mail/mail.interface';
+import { ISMSConfig } from './sections/sms/sms.interface';
 
 @Injectable()
 export class ConfigService {
@@ -37,5 +38,9 @@ export class ConfigService {
 
   get mail(): IMAILConfig {
     return this.configService.get<IMAILConfig>('mail') as IMAILConfig;
+  }
+
+  get sms(): ISMSConfig {
+    return this.configService.get<ISMSConfig>('sms') as ISMSConfig;
   }
 }
