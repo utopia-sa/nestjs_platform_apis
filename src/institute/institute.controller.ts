@@ -6,7 +6,9 @@ import {
   Param,
   Patch,
   Post,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { CreateInstituteDto } from './dto/create-institute.dto';
 import { InstituteService } from './institute.service';
@@ -17,21 +19,44 @@ import { RoleEnum } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiExtraModels,
+  getSchemaPath,
+} from '@nestjs/swagger';
 
 @Controller('institute')
+@ApiExtraModels(CreateInstituteDto)
 export class InstituteController {
   constructor(private instituteService: InstituteService) {}
 
   @Post()
+  @UseInterceptors(FileInterceptor('logo'))
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      allOf: [
+        { $ref: getSchemaPath(CreateInstituteDto) },
+        {
+          type: 'object',
+          properties: {
+            logo: { type: 'string', format: 'binary' },
+          },
+          required: [],
+        },
+      ],
+    },
+  })
   createInstitute(
     @User() user: JwtPayload,
     @Body() instituteInfo: CreateInstituteDto,
+    @UploadedFile() logo?: Express.Multer.File,
   ) {
-    // console.log(user);
-    // return user;
-    return this.instituteService.createInstitute(instituteInfo, user);
+    return this.instituteService.createInstitute(instituteInfo, user, logo);
   }
 
   @Get('deleted')

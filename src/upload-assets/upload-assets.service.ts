@@ -44,6 +44,7 @@ export class UploadAssetsService {
     if (!assetTypeRecord) {
       throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
     }
+
     const path = this.renderPathWithPlaceHolder(
       AssetPathEnum.USER_AVATAR,
       placeHolderEnum.USER,
@@ -55,6 +56,31 @@ export class UploadAssetsService {
       path,
       assetTypeRecord.id,
       userId,
+    );
+  }
+
+  async uploadInstituteLogo(file: Express.Multer.File, instituteName: string) {
+    console.log(`Uploading Avatar`);
+    const assetTypeRecord = await this.getAssetTypeByName(
+      AssetTypeEnum.INSTITUTE,
+    );
+    console.log(assetTypeRecord);
+    // this.isAssetTypeNull(assetType);
+    if (!assetTypeRecord) {
+      throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
+    }
+
+    const path = this.renderPathWithPlaceHolder(
+      AssetPathEnum.INSTITUTE_LOGO,
+      placeHolderEnum.INSTITUTE,
+      instituteName,
+    );
+    console.log(`Institute Logo Path`, path);
+    return await this.imageKitAssetProvider.main(
+      file,
+      path,
+      assetTypeRecord.id,
+      instituteName,
     );
   }
   async getAssetTypeByName(type: AssetTypeEnum) {

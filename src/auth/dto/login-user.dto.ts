@@ -8,7 +8,7 @@ export class LoginDto {
     example: 'john_doe@example.com',
     description: 'username of the user',
   })
-  emailOrPhone: string;
+  identifier: string;
 
   @IsString()
   @IsNotEmpty()

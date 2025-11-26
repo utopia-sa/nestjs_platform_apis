@@ -147,8 +147,10 @@ export class AuthService {
 
   async login(loginDto: LoginDto) {
     const user = await this.userService.getUserWithPasswordByEmailOrPhone(
-      loginDto.emailOrPhone,
+      loginDto.identifier,
     );
+
+    console.log(user);
 
     if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
@@ -187,7 +189,9 @@ export class AuthService {
   }
 
   comparePassword(plain: string, hashedPassword: string): boolean {
+    // console.log(hashedPassword.)
     return bcrypt.compare(plain, hashedPassword);
+    // return true;
   }
 
   generateJwt(user: UserResponseDto) {

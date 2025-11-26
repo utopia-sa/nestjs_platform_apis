@@ -34,15 +34,8 @@ export class ProfileService {
   async updateProfile(user: JwtPayload, updateProfileDto: UpdateProfileDto) {
     const userId = user.id;
 
-    // console.log(updateProfileDto);
     const existingProfile = await this.getUserProfileRecord(userId);
-    // const updatingEntity = this.profileRepository.create({
-    //   ...updateProfileDto,
-    //   id: existingProfile?.id,
-    // });
-    // // const updatedProfile = Object.assign(existingProfile, updateProfileDto);
-    // // console.log(updatedProfile);
-    // return await this.profileRepository.save(updatingEntity);
+
     return await this.updateUserProfileRecord(existingProfile.id, {
       ...updateProfileDto,
     });

@@ -12,6 +12,7 @@ import { InstituteBranchesService } from '../institute-branch/institute-branch.s
 import { CreateZohoAccountDto } from '../zoho/dto/create-zoho-account.dto';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 import { InstituteTypeEnum } from './institute-type.enum';
+import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 
 @Injectable()
 export class InstituteService {
@@ -20,6 +21,7 @@ export class InstituteService {
     private instituteRepository: Repository<InstituteEntity>,
     private readonly zohoService: ZohoService,
     private readonly branchesService: InstituteBranchesService,
+    private readonly uploadAssetsService: UploadAssetsService,
   ) {}
 
   async getInstituteWithNameEvenIfDeleted(name: string) {
@@ -31,21 +33,24 @@ export class InstituteService {
 
   private restoreDeletedInstitute(
     institute: InstituteEntity,
+    logoUrl: string,
     user: JwtPayload,
   ) {
     return this.instituteRepository.create({
       ...institute,
       deletedDate: null,
+      logoUrl: logoUrl,
       owner: { id: user.id },
     });
   }
 
   private handleExistingInstitute(
     existingInstitute: InstituteEntity,
+    logoUrl: string,
     user: JwtPayload,
   ) {
     if (existingInstitute.deletedDate) {
-      return this.restoreDeletedInstitute(existingInstitute, user);
+      return this.restoreDeletedInstitute(existingInstitute, logoUrl, user);
     }
     throw new HttpException(
       'Institute with this name already exists',
@@ -55,21 +60,48 @@ export class InstituteService {
 
   private createNewInstitute(
     instituteInfo: CreateInstituteDto,
+    logoUrl: string,
     user: JwtPayload,
     branches?: InstituteBranchesEntity[],
   ) {
     return this.instituteRepository.create({
       ...instituteInfo,
       branches: branches,
+      logoUrl: logoUrl,
       owner: { id: user.id },
     });
   }
 
-  async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
+  logoChecker(logo: Express.Multer.File) {
+    if (logo.mimetype != 'image/svg+xml') {
+      throw new HttpException(
+        `Only SVG files are allowed!`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  async createInstitute(
+    instituteInfo: CreateInstituteDto,
+    user: JwtPayload,
+    logo?: Express.Multer.File,
+  ) {
+    const logoUrl = logo
+      ? (
+          await this.uploadAssetsService.uploadInstituteLogo(
+            logo,
+            instituteInfo.name,
+          )
+        ).url
+      : '';
+    console.log(logoUrl);
+
     const pendingInstitute = await this.preparePendingInstitute(
       instituteInfo,
+      logoUrl,
       user,
     );
+    console.log(pendingInstitute);
 
     const instituteRecord =
       await this.instituteRepository.save(pendingInstitute);
@@ -88,18 +120,20 @@ export class InstituteService {
 
   private async preparePendingInstitute(
     instituteInfo: CreateInstituteDto,
+    logoUrl: string,
     user: JwtPayload,
   ) {
     const existingInstitute = await this.getInstituteWithNameEvenIfDeleted(
       instituteInfo.name,
     );
     if (existingInstitute) {
-      return this.handleExistingInstitute(existingInstitute, user);
+      return this.handleExistingInstitute(existingInstitute, logoUrl, user);
     }
     const branches = instituteInfo.branches
       ? this.branchesService.createBranchesEntity(instituteInfo.branches)
       : [];
-    return this.createNewInstitute(instituteInfo, user, branches);
+    const i = this.createNewInstitute(instituteInfo, logoUrl, user, branches);
+    return i;
   }
 
   async getInstitutes() {

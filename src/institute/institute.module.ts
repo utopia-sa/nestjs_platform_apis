@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstituteEntity } from './institute.entity';
 import { ZohoModule } from '../zoho/zoho.module';
 import { InstituteBranchesModule } from '../institute-branch/institute-branch.module';
+import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
 
 // import { LocationModule } from '../location/location.module';
 
@@ -13,6 +14,7 @@ import { InstituteBranchesModule } from '../institute-branch/institute-branch.mo
     TypeOrmModule.forFeature([InstituteEntity]),
     ZohoModule,
     InstituteBranchesModule,
+    UploadAssetsModule,
     // LocationModule,
   ],
   controllers: [InstituteController],
