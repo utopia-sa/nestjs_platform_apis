@@ -6,12 +6,18 @@ import {
 } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { SwaggerUiOptions } from '@nestjs/swagger/dist/interfaces/swagger-ui-options.interface';
 // import { AuthMiddleware } from './auth/auth.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: '1',
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
