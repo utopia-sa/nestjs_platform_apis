@@ -103,20 +103,34 @@ export class AuthService {
   }
 
   async verifyOtp(verifyOtp: VerifyOtpDto) {
-    const pendingUser = await this.userService.findPendingUser(
-      verifyOtp.identifier,
-    );
+    const errorMessage = `INVALID VERIFICATION`;
 
-    if (!pendingUser) {
-      throw new HttpException(
-        `User Has Been Expired OR User Not Exist`,
-        HttpStatus.BAD_REQUEST,
-      );
+    const otpWithUser = await this.otpService.getOtpWithPending(
+      verifyOtp.otpCode,
+    );
+    // const pendingUser = await this.userService.findPendingUser(
+    //   verifyOtp.identifier,
+    // );
+
+    if (!otpWithUser) {
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
-    const isValid = await this.otpService.verifyOtpForPendingUser(
-      pendingUser,
+    const pendingUser = otpWithUser.pendingUser;
+
+    if (!pendingUser) {
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
+    }
+
+    const isValidPending = pendingUser.identifier === verifyOtp.identifier;
+
+    if (!isValidPending) {
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
+    }
+
+    const isValid = await this.otpService.verifyOtp(
       verifyOtp.otpCode,
+      otpWithUser,
     );
     if (!isValid) {
       throw new HttpException(`OTP Has Been Expired`, HttpStatus.BAD_REQUEST);
@@ -130,19 +144,21 @@ export class AuthService {
     );
 
     if (!pendingUser) {
-      throw new HttpException(
-        `User Has Been Expired OR User Not Exist`,
-        HttpStatus.BAD_REQUEST,
-      );
+      throw new HttpException(`User  Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
-    // pendingUser.type
+    if (pendingUser.deletedDate) {
+      throw new HttpException(`plz login`, HttpStatus.BAD_REQUEST);
+    }
+
     const encryptedPassword = await this.hashPassword(userPassword.password);
-    return await this.userService.createActiveUser({
+    await this.userService.createActiveUser({
       identifier: pendingUser.identifier,
       type: pendingUser.type,
       password: encryptedPassword,
     });
+
+    await this.userService.removePendingUser(pendingUser);
   }
 
   async login(loginDto: LoginDto) {

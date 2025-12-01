@@ -47,4 +47,18 @@ export class OtpService {
     await this.otpRepository.save(otpRecord);
     return true;
   }
+
+  async verifyOtp(sentOtp: string, otpRecord: OtpEntity) {
+    if (!otpRecord || otpRecord.expiresAt < new Date()) return false;
+    otpRecord.isUsed = true;
+    await this.otpRepository.save(otpRecord);
+    return true;
+  }
+
+  async getOtpWithPending(otpCode: string) {
+    return await this.otpRepository.findOne({
+      where: { otpCode: otpCode },
+      relations: { pendingUser: true },
+    });
+  }
 }

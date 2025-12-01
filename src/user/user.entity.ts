@@ -3,17 +3,24 @@ import { RoleEnum } from './role.enum';
 import { BaseEntity } from '../database/base-entity';
 import { Exclude } from 'class-transformer';
 import { ProfileEntity } from '../profile/profile.entity';
+import { UserIdentifierTypeEnum } from './user-identifier-type.enum';
 
 @Entity('users')
 export class UserEntity extends BaseEntity {
-  @Column({ nullable: true })
+  @Column({ nullable: false })
   identifier: string;
 
-  @Column({ unique: true })
-  email: string;
+  @Column({
+    enum: UserIdentifierTypeEnum,
+    nullable: false,
+    default: UserIdentifierTypeEnum.Email,
+  })
+  type: UserIdentifierTypeEnum;
+  // @Column({ unique: true })
+  // email: string;
 
-  @Column({ unique: true })
-  phone: string;
+  // @Column({ unique: true })
+  // phone: string;
 
   @Column({ default: RoleEnum.USER })
   role: RoleEnum;

@@ -49,7 +49,21 @@ export class UserService {
       where: {
         identifier: identifier,
       },
+      withDeleted: true,
     });
+  }
+
+  async findPendingUserWithOtpRel(identifier: string) {
+    return await this.pendingUserRepository.findOne({
+      where: {
+        identifier: identifier,
+      },
+      // relations: ,
+    });
+  }
+
+  async removePendingUser(pendingUser: PendingUserEntity) {
+    await this.pendingUserRepository.softDelete({ id: pendingUser.id });
   }
 
   async expandExpiration(pendingUser: PendingUserEntity) {
@@ -96,11 +110,7 @@ export class UserService {
         role: true,
         profile: true,
       },
-      where: [
-        { identifier: identifier },
-        { phone: identifier },
-        { email: identifier },
-      ],
+      where: [{ identifier: identifier }],
       relations: { profile: true },
     });
   }
