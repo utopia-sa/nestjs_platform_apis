@@ -13,7 +13,8 @@ export class ZohoTokenService {
   constructor(private configService: ConfigService) {
     this.clientId = this.configService.zoho.clientId;
     this.clientSecret = this.configService.zoho.clientSecret;
-    this.redirectUri = this.configService.zoho.redirectUri;
+    this.redirectUri =
+      this.configService.app.appUrl + this.configService.zoho.redirectRoute;
     this.refreshToken = this.configService.zoho.refreshToken;
   }
   private accessToken: string | null = null;
