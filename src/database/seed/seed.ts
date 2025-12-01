@@ -12,7 +12,7 @@ async function runSeed() {
   //   createDataSource();
   await dataSource.initialize();
 
-  console.log('🌱 Running seeds...');
+  // console.log('🌱 Running seeds...');
 
   // USERS
   await seedUsers(dataSource);
@@ -36,7 +36,7 @@ async function runSeed() {
 
   await seedAssetType(dataSource);
 
-  console.log('✅ Seeding complete');
+  // console.log('✅ Seeding complete');
 
   await dataSource.destroy();
 }

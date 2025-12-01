@@ -84,7 +84,7 @@ export class UserService {
   }
 
   async makePendingUserVerified(pendingUser: PendingUserEntity) {
-    console.log('Hi');
+    // console.log('Hi');
     await this.pendingUserRepository.update(
       { id: pendingUser.id },
       { isVerified: true },

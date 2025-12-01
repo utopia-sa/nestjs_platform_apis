@@ -69,7 +69,7 @@ export class AuthService {
     }
 
     const pendingUser = await this.userService.findPendingUser(identifier);
-    console.log('EXIST', pendingUser);
+    // console.log('EXIST', pendingUser);
 
     let pendingUserRecord: PendingUserEntity;
     if (pendingUser) {
@@ -84,9 +84,9 @@ export class AuthService {
     }
 
     const otpCode = this.otpService.generateOtp();
-    console.log(type);
+    // console.log(type);
     if (type === UserIdentifierTypeEnum.Email) {
-      console.log(`i will send the mail`);
+      // console.log(`i will send the mail`);
       await this.mailService.sendMail(
         {
           to: identifier,
@@ -95,9 +95,9 @@ export class AuthService {
         },
         MailProviderTypeEnum.GMAIL,
       );
-      console.log(`mail suppose to be sent`);
+      // console.log(`mail suppose to be sent`);
     } else if (type === UserIdentifierTypeEnum.Phone) {
-      console.log(`Suppose to have sms otp provider`);
+      // console.log(`Suppose to have sms otp provider`);
       // await this.mailService.sendMail(
       //   {
       //     to: identifier,
@@ -171,7 +171,7 @@ export class AuthService {
       loginDto.identifier,
     );
 
-    console.log(user);
+    // console.log(user);
 
     if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
@@ -210,7 +210,7 @@ export class AuthService {
   }
 
   comparePassword(plain: string, hashedPassword: string): boolean {
-    // console.log(hashedPassword.)
+    // // console.log(hashedPassword.)
     return bcrypt.compare(plain, hashedPassword);
     // return true;
   }
@@ -223,7 +223,7 @@ export class AuthService {
       role: user.role,
       name: user.name,
     };
-    // console.log('payload', payload);
+    // // console.log('payload', payload);
     const token = this.jwtService.sign(payload);
     return token;
   }

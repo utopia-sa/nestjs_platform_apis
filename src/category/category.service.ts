@@ -29,7 +29,7 @@ export class CategoryService {
       deletedDate: null,
       owner: { id: user.id },
     });
-    // console.log('restoredCategory', restoredCategory);
+    // // console.log('restoredCategory', restoredCategory);
     return await this.categoryRepository.save(restoredCategory);
   }
 
@@ -37,11 +37,11 @@ export class CategoryService {
     const category = await this.findCategoryByNameWithDeleted(
       createCategory.name,
     );
-    // console.log('category', category);
+    // // console.log('category', category);
 
     if (category) {
       const isDeleted = category?.deletedDate ? true : false;
-      //   console.log('isDeleted', isDeleted);
+      //   // console.log('isDeleted', isDeleted);
 
       if (isDeleted) {
         return await this.restoreDeletedCategory(category, user);

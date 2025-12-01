@@ -13,7 +13,7 @@ export class MsegatProvider implements ISmsProvider {
   async sendSms(options: SmsProviderOptionDto) {
     const msegatParams = this.manipulateParamsToMsegatSendSms(options);
     await this.providerSendSms(msegatParams);
-    console.log(`Msegat Provider`);
+    // console.log(`Msegat Provider`);
   }
 
   initMsegatAuthParam(): MsegatSendSmsDto {

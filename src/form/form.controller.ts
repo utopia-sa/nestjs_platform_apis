@@ -7,7 +7,7 @@ export class FormController {
   constructor(private landingService: FormService) {}
   @Post()
   createInstitute(@Body() formInfo: CreateFormDto) {
-    // console.log(user);
+    // // console.log(user);
     // return user;
     return this.landingService.createForm(formInfo);
   }

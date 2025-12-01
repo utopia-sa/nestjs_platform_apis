@@ -18,7 +18,7 @@ export async function seedUsers(dataSource: DataSource) {
   const isUsersExist: boolean = usersRecords.length > 0 ? true : false;
 
   if (isUsersExist) {
-    console.log(`There's Users Already Exist In the Table I Will Exist`);
+    // console.log(`There's Users Already Exist In the Table I Will Exist`);
     return;
   }
 
@@ -59,5 +59,5 @@ export async function seedUsers(dataSource: DataSource) {
   await userService.createUser(adminUser, adminProfile);
   await userService.createUser(modUser, modProfile);
 
-  console.log('✅ Seeded admin and moderator users');
+  // console.log('✅ Seeded admin and moderator users');
 }

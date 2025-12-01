@@ -94,14 +94,14 @@ export class InstituteService {
           )
         ).url
       : '';
-    console.log(logoUrl);
+    // console.log(logoUrl);
 
     const pendingInstitute = await this.preparePendingInstitute(
       instituteInfo,
       logoUrl,
       user,
     );
-    console.log(pendingInstitute);
+    // console.log(pendingInstitute);
 
     const instituteRecord =
       await this.instituteRepository.save(pendingInstitute);

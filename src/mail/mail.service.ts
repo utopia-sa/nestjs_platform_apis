@@ -22,7 +22,7 @@ export class MailService {
     providerType: MailProviderTypeEnum,
   ): Promise<boolean> {
     const providerClass: IMailProvider = this.chooseProvider(providerType);
-    console.log(providerClass);
+    // console.log(providerClass);
     return providerClass.sendMail(options);
   }
 

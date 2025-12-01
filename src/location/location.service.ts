@@ -60,7 +60,7 @@ export class LocationService {
     const statesRecords = await this.getStateRecordsOfCountry(countryId);
 
     if (statesRecords.length > 0) {
-      console.log('RETRIVED STATES', statesRecords);
+      // console.log('RETRIVED STATES', statesRecords);
       return statesRecords;
     }
     console.log(
@@ -68,7 +68,7 @@ export class LocationService {
     );
 
     const states = State.getStatesOfCountry(countryRecord?.isoCode);
-    // console.log(`STATES IS`, states);
+    // // console.log(`STATES IS`, states);
 
     const stateEntities: StateEntity[] = this.createStateEntities(
       states,

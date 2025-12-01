@@ -35,7 +35,7 @@ export class CategoryController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN)
   deleteCategory(@Param('id') id: string) {
-    // console.log(id);
+    // // console.log(id);
     return this.categoryService.deleteCategory(id);
   }
 

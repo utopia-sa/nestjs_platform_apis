@@ -17,7 +17,7 @@ export class TemplateService {
     if (!template) {
       // const templatePath = path.join(__dirname, templateWithDir);
       const templatePath = path.join(__dirname, 'templates', templateName);
-      console.log(templatePath);
+      // console.log(templatePath);
 
       const source = await fs.promises.readFile(templatePath, 'utf8');
       template = Handlebars.compile(source, { strict: true });

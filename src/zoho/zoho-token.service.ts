@@ -25,7 +25,7 @@ export class ZohoTokenService {
    */
   async getAccessToken(): Promise<string> {
     const now = Date.now();
-    // console.log(this.clientId);
+    // // console.log(this.clientId);
 
     // Use cached token if still valid
     if (this.accessToken && this.tokenExpiry && now < this.tokenExpiry) {
@@ -50,14 +50,14 @@ export class ZohoTokenService {
 
       this.accessToken = res.data.access_token;
       this.tokenExpiry = now + res.data.expires_in * 1000; // 1h default
-      console.log(res.data);
+      // console.log(res.data);
       if (!this.accessToken) {
-        console.log(res.data);
+        // console.log(res.data);
         throw new Error('No access token in response');
       }
       return this.accessToken;
     } catch (err) {
-      console.log(err);
+      // console.log(err);
       throw new HttpException(
         err.response?.data || 'Failed to refresh token',
         HttpStatus.UNAUTHORIZED,

@@ -35,14 +35,14 @@ export class FinanceService {
     }
 
     let rate = data.conversion_rate;
-    console.log(`Rate exchange` + rate);
+    // console.log(`Rate exchange` + rate);
 
     // Step: Add margin for SAR conversions
     const marginPercent = 0.05;
     if (to === 'SAR') {
       rate = rate + rate * marginPercent;
     }
-    console.log(`Rate exchange After Margin` + rate);
+    // console.log(`Rate exchange After Margin` + rate);
 
     const result = Number(rate) * amount;
 

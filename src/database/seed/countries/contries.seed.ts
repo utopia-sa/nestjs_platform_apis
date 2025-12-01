@@ -18,11 +18,11 @@ export async function seedCountries(dataSource: DataSource) {
   const isCountriesLoaded: boolean = countriesRecordsCount > 0 ? true : false;
 
   if (isCountriesLoaded) {
-    console.log(`Countries already loaded`);
+    // console.log(`Countries already loaded`);
     return;
   }
 
-  console.log(`Countries will be loaded ${countriesRecordsCount}`);
+  // console.log(`Countries will be loaded ${countriesRecordsCount}`);
   const countries = Country.getAllCountries();
   const countriesEntities: CountryEntity[] = [];
 
@@ -36,7 +36,7 @@ export async function seedCountries(dataSource: DataSource) {
   }
 
   const countriesRecords = await countryRepo.save(countriesEntities);
-  console.log(`Countries Inserted ${countriesRecords.length}`);
+  // console.log(`Countries Inserted ${countriesRecords.length}`);
 }
 
 async function GetCountriesCount(countryRepo: Repository<CountryEntity>) {

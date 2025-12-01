@@ -44,7 +44,7 @@ export class ImageKitAssetProvider implements IAssetProvider {
     file: Express.Multer.File,
     folderPath: string,
   ): Promise<IKResponse<UploadResponse>> {
-    console.log(`Uploading Using Image KIT`);
+    // console.log(`Uploading Using Image KIT`);
     const uploadOptions = {
       file: file.buffer.toString('base64'),
       fileName: file.originalname,
@@ -53,7 +53,7 @@ export class ImageKitAssetProvider implements IAssetProvider {
 
     try {
       const uploadedFile = await this.imageKit.upload(uploadOptions);
-      console.log(uploadedFile);
+      // console.log(uploadedFile);
       return uploadedFile;
     } catch (error) {
       throw new HttpException(
