@@ -148,7 +148,10 @@ export class AuthService {
     }
 
     if (pendingUser.deletedDate) {
-      throw new HttpException(`plz login`, HttpStatus.BAD_REQUEST);
+      throw new HttpException(
+        `supposed that user is already exist so plz login or contact the support`,
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
     const encryptedPassword = await this.hashPassword(userPassword.password);
