@@ -49,6 +49,11 @@ export class OtpService {
   }
 
   async verifyOtp(sentOtp: string, otpRecord: OtpEntity) {
+    const isEqual = sentOtp === otpRecord.otpCode;
+    if (isEqual === false) {
+      return false;
+    }
+
     if (!otpRecord || otpRecord.expiresAt < new Date()) return false;
     otpRecord.isUsed = true;
     await this.otpRepository.save(otpRecord);

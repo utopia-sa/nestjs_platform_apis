@@ -53,6 +53,15 @@ export class UserService {
     });
   }
 
+  async findPendingUserWithOtps(identifier: string) {
+    return await this.pendingUserRepository.findOne({
+      where: {
+        identifier: identifier,
+      },
+      relations: { otps: true },
+    });
+  }
+
   async findPendingUserWithOtpRel(identifier: string) {
     return await this.pendingUserRepository.findOne({
       where: {

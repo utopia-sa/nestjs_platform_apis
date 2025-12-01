@@ -84,8 +84,9 @@ export class AuthService {
     }
 
     const otpCode = this.otpService.generateOtp();
-
+    console.log(type);
     if (type === UserIdentifierTypeEnum.Email) {
+      console.log(`i will send the mail`);
       await this.mailService.sendMail(
         {
           to: identifier,
@@ -94,6 +95,17 @@ export class AuthService {
         },
         MailProviderTypeEnum.GMAIL,
       );
+      console.log(`mail suppose to be sent`);
+    } else if (type === UserIdentifierTypeEnum.Phone) {
+      console.log(`Suppose to have sms otp provider`);
+      // await this.mailService.sendMail(
+      //   {
+      //     to: identifier,
+      //     subject: 'Otp Verification',
+      //     text: otpCode,
+      //   },
+      //   MailProviderTypeEnum.GMAIL,
+      // );
     }
 
     await this.otpService.createOtpRecordForPendingUsers(
@@ -105,35 +117,25 @@ export class AuthService {
   async verifyOtp(verifyOtp: VerifyOtpDto) {
     const errorMessage = `INVALID VERIFICATION`;
 
-    const otpWithUser = await this.otpService.getOtpWithPending(
-      verifyOtp.otpCode,
+    const pendingUser = await this.userService.findPendingUserWithOtps(
+      verifyOtp.identifier,
     );
-    // const pendingUser = await this.userService.findPendingUser(
-    //   verifyOtp.identifier,
-    // );
-
-    if (!otpWithUser) {
-      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
-    }
-
-    const pendingUser = otpWithUser.pendingUser;
 
     if (!pendingUser) {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
-    const isValidPending = pendingUser.identifier === verifyOtp.identifier;
-
-    if (!isValidPending) {
-      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
+    if (pendingUser?.otps) {
+      pendingUser.otps.sort(
+        (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
+      );
     }
 
-    const isValid = await this.otpService.verifyOtp(
-      verifyOtp.otpCode,
-      otpWithUser,
-    );
+    const otp = pendingUser.otps[0];
+
+    const isValid = await this.otpService.verifyOtp(verifyOtp.otpCode, otp);
     if (!isValid) {
-      throw new HttpException(`OTP Has Been Expired`, HttpStatus.BAD_REQUEST);
+      throw new HttpException(`INVALID OTP`, HttpStatus.BAD_REQUEST);
     }
     await this.userService.makePendingUserVerified(pendingUser);
   }

@@ -8,6 +8,7 @@ export class TemplateService {
   private templatesCache: Map<string, Handlebars.TemplateDelegate> = new Map();
 
   async render(
+    __dirname: string,
     templateName: string,
     context: Record<string, any>,
   ): Promise<string> {

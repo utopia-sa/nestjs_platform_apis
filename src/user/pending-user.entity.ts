@@ -1,6 +1,7 @@
-import { Entity, Column } from 'typeorm';
+import { Entity, Column, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { UserIdentifierTypeEnum } from './user-identifier-type.enum';
+import { OtpEntity } from 'src/otp/otp.entity';
 
 @Entity('pending_users')
 export class PendingUserEntity extends BaseEntity {
@@ -15,4 +16,7 @@ export class PendingUserEntity extends BaseEntity {
 
   @Column({ type: 'timestamp' })
   expiresAt: Date;
+
+  @OneToMany(() => OtpEntity, (otp) => otp.pendingUser)
+  otps: OtpEntity[];
 }

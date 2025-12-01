@@ -22,6 +22,7 @@ export class MailService {
     providerType: MailProviderTypeEnum,
   ): Promise<boolean> {
     const providerClass: IMailProvider = this.chooseProvider(providerType);
+    console.log(providerClass);
     return providerClass.sendMail(options);
   }
 
@@ -44,7 +45,7 @@ export class MailService {
     expiry: number,
     providerType: MailProviderTypeEnum,
   ) {
-    const html = await this.templateService.render('otp-email.hbs', {
+    const html = await this.templateService.render(__dirname, 'otp-email.hbs', {
       otp,
       expiry,
     });

@@ -1,4 +1,4 @@
 export enum UserIdentifierTypeEnum {
-  Email = 'email',
-  Phone = 'phone',
+  Email = 'Email',
+  Phone = 'Phone',
 }
