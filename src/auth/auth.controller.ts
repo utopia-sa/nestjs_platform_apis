@@ -6,7 +6,7 @@ import { JwtAuthGuard } from './guards/auth.guard';
 import { User } from './decorators/user.decorator';
 import { ApiOkResponse } from '@nestjs/swagger';
 import { LoginResponseDto } from './dto/response/login-response.dto';
-import { RegisterPasswordDto } from './dto/register-password.dto';
+import { RegisterInfoDto } from './dto/register-password.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 
 @Controller('auth')
@@ -23,8 +23,8 @@ export class AuthController {
     return this.authService.verifyOtp(verifyOtp);
   }
 
-  @Post('register-password')
-  registerPassword(@Body() createUserDto: RegisterPasswordDto) {
+  @Post('register')
+  registerPassword(@Body() createUserDto: RegisterInfoDto) {
     return this.authService.registerPassword(createUserDto);
   }
 

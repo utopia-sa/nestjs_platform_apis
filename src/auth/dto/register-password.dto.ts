@@ -1,15 +1,31 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 import { IsEmailOrPhone } from '../../utils/decorator/email-or-phone.decorator';
 
-export class RegisterPasswordDto {
+export class RegisterInfoDto {
   @ApiProperty({
-    example: 'john@example.com or +2011547373789',
-    description: 'Valid email address or phone number',
+    example: 'john Wenger',
+    description: 'User Name',
+  })
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiProperty({
+    example: 'john@example.com',
+    description: 'Valid email address',
   })
   @IsEmailOrPhone()
-  @IsNotEmpty()
-  identifier: string;
+  @IsOptional()
+  email?: string;
+
+  @ApiProperty({
+    example: '+2011547373789',
+    description: 'Valid phone number',
+  })
+  @IsEmailOrPhone()
+  @IsOptional()
+  phone?: string;
 
   @ApiProperty({
     example: 'strongPassword123',

@@ -6,6 +6,7 @@ import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.e
 import { UserEntity } from 'src/user/user.entity';
 import { PackageDurationPriceEntity } from './package-duration-price.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
+import { PackageExtraPriceEntity } from './package-extra-price.entity';
 
 @Entity('packages')
 @AIQueryable()
@@ -29,8 +30,18 @@ export class packageEntity extends BaseEntity {
   @JoinColumn()
   currency: CurrencyEntity;
 
+  @Column({ nullable: true })
+  accommodationFee: number;
+
+  // @ManyToOne(() => CurrencyEntity, { eager: true, nullable: true })
+  // @JoinColumn()
+  // accommodationFeeCurrency: CurrencyEntity;
+
   @Column({ default: true })
   visibility: boolean;
+
+  @Column({ nullable: true })
+  imgUrl: string;
 
   @OneToMany(
     () => PackageDurationPriceEntity,
@@ -39,8 +50,12 @@ export class packageEntity extends BaseEntity {
   )
   durationPrices: PackageDurationPriceEntity[];
 
-  @Column({ nullable: true })
-  imgUrl: string;
+  @OneToMany(
+    () => PackageExtraPriceEntity,
+    (extraPrice) => extraPrice.package,
+    { cascade: true },
+  )
+  extraPrices: PackageExtraPriceEntity[];
 
   @ManyToOne(() => InstituteBranchesEntity)
   @JoinColumn()

@@ -14,7 +14,7 @@ import { JwtPayload } from './payload/jwt.payload';
 import { LoginResponseDto } from './dto/response/login-response.dto';
 import { UserResponseDto } from 'src/user/dto/response/user-response.dto';
 import { RegisterIdentifierDto } from './dto/register-identifier.dto';
-import { RegisterPasswordDto } from './dto/register-password.dto';
+import { RegisterInfoDto } from './dto/register-password.dto';
 import { PendingUserDto } from 'src/user/dto/create-pending-user.dto';
 import { OtpService } from 'src/otp/otp.service';
 import { MailService } from 'src/mail/mail.service';
@@ -22,11 +22,13 @@ import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
 import { MailProviderTypeEnum } from 'src/mail/providers/mail-providors.enum';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { PendingUserEntity } from 'src/user/pending-user.entity';
+import { ProfileService } from 'src/profile/profile.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private userService: UserService,
+    private profileService: ProfileService,
     private jwtService: JwtService,
     private otpService: OtpService,
     private mailService: MailService,
@@ -140,9 +142,23 @@ export class AuthService {
     await this.userService.makePendingUserVerified(pendingUser);
   }
 
-  async registerPassword(userPassword: RegisterPasswordDto) {
-    const pendingUser = await this.userService.findPendingUser(
-      userPassword.identifier,
+  ensureContactProvided(email?: string, phone?: string): void {
+    if (!email && !phone) {
+      throw new Error('Either phone or email must be provided.');
+    }
+  }
+
+  async registerPassword(userInfo: RegisterInfoDto) {
+    const { name, email, phone, password } = userInfo;
+    if (!email && !phone) {
+      throw new HttpException(
+        'Either phone or email must be provided.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    const pendingUser = await this.userService.findPendingUserByEmailOrPhone(
+      email,
+      phone,
     );
 
     if (!pendingUser) {
@@ -156,14 +172,30 @@ export class AuthService {
       );
     }
 
-    const encryptedPassword = await this.hashPassword(userPassword.password);
-    await this.userService.createActiveUser({
+    const encryptedPassword = await this.hashPassword(password);
+    const user = await this.userService.createActiveUser({
       identifier: pendingUser.identifier,
       type: pendingUser.type,
       password: encryptedPassword,
     });
 
     await this.userService.removePendingUser(pendingUser);
+
+    const profileUser = await this.profileService.createProfile(
+      {
+        name: name,
+        email:
+          (email ?? pendingUser.type === UserIdentifierTypeEnum.Email)
+            ? user.identifier
+            : undefined,
+        phone:
+          (phone ?? pendingUser.type === UserIdentifierTypeEnum.Phone)
+            ? user.identifier
+            : undefined,
+      },
+      user.id,
+    );
+    return profileUser;
   }
 
   async login(loginDto: LoginDto) {

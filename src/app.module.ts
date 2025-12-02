@@ -24,6 +24,7 @@ import { MailModule } from './mail/mail.module';
 import { OtpModule } from './otp/otp.module';
 import { SmsModule } from './sms/sms.module';
 import { TemplateModule } from './template/template.module';
+import { PriceCalculatorModule } from './price-calculator/price-calculator.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { TemplateModule } from './template/template.module';
     OtpModule,
     SmsModule,
     TemplateModule,
+    PriceCalculatorModule,
   ],
   providers: [
     // {

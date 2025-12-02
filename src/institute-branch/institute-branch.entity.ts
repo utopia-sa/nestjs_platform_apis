@@ -24,6 +24,9 @@ export class InstituteBranchesEntity extends BaseEntity {
   @Column('text', { array: true })
   phones: string[];
 
+  @Column({ nullable: true })
+  christmasWeekCount: number;
+
   @ManyToOne(() => CountryEntity)
   country: CountryEntity;
 

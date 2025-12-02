@@ -53,6 +53,13 @@ export class UserService {
     });
   }
 
+  async findPendingUserByEmailOrPhone(email?: string, phone?: string) {
+    return await this.pendingUserRepository.findOne({
+      where: [{ identifier: email }, { identifier: phone }],
+      withDeleted: true,
+    });
+  }
+
   async findPendingUserWithOtps(identifier: string) {
     return await this.pendingUserRepository.findOne({
       where: {

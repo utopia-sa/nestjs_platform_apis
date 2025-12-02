@@ -7,6 +7,14 @@ export class CreateProfileDto {
 
   @IsString()
   @IsOptional()
+  email?: string;
+
+  @IsString()
+  @IsOptional()
+  phone?: string;
+
+  @IsString()
+  @IsOptional()
   legalName?: string;
 
   @IsString()

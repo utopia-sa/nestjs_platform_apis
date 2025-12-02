@@ -9,5 +9,6 @@ import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
   imports: [TypeOrmModule.forFeature([ProfileEntity]), UploadAssetsModule],
   controllers: [ProfileController],
   providers: [ProfileService],
+  exports: [ProfileService],
 })
 export class ProfileModule {}

@@ -9,10 +9,12 @@ import { LocalStrategy } from './strategy/local.sterategy';
 import { JwtStrategy } from './strategy/Jwt-strategy';
 import { OtpModule } from 'src/otp/otp.module';
 import { MailModule } from 'src/mail/mail.module';
+import { ProfileModule } from 'src/profile/profile.module';
 
 @Module({
   imports: [
     UserModule,
+    ProfileModule,
     ConfigModule,
     OtpModule,
     MailModule,

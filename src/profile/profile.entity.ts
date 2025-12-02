@@ -9,6 +9,12 @@ export class ProfileEntity extends BaseEntity {
   name: string;
 
   @Column({ nullable: true })
+  phone: string;
+
+  @Column({ nullable: true })
+  email: string;
+
+  @Column({ nullable: true })
   legalName: string;
 
   @Column({ nullable: true })

@@ -29,6 +29,9 @@ export class InstituteEntity extends BaseEntity {
   @Column()
   type: InstituteTypeEnum;
 
+  // @Column({ nullable: true })
+  // christmasWeekCount: number;
+
   @ManyToOne(() => UserEntity)
   @JoinColumn()
   owner: UserEntity;
