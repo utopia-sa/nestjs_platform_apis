@@ -210,7 +210,7 @@ export class AuthService {
       // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
     }
 
-    const isPasswordValid = this.comparePassword(
+    const isPasswordValid = await this.comparePassword(
       loginDto.password,
       user.password,
     );
@@ -241,9 +241,9 @@ export class AuthService {
     }
   }
 
-  comparePassword(plain: string, hashedPassword: string): boolean {
+  async comparePassword(plain: string, hashedPassword: string) {
     // // console.log(hashedPassword.)
-    return bcrypt.compare(plain, hashedPassword);
+    return await bcrypt.compare(plain, hashedPassword);
     // return true;
   }
 
