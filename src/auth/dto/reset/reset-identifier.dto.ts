@@ -10,12 +10,4 @@ export class ResetIdentifierDto {
     description: 'username of the user',
   })
   identifier: string;
-
-  @ApiProperty({
-    enum: UserIdentifierTypeEnum,
-    example: UserIdentifierTypeEnum.Email,
-    description: 'Type of the identifier, either email or phone',
-  })
-  @IsNotEmpty()
-  type: UserIdentifierTypeEnum;
 }

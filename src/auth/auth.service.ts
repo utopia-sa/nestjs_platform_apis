@@ -131,7 +131,9 @@ export class AuthService {
   async verifyResetOtp(verifyOtp: VerifyOtpDto) {
     const errorMessage = `INVALID REQUEST`;
 
-    const user = await this.userService.findUserWithOtps(verifyOtp.identifier);
+    const { identifier } = verifyOtp;
+
+    const user = await this.userService.findUserWithOtps(identifier);
 
     if (!user) {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
@@ -155,7 +157,7 @@ export class AuthService {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
-    await this.otpService.makeOtpVerified(otp);
+    // await this.otpService.makeOtpVerified(otp);
   }
 
   async resetPassword(resetPasswordDto: ResetPasswordDto) {
@@ -326,13 +328,13 @@ export class AuthService {
   }
 
   async resetIdentifier(resetIdentifierDto: ResetIdentifierDto) {
-    const { identifier, type } = resetIdentifierDto;
+    const { identifier } = resetIdentifierDto;
     const user = await this.userService.findUserByIdentifier(identifier);
 
     if (user) {
       const otpCode = this.otpService.generateOtp();
 
-      if (type === UserIdentifierTypeEnum.Email) {
+      if (user.type === UserIdentifierTypeEnum.Email) {
         await this.mailService.sendMail(
           { to: identifier, subject: 'Reset Password OTP', text: otpCode },
           MailProviderTypeEnum.GMAIL,

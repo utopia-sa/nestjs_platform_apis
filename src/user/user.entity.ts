@@ -26,7 +26,7 @@ export class UserEntity extends BaseEntity {
   @Column({ default: RoleEnum.USER })
   role: RoleEnum;
 
-  @OneToMany(() => OtpEntity, (otp) => otp.pendingUser)
+  @OneToMany(() => OtpEntity, (otp) => otp.user)
   otps: OtpEntity[];
 
   @Column({ select: false })
