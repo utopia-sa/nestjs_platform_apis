@@ -139,6 +139,7 @@ export class PackageService {
         price: true,
         currency: true,
         instituteBranch: true,
+        createdDate: true,
       },
       where: { visibility: true },
       relations: {
@@ -149,6 +150,7 @@ export class PackageService {
           city: true,
           institute: true,
         },
+        service: { category: true },
       },
     });
   }

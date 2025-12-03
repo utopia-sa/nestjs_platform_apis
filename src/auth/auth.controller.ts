@@ -20,9 +20,9 @@ export class AuthController {
     return this.authService.registerIdentifier(createUserDto);
   }
 
-  @Post('verify-otp')
+  @Post('verify-register-otp')
   verifyOtp(@Body() verifyOtp: VerifyOtpDto) {
-    return this.authService.verifyOtp(verifyOtp);
+    return this.authService.verifyRegisterOtp(verifyOtp);
   }
 
   @Post('register')

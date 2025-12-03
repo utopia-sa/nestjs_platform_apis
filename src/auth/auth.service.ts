@@ -4,29 +4,29 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 import { UserService } from '../user/user.service';
-import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login-user.dto';
-import { JwtService } from '@nestjs/jwt';
 import { UserEntity } from '../user/user.entity';
 import { JwtPayload } from './payload/jwt.payload';
 import { LoginResponseDto } from './dto/response/login-response.dto';
-import { UserResponseDto } from 'src/user/dto/response/user-response.dto';
+import { UserResponseDto } from '../user/dto/response/user-response.dto';
 import { RegisterIdentifierDto } from './dto/register-identifier.dto';
 import { RegisterInfoDto } from './dto/register-password.dto';
-import { PendingUserDto } from 'src/user/dto/create-pending-user.dto';
-import { OtpService } from 'src/otp/otp.service';
-import { MailService } from 'src/mail/mail.service';
-import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
-import { MailProviderTypeEnum } from 'src/mail/providers/mail-providors.enum';
+import { PendingUserDto } from '../user/dto/create-pending-user.dto';
+import { OtpService } from '../otp/otp.service';
+import { MailService } from '../mail/mail.service';
+import { UserIdentifierTypeEnum } from '../user/user-identifier-type.enum';
+import { MailProviderTypeEnum } from '../mail/providers/mail-providors.enum';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
-import { PendingUserEntity } from 'src/user/pending-user.entity';
-import { ProfileService } from 'src/profile/profile.service';
+import { PendingUserEntity } from '../user/pending-user.entity';
+import { ProfileService } from '../profile/profile.service';
 import { ResetIdentifierDto } from './dto/reset/reset-identifier.dto';
-import { PasswordResetRequestDto } from 'src/user/dto/create-password-reset-request.dto';
-import { OtpPurposeEnum } from 'src/otp/otp-purpose.enum';
+import { OtpPurposeEnum } from '../otp/otp-purpose.enum';
 import { ResetPasswordDto } from './dto/reset/reset-password.dto';
+import { ConfigService } from '../config/config.service';
 
 @Injectable()
 export class AuthService {
@@ -36,6 +36,8 @@ export class AuthService {
     private jwtService: JwtService,
     private otpService: OtpService,
     private mailService: MailService,
+
+    private configService: ConfigService,
   ) {}
 
   async registerIdentifier(userIdentifier: RegisterIdentifierDto) {
@@ -58,7 +60,7 @@ export class AuthService {
 
     let pendingUserRecord: PendingUserEntity;
     if (pendingUser) {
-      await this.userService.expandExpiration(pendingUser);
+      // await this.userService.expandExpiration(pendingUser);
       pendingUserRecord = pendingUser;
     } else {
       const pendingUserDto: PendingUserDto = userIdentifier as PendingUserDto;
@@ -99,7 +101,7 @@ export class AuthService {
     );
   }
 
-  async verifyOtp(verifyOtp: VerifyOtpDto) {
+  async verifyRegisterOtp(verifyOtp: VerifyOtpDto) {
     const errorMessage = `INVALID VERIFICATION`;
 
     const pendingUser = await this.userService.findPendingUserWithOtps(
@@ -122,7 +124,6 @@ export class AuthService {
     if (!isValid) {
       throw new HttpException(`INVALID OTP`, HttpStatus.BAD_REQUEST);
     }
-    await this.userService.makePendingUserVerified(pendingUser);
   }
 
   async verifyResetOtp(verifyOtp: VerifyOtpDto) {
@@ -174,11 +175,19 @@ export class AuthService {
 
     const otp = user.otps[0];
 
-    const resetExpiration = new Date(otp.expiresAt.getTime() + 15 * 60 * 1000);
+    if (!otp.isVerified) {
+      throw new HttpException('Invalid Reset Request', HttpStatus.BAD_REQUEST);
+    }
 
-    const isExpired = new Date() > resetExpiration;
+    const resetExpiration =
+      otp.expiresAt.getTime() +
+      this.configService.app.resetExpandation * 60 * 1000;
 
-    if (!otp.isVerified || isExpired) {
+    // const isExpired = new Date() > resetExpiration;
+
+    const isCycleExpired = this.isCycleExpired(resetExpiration);
+
+    if (isCycleExpired) {
       throw new HttpException(
         'Reset password request has expired',
         HttpStatus.BAD_REQUEST,
@@ -224,6 +233,22 @@ export class AuthService {
       );
     }
 
+    if (pendingUser?.otps) {
+      pendingUser.otps.sort(
+        (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
+      );
+    }
+    const otpExpiration = pendingUser?.otps[0].expiresAt.getDate();
+
+    const registerExpiration =
+      otpExpiration + this.configService.app.registerExpandation * 60 * 1000;
+
+    const isCycleExpired = this.isCycleExpired(registerExpiration);
+
+    if (isCycleExpired) {
+      throw new HttpException(`Session Expired`, HttpStatus.REQUEST_TIMEOUT);
+    }
+
     const encryptedPassword = await this.hashPassword(password);
 
     if (!encryptedPassword) {
@@ -253,6 +278,13 @@ export class AuthService {
       user.id,
     );
     return profileUser;
+  }
+
+  isCycleExpired(expirationDate: number) {
+    if (Date.now() < expirationDate) {
+      return false;
+    }
+    return true;
   }
 
   async login(loginDto: LoginDto) {

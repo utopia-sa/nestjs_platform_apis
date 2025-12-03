@@ -35,17 +35,12 @@ export class UserService {
   }
 
   async createPendingUser(pendingUser: PendingUserDto) {
-    const EXPIRATION_TIME_MINUTES = 30; // 30 minutes
-
     const pendingUserEntity = this.pendingUserRepository.create({
       ...pendingUser,
-      expiresAt: new Date(Date.now() + EXPIRATION_TIME_MINUTES * 60 * 1000),
     });
 
     return await this.pendingUserRepository.save(pendingUserEntity);
   }
-
-  updatePasswordResetRequestVerification(verification: boolean) {}
 
   async findPendingUser(identifier: string) {
     return await this.pendingUserRepository.findOne({
@@ -65,6 +60,7 @@ export class UserService {
   async findPendingUserByEmailOrPhone(email?: string, phone?: string) {
     return await this.pendingUserRepository.findOne({
       where: [{ identifier: email }, { identifier: phone }],
+      relations: { otps: true },
       withDeleted: true,
     });
   }
@@ -97,22 +93,6 @@ export class UserService {
 
   async removePendingUser(pendingUser: PendingUserEntity) {
     await this.pendingUserRepository.softDelete({ id: pendingUser.id });
-  }
-
-  async expandExpiration(pendingUser: PendingUserEntity) {
-    const EXPIRATION_TIME_MINUTES = 30;
-    return await this.pendingUserRepository.update(
-      { id: pendingUser.id },
-      { expiresAt: new Date(Date.now() + EXPIRATION_TIME_MINUTES * 60 * 1000) },
-    );
-  }
-
-  async makePendingUserVerified(pendingUser: PendingUserEntity) {
-    // console.log('Hi');
-    await this.pendingUserRepository.update(
-      { id: pendingUser.id },
-      { isVerified: true },
-    );
   }
 
   async findByEmail(email: string): Promise<UserEntity | null> {

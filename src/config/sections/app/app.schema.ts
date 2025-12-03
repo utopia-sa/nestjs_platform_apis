@@ -14,5 +14,11 @@ export const appSchema = z.object({
       message:
         'JWT_EXPIRATION_TIME must be a string ending with s, m, h, or d (e.g., 3600s, 60m, 24h, 7d)',
     }),
+
+  OTP_EXPIRATION: z.coerce.number().default(15),
+  REGISTER_EXPANDATION: z.coerce.number().default(15),
+  RESET_EXPIRATION: z.coerce.number().default(15),
   OPENAI_API_KEY: z.string(),
 });
+
+// z.coerce.number()
