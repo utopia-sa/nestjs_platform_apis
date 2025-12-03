@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { PendingUserEntity } from './pending-user.entity';
 import { PendingUserDto } from './dto/create-pending-user.dto';
+
 @Injectable()
 export class UserService {
   constructor(
@@ -44,12 +45,20 @@ export class UserService {
     return await this.pendingUserRepository.save(pendingUserEntity);
   }
 
+  updatePasswordResetRequestVerification(verification: boolean) {}
+
   async findPendingUser(identifier: string) {
     return await this.pendingUserRepository.findOne({
       where: {
         identifier: identifier,
       },
       withDeleted: true,
+    });
+  }
+
+  async findUserByIdentifier(identifier: string) {
+    return await this.userRepository.findOne({
+      where: { identifier: identifier },
     });
   }
 
@@ -62,6 +71,15 @@ export class UserService {
 
   async findPendingUserWithOtps(identifier: string) {
     return await this.pendingUserRepository.findOne({
+      where: {
+        identifier: identifier,
+      },
+      relations: { otps: true },
+    });
+  }
+
+  async findUserWithOtps(identifier: string) {
+    return await this.userRepository.findOne({
       where: {
         identifier: identifier,
       },
@@ -144,5 +162,9 @@ export class UserService {
     userResponse.role = user.role;
 
     return userResponse;
+  }
+
+  async updateUserPassword(userId: string, password: string) {
+    await this.userRepository.update({ id: userId }, { password: password });
   }
 }

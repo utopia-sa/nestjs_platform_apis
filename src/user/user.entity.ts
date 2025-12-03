@@ -1,9 +1,10 @@
-import { Entity, Column, OneToOne } from 'typeorm';
+import { Entity, Column, OneToOne, OneToMany } from 'typeorm';
 import { RoleEnum } from './role.enum';
 import { BaseEntity } from '../database/base-entity';
 import { Exclude } from 'class-transformer';
 import { ProfileEntity } from '../profile/profile.entity';
 import { UserIdentifierTypeEnum } from './user-identifier-type.enum';
+import { OtpEntity } from 'src/otp/otp.entity';
 
 @Entity('users')
 export class UserEntity extends BaseEntity {
@@ -24,6 +25,9 @@ export class UserEntity extends BaseEntity {
 
   @Column({ default: RoleEnum.USER })
   role: RoleEnum;
+
+  @OneToMany(() => OtpEntity, (otp) => otp.pendingUser)
+  otps: OtpEntity[];
 
   @Column({ select: false })
   @Exclude()

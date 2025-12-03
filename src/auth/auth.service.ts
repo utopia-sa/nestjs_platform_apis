@@ -23,6 +23,10 @@ import { MailProviderTypeEnum } from 'src/mail/providers/mail-providors.enum';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { PendingUserEntity } from 'src/user/pending-user.entity';
 import { ProfileService } from 'src/profile/profile.service';
+import { ResetIdentifierDto } from './dto/reset/reset-identifier.dto';
+import { PasswordResetRequestDto } from 'src/user/dto/create-password-reset-request.dto';
+import { OtpPurposeEnum } from 'src/otp/otp-purpose.enum';
+import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -33,27 +37,6 @@ export class AuthService {
     private otpService: OtpService,
     private mailService: MailService,
   ) {}
-
-  // async register(createUserDto: RegisterDto) {
-  //   const isUserExist = await this.userService.findByEmailOrPhone(
-  //     createUserDto.email,
-  //     createUserDto.phone,
-  //   );
-  //   if (isUserExist) {
-  //     throw new HttpException(
-  //       'Account already exists with the provided credentials',
-  //       HttpStatus.BAD_REQUEST,
-  //     );
-  //   }
-
-  //   const user: CreateUserDto = createUserDto as CreateUserDto;
-  //   user.role = RoleEnum.USER;
-  //   user.password = await this.hashPassword(createUserDto.password);
-
-  //   const profile: CreateProfileDto = createUserDto as CreateProfileDto;
-
-  //   return this.userService.createUser(user, profile);
-  // }
 
   async registerIdentifier(userIdentifier: RegisterIdentifierDto) {
     const { identifier, type } = userIdentifier;
@@ -142,6 +125,75 @@ export class AuthService {
     await this.userService.makePendingUserVerified(pendingUser);
   }
 
+  async verifyResetOtp(verifyOtp: VerifyOtpDto) {
+    const errorMessage = `INVALID REQUEST`;
+
+    const user = await this.userService.findUserWithOtps(verifyOtp.identifier);
+
+    if (!user) {
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
+    }
+
+    if (user?.otps) {
+      user.otps.sort(
+        (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
+      );
+    }
+
+    const otp = user.otps[0];
+
+    if (!otp) {
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
+    }
+
+    const isValid = await this.otpService.verifyOtp(verifyOtp.otpCode, otp);
+
+    if (!isValid) {
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
+    }
+
+    await this.otpService.makeOtpVerified(otp);
+  }
+
+  async resetPassword(resetPasswordDto: ResetPasswordDto) {
+    const errorMessage = `INVALID REQUEST`;
+
+    const { identifier, password } = resetPasswordDto;
+
+    const user = await this.userService.findUserWithOtps(identifier);
+
+    if (!user) {
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
+    }
+
+    if (user?.otps) {
+      user.otps.sort(
+        (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
+      );
+    }
+
+    const otp = user.otps[0];
+
+    const resetExpiration = new Date(otp.expiresAt.getTime() + 15 * 60 * 1000);
+
+    const isExpired = new Date() > resetExpiration;
+
+    if (!otp.isVerified || isExpired) {
+      throw new HttpException(
+        'Reset password request has expired',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const hashedPassword = await this.hashPassword(password);
+
+    if (!hashedPassword) {
+      throw new HttpException('Hashing Error Accrued', HttpStatus.BAD_REQUEST);
+    }
+
+    await this.userService.updateUserPassword(user.id, hashedPassword);
+  }
+
   ensureContactProvided(email?: string, phone?: string): void {
     if (!email && !phone) {
       throw new Error('Either phone or email must be provided.');
@@ -173,6 +225,11 @@ export class AuthService {
     }
 
     const encryptedPassword = await this.hashPassword(password);
+
+    if (!encryptedPassword) {
+      throw new HttpException('Hashing Error Accrued', HttpStatus.BAD_REQUEST);
+    }
+
     const user = await this.userService.createActiveUser({
       identifier: pendingUser.identifier,
       type: pendingUser.type,
@@ -229,12 +286,31 @@ export class AuthService {
     return result;
   }
 
-  //   private generateToken(user: any): string {
-  //     // Logic for token generation (JWT or other)
-  //     return 'jwt-token'; // Placeholder for a generated token
-  //   }
+  async resetIdentifier(resetIdentifierDto: ResetIdentifierDto) {
+    const { identifier, type } = resetIdentifierDto;
+    const user = await this.userService.findUserByIdentifier(identifier);
 
-  async hashPassword(password: string) {
+    if (user) {
+      const otpCode = this.otpService.generateOtp();
+
+      if (type === UserIdentifierTypeEnum.Email) {
+        await this.mailService.sendMail(
+          { to: identifier, subject: 'Reset Password OTP', text: otpCode },
+          MailProviderTypeEnum.GMAIL,
+        );
+      }
+
+      await this.otpService.createOtpRecordForUser(
+        user,
+        otpCode,
+        OtpPurposeEnum.PASSWORD_RESET,
+      );
+    }
+
+    return { message: `OTP SENT TO ${identifier}` };
+  }
+
+  async hashPassword(password: string): Promise<string | undefined> {
     if (password) {
       const salt = await bcrypt.genSalt(10);
       return await bcrypt.hash(password, salt);

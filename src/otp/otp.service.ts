@@ -3,6 +3,8 @@ import { PendingUserEntity } from 'src/user/pending-user.entity';
 import { OtpEntity } from './otp.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { UserEntity } from 'src/user/user.entity';
+import { OtpPurposeEnum } from './otp-purpose.enum';
 
 @Injectable()
 export class OtpService {
@@ -10,6 +12,8 @@ export class OtpService {
     @InjectRepository(OtpEntity)
     private otpRepository: Repository<OtpEntity>,
   ) {}
+
+  expirationMins = 10;
 
   generateOtp() {
     return Math.floor(100000 + Math.random() * 900000).toString();
@@ -19,33 +23,13 @@ export class OtpService {
     pendingUser: PendingUserEntity,
     otpCode: string,
   ) {
-    const expirationMins = 10;
-    const expiresAt = new Date(Date.now() + expirationMins * 60 * 1000);
+    const expiresAt = new Date(Date.now() + this.expirationMins * 60 * 1000);
     const otpEntity = this.otpRepository.create({
       pendingUser: pendingUser,
       otpCode: otpCode,
       expiresAt: expiresAt,
     });
     return await this.otpRepository.save(otpEntity);
-  }
-
-  async verifyOtpForPendingUser(
-    pendingUser: PendingUserEntity,
-    otpCode: string,
-  ): Promise<boolean> {
-    const otpRecord = await this.otpRepository.findOne({
-      where: {
-        pendingUser: { id: pendingUser.id },
-        otpCode: otpCode,
-        isUsed: false,
-      },
-      relations: { pendingUser: true },
-    });
-
-    if (!otpRecord || otpRecord.expiresAt < new Date()) return false;
-    otpRecord.isUsed = true;
-    await this.otpRepository.save(otpRecord);
-    return true;
   }
 
   async verifyOtp(sentOtp: string, otpRecord: OtpEntity) {
@@ -55,15 +39,28 @@ export class OtpService {
     }
 
     if (!otpRecord || otpRecord.expiresAt < new Date()) return false;
-    otpRecord.isUsed = true;
+    otpRecord.isVerified = true;
     await this.otpRepository.save(otpRecord);
     return true;
   }
 
-  async getOtpWithPending(otpCode: string) {
-    return await this.otpRepository.findOne({
-      where: { otpCode: otpCode },
-      relations: { pendingUser: true },
+  async createOtpRecordForUser(
+    user: UserEntity,
+    otpCode: string,
+    purpose: OtpPurposeEnum,
+  ) {
+    // const expirationMins = 10;
+    const expiresAt = new Date(Date.now() + this.expirationMins * 60 * 1000);
+    const otpEntity = this.otpRepository.create({
+      user,
+      otpCode,
+      expiresAt,
+      purpose: purpose,
     });
+    return await this.otpRepository.save(otpEntity);
+  }
+
+  async makeOtpVerified(otp: OtpEntity) {
+    await this.otpRepository.update({ id: otp.id }, { isVerified: true });
   }
 }

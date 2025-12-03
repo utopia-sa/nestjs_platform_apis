@@ -8,6 +8,8 @@ import { ApiOkResponse } from '@nestjs/swagger';
 import { LoginResponseDto } from './dto/response/login-response.dto';
 import { RegisterInfoDto } from './dto/register-password.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
+import { ResetIdentifierDto } from './dto/reset/reset-identifier.dto';
+import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -26,6 +28,21 @@ export class AuthController {
   @Post('register')
   registerPassword(@Body() createUserDto: RegisterInfoDto) {
     return this.authService.registerPassword(createUserDto);
+  }
+
+  @Post('reset-identifier-password')
+  resetIdentifierPassword(@Body() resetIdentifierDto: ResetIdentifierDto) {
+    return this.authService.resetIdentifier(resetIdentifierDto);
+  }
+
+  @Post('verify-reset-otp')
+  verifyResetOtp(@Body() verifyOtp: VerifyOtpDto) {
+    return this.authService.verifyResetOtp(verifyOtp);
+  }
+
+  @Post('reset-password')
+  resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+    return this.authService.resetPassword(resetPasswordDto);
   }
 
   @Post('login')
