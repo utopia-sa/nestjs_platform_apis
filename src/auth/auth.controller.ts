@@ -30,6 +30,12 @@ export class AuthController {
     return this.authService.registerPassword(createUserDto);
   }
 
+  @Post('login')
+  @ApiOkResponse({ type: LoginResponseDto })
+  async login(@Body() loginDto: LoginDto): Promise<LoginResponseDto> {
+    return this.authService.login(loginDto);
+  }
+
   @Post('reset-identifier-password')
   resetIdentifierPassword(@Body() resetIdentifierDto: ResetIdentifierDto) {
     return this.authService.resetIdentifier(resetIdentifierDto);
@@ -43,12 +49,6 @@ export class AuthController {
   @Post('reset-password')
   resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     return this.authService.resetPassword(resetPasswordDto);
-  }
-
-  @Post('login')
-  @ApiOkResponse({ type: LoginResponseDto })
-  async login(@Body() loginDto: LoginDto): Promise<LoginResponseDto> {
-    return this.authService.login(loginDto);
   }
 
   @Get('me')

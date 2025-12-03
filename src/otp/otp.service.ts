@@ -25,6 +25,7 @@ export class OtpService {
   async createOtpRecordForPendingUsers(
     pendingUser: PendingUserEntity,
     otpCode: string,
+    purpose: OtpPurposeEnum,
   ) {
     const expiresAt = new Date(
       Date.now() + this.configService.app.otpExpiration * 60 * 1000,
@@ -33,6 +34,7 @@ export class OtpService {
       pendingUser: pendingUser,
       otpCode: otpCode,
       expiresAt: expiresAt,
+      purpose: purpose,
     });
     return await this.otpRepository.save(otpEntity);
   }

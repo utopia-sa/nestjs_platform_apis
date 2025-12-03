@@ -98,6 +98,7 @@ export class AuthService {
     await this.otpService.createOtpRecordForPendingUsers(
       pendingUserRecord,
       otpCode,
+      OtpPurposeEnum.ACCOUNT_REGISTRATION,
     );
   }
 
@@ -107,6 +108,7 @@ export class AuthService {
     const pendingUser = await this.userService.findPendingUserWithOtps(
       verifyOtp.identifier,
     );
+    console.log(pendingUser);
 
     if (!pendingUser) {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
@@ -238,10 +240,14 @@ export class AuthService {
         (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
       );
     }
-    const otpExpiration = pendingUser?.otps[0].expiresAt.getDate();
+    const otpExpiration = pendingUser?.otps[0].expiresAt.getTime();
+
+    // console.log(otpExpiration);
 
     const registerExpiration =
       otpExpiration + this.configService.app.registerExpandation * 60 * 1000;
+    console.log(registerExpiration);
+    console.log(Date.now());
 
     const isCycleExpired = this.isCycleExpired(registerExpiration);
 
@@ -288,7 +294,7 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
-    const user = await this.userService.getUserWithPasswordByEmailOrPhone(
+    const user = await this.userService.getUserWithPasswordByIdentifier(
       loginDto.identifier,
     );
 
@@ -298,6 +304,7 @@ export class AuthService {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
       // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
     }
+    // console.log(user);
 
     const isPasswordValid = await this.comparePassword(
       loginDto.password,
@@ -373,7 +380,7 @@ export class AuthService {
     password: string,
   ): Promise<UserEntity> {
     const user: UserEntity | null =
-      await this.userService.getUserWithPasswordByEmailOrPhone(emailOrPhone);
+      await this.userService.getUserWithPasswordByIdentifier(emailOrPhone);
     if (!user) {
       throw new BadRequestException('User not found');
     }

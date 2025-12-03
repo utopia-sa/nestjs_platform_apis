@@ -112,7 +112,7 @@ export class UserService {
     });
   }
 
-  async getUserWithPasswordByEmailOrPhone(
+  async getUserWithPasswordByIdentifier(
     identifier: string,
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
@@ -123,7 +123,7 @@ export class UserService {
         role: true,
         profile: true,
       },
-      where: [{ identifier: identifier }],
+      where: { identifier: identifier },
       relations: { profile: true },
     });
   }
