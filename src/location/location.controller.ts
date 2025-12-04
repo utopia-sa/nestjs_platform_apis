@@ -1,4 +1,11 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  ParseUUIDPipe,
+  Query,
+} from '@nestjs/common';
 import { LocationService } from './location.service';
 
 @Controller('location')
@@ -6,8 +13,11 @@ export class LocationController {
   constructor(private locationService: LocationService) {}
 
   @Get('countries')
-  getAllCountries() {
-    return this.locationService.getCountries();
+  getAllCountries(
+    @Query('limit', ParseIntPipe) limit: number,
+    @Query('offset', ParseIntPipe) offset: number,
+  ) {
+    return this.locationService.getCountries(limit, offset);
   }
 
   @Get('states/:country')

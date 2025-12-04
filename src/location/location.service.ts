@@ -34,8 +34,8 @@ export class LocationService {
     private cityRepository: Repository<CityEntity>,
   ) {}
 
-  async getCountries() {
-    const countriesRecords = await this.getAllCountriesRecords();
+  async getCountries(limit: number, offset: number) {
+    const countriesRecords = await this.getAllCountriesRecords(limit, offset);
 
     if (countriesRecords.length > 0) {
       return countriesRecords;
@@ -45,7 +45,9 @@ export class LocationService {
     // const countriesWithTrans = await getCountries();
     // countriesWithTrans[0].
     const countriesEntities = this.createCountryEntities(countries);
-    await this.countryRepository.save(countriesEntities);
+    const savedEntities = await this.countryRepository.save(countriesEntities);
+    const result = savedEntities.slice(offset, offset + limit);
+    return result;
   }
 
   async getStates(countryId: string) {
@@ -60,15 +62,14 @@ export class LocationService {
     const statesRecords = await this.getStateRecordsOfCountry(countryId);
 
     if (statesRecords.length > 0) {
-      // console.log('RETRIVED STATES', statesRecords);
       return statesRecords;
     }
+
     console.log(
       `States Not Exist and i will start load it ${countryRecord.name}`,
     );
 
     const states = State.getStatesOfCountry(countryRecord?.isoCode);
-    // // console.log(`STATES IS`, states);
 
     const stateEntities: StateEntity[] = this.createStateEntities(
       states,
@@ -124,8 +125,12 @@ export class LocationService {
 
   // Helper FUNC
   // Countries Func
-  async getAllCountriesRecords() {
-    return this.countryRepository.find();
+  async getAllCountriesRecords(limit: number, offset: number) {
+    return this.countryRepository.find({
+      take: limit,
+      skip: offset,
+      order: { createdDate: 'DESC' },
+    });
   }
 
   createCountryEntities(countries: ICountry[]) {
