@@ -80,7 +80,10 @@ export class InstituteController {
 
   @Get()
   @UseGuards(JwtAuthGuard)
-  getInstitutes(@Query('limit', ParseIntPipe) limit: number = 3) {
+  getInstitutes(
+    @Query('limit', ParseIntPipe) limit: number,
+    @Query('offset', ParseIntPipe) offset: number,
+  ) {
     return this.instituteService.getInstitutes(limit);
   }
 

@@ -128,7 +128,7 @@ export class PackageService {
     // ...rest of your logic...
   }
 
-  async getPublicPackages(limit: number) {
+  async getPublicPackages(limit: number, offset: number) {
     return await this.packageRepo.find({
       select: {
         id: true,
@@ -154,6 +154,7 @@ export class PackageService {
         service: { category: true },
       },
       take: limit,
+      skip: offset,
     });
   }
 }

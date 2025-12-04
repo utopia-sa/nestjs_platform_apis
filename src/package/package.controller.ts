@@ -46,8 +46,11 @@ export class packageController {
   @Get('public')
   @CacheKey('package')
   @CacheTTL(10000)
-  getPackages(@Query('limit', ParseIntPipe) limit: number = 3) {
+  getPackages(
+    @Query('limit', ParseIntPipe) limit: number,
+    @Query('offset', ParseIntPipe) offset: number,
+  ) {
     console.log(limit);
-    return this.packageService.getPublicPackages(limit);
+    return this.packageService.getPublicPackages(limit, offset);
   }
 }
