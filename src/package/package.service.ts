@@ -153,6 +153,7 @@ export class PackageService {
         },
         service: { category: true },
       },
+      order: { createdDate: 'DESC' },
       take: limit,
       skip: offset,
     });
