@@ -84,7 +84,7 @@ export class InstituteController {
     @Query('limit', ParseIntPipe) limit: number,
     @Query('offset', ParseIntPipe) offset: number,
   ) {
-    return this.instituteService.getInstitutes(limit);
+    return this.instituteService.getInstitutes(limit, offset);
   }
 
   @Delete('multiple')
