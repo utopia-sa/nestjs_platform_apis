@@ -4,8 +4,10 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
+  Query,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -78,8 +80,8 @@ export class InstituteController {
 
   @Get()
   @UseGuards(JwtAuthGuard)
-  getInstitutes() {
-    return this.instituteService.getInstitutes();
+  getInstitutes(@Query('limit', ParseIntPipe) limit: number = 3) {
+    return this.instituteService.getInstitutes(limit);
   }
 
   @Delete('multiple')

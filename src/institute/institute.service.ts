@@ -136,8 +136,8 @@ export class InstituteService {
     return i;
   }
 
-  async getInstitutes() {
-    return await this.instituteRepository.find();
+  async getInstitutes(limit: number) {
+    return await this.instituteRepository.find({ take: limit });
   }
 
   async getInstituteById(id: string) {
