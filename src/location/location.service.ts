@@ -419,10 +419,7 @@ export class LocationService {
           HttpStatus.BAD_REQUEST,
         );
       }
-      stateRecord = await this.createStateRecord(
-        matchingState as IState,
-        countryId,
-      );
+      stateRecord = await this.createStateRecord(matchingState, countryId);
     }
 
     // 3. Ensure the city exists in the list for the state/country
