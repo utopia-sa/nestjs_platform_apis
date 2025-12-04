@@ -19,6 +19,9 @@ export class CityEntity extends BaseEntity {
   @Column()
   longitude: string;
 
+  @Column()
+  isEnable: boolean;
+
   @ManyToOne(() => StateEntity, (state) => state.id, {
     nullable: true,
   })

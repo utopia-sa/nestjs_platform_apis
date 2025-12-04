@@ -20,6 +20,7 @@ i18nCountries.registerLocale(arLocale);
 import { StateEntity } from './state.entity';
 import { TimezoneEntity } from './timezone.entity';
 import { CityEntity } from './city.entity';
+import { CityWithStateDto } from './Dto/city-with-state.dto';
 
 @Injectable()
 export class LocationService {
@@ -307,5 +308,170 @@ export class LocationService {
       },
       where: { isAllowed: true },
     });
+  }
+
+  async getCitiesOfCountry(countryId: string) {
+    const countryRecord = await this.countryRepository.findOne({
+      where: { id: countryId },
+    });
+
+    if (!countryRecord) {
+      throw new HttpException(`Country Is Not Exist`, HttpStatus.BAD_REQUEST);
+    }
+
+    const countryCode = countryRecord.isoCode;
+    const states = State.getStatesOfCountry(countryCode);
+
+    const cityStatePairs: CityWithStateDto[] = [];
+    states.forEach((state) => {
+      const cities = City.getCitiesOfState(countryCode, state.isoCode);
+      cities.forEach((city) => {
+        cityStatePairs.push({
+          countryId: countryId,
+          cityName: city.name,
+          stateName: state.name,
+          stateCode: state.isoCode,
+        });
+      });
+    });
+
+    return cityStatePairs;
+  }
+
+  // async enableCity(cityWithState: CityWithStateDto) {
+  //   const { countryId, stateName, stateCode, cityName } = cityWithState;
+
+  //   const countryRecord = await this.countryRepository.findOne({
+  //     where: { id: countryId },
+  //   });
+
+  //   if (!countryRecord) {
+  //     throw new HttpException('Country does not exist', HttpStatus.BAD_REQUEST);
+  //   }
+  //   const countryCode = countryRecord.isoCode;
+
+  //   // 2. Find the correct state using isoCode
+  //   // const state = State.getStateByCode(stateCode);
+  //   // const states = State.getStatesOfCountry(countryCode);
+
+  //   const stateRecord = await this.stateRepository.findOne({
+  //     where: { isoCode: stateCode },
+  //   });
+
+  //   // if(stateRecord)
+
+  //   const matchingState = stateRecord
+  //     ? stateRecord
+  //     : State.getStateByCode(stateCode);
+
+  //   if (!matchingState) {
+  //     throw new HttpException(
+  //       'State not found for provided code/name',
+  //       HttpStatus.BAD_REQUEST,
+  //     );
+  //   }
+
+  //   const stateNewRecord = stateRecord
+  //     ? stateRecord
+  //     : await this.createStateRecord(matchingState as IState, countryId);
+
+  //   // 3. Find the city info using cityName
+  //   const cities = City.getCitiesOfState(countryCode, stateCode);
+  //   const city = cities.find((city) => city.name === cityName);
+  //   if (!city) {
+  //     throw new HttpException(
+  //       'City not found in provided state',
+  //       HttpStatus.BAD_REQUEST,
+  //     );
+  //   }
+
+  //   // 4. Insert or enable the city in your database (pseudo code)
+  //   // await this.cityRepository.save({ ...your fields, name: city.name, state: stateName, ... });
+
+  //   // return something if you wish:
+
+  //   return city;
+  // }
+
+  // ... existing code ...
+
+  async enableCity(cityWithState: CityWithStateDto) {
+    const { countryId, stateName, stateCode, cityName } = cityWithState;
+
+    // 1. Validate country exists
+    const countryRecord = await this.countryRepository.findOne({
+      where: { id: countryId },
+    });
+    if (!countryRecord) {
+      throw new HttpException('Country does not exist', HttpStatus.BAD_REQUEST);
+    }
+    const countryCode = countryRecord.isoCode;
+
+    // 2. Find or create the state
+    let stateRecord = await this.stateRepository.findOne({
+      where: { isoCode: stateCode },
+    });
+    if (!stateRecord) {
+      const matchingState = State.getStateByCode(stateCode);
+      if (!matchingState) {
+        throw new HttpException(
+          'State not found for provided code/name',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      stateRecord = await this.createStateRecord(
+        matchingState as IState,
+        countryId,
+      );
+    }
+
+    // 3. Ensure the city exists in the list for the state/country
+    const cities = City.getCitiesOfState(countryCode, stateCode);
+    const city = cities.find((c) => c.name === cityName);
+    if (!city) {
+      throw new HttpException(
+        'City not found in provided state',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    // 4. Check if the city already exists in DB
+    let cityRecord = await this.cityRepository.findOne({
+      where: {
+        name: cityName,
+        state: { id: stateRecord.id },
+        country: { id: countryId },
+      },
+    });
+
+    if (!cityRecord) {
+      // If not, create it
+      cityRecord = this.cityRepository.create({
+        name: city.name,
+        latitude: city.latitude,
+        longitude: city.longitude,
+        state: stateRecord,
+        country: countryRecord,
+        isEnable: true,
+        // If you add an `isEnabled` column, also set: isEnabled: true
+      } as Partial<CityEntity>);
+      await this.cityRepository.save(cityRecord);
+    } // else, you could enable if isEnabled false
+
+    return cityRecord;
+  }
+
+  // ... rest of code ...
+
+  async createStateRecord(state: IState, countryId: string) {
+    const stateEntity = this.stateRepository.create({
+      ...state,
+      // nameAr: nameAr.text,
+      latitude: state.latitude ?? undefined,
+      longitude: state.longitude ?? undefined,
+      country: { id: countryId },
+    });
+
+    return await this.stateRepository.save(stateEntity);
   }
 }
