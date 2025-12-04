@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Get,
   Param,
   ParseIntPipe,
@@ -19,6 +20,7 @@ import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { PackageService } from './package.service';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('packages')
 export class packageController {
@@ -46,11 +48,13 @@ export class packageController {
   @Get('public')
   @CacheKey('package')
   @CacheTTL(10000)
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 0 })
   getPackages(
-    @Query('limit', ParseIntPipe) limit: number,
-    @Query('offset', ParseIntPipe) offset: number,
+    @Query('limit', new DefaultValuePipe(3), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number,
   ) {
-    console.log(limit);
+    console.log(limit, offset);
     return this.packageService.getPublicPackages(limit, offset);
   }
 }

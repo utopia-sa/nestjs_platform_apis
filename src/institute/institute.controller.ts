@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Delete,
   Get,
   Param,
@@ -26,6 +27,7 @@ import {
   ApiBody,
   ApiConsumes,
   ApiExtraModels,
+  ApiQuery,
   getSchemaPath,
 } from '@nestjs/swagger';
 
@@ -80,9 +82,11 @@ export class InstituteController {
 
   @Get()
   @UseGuards(JwtAuthGuard)
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 0 })
   getInstitutes(
-    @Query('limit', ParseIntPipe) limit: number,
-    @Query('offset', ParseIntPipe) offset: number,
+    @Query('limit', new DefaultValuePipe(3), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number,
   ) {
     return this.instituteService.getInstitutes(limit, offset);
   }
