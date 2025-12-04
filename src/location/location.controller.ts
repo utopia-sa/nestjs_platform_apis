@@ -61,4 +61,19 @@ export class LocationController {
   enableCity(@Body() cityWithState: CityWithStateDto) {
     return this.locationService.enableCity(cityWithState);
   }
+
+  @Get('enabled-cities/:countryId')
+  enabledCities(
+    @Param(
+      'country',
+      new ParseUUIDPipe({
+        exceptionFactory: () => {
+          return new BadRequestException('country must be a valid UUID');
+        },
+      }),
+    )
+    countryId: string,
+  ) {
+    return this.locationService.getEnabledCitiesOfCountry(countryId);
+  }
 }

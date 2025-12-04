@@ -396,7 +396,7 @@ export class LocationService {
   // ... existing code ...
 
   async enableCity(cityWithState: CityWithStateDto) {
-    const { countryId, stateName, stateCode, cityName } = cityWithState;
+    const { countryId, stateCode, cityName } = cityWithState;
 
     // 1. Validate country exists
     const countryRecord = await this.countryRepository.findOne({
@@ -473,5 +473,12 @@ export class LocationService {
     });
 
     return await this.stateRepository.save(stateEntity);
+  }
+
+  async getEnabledCitiesOfCountry(countryId: string) {
+    return await this.cityRepository.find({
+      where: { country: { id: countryId } },
+      relations: { country: true, state: true },
+    });
   }
 }
