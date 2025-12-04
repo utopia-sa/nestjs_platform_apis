@@ -51,7 +51,7 @@ export class packageController {
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 0 })
   getPackages(
-    @Query('limit', new DefaultValuePipe(3), ParseIntPipe) limit: number,
+    @Query('limit', new DefaultValuePipe(4), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number,
   ) {
     console.log(limit, offset);
