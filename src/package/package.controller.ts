@@ -3,8 +3,10 @@ import {
   Controller,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
@@ -44,7 +46,8 @@ export class packageController {
   @Get('public')
   @CacheKey('package')
   @CacheTTL(10000)
-  getPackages() {
-    return this.packageService.getPublicPackages();
+  getPackages(@Query('limit', ParseIntPipe) limit: number = 3) {
+    console.log(limit);
+    return this.packageService.getPublicPackages(limit);
   }
 }

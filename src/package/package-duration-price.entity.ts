@@ -5,7 +5,7 @@ import {
   JoinColumn,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { packageEntity } from './package.entity';
+import { PackageEntity } from './package.entity';
 import { DurationEntity } from '../duration/durations.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 
@@ -14,11 +14,11 @@ export class PackageDurationPriceEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => packageEntity, (pkg) => pkg.durationPrices, {
+  @ManyToOne(() => PackageEntity, (pkg) => pkg.durationPrices, {
     onDelete: 'CASCADE',
   })
   @JoinColumn()
-  package: packageEntity;
+  package: PackageEntity;
 
   @ManyToOne(() => DurationEntity, { eager: true })
   @JoinColumn()

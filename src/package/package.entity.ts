@@ -10,7 +10,7 @@ import { PackageExtraPriceEntity } from './package-extra-price.entity';
 
 @Entity('packages')
 @AIQueryable()
-export class packageEntity extends BaseEntity {
+export class PackageEntity extends BaseEntity {
   @Column()
   name: string;
 
@@ -32,10 +32,6 @@ export class packageEntity extends BaseEntity {
 
   @Column({ nullable: true })
   accommodationFee: number;
-
-  // @ManyToOne(() => CurrencyEntity, { eager: true, nullable: true })
-  // @JoinColumn()
-  // accommodationFeeCurrency: CurrencyEntity;
 
   @Column({ default: true })
   visibility: boolean;

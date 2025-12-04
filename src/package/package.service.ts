@@ -6,7 +6,7 @@ import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { checkUpdateBody } from 'src/utils/check-partial-update.util';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { ServiceEntity } from 'src/service/service.entity';
-import { packageEntity } from './package.entity';
+import { PackageEntity } from './package.entity';
 import { CreatePackageDto } from './dto/create-package.dto';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 import { PackageDurationPriceEntity } from './package-duration-price.entity';
@@ -16,8 +16,8 @@ import { CreatePackageDuration } from './dto/create-package-duration.dto';
 @Injectable()
 export class PackageService {
   constructor(
-    @InjectRepository(packageEntity)
-    private packageRepo: Repository<packageEntity>,
+    @InjectRepository(PackageEntity)
+    private packageRepo: Repository<PackageEntity>,
 
     @InjectRepository(PackageDurationPriceEntity)
     private packageDurationPriceRepo: Repository<PackageDurationPriceEntity>,
@@ -128,9 +128,10 @@ export class PackageService {
     // ...rest of your logic...
   }
 
-  async getPublicPackages() {
+  async getPublicPackages(limit: number) {
     return await this.packageRepo.find({
       select: {
+        id: true,
         name: true,
         nameAr: true,
         description: true,
@@ -152,6 +153,7 @@ export class PackageService {
         },
         service: { category: true },
       },
+      take: limit,
     });
   }
 }
