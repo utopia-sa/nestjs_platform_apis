@@ -320,13 +320,17 @@ export class AuthService {
 
   async login(loginDto: LoginDto) {
     // this.profileService.getProfile()
+    const errorMessage: ErrorLocaleDto = {
+      error: 'Invalid credentials',
+      error_ar: `بيانات غير صحيحه`,
+    };
     const { identifier, password } = loginDto;
 
     const userProfile =
       await this.profileService.getProfileWithUserCredInfo(identifier);
 
     if (!userProfile) {
-      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+      throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
     console.log(userProfile);
 
@@ -335,7 +339,7 @@ export class AuthService {
     // console.log(user);
     console.log(user);
     if (!user) {
-      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+      throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
       // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
     }
     // console.log(user);
@@ -343,7 +347,7 @@ export class AuthService {
 
     const isPasswordValid = await this.comparePassword(password, user.password);
     if (!isPasswordValid) {
-      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+      throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
 
     const userResponse = this.profileService.toUserResponse(userProfile);
