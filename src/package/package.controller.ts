@@ -52,7 +52,7 @@ export class packageController {
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 0 })
   getPackages(
     @Query('limit', new DefaultValuePipe(1), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
     return this.packageService.getPublicPackages(limit, offset);
   }

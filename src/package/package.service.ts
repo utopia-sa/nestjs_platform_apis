@@ -129,6 +129,12 @@ export class PackageService {
   }
 
   async getPublicPackages(limit: number, offset: number) {
+    if (offset === 0) {
+      throw new HttpException(
+        `Offset must start with one`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     const [items, total] = await this.packageRepo.findAndCount({
       select: {
         id: true,
@@ -155,7 +161,7 @@ export class PackageService {
       },
       order: { createdDate: 'DESC' },
       take: limit,
-      skip: offset,
+      skip: offset - 1,
     });
 
     return {
