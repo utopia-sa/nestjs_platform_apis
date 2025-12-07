@@ -10,5 +10,6 @@ import { MsegatProvider } from './providers/msegat/msegat.provider';
   imports: [ConfigModule],
   controllers: [SmsController],
   providers: [SmsService, MsegatProvider],
+  exports: [SmsService],
 })
 export class SmsModule {}

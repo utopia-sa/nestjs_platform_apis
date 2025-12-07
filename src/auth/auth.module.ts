@@ -10,6 +10,7 @@ import { JwtStrategy } from './strategy/Jwt-strategy';
 import { OtpModule } from 'src/otp/otp.module';
 import { MailModule } from 'src/mail/mail.module';
 import { ProfileModule } from 'src/profile/profile.module';
+import { SmsModule } from 'src/sms/sms.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ProfileModule } from 'src/profile/profile.module';
     ConfigModule,
     OtpModule,
     MailModule,
+    SmsModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

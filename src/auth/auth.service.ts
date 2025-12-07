@@ -27,6 +27,8 @@ import { ResetIdentifierDto } from './dto/reset/reset-identifier.dto';
 import { OtpPurposeEnum } from '../otp/otp-purpose.enum';
 import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 import { ConfigService } from '../config/config.service';
+import { SmsService } from 'src/sms/sms.service';
+import { SmsProvidersEnum } from 'src/sms/providers/sms-providors.enum';
 
 @Injectable()
 export class AuthService {
@@ -36,6 +38,7 @@ export class AuthService {
     private jwtService: JwtService,
     private otpService: OtpService,
     private mailService: MailService,
+    private smsService: SmsService,
 
     private configService: ConfigService,
   ) {}
@@ -85,14 +88,10 @@ export class AuthService {
       // console.log(`mail suppose to be sent`);
     } else if (type === UserIdentifierTypeEnum.Phone) {
       // console.log(`Suppose to have sms otp provider`);
-      // await this.mailService.sendMail(
-      //   {
-      //     to: identifier,
-      //     subject: 'Otp Verification',
-      //     text: otpCode,
-      //   },
-      //   MailProviderTypeEnum.GMAIL,
-      // );
+      await this.smsService.send(
+        { to: [identifier], text: otpCode },
+        SmsProvidersEnum.MSEGAT,
+      );
     }
 
     await this.otpService.createOtpRecordForPendingUsers(
@@ -338,6 +337,13 @@ export class AuthService {
         await this.mailService.sendMail(
           { to: identifier, subject: 'Reset Password OTP', text: otpCode },
           MailProviderTypeEnum.GMAIL,
+        );
+      }
+
+      if (user.type === UserIdentifierTypeEnum.Phone) {
+        await this.smsService.send(
+          { to: [user.identifier], text: otpCode },
+          SmsProvidersEnum.MSEGAT,
         );
       }
 
