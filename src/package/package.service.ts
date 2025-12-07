@@ -129,7 +129,7 @@ export class PackageService {
   }
 
   async getPublicPackages(limit: number, offset: number) {
-    return await this.packageRepo.find({
+    const [items, total] = await this.packageRepo.findAndCount({
       select: {
         id: true,
         name: true,
@@ -157,5 +157,12 @@ export class PackageService {
       take: limit,
       skip: offset,
     });
+
+    return {
+      data: items,
+      totalCount: total,
+      countPerPage: limit,
+      page: offset,
+    };
   }
 }
