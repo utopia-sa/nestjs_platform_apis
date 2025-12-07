@@ -37,7 +37,26 @@ export class MsegatProvider implements ISmsProvider {
     try {
       const url =
         this.configService.sms.msegatBaseUrl + MsegatRoutesEnum.SEND_SMS;
-      const response = await axios.post(url, null, { params });
+      console.log(url);
+      const data = {
+        userName: params.userName,
+        numbers: Array.isArray(params.numbers)
+          ? params.numbers.join(',')
+          : params.numbers,
+        userSender: params.userSender,
+        apiKey: params.apiKey,
+        msg: params.msg,
+      };
+      const headers = {
+        'Content-Type': 'application/json',
+      };
+      const options = {
+        method: 'POST',
+        url,
+        headers,
+        data,
+      };
+      const response = await axios.request(options);
       return response.data;
     } catch (error) {
       throw new Error(
