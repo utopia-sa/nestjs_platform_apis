@@ -167,7 +167,7 @@ export class PackageService {
     return {
       data: items,
       totalCount: total,
-      countPerPage: limit,
+      countPerPage: items.length,
       page: offset,
     };
   }
