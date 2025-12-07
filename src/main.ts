@@ -55,5 +55,6 @@ async function bootstrap() {
   console.log(
     'App is running on http://localhost:' + (process.env.PORT ?? 3000),
   );
+  console.log('Test Bitbucket Pipeline');
 }
 void bootstrap();
