@@ -283,13 +283,21 @@ export class AuthService {
     const isCycleExpired = this.isCycleExpired(registerExpiration);
 
     if (isCycleExpired) {
-      throw new HttpException(`Session Expired`, HttpStatus.REQUEST_TIMEOUT);
+      const errorMessage: ErrorLocaleDto = {
+        error: 'Session Expired',
+        error_ar: 'انتهت صلاحية الجلسة',
+      };
+      throw new HttpException(errorMessage, HttpStatus.REQUEST_TIMEOUT);
     }
 
     const encryptedPassword = await this.hashPassword(password);
 
     if (!encryptedPassword) {
-      throw new HttpException('Hashing Error Accrued', HttpStatus.BAD_REQUEST);
+      const errorMessage: ErrorLocaleDto = {
+        error: 'Hashing Error Accrued',
+        error_ar: 'خطأ في عملية التشفير',
+      };
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
     const user = await this.userService.createActiveUser({
