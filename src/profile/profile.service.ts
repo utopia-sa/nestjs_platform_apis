@@ -78,4 +78,17 @@ export class ProfileService {
 
     return await this.profileRepository.save(updatingEntity);
   }
+
+  async getProfileWithUserCredInfo(identifier: string) {
+    return this.profileRepository.findOne({
+      select: {
+        id: true,
+        phone: true,
+        email: true,
+        user: { id: true, identifier: true, password: true, type: true },
+      },
+      where: [{ phone: identifier }, { email: identifier }],
+      relations: { user: true },
+    });
+  }
 }

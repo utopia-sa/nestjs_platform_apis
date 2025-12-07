@@ -273,14 +273,8 @@ export class AuthService {
     const profileUser = await this.profileService.createProfile(
       {
         name: name,
-        email:
-          (email ?? pendingUser.type === UserIdentifierTypeEnum.Email)
-            ? user.identifier
-            : undefined,
-        phone:
-          (phone ?? pendingUser.type === UserIdentifierTypeEnum.Phone)
-            ? user.identifier
-            : undefined,
+        email: email,
+        phone: phone,
       },
       user.id,
     );
@@ -295,22 +289,29 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
-    const user = await this.userService.getUserWithPasswordByIdentifier(
-      loginDto.identifier,
-    );
+    // this.profileService.getProfile()
+    const { identifier, password } = loginDto;
+
+    const userProfile =
+      await this.profileService.getProfileWithUserCredInfo(identifier);
+
+    if (!userProfile) {
+      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+    }
+    console.log(userProfile);
+
+    const user = userProfile?.user;
 
     // console.log(user);
-
+    console.log(user);
     if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
       // return { message: 'Login successful', token: 'fake-jwt-token' }; // Placeholder response
     }
     // console.log(user);
+    console.log(user.password);
 
-    const isPasswordValid = await this.comparePassword(
-      loginDto.password,
-      user.password,
-    );
+    const isPasswordValid = await this.comparePassword(password, user.password);
     if (!isPasswordValid) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
     }

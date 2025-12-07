@@ -115,6 +115,7 @@ export class UserService {
   async getUserWithPasswordByIdentifier(
     identifier: string,
   ): Promise<UserEntity | null> {
+    // this.
     return await this.userRepository.findOne({
       select: {
         id: true,
