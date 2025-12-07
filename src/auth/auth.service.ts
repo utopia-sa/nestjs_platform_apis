@@ -29,6 +29,7 @@ import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 import { ConfigService } from '../config/config.service';
 import { SmsService } from 'src/sms/sms.service';
 import { SmsProvidersEnum } from 'src/sms/providers/sms-providors.enum';
+import { ErrorLocaleDto } from 'src/utils/dto/error_locale.dto';
 
 @Injectable()
 export class AuthService {
@@ -50,12 +51,12 @@ export class AuthService {
       identifier,
       identifier,
     );
-
+    const errorResp: ErrorLocaleDto = {
+      error: 'Account already exists with the provided credentials',
+      error_ar: 'هذا الحساب موجود بالفعل',
+    };
     if (isUserExist) {
-      throw new HttpException(
-        'Account already exists with the provided credentials',
-        HttpStatus.BAD_REQUEST,
-      );
+      throw new HttpException(errorResp, HttpStatus.BAD_REQUEST);
     }
 
     const pendingUser = await this.userService.findPendingUser(identifier);
@@ -102,7 +103,10 @@ export class AuthService {
   }
 
   async verifyRegisterOtp(verifyOtp: VerifyOtpDto) {
-    const errorMessage = `INVALID VERIFICATION`;
+    const errorMessage: ErrorLocaleDto = {
+      error: `INVALID CREDENTIAL`,
+      error_ar: 'بيانات تسجيل الدخول غير صالحة',
+    };
 
     const pendingUser = await this.userService.findPendingUserWithOtps(
       verifyOtp.identifier,
@@ -122,13 +126,20 @@ export class AuthService {
     const otp = pendingUser.otps[0];
 
     const isValid = await this.otpService.verifyOtp(verifyOtp.otpCode, otp);
+    const otpValidationError: ErrorLocaleDto = {
+      error: 'INVALID OTP',
+      error_ar: 'الرمز غير صالح',
+    };
     if (!isValid) {
-      throw new HttpException(`INVALID OTP`, HttpStatus.BAD_REQUEST);
+      throw new HttpException(otpValidationError, HttpStatus.BAD_REQUEST);
     }
   }
 
   async verifyResetOtp(verifyOtp: VerifyOtpDto) {
-    const errorMessage = `INVALID REQUEST`;
+    const errorMessage: ErrorLocaleDto = {
+      error: `INVALID REQUEST`,
+      error_ar: 'طلب غير صالح',
+    };
 
     const { identifier } = verifyOtp;
 
@@ -160,7 +171,10 @@ export class AuthService {
   }
 
   async resetPassword(resetPasswordDto: ResetPasswordDto) {
-    const errorMessage = `INVALID REQUEST`;
+    const errorMessage: ErrorLocaleDto = {
+      error: `INVALID REQUEST`,
+      error_ar: 'طلب غير صالح',
+    };
 
     const { identifier, password } = resetPasswordDto;
 
@@ -179,7 +193,11 @@ export class AuthService {
     const otp = user.otps[0];
 
     if (!otp.isVerified) {
-      throw new HttpException('Invalid Reset Request', HttpStatus.BAD_REQUEST);
+      const errorMessage: ErrorLocaleDto = {
+        error: 'Reset Request Invalid',
+        error_ar: 'طلب غير صالح',
+      };
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
     const resetExpiration =
@@ -191,16 +209,21 @@ export class AuthService {
     const isCycleExpired = this.isCycleExpired(resetExpiration);
 
     if (isCycleExpired) {
-      throw new HttpException(
-        'Reset password request has expired',
-        HttpStatus.BAD_REQUEST,
-      );
+      const errorMessage: ErrorLocaleDto = {
+        error: 'Reset password request has expired',
+        error_ar: 'طلب تغير كلمه المرور منتهي الصلاحيه',
+      };
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
     const hashedPassword = await this.hashPassword(password);
 
     if (!hashedPassword) {
-      throw new HttpException('Hashing Error Accrued', HttpStatus.BAD_REQUEST);
+      const errorMessage: ErrorLocaleDto = {
+        error: 'Hashing has an error',
+        error_ar: `التشفير غير صالح`,
+      };
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
     await this.userService.updateUserPassword(user.id, hashedPassword);
@@ -215,10 +238,11 @@ export class AuthService {
   async registerPassword(userInfo: RegisterInfoDto) {
     const { name, email, phone, password } = userInfo;
     if (!email && !phone) {
-      throw new HttpException(
-        'Either phone or email must be provided.',
-        HttpStatus.BAD_REQUEST,
-      );
+      const errorMessage: ErrorLocaleDto = {
+        error: 'Either phone or email must be provided.',
+        error_ar: 'لابد من توافر رقم الهاتف و البريد الإلكتروني',
+      };
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
     const pendingUser = await this.userService.findPendingUserByEmailOrPhone(
       email,
@@ -226,14 +250,20 @@ export class AuthService {
     );
 
     if (!pendingUser) {
-      throw new HttpException(`User  Not Exist`, HttpStatus.BAD_REQUEST);
+      const errorMessage: ErrorLocaleDto = {
+        error: `User  Not Exist`,
+        error_ar: `الحساب غير موجود`,
+      };
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
     if (pendingUser.deletedDate) {
-      throw new HttpException(
-        `supposed that user is already exist so plz login or contact the support`,
-        HttpStatus.BAD_REQUEST,
-      );
+      const errorMessage: ErrorLocaleDto = {
+        error: `supposed that user is already exist so plz login or contact the support`,
+        error_ar:
+          'من المفترض أن المستخدم موجود بالفعل. يرجى تسجيل الدخول أو التواصل مع الدعم.',
+      };
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
     if (pendingUser?.otps) {
@@ -316,7 +346,7 @@ export class AuthService {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
     }
 
-    const userResponse = this.userService.toUserResponse(user);
+    const userResponse = this.profileService.toUserResponse(userProfile);
     const token = this.generateJwt(userResponse);
 
     const result = new LoginResponseDto();

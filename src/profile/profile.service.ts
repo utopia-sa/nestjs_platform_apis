@@ -6,6 +6,7 @@ import { CreateProfileDto } from './dto/create-profile.dto';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UploadAssetsService } from '../upload-assets/upload-assets.service';
+import { UserResponseDto } from 'src/user/dto/response/user-response.dto';
 
 @Injectable()
 export class ProfileService {
@@ -83,12 +84,33 @@ export class ProfileService {
     return this.profileRepository.findOne({
       select: {
         id: true,
+        name: true,
         phone: true,
         email: true,
-        user: { id: true, identifier: true, password: true, type: true },
+        avatarUrl: true,
+
+        user: {
+          id: true,
+          identifier: true,
+          password: true,
+          type: true,
+          role: true,
+        },
       },
       where: [{ phone: identifier }, { email: identifier }],
       relations: { user: true },
     });
+  }
+
+  toUserResponse(profile: ProfileEntity) {
+    // return
+    const userResponse = new UserResponseDto();
+    userResponse.id = profile.user.id;
+    userResponse.email = profile.email;
+
+    userResponse.name = profile.name;
+    userResponse.role = profile.user.role;
+
+    return userResponse;
   }
 }

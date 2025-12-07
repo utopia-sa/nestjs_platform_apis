@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { LocationService } from './location.service';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
+import { ApiParam } from '@nestjs/swagger';
 
 @Controller('location')
 export class LocationController {
