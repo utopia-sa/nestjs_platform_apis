@@ -49,7 +49,7 @@ export class packageController {
   @CacheKey('package')
   @CacheTTL(10000)
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  @ApiQuery({ name: 'offset', required: false, type: Number, example: 0 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   getPackages(
     @Query('limit', new DefaultValuePipe(1), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
