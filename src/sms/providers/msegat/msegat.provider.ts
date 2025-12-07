@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import axios from 'axios';
 
 import { ISmsProvider } from '../sms-providers.interface';
@@ -6,6 +6,7 @@ import { SmsProviderOptionDto } from '../../dto/sms-options-dto';
 import { MsegatRoutesEnum } from './msegat-routes.enum';
 import { ConfigService } from '../../../config/config.service';
 import { MsegatSendSmsDto } from './dto/msegat-send.dto';
+import { MsegatSendResponseDto } from './dto/msegat-send-response.dto';
 
 @Injectable()
 export class MsegatProvider implements ISmsProvider {
@@ -57,12 +58,24 @@ export class MsegatProvider implements ISmsProvider {
         data,
       };
       const response = await axios.request(options);
-      return response.data;
+      const result: MsegatSendResponseDto =
+        response.data as MsegatSendResponseDto;
+
+      const isMessageSent = this.isMsegatSuccess(result);
+
+      if (!isMessageSent) {
+        throw new HttpException(`OTP Not Sent`, HttpStatus.CONFLICT);
+      }
+      // return response.data;
     } catch (error) {
       throw new Error(
         'Msegat SMS Provider Send Error: ' +
           (error.response?.data || error.message || 'Unknown error'),
       );
     }
+  }
+
+  isMsegatSuccess(data: { code: string; message: string }): boolean {
+    return data && data.code === '1' && data.message === 'Success';
   }
 }
