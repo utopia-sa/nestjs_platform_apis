@@ -83,10 +83,10 @@ export class InstituteController {
   @Get()
   @UseGuards(JwtAuthGuard)
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  @ApiQuery({ name: 'offset', required: false, type: Number, example: 0 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   getInstitutes(
-    @Query('limit', new DefaultValuePipe(3), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
     return this.instituteService.getInstitutes(limit, offset);
   }
