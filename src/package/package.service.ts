@@ -12,6 +12,7 @@ import { CurrencyEntity } from 'src/finance/currency.entity';
 import { PackageDurationPriceEntity } from './package-duration-price.entity';
 import { DurationEntity } from 'src/duration/durations.entity';
 import { CreatePackageDuration } from './dto/create-package-duration.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
 export class PackageService {
@@ -128,7 +129,10 @@ export class PackageService {
     // ...rest of your logic...
   }
 
-  async getPublicPackages(limit: number, offset: number) {
+  async getPublicPackages(
+    limit: number,
+    offset: number,
+  ): Promise<PaginationResponseDto<PackageEntity>> {
     if (offset === 0) {
       throw new HttpException(
         `Offset must start with one`,
@@ -163,12 +167,6 @@ export class PackageService {
       take: limit,
       skip: offset - 1,
     });
-
-    return {
-      data: items,
-      totalCount: total,
-      countPerPage: items.length,
-      page: offset,
-    };
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 }

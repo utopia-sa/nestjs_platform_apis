@@ -13,6 +13,7 @@ import { CreateZohoAccountDto } from '../zoho/dto/create-zoho-account.dto';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 import { InstituteTypeEnum } from './institute-type.enum';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
 export class InstituteService {
@@ -137,11 +138,18 @@ export class InstituteService {
   }
 
   async getInstitutes(limit: number, offset: number) {
-    return await this.instituteRepository.find({
+    if (offset === 0) {
+      throw new HttpException(
+        `Offset must start with one`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    const [items, total] = await this.instituteRepository.findAndCount({
       take: limit,
-      skip: offset,
+      skip: offset - 1,
       order: { createdDate: 'DESC' },
     });
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 
   async getInstituteById(id: string) {
