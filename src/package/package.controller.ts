@@ -48,10 +48,10 @@ export class packageController {
   @Get('public')
   @CacheKey('package')
   @CacheTTL(10000)
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 4 })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   getPackages(
-    @Query('limit', new DefaultValuePipe(4), ParseIntPipe) limit: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
     return this.packageService.getPublicPackages(limit, offset);
