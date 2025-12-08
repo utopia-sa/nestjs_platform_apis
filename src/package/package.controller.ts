@@ -56,4 +56,39 @@ export class packageController {
   ) {
     return this.packageService.getPublicPackages(limit, offset);
   }
+
+  @Get('filter')
+  @ApiQuery({ name: 'name', required: false, type: String })
+  @ApiQuery({ name: 'countryId', required: false, type: String })
+  @ApiQuery({ name: 'stateId', required: false, type: String })
+  @ApiQuery({ name: 'cityId', required: false, type: String })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Max items per page',
+    example: 10,
+  })
+  @ApiQuery({
+    name: 'offset',
+    required: false,
+    type: Number,
+    description: 'Page offset/index to start',
+    example: 1,
+  })
+  getPackagesByLocation(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('name') name?: string,
+    @Query('countryId') country?: string,
+    @Query('stateId') state?: string,
+    @Query('cityId') city?: string,
+  ) {
+    return this.packageService.filterPackages(limit, offset, {
+      country,
+      state,
+      city,
+      name,
+    });
+  }
 }

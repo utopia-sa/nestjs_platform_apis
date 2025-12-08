@@ -133,12 +133,7 @@ export class PackageService {
     limit: number,
     offset: number,
   ): Promise<PaginationResponseDto<PackageEntity>> {
-    if (offset === 0) {
-      throw new HttpException(
-        `Offset must start with one`,
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    this.checkOffset(offset);
     const [items, total] = await this.packageRepo.findAndCount({
       select: {
         id: true,
@@ -168,5 +163,57 @@ export class PackageService {
       skip: offset - 1,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
+  async filterPackages(
+    limit: number,
+    offset: number,
+    filters: {
+      country?: string;
+      state?: string;
+      city?: string;
+      name?: string;
+    },
+  ) {
+    this.checkOffset(offset);
+    const { name, country, state, city } = filters;
+    const qb = this.packageRepo
+      .createQueryBuilder('package')
+      .leftJoinAndSelect('package.instituteBranch', 'branch');
+    // .leftJoinAndSelect('branch.country', 'country')
+    // .leftJoinAndSelect('branch.state', 'state')
+    // .leftJoinAndSelect('branch.city', 'city');
+
+    if (filters.name) {
+      qb.andWhere('(package.name ILIKE :name OR package.name_ar ILIKE :name)', {
+        name: `%${name}%`,
+      });
+    }
+    if (filters.country) {
+      qb.andWhere('branch.country_id = :country', { country: `${country}` });
+    }
+    if (filters.state) {
+      qb.andWhere('branch.state_id = :state', {
+        state: `${state}`,
+      });
+    }
+    if (filters.city) {
+      qb.andWhere('branch.city_id = :city', {
+        city: `${city}`,
+      });
+    }
+    qb.take(limit);
+    qb.skip(offset - 1);
+    const [items, total] = await qb.getManyAndCount();
+    return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
+  checkOffset(offset: number) {
+    if (offset === 0) {
+      throw new HttpException(
+        `Offset must start with one`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
   }
 }
