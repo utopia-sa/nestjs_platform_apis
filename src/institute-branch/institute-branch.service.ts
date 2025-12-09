@@ -70,4 +70,18 @@ export class InstituteBranchesService {
       institute: { id: In(institutes) },
     });
   }
+
+  async getCountriesOfInstitutes() {
+    return (
+      this.branchRepository
+        .createQueryBuilder('branch')
+        .leftJoinAndSelect('branch.country', 'country')
+        .select('country.id')
+        .addSelect('country.name')
+        .addSelect('country.nameAr')
+        // ...add any other columns you need
+        .distinct(true)
+        .getRawMany()
+    );
+  }
 }

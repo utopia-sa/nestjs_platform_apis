@@ -7,6 +7,11 @@ import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 export class InstituteBranchesController {
   constructor(private branchService: InstituteBranchesService) {}
 
+  @Get('countries')
+  getCountriesOfInstitutes() {
+    return this.branchService.getCountriesOfInstitutes();
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard)
   getInstituteBranchesById(@Param('id') id: string) {
