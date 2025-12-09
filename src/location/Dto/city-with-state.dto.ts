@@ -7,13 +7,13 @@ export class CityWithStateDto {
 
   @IsString()
   @IsNotEmpty()
-  cityName: string; //Abbeville
+  cityName: string;
 
   @IsString()
   @IsNotEmpty()
-  stateName: string; //Alabama
+  stateName: string;
 
   @IsString()
   @IsNotEmpty()
-  stateCode: string; //AL
+  stateCode: string;
 }

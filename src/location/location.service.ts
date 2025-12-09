@@ -21,6 +21,7 @@ import { StateEntity } from './state.entity';
 import { TimezoneEntity } from './timezone.entity';
 import { CityEntity } from './city.entity';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
 export class LocationService {
@@ -36,19 +37,8 @@ export class LocationService {
   ) {}
 
   async getCountries(limit: number, offset: number) {
-    const countriesRecords = await this.getAllCountriesRecords(limit, offset);
-
-    if (countriesRecords.length > 0) {
-      return countriesRecords;
-    }
-
-    const countries = Country.getAllCountries();
-    // const countriesWithTrans = await getCountries();
-    // countriesWithTrans[0].
-    const countriesEntities = this.createCountryEntities(countries);
-    const savedEntities = await this.countryRepository.save(countriesEntities);
-    const result = savedEntities.slice(offset, offset + limit);
-    return result;
+    const [items, total] = await this.getAllCountriesRecords(limit, offset);
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 
   async getStates(countryId: string) {
@@ -127,7 +117,7 @@ export class LocationService {
   // Helper FUNC
   // Countries Func
   async getAllCountriesRecords(limit: number, offset: number) {
-    return this.countryRepository.find({
+    return this.countryRepository.findAndCount({
       take: limit,
       skip: offset,
       order: { createdDate: 'DESC' },

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  DefaultValuePipe,
   Get,
   Param,
   ParseIntPipe,
@@ -11,16 +12,18 @@ import {
 } from '@nestjs/common';
 import { LocationService } from './location.service';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
-import { ApiParam } from '@nestjs/swagger';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('location')
 export class LocationController {
   constructor(private locationService: LocationService) {}
 
   @Get('countries')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   getAllCountries(
-    @Query('limit', ParseIntPipe) limit: number,
-    @Query('offset', ParseIntPipe) offset: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
     return this.locationService.getCountries(limit, offset);
   }
