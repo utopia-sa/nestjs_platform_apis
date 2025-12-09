@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { AccommodationService } from './accommodation.service';
-import { CreateBathroomTypeDto } from './dto/sub-entities/create-bathroom-type.dto';
-import { CreateRoomTypeDto } from './dto/sub-entities/create-room-type.dto';
-import { AccommodationTypeDto } from './dto/sub-entities/create-accommodation-type.dto';
+import { CreateBathroomTypeDto } from './dto/sub-types/create-bathroom-type.dto';
+import { CreateRoomTypeDto } from './dto/sub-types/create-room-type.dto';
+import { AccommodationTypeDto } from './dto/sub-types/create-accommodation-type.dto';
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 
 @Controller('accommodation')
