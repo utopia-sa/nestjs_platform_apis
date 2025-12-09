@@ -54,7 +54,7 @@ export class LocationController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
-    return this.locationService.getCitiesOfCountry(countryId);
+    return this.locationService.getCitiesOfCountry(countryId, limit, offset);
   }
 
   @Post('toggle-enable-city')
