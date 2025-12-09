@@ -1,0 +1,18 @@
+import { BaseEntity } from '../../database/base-entity';
+import { Entity, Column } from 'typeorm';
+
+@Entity('accommodation_bathroom_types')
+export class AccommodationBathroomTypeEntity extends BaseEntity {
+  //eg. None,Shared, Single
+  @Column()
+  name: string;
+
+  @Column()
+  name_ar: string;
+
+  @Column()
+  description: string;
+
+  @Column()
+  description_ar: string;
+}

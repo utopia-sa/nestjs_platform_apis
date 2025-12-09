@@ -1,0 +1,18 @@
+import { BaseEntity } from '../../database/base-entity';
+import { Entity, Column } from 'typeorm';
+
+@Entity('accommodation_types')
+export class AccommodationTypeEntity extends BaseEntity {
+  //eg. None,HomeStay, Residence
+  @Column()
+  name: string;
+
+  @Column()
+  name_ar: string;
+
+  @Column()
+  description: string;
+
+  @Column()
+  description_ar: string;
+}
