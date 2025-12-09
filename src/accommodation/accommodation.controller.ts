@@ -1,5 +1,9 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { AccommodationService } from './accommodation.service';
+import { CreateBathroomTypeDto } from './dto/sub-entities/create-bathroom-type.dto';
+import { CreateRoomTypeDto } from './dto/sub-entities/create-room-type.dto';
+import { AccommodationTypeDto } from './dto/sub-entities/create-accommodation-type.dto';
+import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 
 @Controller('accommodation')
 export class AccommodationController {
@@ -9,14 +13,42 @@ export class AccommodationController {
   bathroomTypes() {
     return this.accommodationService.getBathroomTypes();
   }
+  @Post('bathroom-type')
+  createBathroomType(@Body() createBathroomType: CreateBathroomTypeDto) {
+    return this.accommodationService.createBathroomType(createBathroomType);
+  }
 
   @Get('room-type')
   roomTypes() {
     return this.accommodationService.getRoomType();
   }
 
+  @Post('room-type')
+  createRoomTypes(@Body() createRoomTypeDto: CreateRoomTypeDto) {
+    return this.accommodationService.createRoomType(createRoomTypeDto);
+  }
+
   @Get('type')
   accommodationTypes() {
     return this.accommodationService.getAccommodationType();
+  }
+
+  @Post('type')
+  createAccommodationTypes(@Body() accommodationTypeDto: AccommodationTypeDto) {
+    return this.accommodationService.createAccommodationType(
+      accommodationTypeDto,
+    );
+  }
+
+  @Post()
+  createAccommodation(@Body() createAccommodationDto: CreateAccommodationDto) {
+    return this.accommodationService.createAccommodation(
+      createAccommodationDto,
+    );
+  }
+
+  @Get(':instituteId')
+  getAccommodationOfInstitute(@Param('instituteId') instituteId: string) {
+    return this.accommodationService.getAccommodation(instituteId);
   }
 }
