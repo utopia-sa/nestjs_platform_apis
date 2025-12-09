@@ -28,17 +28,9 @@ export class LocationController {
     return this.locationService.getCountries(limit, offset);
   }
 
-  @Get('states/:country')
-  getAllState(@Param('country', new ParseUUIDPipe()) country: string) {
-    return this.locationService.getStates(country);
-  }
-
-  // @Get('cities/:country')
-  // getAllCities(
-  //   @Param('country', new ParseUUIDPipe()) country: string,
-  //   @Query('state') state?: string,
-  // ) {
-  //   return this.locationService.getCities(country, state);
+  // @Get('states/:country')
+  // getAllState(@Param('country', new ParseUUIDPipe()) country: string) {
+  //   return this.locationService.getStates(country);
   // }
 
   @Get('allowed-countries')
@@ -46,10 +38,10 @@ export class LocationController {
     return this.locationService.allowedCountries();
   }
 
-  @Get('cities/:country')
+  @Get('cities/:countryId')
   getCitiesOfCountry(
     @Param(
-      'country',
+      'countryId',
       new ParseUUIDPipe({
         exceptionFactory: () => {
           return new BadRequestException('country must be a valid UUID');
@@ -61,7 +53,7 @@ export class LocationController {
     return this.locationService.getCitiesOfCountry(countryId);
   }
 
-  @Post('enable-city')
+  @Post('toggle-enable-city')
   enableCity(@Body() cityWithState: CityWithStateDto) {
     return this.locationService.enableCity(cityWithState);
   }

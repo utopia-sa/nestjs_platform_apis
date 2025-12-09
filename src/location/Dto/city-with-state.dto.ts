@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsString } from 'class-validator';
 
 export class CityWithStateDto {
   @IsString()
@@ -16,4 +16,8 @@ export class CityWithStateDto {
   @IsString()
   @IsNotEmpty()
   stateCode: string;
+
+  @IsBoolean()
+  @IsNotEmpty()
+  isEnabled: boolean;
 }

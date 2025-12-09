@@ -12,16 +12,11 @@ export class UserEntity extends BaseEntity {
   identifier: string;
 
   @Column({
+    type: 'enum',
     enum: UserIdentifierTypeEnum,
     nullable: false,
-    default: UserIdentifierTypeEnum.Email,
   })
   type: UserIdentifierTypeEnum;
-  // @Column({ unique: true })
-  // email: string;
-
-  // @Column({ unique: true })
-  // phone: string;
 
   @Column({ default: RoleEnum.USER })
   role: RoleEnum;

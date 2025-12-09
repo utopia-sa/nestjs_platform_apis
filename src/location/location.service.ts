@@ -3,14 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CountryEntity } from './country.entity';
 // import translate from '@iamtraction/google-translate';
 import { Repository } from 'typeorm';
-import {
-  Country,
-  State,
-  City,
-  ICountry,
-  IState,
-  ICity,
-} from 'country-state-city';
+import { State, City, ICountry, IState, ICity } from 'country-state-city';
 
 import * as i18nCountries from 'i18n-iso-countries';
 import arLocale from 'i18n-iso-countries/langs/ar.json';
@@ -309,6 +302,15 @@ export class LocationService {
       throw new HttpException(`Country Is Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
+    const allowedCities = await this.cityRepository.find({
+      where: { country: { id: countryId } },
+    });
+
+    // If city names are unique and case-insensitive in DB:
+    const dbCitiesMap = new Map(
+      allowedCities.map((city) => [city.name.toLowerCase(), city.isEnabled]),
+    );
+
     const countryCode = countryRecord.isoCode;
     const states = State.getStatesOfCountry(countryCode);
 
@@ -321,6 +323,7 @@ export class LocationService {
           cityName: city.name,
           stateName: state.name,
           stateCode: state.isoCode,
+          isEnabled: dbCitiesMap.get(city.name.toLowerCase()) ?? false,
         });
       });
     });
@@ -397,19 +400,36 @@ export class LocationService {
     }
     const countryCode = countryRecord.isoCode;
 
-    // 2. Find or create the state
-    let stateRecord = await this.stateRepository.findOne({
-      where: { isoCode: stateCode },
+    // Check If the city already in the db
+    const existingCity = await this.cityRepository.findOne({
+      where: {
+        name: cityName,
+        country: { id: countryId },
+        state: { isoCode: stateCode },
+      },
     });
-    if (!stateRecord) {
-      const matchingState = State.getStateByCode(stateCode);
-      if (!matchingState) {
-        throw new HttpException(
-          'State not found for provided code/name',
-          HttpStatus.BAD_REQUEST,
-        );
+
+    if (existingCity) {
+      existingCity.isEnabled = !existingCity.isEnabled;
+      return this.cityRepository.save(existingCity);
+    }
+
+    // 2. Find or create the state
+    let stateRecord: StateEntity | null = null;
+    if (stateCode) {
+      stateRecord = await this.stateRepository.findOne({
+        where: { isoCode: stateCode },
+      });
+      if (!stateRecord) {
+        const matchingState = State.getStateByCode(stateCode);
+        if (!matchingState) {
+          throw new HttpException(
+            'State not found for provided code/name',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+        stateRecord = await this.createStateRecord(matchingState, countryId);
       }
-      stateRecord = await this.createStateRecord(matchingState, countryId);
     }
 
     // 3. Ensure the city exists in the list for the state/country
@@ -422,28 +442,16 @@ export class LocationService {
       );
     }
 
-    // 4. Check if the city already exists in DB
-    let cityRecord = await this.cityRepository.findOne({
-      where: {
-        name: cityName,
-        state: { id: stateRecord.id },
-        country: { id: countryId },
-      },
-    });
+    const cityRecord = this.cityRepository.create({
+      name: city.name,
+      latitude: city.latitude,
+      longitude: city.longitude,
+      state: stateRecord ?? undefined,
+      country: countryRecord,
+      isEnable: true,
+    } as Partial<CityEntity>);
 
-    if (!cityRecord) {
-      // If not, create it
-      cityRecord = this.cityRepository.create({
-        name: city.name,
-        latitude: city.latitude,
-        longitude: city.longitude,
-        state: stateRecord,
-        country: countryRecord,
-        isEnable: true,
-        // If you add an `isEnabled` column, also set: isEnabled: true
-      } as Partial<CityEntity>);
-      await this.cityRepository.save(cityRecord);
-    } // else, you could enable if isEnabled false
+    await this.cityRepository.save(cityRecord);
 
     return cityRecord;
   }
