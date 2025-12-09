@@ -293,7 +293,13 @@ export class LocationService {
     });
   }
 
-  async getCitiesOfCountry(countryId: string) {
+  async getCitiesOfCountry(countryId: string, limit: number, offset: number) {
+    if (offset === 0) {
+      throw new HttpException(
+        `offset must be positive`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     const countryRecord = await this.countryRepository.findOne({
       where: { id: countryId },
     });
@@ -328,7 +334,16 @@ export class LocationService {
       });
     });
 
-    return cityStatePairs;
+    cityStatePairs.sort((a, b) => a.cityName.localeCompare(b.cityName));
+
+    // PAGINATION as before
+    const items = cityStatePairs.slice(offset, offset + limit);
+    return new PaginationResponseDto(
+      items,
+      cityStatePairs.length,
+      items.length,
+      offset,
+    );
   }
 
   // async enableCity(cityWithState: CityWithStateDto) {

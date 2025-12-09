@@ -39,6 +39,8 @@ export class LocationController {
   }
 
   @Get('cities/:countryId')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   getCitiesOfCountry(
     @Param(
       'countryId',
@@ -49,6 +51,8 @@ export class LocationController {
       }),
     )
     countryId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
     return this.locationService.getCitiesOfCountry(countryId);
   }
