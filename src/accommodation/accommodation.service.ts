@@ -9,10 +9,15 @@ import { CreateRoomTypeDto } from './dto/sub-types/create-room-type.dto';
 import { AccommodationTypeDto } from './dto/sub-types/create-accommodation-type.dto';
 import { AccommodationEntity } from './accommodation.entity';
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
+import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
+import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 
 @Injectable()
 export class AccommodationService {
   constructor(
+    @InjectRepository(AccommodationDietTypeEntity)
+    private accommodationDietTypeRepo: Repository<AccommodationDietTypeEntity>,
+
     @InjectRepository(AccommodationBathroomTypeEntity)
     private accommodationBathroomTypeRepo: Repository<AccommodationBathroomTypeEntity>,
 
@@ -25,6 +30,17 @@ export class AccommodationService {
     @InjectRepository(AccommodationEntity)
     private AccommodationRepo: Repository<AccommodationEntity>,
   ) {}
+
+  // Diet Func
+  async getDietTypes() {
+    return await this.accommodationDietTypeRepo.find();
+  }
+
+  async createDietType(createDietTypeDto: CreateDietTypeDto) {
+    return await this.accommodationDietTypeRepo.save(createDietTypeDto);
+  }
+  // End Diet Func
+
   // Bathroom Func
   async getBathroomTypes() {
     return await this.accommodationBathroomTypeRepo.find();

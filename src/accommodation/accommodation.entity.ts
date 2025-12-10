@@ -21,8 +21,14 @@ export class AccommodationEntity extends BaseEntity {
   @Column({ nullable: true, type: 'text' })
   descriptionAr: string;
 
-  @Column({ default: 0 })
+  @Column({ nullable: false })
   pricePerWeek: number;
+
+  @Column({ nullable: true, default: null })
+  underAgeSupplement: number;
+
+  @Column({ nullable: true, default: null })
+  minimumAge: number;
 
   @ManyToOne(() => CurrencyEntity, { nullable: false })
   currency: CurrencyEntity;

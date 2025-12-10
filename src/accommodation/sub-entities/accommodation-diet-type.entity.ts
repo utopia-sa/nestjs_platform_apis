@@ -1,0 +1,18 @@
+import { BaseEntity } from '../../database/base-entity';
+import { Entity, Column } from 'typeorm';
+
+@Entity('accommodation_diet_types')
+export class AccommodationDietTypeEntity extends BaseEntity {
+  //eg. None,Breakfast Only, Half Board, Full Board
+  @Column()
+  name: string;
+
+  @Column()
+  name_ar: string;
+
+  @Column()
+  description: string;
+
+  @Column()
+  description_ar: string;
+}

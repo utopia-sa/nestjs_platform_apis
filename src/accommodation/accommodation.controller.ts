@@ -10,6 +10,15 @@ export class AccommodationController {
   constructor(private accommodationService: AccommodationService) {}
 
   @Get('bathroom-type')
+  dietTypes() {
+    return this.accommodationService.getBathroomTypes();
+  }
+  //   @Post('bathroom-type')
+  //   createBathroomType(@Body() createBathroomType: CreateBathroomTypeDto) {
+  //     return this.accommodationService.createBathroomType(createBathroomType);
+  //   }
+
+  @Get('bathroom-type')
   bathroomTypes() {
     return this.accommodationService.getBathroomTypes();
   }

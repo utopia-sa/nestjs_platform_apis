@@ -6,10 +6,12 @@ import { AccommodationBathroomTypeEntity } from './sub-entities/accommodation-ba
 import { AccommodationRoomTypeEntity } from './sub-entities/accommodation-room-type.entity';
 import { AccommodationTypeEntity } from './sub-entities/accommodation-type.entity';
 import { AccommodationEntity } from './accommodation.entity';
+import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
+      AccommodationDietTypeEntity,
       AccommodationBathroomTypeEntity,
       AccommodationRoomTypeEntity,
       AccommodationTypeEntity,
