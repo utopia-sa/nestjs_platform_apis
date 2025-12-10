@@ -43,21 +43,21 @@ export class CreateInstituteBranchDto {
   })
   phones?: string[];
 
-  @IsUUID()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: 'united states of america',
-    description: 'country where the institute is located',
-  })
-  countryId: string;
+  // @IsUUID()
+  // @IsNotEmpty()
+  // @ApiProperty({
+  //   example: 'united states of america',
+  //   description: 'country where the institute is located',
+  // })
+  // countryId: string;
 
-  @IsUUID()
-  @ApiProperty({
-    example: 'New York',
-    description: 'State where the institute is located',
-  })
-  @IsOptional()
-  stateId?: string;
+  // @IsUUID()
+  // @ApiProperty({
+  //   example: 'New York',
+  //   description: 'State where the institute is located',
+  // })
+  // @IsOptional()
+  // stateId?: string;
 
   @IsUUID()
   @IsNotEmpty()

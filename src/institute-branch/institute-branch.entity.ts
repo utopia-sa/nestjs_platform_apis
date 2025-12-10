@@ -27,11 +27,11 @@ export class InstituteBranchesEntity extends BaseEntity {
   @Column({ nullable: true })
   christmasWeekCount: number;
 
-  @ManyToOne(() => CountryEntity)
-  country: CountryEntity;
+  // @ManyToOne(() => CountryEntity)
+  // country: CountryEntity;
 
-  @ManyToOne(() => StateEntity, { nullable: true })
-  state: StateEntity;
+  // @ManyToOne(() => StateEntity, { nullable: true })
+  // state: StateEntity;
 
   @ManyToOne(() => CityEntity)
   city: CityEntity;
