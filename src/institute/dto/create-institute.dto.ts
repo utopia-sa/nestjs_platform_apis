@@ -73,10 +73,10 @@ export class CreateInstituteDto {
   @IsNotEmpty()
   @IsArray()
   @ApiProperty({
-    example: ['+1234567890', '+1987654321'],
+    example: '+1234567890',
     description: 'Phone Number of the institute owner',
   })
-  uniPhones: string[];
+  uniPhone: string;
 
   @IsOptional()
   @IsArray()

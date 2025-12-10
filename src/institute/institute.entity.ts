@@ -29,8 +29,8 @@ export class InstituteEntity extends BaseEntity {
   @Column()
   type: InstituteTypeEnum;
 
-  // @Column({ nullable: true })
-  // christmasWeekCount: number;
+  @Column({ nullable: false })
+  uniPhone: string;
 
   @ManyToOne(() => UserEntity)
   @JoinColumn()
@@ -40,7 +40,4 @@ export class InstituteEntity extends BaseEntity {
     cascade: true,
   })
   branches: InstituteBranchesEntity[];
-
-  @Column('text', { array: true })
-  uniPhones: string[];
 }
