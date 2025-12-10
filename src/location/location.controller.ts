@@ -29,8 +29,12 @@ export class LocationController {
   }
 
   @Get('states/:countryId')
-  getAllState(@Param('countryId', new ParseUUIDPipe()) country: string) {
-    return this.locationService.getStates(country);
+  @ApiQuery({ name: 'searchString', required: false, example: 'Cairo' })
+  getAllState(
+    @Param('countryId', new ParseUUIDPipe()) country: string,
+    @Query('searchString') searchString: string,
+  ) {
+    return this.locationService.getStates(country, searchString);
   }
 
   @Get('allowed-countries')

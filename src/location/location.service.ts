@@ -34,7 +34,7 @@ export class LocationService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  async getStates(countryId: string) {
+  async getStates(countryId: string, searchString: string) {
     const countryRecord = await this.countryRepository.findOne({
       where: { id: countryId },
     });
@@ -43,24 +43,14 @@ export class LocationService {
       throw new HttpException('Country Not Founded', HttpStatus.BAD_REQUEST);
     }
 
-    const statesRecords = await this.getStateRecordsOfCountry(countryId);
-
-    if (statesRecords.length > 0) {
-      return statesRecords;
-    }
-
-    console.log(
-      `States Not Exist and i will start load it ${countryRecord.name}`,
-    );
-
     const states = State.getStatesOfCountry(countryRecord?.isoCode);
+    if (searchString) {
+      const iLike = (state: string, searchString: string) =>
+        state.toLowerCase().includes(searchString.toLowerCase());
 
-    const stateEntities: StateEntity[] = this.createStateEntities(
-      states,
-      countryId,
-    );
-
-    return await this.stateRepository.save(stateEntities);
+      return states.filter((s) => iLike(s.name, searchString));
+    }
+    return states;
   }
 
   async getCities(countryId: string, stateId?: string) {

@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  IsUUID,
 } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
@@ -42,7 +43,7 @@ export class CreateInstituteBranchDto {
   })
   phones?: string[];
 
-  @IsString()
+  @IsUUID()
   @IsNotEmpty()
   @ApiProperty({
     example: 'united states of america',
@@ -50,7 +51,7 @@ export class CreateInstituteBranchDto {
   })
   countryId: string;
 
-  @IsString()
+  @IsUUID()
   @ApiProperty({
     example: 'New York',
     description: 'State where the institute is located',
@@ -58,7 +59,7 @@ export class CreateInstituteBranchDto {
   @IsOptional()
   stateId?: string;
 
-  @IsString()
+  @IsUUID()
   @IsNotEmpty()
   @ApiProperty({
     example: 'New York',
