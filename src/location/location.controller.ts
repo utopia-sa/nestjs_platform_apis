@@ -28,10 +28,10 @@ export class LocationController {
     return this.locationService.getCountries(limit, offset);
   }
 
-  // @Get('states/:country')
-  // getAllState(@Param('country', new ParseUUIDPipe()) country: string) {
-  //   return this.locationService.getStates(country);
-  // }
+  @Get('states/:countryId')
+  getAllState(@Param('countryId', new ParseUUIDPipe()) country: string) {
+    return this.locationService.getStates(country);
+  }
 
   @Get('allowed-countries')
   allowedCountries() {
