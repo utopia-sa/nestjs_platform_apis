@@ -28,7 +28,7 @@ export class AccommodationService {
     private accommodationTypeRepo: Repository<AccommodationTypeEntity>,
 
     @InjectRepository(AccommodationEntity)
-    private AccommodationRepo: Repository<AccommodationEntity>,
+    private accommodationRepo: Repository<AccommodationEntity>,
   ) {}
 
   // Diet Func
@@ -73,12 +73,37 @@ export class AccommodationService {
   // END accommodation Type FUN
 
   async getAccommodation(instituteBranchId: string) {
-    return await this.AccommodationRepo.find({
+    return await this.accommodationRepo.find({
       where: { instituteBranch: { id: instituteBranchId } },
+      relations: {
+        currency: true,
+        accommodationType: true,
+        roomType: true,
+        bathroomType: true,
+        instituteBranch: true,
+        dietType: true,
+      },
     });
   }
 
   async createAccommodation(createAccommodationDto: CreateAccommodationDto) {
-    return await this.AccommodationRepo.save(createAccommodationDto);
+    const {
+      currencyId,
+      roomTypeId,
+      bathroomTypeId,
+      instituteBranchId,
+      accommodationTypeId,
+    } = createAccommodationDto;
+
+    const accommodationEntity = this.accommodationRepo.create({
+      ...createAccommodationDto,
+      currency: { id: currencyId },
+      bathroomType: { id: bathroomTypeId },
+      roomType: { id: roomTypeId },
+      instituteBranch: { id: instituteBranchId },
+      accommodationType: { id: accommodationTypeId },
+    });
+    console.log(accommodationEntity);
+    return await this.accommodationRepo.save(accommodationEntity);
   }
 }

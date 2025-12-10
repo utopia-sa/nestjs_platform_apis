@@ -8,7 +8,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { InstituteTypeEnum } from '../institute-type.enum';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
 import { CreateInstituteBranchDto } from '../../institute-branch/dto/create-institute-branch.dto';
@@ -82,5 +82,10 @@ export class CreateInstituteDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateInstituteBranchDto)
+  @ApiPropertyOptional({
+    type: () => CreateInstituteBranchDto,
+    isArray: true,
+    description: 'List of branches belonging to the institute',
+  })
   branches?: CreateInstituteBranchDto[];
 }

@@ -6,6 +6,7 @@ import { AccommodationTypeEntity } from './sub-entities/accommodation-type.entit
 import { AccommodationRoomTypeEntity } from './sub-entities/accommodation-room-type.entity';
 import { AccommodationBathroomTypeEntity } from './sub-entities/accommodation-bathroom-type.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
+import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 
 @Entity('accommodations')
 export class AccommodationEntity extends BaseEntity {
@@ -41,6 +42,9 @@ export class AccommodationEntity extends BaseEntity {
 
   @ManyToOne(() => AccommodationBathroomTypeEntity, { nullable: false })
   bathroomType: AccommodationBathroomTypeEntity;
+
+  @ManyToOne(() => AccommodationDietTypeEntity, { nullable: true })
+  dietType: AccommodationDietTypeEntity;
 
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;

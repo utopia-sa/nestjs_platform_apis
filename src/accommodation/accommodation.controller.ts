@@ -4,19 +4,20 @@ import { CreateBathroomTypeDto } from './dto/sub-types/create-bathroom-type.dto'
 import { CreateRoomTypeDto } from './dto/sub-types/create-room-type.dto';
 import { AccommodationTypeDto } from './dto/sub-types/create-accommodation-type.dto';
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
+import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 
 @Controller('accommodation')
 export class AccommodationController {
   constructor(private accommodationService: AccommodationService) {}
 
-  @Get('bathroom-type')
+  @Get('diet-type')
   dietTypes() {
-    return this.accommodationService.getBathroomTypes();
+    return this.accommodationService.getDietTypes();
   }
-  //   @Post('bathroom-type')
-  //   createBathroomType(@Body() createBathroomType: CreateBathroomTypeDto) {
-  //     return this.accommodationService.createBathroomType(createBathroomType);
-  //   }
+  @Post('diet-type')
+  createDietType(@Body() createDietTypeDto: CreateDietTypeDto) {
+    return this.accommodationService.createDietType(createDietTypeDto);
+  }
 
   @Get('bathroom-type')
   bathroomTypes() {
