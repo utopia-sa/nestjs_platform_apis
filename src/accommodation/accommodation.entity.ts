@@ -43,7 +43,7 @@ export class AccommodationEntity extends BaseEntity {
   @ManyToOne(() => AccommodationBathroomTypeEntity, { nullable: false })
   bathroomType: AccommodationBathroomTypeEntity;
 
-  @ManyToOne(() => AccommodationDietTypeEntity, { nullable: true })
+  @ManyToOne(() => AccommodationDietTypeEntity, { nullable: false })
   dietType: AccommodationDietTypeEntity;
 
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
