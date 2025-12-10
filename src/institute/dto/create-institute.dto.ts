@@ -69,9 +69,8 @@ export class CreateInstituteDto {
   })
   type: InstituteTypeEnum;
 
-  // @IsString()
+  @IsString()
   @IsNotEmpty()
-  @IsArray()
   @ApiProperty({
     example: '+1234567890',
     description: 'Phone Number of the institute owner',
