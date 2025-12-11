@@ -322,6 +322,7 @@ export class LocationService {
     offset: number,
     searchString?: string,
   ) {
+    console.log(searchString);
     if (offset === 0) {
       throw new HttpException(
         `offset must be positive`,
