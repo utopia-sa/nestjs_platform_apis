@@ -52,16 +52,16 @@ export class LocationController {
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   getCitiesOfState(
-    @Param(
-      'stateCode',
+    @Param('stateCode') stateCode: string,
+    @Query(
+      'countryId',
       new ParseUUIDPipe({
         exceptionFactory: () => {
           return new BadRequestException('country must be a valid UUID');
         },
       }),
     )
-    stateCode: string,
-    @Query('countryId') countryId: string,
+    countryId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('searchString') searchString?: string,
