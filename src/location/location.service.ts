@@ -38,7 +38,12 @@ export class LocationService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  async getStates(countryId: string, searchString?: string) {
+  async getStates(
+    countryId: string,
+    limit: number,
+    offset: number,
+    searchString?: string,
+  ) {
     const countryRecord = await this.countryRepository.findOne({
       where: { id: countryId },
     });
@@ -47,14 +52,18 @@ export class LocationService {
       throw new HttpException('Country Not Founded', HttpStatus.BAD_REQUEST);
     }
 
-    const states = State.getStatesOfCountry(countryRecord?.isoCode);
+    let states: IState[] = State.getStatesOfCountry(countryRecord?.isoCode);
+    const total = states.length;
+
     if (searchString) {
       const iLike = (state: string, searchString: string) =>
         state.toLowerCase().includes(searchString.toLowerCase());
 
-      return states.filter((s) => iLike(s.name, searchString));
+      states = states.filter((s) => iLike(s.name, searchString));
     }
-    return states;
+    states = states.slice(offset, offset + limit);
+
+    return new PaginationResponseDto(states, total, states.length, offset);
   }
 
   async getCities(countryId: string, stateId?: string) {
@@ -120,12 +129,12 @@ export class LocationService {
     searchString?: string,
   ) {
     const where = searchString
-      ? { name: ILike(`%${searchString}%`) } // Replace 'name' with your searchable column
+      ? { nameLowerCase: ILike(`%${searchString.toLowerCase().trim()}%`) }
       : {};
 
     return this.countryRepository.findAndCount({
       take: limit,
-      skip: offset,
+      skip: offset - 1,
       order: { name: 'ASC' },
       where,
     });
