@@ -151,7 +151,7 @@ export class PackageService {
       relations: {
         currency: true,
         instituteBranch: {
-          city: true,
+          city: { state: true, country: true },
           institute: true,
         },
         service: { category: true },

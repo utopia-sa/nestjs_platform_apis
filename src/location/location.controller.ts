@@ -48,6 +48,33 @@ export class LocationController {
     return this.locationService.allowedCountries();
   }
 
+  @Get('cities/:stateCode')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  getCitiesOfState(
+    @Param(
+      'stateCode',
+      new ParseUUIDPipe({
+        exceptionFactory: () => {
+          return new BadRequestException('country must be a valid UUID');
+        },
+      }),
+    )
+    stateCode: string,
+    @Query('countryId') countryId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('searchString') searchString?: string,
+  ) {
+    return this.locationService.getCitiesOfState(
+      countryId,
+      stateCode,
+      limit,
+      offset,
+      searchString,
+    );
+  }
+
   @Get('cities/:countryId')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })

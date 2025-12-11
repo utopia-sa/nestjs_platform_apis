@@ -316,7 +316,12 @@ export class LocationService {
     });
   }
 
-  async getCitiesOfCountry(countryId: string, limit: number, offset: number) {
+  async getCitiesOfCountry(
+    countryId: string,
+    limit: number,
+    offset: number,
+    searchString?: string,
+  ) {
     if (offset === 0) {
       throw new HttpException(
         `offset must be positive`,
@@ -365,6 +370,76 @@ export class LocationService {
       items,
       cityStatePairs.length,
       items.length,
+      offset,
+    );
+  }
+
+  async getCitiesOfState(
+    countryId: string,
+    stateCode: string,
+    limit: number,
+    offset: number,
+    searchString?: string,
+  ) {
+    if (offset === 0) {
+      throw new HttpException(
+        `offset must be positive`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const countryRecord = await this.countryRepository.findOne({
+      where: { id: countryId },
+    });
+
+    if (!countryRecord) {
+      throw new HttpException(`Country Is Not Exist`, HttpStatus.BAD_REQUEST);
+    }
+
+    const state = State.getStateByCode(stateCode);
+
+    if (!state) {
+      throw new HttpException(`State Is Not Exist`, HttpStatus.BAD_REQUEST);
+    }
+
+    const allowedCities = await this.cityRepository.find({
+      where: { country: { id: countryId }, state: { isoCode: stateCode } },
+    });
+
+    const dbCitiesMap = new Map(
+      allowedCities.map((city) => [city.name.toLowerCase(), city.isEnabled]),
+    );
+
+    const countryCode = countryRecord.isoCode;
+
+    let cityStatePairs: CityWithStateDto[] = [];
+    const cities = City.getCitiesOfState(countryCode, stateCode);
+    cities.forEach((city) => {
+      cityStatePairs.push({
+        countryId: countryId,
+        cityName: city.name,
+        stateName: state.name,
+        stateCode: state.isoCode,
+        isEnabled: dbCitiesMap.get(city.name.toLowerCase()) ?? false,
+      });
+    });
+
+    cityStatePairs.sort((a, b) => a.cityName.localeCompare(b.cityName));
+
+    // PAGINATION as before
+    if (searchString) {
+      const iLike = (state: string, searchString: string) =>
+        state.toLowerCase().includes(searchString.toLowerCase());
+
+      cityStatePairs = cityStatePairs.filter((s) =>
+        iLike(s.cityName, searchString),
+      );
+    }
+    cityStatePairs = cityStatePairs.slice(offset, offset + limit);
+    return new PaginationResponseDto(
+      cityStatePairs,
+      cityStatePairs.length,
+      cityStatePairs.length,
       offset,
     );
   }
