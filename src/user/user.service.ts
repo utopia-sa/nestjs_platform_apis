@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Like, Repository } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -8,6 +8,8 @@ import * as bcrypt from 'bcrypt';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { PendingUserEntity } from './pending-user.entity';
 import { PendingUserDto } from './dto/create-pending-user.dto';
+import { RoleEnum } from './role.enum';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
 export class UserService {
@@ -147,5 +149,29 @@ export class UserService {
 
   async updateUserPassword(userId: string, password: string) {
     await this.userRepository.update({ id: userId }, { password: password });
+  }
+
+  async getStudents(limit: number, offset: number, searchString?: string) {
+    const whereClause:
+      | FindOptionsWhere<UserEntity>
+      | FindOptionsWhere<UserEntity>[]
+      | undefined = searchString
+      ? [
+          { role: RoleEnum.USER, profile: { name: Like(`%${searchString}%`) } },
+          {
+            role: RoleEnum.USER,
+            profile: { email: Like(`%${searchString}%`) },
+          },
+        ]
+      : { role: RoleEnum.USER };
+
+    const [items, total] = await this.userRepository.findAndCount({
+      where: whereClause,
+      skip: offset - 1,
+      take: limit,
+      relations: { profile: true },
+    });
+
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 }
