@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CountryEntity } from './country.entity';
 // import translate from '@iamtraction/google-translate';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { State, City, ICountry, IState, ICity } from 'country-state-city';
 
 import * as i18nCountries from 'i18n-iso-countries';
@@ -29,8 +29,12 @@ export class LocationService {
     private cityRepository: Repository<CityEntity>,
   ) {}
 
-  async getCountries(limit: number, offset: number) {
-    const [items, total] = await this.getAllCountriesRecords(limit, offset);
+  async getCountries(limit: number, offset: number, searchString?: string) {
+    const [items, total] = await this.getAllCountriesRecords(
+      limit,
+      offset,
+      searchString,
+    );
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
@@ -99,11 +103,31 @@ export class LocationService {
 
   // Helper FUNC
   // Countries Func
-  async getAllCountriesRecords(limit: number, offset: number) {
+  // async getAllCountriesRecords(
+  //   limit: number,
+  //   offset: number,
+  //   searchString: string,
+  // ) {
+  //   return this.countryRepository.findAndCount({
+  //     take: limit,
+  //     skip: offset,
+  //     order: { createdDate: 'DESC' },
+  //   });
+  // }
+  async getAllCountriesRecords(
+    limit: number,
+    offset: number,
+    searchString?: string,
+  ) {
+    const where = searchString
+      ? { name: ILike(`%${searchString}%`) } // Replace 'name' with your searchable column
+      : {};
+
     return this.countryRepository.findAndCount({
       take: limit,
       skip: offset,
-      order: { createdDate: 'DESC' },
+      order: { name: 'ASC' },
+      where,
     });
   }
 

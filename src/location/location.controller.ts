@@ -21,11 +21,13 @@ export class LocationController {
   @Get('countries')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'searchString', required: false, example: 'Canada' })
   getAllCountries(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('searchString') searchString?: string,
   ) {
-    return this.locationService.getCountries(limit, offset);
+    return this.locationService.getCountries(limit, offset, searchString);
   }
 
   @Get('states/:countryId')
