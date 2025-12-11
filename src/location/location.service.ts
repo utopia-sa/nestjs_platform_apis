@@ -38,7 +38,7 @@ export class LocationService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  async getStates(countryId: string, searchString: string) {
+  async getStates(countryId: string, searchString?: string) {
     const countryRecord = await this.countryRepository.findOne({
       where: { id: countryId },
     });
