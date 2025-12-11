@@ -53,7 +53,6 @@ export class LocationService {
     }
 
     let states: IState[] = State.getStatesOfCountry(countryRecord?.isoCode);
-    const total = states.length;
 
     if (searchString) {
       const iLike = (state: string, searchString: string) =>
@@ -61,8 +60,9 @@ export class LocationService {
 
       states = states.filter((s) => iLike(s.name, searchString));
     }
+    const total = states.length;
     states = states.slice(offset, offset + limit);
-
+    console.log(states.length);
     return new PaginationResponseDto(states, total, states.length, offset);
   }
 

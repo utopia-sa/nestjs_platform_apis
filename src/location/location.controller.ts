@@ -43,14 +43,10 @@ export class LocationController {
     return this.locationService.getStates(country, limit, offset, searchString);
   }
 
-  @Get('allowed-countries')
-  allowedCountries() {
-    return this.locationService.allowedCountries();
-  }
-
   @Get('cities/:stateCode')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'searchString', required: false, example: '' })
   getCitiesOfState(
     @Param('stateCode') stateCode: string,
     @Query(
@@ -73,6 +69,11 @@ export class LocationController {
       offset,
       searchString,
     );
+  }
+
+  @Get('allowed-countries')
+  allowedCountries() {
+    return this.locationService.allowedCountries();
   }
 
   @Get('cities/:countryId')
