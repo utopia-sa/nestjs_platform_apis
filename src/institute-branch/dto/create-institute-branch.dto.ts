@@ -34,7 +34,14 @@ export class CreateInstituteBranchDto {
   })
   website?: string;
 
-  // @IsString()
+  @IsString()
+  @IsOptional()
+  @ApiProperty({
+    example: 'ec@gmail.com',
+    description: 'branch email',
+  })
+  email?: string;
+
   @IsArray()
   @IsOptional()
   @ApiProperty({
@@ -43,22 +50,6 @@ export class CreateInstituteBranchDto {
   })
   phones?: string[];
 
-  // @IsUUID()
-  // @IsNotEmpty()
-  // @ApiProperty({
-  //   example: 'united states of america',
-  //   description: 'country where the institute is located',
-  // })
-  // countryId: string;
-
-  // @IsUUID()
-  // @ApiProperty({
-  //   example: 'New York',
-  //   description: 'State where the institute is located',
-  // })
-  // @IsOptional()
-  // stateId?: string;
-
   @IsUUID()
   @IsNotEmpty()
   @ApiProperty({
@@ -66,8 +57,4 @@ export class CreateInstituteBranchDto {
     description: 'City where the institute is located',
   })
   cityId: string;
-
-  @IsString()
-  @IsOptional()
-  email?: string;
 }

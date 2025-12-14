@@ -103,7 +103,7 @@ export class AccommodationService {
         bathroomType: true,
         instituteBranch: true,
         dietType: true,
-        fees: { feeType: true },
+        fees: { feeType: true, currency: true },
       },
     });
   }
