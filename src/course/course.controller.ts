@@ -11,28 +11,30 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { CreatePackageDto } from './dto/create-package.dto';
+// import { CreatecourseDto } from './dto/create-course.dto';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { User } from 'src/auth/decorators/user.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
-import { PackageService } from './package.service';
+// import { courseService } from './course.service';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { ApiQuery } from '@nestjs/swagger';
+import { CourseService } from './course.service';
+import { CreateCourseDto } from './dto/create-course.dto';
 
-@Controller('packages')
-export class packageController {
-  constructor(private packageService: PackageService) {}
+@Controller('courses')
+export class CourseController {
+  constructor(private courseService: CourseService) {}
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   createProgram(
     @User() user: JwtPayload,
-    @Body() createPackageDto: CreatePackageDto,
+    @Body() createCourseDto: CreateCourseDto,
   ) {
-    return this.packageService.createPackage(user, createPackageDto);
+    return this.courseService.createCourse(user, createCourseDto);
   }
 
   @Patch(':id')
@@ -40,21 +42,21 @@ export class packageController {
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   updateInstitute(
     @Param('id') id: string,
-    @Body() programBody: Partial<CreatePackageDto>,
+    @Body() programBody: Partial<CreateCourseDto>,
   ) {
-    return this.packageService.updatePackage(id, programBody);
+    return this.courseService.updateCourse(id, programBody);
   }
 
   @Get('public')
-  @CacheKey('package')
+  @CacheKey('course')
   @CacheTTL(10000)
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  getPackages(
+  getcourses(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
-    return this.packageService.getPublicPackages(limit, offset);
+    return this.courseService.getPublicCourses(limit, offset);
   }
 
   @Get('filter')
@@ -76,7 +78,7 @@ export class packageController {
     description: 'Page offset/index to start',
     example: 1,
   })
-  getPackagesByLocation(
+  getCoursesByLocation(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('name') name?: string,
@@ -84,7 +86,7 @@ export class packageController {
     @Query('stateId') state?: string,
     @Query('cityId') city?: string,
   ) {
-    return this.packageService.filterPackages(limit, offset, {
+    return this.courseService.filterCourses(limit, offset, {
       country,
       state,
       city,

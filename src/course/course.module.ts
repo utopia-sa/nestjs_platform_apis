@@ -2,27 +2,28 @@ import { Module } from '@nestjs/common';
 
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { PackageEntity } from './package.entity';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { ServiceEntity } from 'src/service/service.entity';
-import { PackageService } from './package.service';
-import { packageController } from './package.controller';
-import { PackageDurationPriceEntity } from './package-duration-price.entity';
+
 import { DurationEntity } from 'src/duration/durations.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
+import { CourseService } from './course.service';
+import { CourseController } from './course.controller';
+import { CourseDurationPriceEntity } from './course-duration-price.entity';
+import { CourseEntity } from './course.entity';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      PackageEntity,
+      CourseEntity,
       InstituteBranchesEntity,
       ServiceEntity,
-      PackageDurationPriceEntity,
+      CourseDurationPriceEntity,
       DurationEntity,
       CurrencyEntity,
     ]),
   ],
-  providers: [PackageService],
-  controllers: [packageController],
+  providers: [CourseService],
+  controllers: [CourseController],
 })
-export class PackageModule {}
+export class CourseModule {}

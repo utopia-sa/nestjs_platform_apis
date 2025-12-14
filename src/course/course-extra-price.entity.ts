@@ -1,10 +1,10 @@
 import { Column, Entity, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { PackageEntity } from './package.entity';
+import { CourseEntity } from './course.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 
-@Entity('package_extra_prices')
-export class PackageExtraPriceEntity extends BaseEntity {
+@Entity('course_extra_prices')
+export class courseExtraPriceEntity extends BaseEntity {
   @Column()
   title: string;
 
@@ -18,9 +18,9 @@ export class PackageExtraPriceEntity extends BaseEntity {
   @JoinColumn()
   currency: CurrencyEntity;
 
-  @ManyToOne(() => PackageEntity, (pkg) => pkg.extraPrices, {
+  @ManyToOne(() => CourseEntity, (pkg) => pkg.extraPrices, {
     onDelete: 'CASCADE',
   })
   @JoinColumn()
-  package: PackageEntity;
+  course: CourseEntity;
 }

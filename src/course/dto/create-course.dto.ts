@@ -9,13 +9,13 @@ import {
   IsNumber,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { CreatePackageDuration } from './create-package-duration.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CreateCourseDuration } from './create-course-duration.dto';
 
-export class CreatePackageDto {
+export class CreateCourseDto {
   @ApiProperty({
-    example: 'Premium Package',
-    description: 'The name of the package.',
+    example: 'Premium course',
+    description: 'The name of the course.',
   })
   @IsString()
   @IsNotEmpty()
@@ -23,7 +23,7 @@ export class CreatePackageDto {
 
   @ApiPropertyOptional({
     example: 'باقة مميزة',
-    description: 'The Arabic name of the package.',
+    description: 'The Arabic name of the course.',
   })
   @IsString()
   @IsOptional()
@@ -31,7 +31,7 @@ export class CreatePackageDto {
 
   @ApiPropertyOptional({
     example: 'Full access to gym and pool.',
-    description: 'Description of the package.',
+    description: 'Description of the course.',
   })
   @IsString()
   @IsOptional()
@@ -47,13 +47,13 @@ export class CreatePackageDto {
 
   @ApiProperty({
     example: 'https://example.com/image.jpg',
-    description: 'Image URL for the package.',
+    description: 'Image URL for the course.',
   })
   @IsString()
   @IsNotEmpty()
   imgUrl: string;
 
-  @ApiProperty({ example: 99.99, description: 'Price of the package.' })
+  @ApiProperty({ example: 99.99, description: 'Price of the course.' })
   @IsNumber()
   @IsNotEmpty()
   price: number;
@@ -69,7 +69,7 @@ export class CreatePackageDto {
 
   @ApiPropertyOptional({
     example: true,
-    description: 'Whether the package is visible.',
+    description: 'Whether the course is visible.',
   })
   @IsBoolean()
   @IsOptional()
@@ -94,11 +94,11 @@ export class CreatePackageDto {
   instituteBranchId: string;
 
   @ApiProperty({
-    type: [CreatePackageDuration],
-    description: 'List of package durations.',
+    type: [CreateCourseDuration],
+    description: 'List of course durations.',
   })
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => CreatePackageDuration)
-  packageDurations: CreatePackageDuration[];
+  @Type(() => CreateCourseDuration)
+  courseDurations: CreateCourseDuration[];
 }

@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsNumber, IsString, IsUUID, Min } from 'class-validator';
 
-export class CreatePackageDuration {
+export class CreateCourseDuration {
   @IsString()
   @IsNotEmpty()
   @IsUUID()

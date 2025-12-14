@@ -80,6 +80,9 @@ export class InstituteService {
   }
 
   async uploadLogo(instituteId: string, logo: Express.Multer.File) {
+    if (!logo) {
+      throw new HttpException(`logo not exist`, HttpStatus.BAD_REQUEST);
+    }
     const instituteRecord = await this.instituteRepository.findOne({
       where: { id: instituteId },
     });

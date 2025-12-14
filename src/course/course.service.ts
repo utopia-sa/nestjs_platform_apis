@@ -6,22 +6,25 @@ import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { checkUpdateBody } from 'src/utils/check-partial-update.util';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { ServiceEntity } from 'src/service/service.entity';
-import { PackageEntity } from './package.entity';
-import { CreatePackageDto } from './dto/create-package.dto';
+
 import { CurrencyEntity } from 'src/finance/currency.entity';
-import { PackageDurationPriceEntity } from './package-duration-price.entity';
+
 import { DurationEntity } from 'src/duration/durations.entity';
-import { CreatePackageDuration } from './dto/create-package-duration.dto';
+
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { CourseEntity } from './course.entity';
+import { CourseDurationPriceEntity } from './course-duration-price.entity';
+import { CreateCourseDto } from './dto/create-course.dto';
+import { CreateCourseDuration } from './dto/create-course-duration.dto';
 
 @Injectable()
-export class PackageService {
+export class CourseService {
   constructor(
-    @InjectRepository(PackageEntity)
-    private packageRepo: Repository<PackageEntity>,
+    @InjectRepository(CourseEntity)
+    private courseRepo: Repository<CourseEntity>,
 
-    @InjectRepository(PackageDurationPriceEntity)
-    private packageDurationPriceRepo: Repository<PackageDurationPriceEntity>,
+    @InjectRepository(CourseDurationPriceEntity)
+    private courseDurationPriceRepo: Repository<CourseDurationPriceEntity>,
 
     @InjectRepository(DurationEntity)
     private durationRepo: Repository<DurationEntity>,
@@ -36,54 +39,52 @@ export class PackageService {
     private currencyRepo: Repository<CurrencyEntity>,
   ) {}
 
-  async createPackage(user: JwtPayload, createPackageDto: CreatePackageDto) {
+  async createCourse(user: JwtPayload, createCourseDto: CreateCourseDto) {
     const isInstituteBranchExist = await this.instituteBranchRepo.existsBy({
-      id: createPackageDto.instituteBranchId,
+      id: createCourseDto.instituteBranchId,
     });
     if (!isInstituteBranchExist) {
       throw new HttpException(`Institute Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
     const isServiceExist = await this.serviceRepo.existsBy({
-      id: createPackageDto.serviceId,
+      id: createCourseDto.serviceId,
     });
     if (!isServiceExist) {
       throw new HttpException(`Service Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
-    const packageDurationDto = createPackageDto.packageDurations;
+    const courseDurationDto = createCourseDto.courseDurations;
 
-    await this.packageDurationChecker(packageDurationDto);
-    const packageDurationPriceEntities =
-      this.buildPackageDurationPriceEntity(packageDurationDto);
-    const packageEntity = this.packageRepo.create({
-      ...createPackageDto,
+    await this.courseDurationChecker(courseDurationDto);
+    const courseDurationPriceEntities =
+      this.buildcourseDurationPriceEntity(courseDurationDto);
+    const courseEntity = this.courseRepo.create({
+      ...createCourseDto,
       owner: { id: user.id },
-      instituteBranch: { id: createPackageDto.instituteBranchId },
-      service: { id: createPackageDto.serviceId },
-      durationPrices: packageDurationPriceEntities,
+      instituteBranch: { id: createCourseDto.instituteBranchId },
+      service: { id: createCourseDto.serviceId },
+      durationPrices: courseDurationPriceEntities,
     });
-    return await this.packageRepo.save(packageEntity);
+    return await this.courseRepo.save(courseEntity);
   }
 
-  buildPackageDurationPriceEntity(
-    packageDurationArray: CreatePackageDuration[],
-  ) {
-    const finResult: PackageDurationPriceEntity[] = [];
-    for (const item of packageDurationArray) {
-      const packageDurationPriceEntity = this.packageDurationPriceRepo.create({
+  buildcourseDurationPriceEntity(courseDurationArray: CreateCourseDuration[]) {
+    const finResult: CourseDurationPriceEntity[] = [];
+    for (const item of courseDurationArray) {
+      const courseDurationPriceEntity = this.courseDurationPriceRepo.create({
         duration: { id: item.durationId },
         currency: { id: item.currencyId },
         price: item.price,
       });
 
-      finResult.push(packageDurationPriceEntity);
+      finResult.push(courseDurationPriceEntity);
     }
     return finResult;
   }
 
-  async packageDurationChecker(packageDurationArray: CreatePackageDuration[]) {
-    for (const item of packageDurationArray) {
+  async courseDurationChecker(courseDurationArray: CreateCourseDuration[]) {
+    for (const item of courseDurationArray) {
       const currencyId = item.currencyId;
       const isCurrencyExist = await this.currencyRepo.existsBy({
         id: currencyId,
@@ -103,18 +104,18 @@ export class PackageService {
     }
   }
 
-  async updatePackage(id: string, body: Partial<CreatePackageDto>) {
+  async updateCourse(id: string, body: Partial<CreateCourseDto>) {
     checkUpdateBody(body);
     // this.checkPricesDiscount(body.discountPercentage, body.discountAmount);
-    const Package = await this.packageRepo.findOne({
+    const course = await this.courseRepo.findOne({
       where: { id: id },
     });
 
-    if (!Package) {
-      throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
+    if (!course) {
+      throw new HttpException('course not found', HttpStatus.NOT_FOUND);
     }
-    const updatedInstitute = Object.assign(Package, body);
-    return await this.packageRepo.save(updatedInstitute);
+    const updatedInstitute = Object.assign(course, body);
+    return await this.courseRepo.save(updatedInstitute);
   }
 
   checkPricesDiscount(
@@ -129,12 +130,12 @@ export class PackageService {
     // ...rest of your logic...
   }
 
-  async getPublicPackages(
+  async getPublicCourses(
     limit: number,
     offset: number,
-  ): Promise<PaginationResponseDto<PackageEntity>> {
+  ): Promise<PaginationResponseDto<CourseEntity>> {
     this.checkOffset(offset);
-    const [items, total] = await this.packageRepo.findAndCount({
+    const [items, total] = await this.courseRepo.findAndCount({
       select: {
         id: true,
         name: true,
@@ -163,7 +164,7 @@ export class PackageService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  async filterPackages(
+  async filterCourses(
     limit: number,
     offset: number,
     filters: {
@@ -175,15 +176,15 @@ export class PackageService {
   ) {
     this.checkOffset(offset);
     const { name, country, state, city } = filters;
-    const qb = this.packageRepo
-      .createQueryBuilder('package')
-      .leftJoinAndSelect('package.instituteBranch', 'branch');
+    const qb = this.courseRepo
+      .createQueryBuilder('course')
+      .leftJoinAndSelect('course.instituteBranch', 'branch');
     // .leftJoinAndSelect('branch.country', 'country')
     // .leftJoinAndSelect('branch.state', 'state')
     // .leftJoinAndSelect('branch.city', 'city');
 
     if (filters.name) {
-      qb.andWhere('(package.name ILIKE :name OR package.name_ar ILIKE :name)', {
+      qb.andWhere('(course.name ILIKE :name OR course.name_ar ILIKE :name)', {
         name: `%${name}%`,
       });
     }

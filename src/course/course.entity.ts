@@ -4,13 +4,14 @@ import { ServiceEntity } from '../service/service.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { UserEntity } from 'src/user/user.entity';
-import { PackageDurationPriceEntity } from './package-duration-price.entity';
-import { CurrencyEntity } from 'src/finance/currency.entity';
-import { PackageExtraPriceEntity } from './package-extra-price.entity';
 
-@Entity('packages')
+import { CurrencyEntity } from 'src/finance/currency.entity';
+import { CourseDurationPriceEntity } from './course-duration-price.entity';
+import { courseExtraPriceEntity } from './course-extra-price.entity';
+
+@Entity('courses')
 @AIQueryable()
-export class PackageEntity extends BaseEntity {
+export class CourseEntity extends BaseEntity {
   @Column()
   name: string;
 
@@ -40,18 +41,16 @@ export class PackageEntity extends BaseEntity {
   imgUrl: string;
 
   @OneToMany(
-    () => PackageDurationPriceEntity,
-    (durationPrice) => durationPrice.package,
+    () => CourseDurationPriceEntity,
+    (durationPrice) => durationPrice.course,
     { cascade: true },
   )
-  durationPrices: PackageDurationPriceEntity[];
+  durationPrices: CourseDurationPriceEntity[];
 
-  @OneToMany(
-    () => PackageExtraPriceEntity,
-    (extraPrice) => extraPrice.package,
-    { cascade: true },
-  )
-  extraPrices: PackageExtraPriceEntity[];
+  @OneToMany(() => courseExtraPriceEntity, (extraPrice) => extraPrice.course, {
+    cascade: true,
+  })
+  extraPrices: courseExtraPriceEntity[];
 
   @ManyToOne(() => InstituteBranchesEntity)
   @JoinColumn()

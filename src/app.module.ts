@@ -15,7 +15,7 @@ import { LocationModule } from './location/location.module';
 import { InstituteBranchesModule } from './institute-branch/institute-branch.module';
 import { ChatModule } from './chat/chat.module';
 import { FormModule } from './form/form.module';
-import { PackageModule } from './package/package.module';
+import { CourseModule } from './course/course.module';
 import { DurationModule } from './duration/duration.module';
 import { FinanceModule } from './finance/finance.module';
 import { StoryModule } from './story/story.module';
@@ -43,7 +43,7 @@ import { AccommodationModule } from './accommodation/accommodation.module';
     InstituteBranchesModule,
     ChatModule,
     FormModule,
-    PackageModule,
+    CourseModule,
     DurationModule,
     FinanceModule,
     StoryModule,
