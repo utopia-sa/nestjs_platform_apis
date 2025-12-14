@@ -25,6 +25,9 @@ export class InstituteBranchesEntity extends BaseEntity {
   @Column({ nullable: true })
   christmasWeekCount: number;
 
+  @Column({ default: true })
+  visibility: boolean;
+
   @ManyToOne(() => CityEntity)
   city: CityEntity;
 

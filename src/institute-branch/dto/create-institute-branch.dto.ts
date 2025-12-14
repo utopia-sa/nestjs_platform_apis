@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -51,6 +52,10 @@ export class CreateInstituteBranchDto {
     description: 'Phone Number of the institute owner',
   })
   phone?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  visibility?: boolean = true;
 
   @IsUUID()
   @IsNotEmpty()
