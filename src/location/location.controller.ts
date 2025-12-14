@@ -103,7 +103,7 @@ export class LocationController {
   @Get('enabled-cities/:countryId')
   enabledCities(
     @Param(
-      'country',
+      'countryId',
       new ParseUUIDPipe({
         exceptionFactory: () => {
           return new BadRequestException('country must be a valid UUID');

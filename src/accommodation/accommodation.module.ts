@@ -7,6 +7,8 @@ import { AccommodationRoomTypeEntity } from './sub-entities/accommodation-room-t
 import { AccommodationTypeEntity } from './sub-entities/accommodation-type.entity';
 import { AccommodationEntity } from './accommodation.entity';
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
+import { AccommodationFeeTypeEntity } from './sub-entities/accommodation-fee-type.entity';
+import { AccommodationFeeEntity } from './sub-entities/accommodation-fee.entity';
 
 @Module({
   imports: [
@@ -15,6 +17,8 @@ import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-t
       AccommodationBathroomTypeEntity,
       AccommodationRoomTypeEntity,
       AccommodationTypeEntity,
+      AccommodationFeeTypeEntity,
+      AccommodationFeeEntity,
       AccommodationEntity,
     ]),
   ],

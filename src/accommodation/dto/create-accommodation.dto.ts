@@ -4,8 +4,11 @@ import {
   IsNumber,
   IsNotEmpty,
   IsUUID,
+  ValidateNested,
+  ArrayNotEmpty,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CreateAccommodationFeeDto } from './sub-types/create-accommodation-fee.dto';
 
 export class CreateAccommodationDto {
   @IsString()
@@ -56,22 +59,6 @@ export class CreateAccommodationDto {
   })
   minimumAge: number;
 
-  @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: 500,
-    description: 'Weekly price for the accommodation.',
-  })
-  pricePerWeek: number;
-
-  @IsUUID()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: 'uuid-currency',
-    description: 'UUID of the currency.',
-  })
-  currencyId: string;
-
   @IsUUID()
   @IsNotEmpty()
   @ApiProperty({
@@ -103,4 +90,8 @@ export class CreateAccommodationDto {
     description: 'UUID of the institute branch.',
   })
   instituteBranchId: string;
+
+  @ValidateNested()
+  @ArrayNotEmpty()
+  fees: CreateAccommodationFeeDto[];
 }
