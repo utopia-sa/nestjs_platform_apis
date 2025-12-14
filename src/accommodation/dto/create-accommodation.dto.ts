@@ -9,6 +9,7 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateAccommodationFeeDto } from './sub-types/create-accommodation-fee.dto';
+import { Type } from 'class-transformer';
 
 export class CreateAccommodationDto {
   @IsString()
@@ -86,12 +87,22 @@ export class CreateAccommodationDto {
   @IsUUID()
   @IsNotEmpty()
   @ApiProperty({
+    example: 'uuid-diet-type',
+    description: 'UUID of the diet type.',
+  })
+  dietTypeId: string;
+
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({
     example: 'uuid-institute-branch',
     description: 'UUID of the institute branch.',
   })
   instituteBranchId: string;
 
-  @ValidateNested()
+  @ValidateNested({ each: true })
+  @Type(() => CreateAccommodationFeeDto)
   @ArrayNotEmpty()
+  @ApiProperty({ type: () => CreateAccommodationFeeDto, isArray: true })
   fees: CreateAccommodationFeeDto[];
 }

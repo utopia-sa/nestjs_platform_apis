@@ -89,7 +89,7 @@ export class AccommodationService {
   async createAccommodationFeeType(
     accommodationTypeFeeDto: CreateAccommodationFeeTypeDto,
   ) {
-    return this.accommodationTypeRepo.save(accommodationTypeFeeDto);
+    return this.accommodationFeeTypeRepo.save(accommodationTypeFeeDto);
   }
 
   // END accommodation Type FUN
@@ -98,12 +98,12 @@ export class AccommodationService {
     return await this.accommodationRepo.find({
       where: { instituteBranch: { id: instituteBranchId } },
       relations: {
-        currency: true,
         accommodationType: true,
         roomType: true,
         bathroomType: true,
         instituteBranch: true,
         dietType: true,
+        fees: { feeType: true },
       },
     });
   }
@@ -114,6 +114,7 @@ export class AccommodationService {
       bathroomTypeId,
       instituteBranchId,
       accommodationTypeId,
+      dietTypeId,
       fees,
     } = createAccommodationDto;
 
@@ -125,6 +126,7 @@ export class AccommodationService {
       roomType: { id: roomTypeId },
       instituteBranch: { id: instituteBranchId },
       accommodationType: { id: accommodationTypeId },
+      dietType: { id: dietTypeId },
       fees: feesEntity,
     });
     console.log(accommodationEntity);

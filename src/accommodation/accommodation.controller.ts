@@ -53,7 +53,7 @@ export class AccommodationController {
 
   @Get('fee-type')
   accommodationFeeTypes() {
-    return this.accommodationService.getAccommodationType();
+    return this.accommodationService.getAccommodationFeeType();
   }
 
   @Post('fee-type')
@@ -72,8 +72,10 @@ export class AccommodationController {
     );
   }
 
-  @Get(':instituteId')
-  getAccommodationOfInstitute(@Param('instituteId') instituteId: string) {
-    return this.accommodationService.getAccommodation(instituteId);
+  @Get(':instituteBranchId')
+  getAccommodationOfInstitute(
+    @Param('instituteBranchId') instituteBranchId: string,
+  ) {
+    return this.accommodationService.getAccommodation(instituteBranchId);
   }
 }
