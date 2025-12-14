@@ -34,24 +34,22 @@ export class InstituteService {
 
   private restoreDeletedInstitute(
     institute: InstituteEntity,
-    logoUrl: string,
     user: JwtPayload,
   ) {
     return this.instituteRepository.create({
       ...institute,
       deletedDate: null,
-      logoUrl: logoUrl,
       owner: { id: user.id },
     });
   }
 
   private handleExistingInstitute(
     existingInstitute: InstituteEntity,
-    logoUrl: string,
+    // logoUrl: string,
     user: JwtPayload,
   ) {
     if (existingInstitute.deletedDate) {
-      return this.restoreDeletedInstitute(existingInstitute, logoUrl, user);
+      return this.restoreDeletedInstitute(existingInstitute, user);
     }
     throw new HttpException(
       'Institute with this name already exists',
@@ -61,14 +59,13 @@ export class InstituteService {
 
   private createNewInstitute(
     instituteInfo: CreateInstituteDto,
-    logoUrl: string,
+
     user: JwtPayload,
     branches?: InstituteBranchesEntity[],
   ) {
     return this.instituteRepository.create({
       ...instituteInfo,
       branches: branches,
-      logoUrl: logoUrl,
       owner: { id: user.id },
     });
   }
@@ -82,24 +79,35 @@ export class InstituteService {
     }
   }
 
-  async createInstitute(
-    instituteInfo: CreateInstituteDto,
-    user: JwtPayload,
-    logo?: Express.Multer.File,
-  ) {
-    const logoUrl = logo
-      ? (
-          await this.uploadAssetsService.uploadInstituteLogo(
-            logo,
-            instituteInfo.name,
-          )
-        ).url
-      : '';
+  async uploadLogo(instituteId: string, logo: Express.Multer.File) {
+    const instituteRecord = await this.instituteRepository.findOne({
+      where: { id: instituteId },
+    });
+    if (!instituteRecord) {
+      throw new HttpException(
+        `the institute is not exist`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const logoUrl = (
+      await this.uploadAssetsService.uploadInstituteLogo(
+        logo,
+        instituteRecord.name,
+      )
+    ).url;
+
+    return await this.instituteRepository.update(
+      { id: instituteId },
+      { logoUrl: logoUrl },
+    );
+  }
+
+  async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
     // console.log(logoUrl);
 
     const pendingInstitute = await this.preparePendingInstitute(
       instituteInfo,
-      logoUrl,
       user,
     );
     // console.log(pendingInstitute);
@@ -121,19 +129,18 @@ export class InstituteService {
 
   private async preparePendingInstitute(
     instituteInfo: CreateInstituteDto,
-    logoUrl: string,
     user: JwtPayload,
   ) {
     const existingInstitute = await this.getInstituteWithNameEvenIfDeleted(
       instituteInfo.name,
     );
     if (existingInstitute) {
-      return this.handleExistingInstitute(existingInstitute, logoUrl, user);
+      return this.handleExistingInstitute(existingInstitute, user);
     }
     const branches = instituteInfo.branches
       ? this.branchesService.createBranchesEntity(instituteInfo.branches)
       : [];
-    const i = this.createNewInstitute(instituteInfo, logoUrl, user, branches);
+    const i = this.createNewInstitute(instituteInfo, user, branches);
     return i;
   }
 

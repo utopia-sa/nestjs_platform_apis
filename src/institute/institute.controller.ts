@@ -28,7 +28,6 @@ import {
   ApiConsumes,
   ApiExtraModels,
   ApiQuery,
-  getSchemaPath,
 } from '@nestjs/swagger';
 
 @Controller('institute')
@@ -40,27 +39,37 @@ export class InstituteController {
   @UseInterceptors(FileInterceptor('logo'))
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      allOf: [
-        { $ref: getSchemaPath(CreateInstituteDto) },
-        {
-          type: 'object',
-          properties: {
-            logo: { type: 'string', format: 'binary' },
-          },
-          required: [],
-        },
-      ],
-    },
-  })
+  @ApiBody({ type: CreateInstituteDto })
   createInstitute(
     @User() user: JwtPayload,
     @Body() instituteInfo: CreateInstituteDto,
-    @UploadedFile() logo?: Express.Multer.File,
   ) {
-    return this.instituteService.createInstitute(instituteInfo, user, logo);
+    return this.instituteService.createInstitute(instituteInfo, user);
+  }
+
+  @Post(':id/logo')
+  @UseInterceptors(FileInterceptor('logo'))
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    description: 'Logo image file',
+    schema: {
+      type: 'object',
+      properties: {
+        logo: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  uploadLogo(
+    @Param('id') id: string,
+    @UploadedFile() logo: Express.Multer.File,
+  ) {
+    // @User() user: JwtPayload,
+    return this.instituteService.uploadLogo(id, logo);
   }
 
   @Get('deleted')
