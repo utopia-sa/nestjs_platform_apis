@@ -8,7 +8,7 @@ import { InstituteModule } from './institute/institute.module';
 // import { RolesGuard } from './auth/guards/role.guard';
 import { ZohoModule } from './zoho/zoho.module';
 import { CategoryModule } from './category/category.module';
-import { ServiceModule } from './service/service.module';
+import { ServiceModule } from './sub-category/sub-category.module';
 import { ApplicationModule } from './application/application.module';
 import { ProfileModule } from './profile/profile.module';
 import { LocationModule } from './location/location.module';

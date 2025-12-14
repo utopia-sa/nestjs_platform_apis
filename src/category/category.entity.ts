@@ -1,5 +1,5 @@
 import { BaseEntity } from '../database/base-entity';
-import { ServiceEntity } from '../service/service.entity';
+import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 import { UserEntity } from '../user/user.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import {
@@ -34,6 +34,6 @@ export class CategoryEntity extends BaseEntity {
   @JoinColumn()
   owner: UserEntity;
 
-  @OneToMany(() => ServiceEntity, (service) => service.category)
-  services: ServiceEntity[];
+  @OneToMany(() => SubCategoryEntity, (subCategory) => subCategory.category)
+  subCategories: SubCategoryEntity[];
 }

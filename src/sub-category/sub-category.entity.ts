@@ -5,9 +5,9 @@ import { UserEntity } from '../user/user.entity';
 import { ApplicationEntity } from '../application/application.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 
-@Entity('services')
+@Entity('sub_categories')
 @AIQueryable()
-export class ServiceEntity extends BaseEntity {
+export class SubCategoryEntity extends BaseEntity {
   @Column({ unique: true })
   name: string;
 
@@ -31,6 +31,6 @@ export class ServiceEntity extends BaseEntity {
   @JoinColumn()
   owner: UserEntity;
 
-  @OneToMany(() => ApplicationEntity, (application) => application.service)
+  @OneToMany(() => ApplicationEntity, (application) => application.subCategory)
   applications: ApplicationEntity[];
 }

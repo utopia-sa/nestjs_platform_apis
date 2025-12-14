@@ -1,12 +1,12 @@
 import { CategoryEntity } from 'src/category/category.entity';
-import { ServiceEntity } from 'src/service/service.entity';
+import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 import { UserEntity } from 'src/user/user.entity';
 import { DataSource } from 'typeorm';
 
 export async function seedLanguageServices(dataSource: DataSource) {
   const userRepository = dataSource.getRepository(UserEntity);
   const categoryRepository = dataSource.getRepository(CategoryEntity);
-  const serviceRepository = dataSource.getRepository(ServiceEntity);
+  const serviceRepository = dataSource.getRepository(SubCategoryEntity);
 
   // Find admin user
   const adminUser = await userRepository.findOneBy({

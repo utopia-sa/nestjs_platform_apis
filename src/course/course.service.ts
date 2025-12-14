@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { checkUpdateBody } from 'src/utils/check-partial-update.util';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { ServiceEntity } from 'src/service/service.entity';
+import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 
 import { CurrencyEntity } from 'src/finance/currency.entity';
 
@@ -13,9 +13,10 @@ import { DurationEntity } from 'src/duration/durations.entity';
 
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 import { CourseEntity } from './course.entity';
-import { CourseDurationPriceEntity } from './course-duration-price.entity';
+
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CreateCourseDuration } from './dto/create-course-duration.dto';
+// import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
 
 @Injectable()
 export class CourseService {
@@ -23,8 +24,8 @@ export class CourseService {
     @InjectRepository(CourseEntity)
     private courseRepo: Repository<CourseEntity>,
 
-    @InjectRepository(CourseDurationPriceEntity)
-    private courseDurationPriceRepo: Repository<CourseDurationPriceEntity>,
+    // @InjectRepository(CourseDurationPriceEntity)
+    // private courseDurationPriceRepo: Repository<CourseDurationPriceEntity>,
 
     @InjectRepository(DurationEntity)
     private durationRepo: Repository<DurationEntity>,
@@ -32,8 +33,8 @@ export class CourseService {
     @InjectRepository(InstituteBranchesEntity)
     private instituteBranchRepo: Repository<InstituteBranchesEntity>,
 
-    @InjectRepository(ServiceEntity)
-    private serviceRepo: Repository<ServiceEntity>,
+    @InjectRepository(SubCategoryEntity)
+    private serviceRepo: Repository<SubCategoryEntity>,
 
     @InjectRepository(CurrencyEntity)
     private currencyRepo: Repository<CurrencyEntity>,
@@ -57,31 +58,31 @@ export class CourseService {
     const courseDurationDto = createCourseDto.courseDurations;
 
     await this.courseDurationChecker(courseDurationDto);
-    const courseDurationPriceEntities =
-      this.buildcourseDurationPriceEntity(courseDurationDto);
+    // const courseDurationPriceEntities =
+    //   this.buildCourseDurationPriceEntity(courseDurationDto);
     const courseEntity = this.courseRepo.create({
       ...createCourseDto,
       owner: { id: user.id },
       instituteBranch: { id: createCourseDto.instituteBranchId },
       service: { id: createCourseDto.serviceId },
-      durationPrices: courseDurationPriceEntities,
+      // durationPrices: courseDurationPriceEntities,
     });
     return await this.courseRepo.save(courseEntity);
   }
 
-  buildcourseDurationPriceEntity(courseDurationArray: CreateCourseDuration[]) {
-    const finResult: CourseDurationPriceEntity[] = [];
-    for (const item of courseDurationArray) {
-      const courseDurationPriceEntity = this.courseDurationPriceRepo.create({
-        duration: { id: item.durationId },
-        currency: { id: item.currencyId },
-        price: item.price,
-      });
+  // buildCourseDurationPriceEntity(courseDurationArray: CreateCourseDuration[]) {
+  //   const finResult: CourseDurationPriceEntity[] = [];
+  //   for (const item of courseDurationArray) {
+  //     const courseDurationPriceEntity = this.courseDurationPriceRepo.create({
+  //       duration: { id: item.durationId },
+  //       currency: { id: item.currencyId },
+  //       price: item.price,
+  //     });
 
-      finResult.push(courseDurationPriceEntity);
-    }
-    return finResult;
-  }
+  //     finResult.push(courseDurationPriceEntity);
+  //   }
+  //   return finResult;
+  // }
 
   async courseDurationChecker(courseDurationArray: CreateCourseDuration[]) {
     for (const item of courseDurationArray) {
@@ -142,15 +143,14 @@ export class CourseService {
         nameAr: true,
         description: true,
         descriptionAr: true,
-        imgUrl: true,
-        price: true,
-        currency: true,
+        // price: true,
+        // currency: true,
         instituteBranch: true,
         createdDate: true,
       },
       where: { visibility: true },
       relations: {
-        currency: true,
+        // currency: true,
         instituteBranch: {
           city: { state: true, country: true },
           institute: true,

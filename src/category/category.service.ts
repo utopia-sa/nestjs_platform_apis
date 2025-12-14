@@ -96,7 +96,7 @@ export class CategoryService {
   }
 
   getCategoriesWithServices() {
-    return this.categoryRepository.find({ relations: { services: true } });
+    return this.categoryRepository.find({ relations: { subCategories: true } });
   }
 
   async getCategoryById(id: string) {
