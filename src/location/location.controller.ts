@@ -101,17 +101,25 @@ export class LocationController {
   }
 
   @Get('enabled-cities/:countryId')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   enabledCities(
     @Param(
       'countryId',
       new ParseUUIDPipe({
         exceptionFactory: () => {
-          return new BadRequestException('country must be a valid UUID');
+          return new BadRequestException('countryId must be a valid UUID');
         },
       }),
     )
     countryId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
-    return this.locationService.getEnabledCitiesOfCountry(countryId);
+    return this.locationService.getEnabledCitiesOfCountry(
+      countryId,
+      limit,
+      offset,
+    );
   }
 }

@@ -584,10 +584,18 @@ export class LocationService {
     return await this.stateRepository.save(stateEntity);
   }
 
-  async getEnabledCitiesOfCountry(countryId: string) {
-    return await this.cityRepository.find({
+  async getEnabledCitiesOfCountry(
+    countryId: string,
+    limit: number,
+    offset: number,
+  ) {
+    const [items, total] = await this.cityRepository.findAndCount({
       where: { country: { id: countryId } },
       relations: { country: true, state: true },
+      take: limit,
+      skip: offset - 1,
     });
+
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 }
