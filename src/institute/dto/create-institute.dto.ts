@@ -58,7 +58,7 @@ export class CreateInstituteDto {
     default: false,
     type: Boolean,
   })
-  visibility: boolean;
+  visibility: boolean = true;
 
   @IsEnum(InstituteTypeEnum)
   @IsNotEmpty()
