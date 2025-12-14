@@ -34,21 +34,23 @@ export class CreateInstituteBranchDto {
   })
   website?: string;
 
-  @IsString()
+  @IsArray()
+  @IsString({ each: true })
   @IsOptional()
   @ApiProperty({
-    example: 'ec@gmail.com',
-    description: 'branch email',
+    example: ['branch1@gmail.com', 'branch2@gmail.com'],
+    description: 'Branch email addresses',
+    isArray: true,
   })
-  email?: string;
+  emails?: string[];
 
-  @IsArray()
+  @IsString()
   @IsOptional()
   @ApiProperty({
     example: '+1234567890',
     description: 'Phone Number of the institute owner',
   })
-  phones?: string[];
+  phone?: string;
 
   @IsUUID()
   @IsNotEmpty()

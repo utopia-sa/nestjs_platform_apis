@@ -18,20 +18,14 @@ export class InstituteBranchesEntity extends BaseEntity {
   @Column({ nullable: true })
   website: string;
 
-  @Column({ nullable: true })
-  email: string;
+  @Column('text', { array: true, nullable: true })
+  emails: string[];
 
-  @Column('text', { array: true })
-  phones: string[];
+  @Column({ nullable: true })
+  phone: string;
 
   @Column({ nullable: true })
   christmasWeekCount: number;
-
-  // @ManyToOne(() => CountryEntity)
-  // country: CountryEntity;
-
-  // @ManyToOne(() => StateEntity, { nullable: true })
-  // state: StateEntity;
 
   @ManyToOne(() => CityEntity)
   city: CityEntity;
