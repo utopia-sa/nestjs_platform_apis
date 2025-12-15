@@ -56,6 +56,7 @@ export class ImageKitAssetProvider implements IAssetProvider {
       // console.log(uploadedFile);
       return uploadedFile;
     } catch (error) {
+      console.log(error);
       throw new HttpException(
         `File Can't Be Uploaded ${error}`,
         HttpStatus.CONFLICT,
