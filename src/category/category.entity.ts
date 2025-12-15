@@ -18,7 +18,7 @@ import {
 })
 @AIQueryable()
 export class CategoryEntity extends BaseEntity {
-  @Column()
+  @Column() //eg Language Admission,Academic Admission
   name: string;
 
   @Column()

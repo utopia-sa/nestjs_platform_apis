@@ -54,10 +54,10 @@ export class CategoryController {
     return this.categoryService.getCategories();
   }
 
-  @Get('services')
+  @Get('sub-categories')
   @UseGuards(JwtAuthGuard)
   getCategoriesWithServices() {
-    return this.categoryService.getCategoriesWithServices();
+    return this.categoryService.getCategoriesWithSubCategories();
   }
 
   @Get(':id')

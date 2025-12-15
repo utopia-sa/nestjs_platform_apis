@@ -6,27 +6,37 @@ import {
   ValidateNested,
   IsNotEmpty,
   IsUUID,
-  IsNumber,
+  Matches,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CreateCourseDuration } from './create-course-duration.dto';
 
 export class CreateCourseDto {
-  @ApiProperty({
-    example: 'Premium course',
-    description: 'The name of the course.',
-  })
   @IsString()
   @IsNotEmpty()
+  @Transform(({ value }) => value?.trim())
+  @Matches(/^[\w\s-]+$/, {
+    message:
+      'Category name can only contain letters, numbers, spaces, dashes, and underscores.',
+  })
+  @ApiProperty({
+    example: 'GE 15 – Standard General English',
+    description: 'The name of the course.',
+  })
   name: string;
 
+  @IsString()
+  @IsNotEmpty()
+  @Transform(({ value }) => value?.trim())
+  @Matches(/^[\w\s-]+$/, {
+    message:
+      'Category name can only contain letters, numbers, spaces, dashes, and underscores.',
+  })
   @ApiPropertyOptional({
     example: 'باقة مميزة',
     description: 'The Arabic name of the course.',
   })
-  @IsString()
-  @IsOptional()
   nameAr?: string;
 
   @ApiPropertyOptional({
@@ -45,27 +55,13 @@ export class CreateCourseDto {
   @IsOptional()
   descriptionAr?: string;
 
-  @ApiProperty({
-    example: 'https://example.com/image.jpg',
-    description: 'Image URL for the course.',
-  })
-  @IsString()
-  @IsNotEmpty()
-  imgUrl: string;
-
-  @ApiProperty({ example: 99.99, description: 'Price of the course.' })
-  @IsNumber()
-  @IsNotEmpty()
-  price: number;
-
-  @ApiProperty({
-    example: 'd290f1ee-6c54-4b01-90e6-d701748f0851',
-    description: 'UUID of the currency.',
-  })
-  @IsString()
-  @IsNotEmpty()
-  @IsUUID()
-  currencyId: string;
+  // @ApiProperty({
+  //   example: 'https://example.com/image.jpg',
+  //   description: 'Image URL for the course.',
+  // })
+  // @IsString()
+  // @IsNotEmpty()
+  // imgUrl: string;
 
   @ApiPropertyOptional({
     example: true,
@@ -73,16 +69,16 @@ export class CreateCourseDto {
   })
   @IsBoolean()
   @IsOptional()
-  visibility?: boolean;
+  visibility?: boolean = true;
 
   @ApiProperty({
     example: 'a18c9bc2-4b97-4f14-9af5-4db3f43c3def',
-    description: 'UUID of the related service.',
+    description: 'UUID of the related subCategory.',
   })
   @IsString()
   @IsNotEmpty()
   @IsUUID()
-  serviceId: string;
+  subCategoryId: string;
 
   @ApiProperty({
     example: 'abcdf121-fda7-489d-8f11-534fb0bee8c9',

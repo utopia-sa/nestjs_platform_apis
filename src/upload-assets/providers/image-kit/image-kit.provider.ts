@@ -44,11 +44,12 @@ export class ImageKitAssetProvider implements IAssetProvider {
     file: Express.Multer.File,
     folderPath: string,
   ): Promise<IKResponse<UploadResponse>> {
-    // console.log(`Uploading Using Image KIT`);
+    const cleanFolderPath = folderPath.replace(/\s+/g, '_');
+
     const uploadOptions = {
       file: file.buffer.toString('base64'),
       fileName: file.originalname,
-      folder: folderPath,
+      folder: cleanFolderPath,
     };
 
     try {
@@ -56,6 +57,8 @@ export class ImageKitAssetProvider implements IAssetProvider {
       // console.log(uploadedFile);
       return uploadedFile;
     } catch (error) {
+      console.log('folderPath:', folderPath);
+      console.log(error);
       throw new HttpException(
         `File Can't Be Uploaded ${error}`,
         HttpStatus.CONFLICT,

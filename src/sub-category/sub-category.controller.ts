@@ -49,6 +49,7 @@ export class subCategoryController {
   ) {
     return this.subCategoryService.updateSubCategory(id, subCategoryDto);
   }
+
   @Get('public')
   getPublicSubCategories() {
     return this.subCategoryService.getPublicSubCategories();

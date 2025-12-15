@@ -49,7 +49,7 @@ export class CourseService {
     }
 
     const isServiceExist = await this.serviceRepo.existsBy({
-      id: createCourseDto.serviceId,
+      id: createCourseDto.subCategoryId,
     });
     if (!isServiceExist) {
       throw new HttpException(`Service Not Exist`, HttpStatus.BAD_REQUEST);
@@ -64,7 +64,7 @@ export class CourseService {
       ...createCourseDto,
       owner: { id: user.id },
       instituteBranch: { id: createCourseDto.instituteBranchId },
-      service: { id: createCourseDto.serviceId },
+      subCategory: { id: createCourseDto.subCategoryId },
       // durationPrices: courseDurationPriceEntities,
     });
     return await this.courseRepo.save(courseEntity);
@@ -155,7 +155,7 @@ export class CourseService {
           city: { state: true, country: true },
           institute: true,
         },
-        service: { category: true },
+        subCategory: { category: true },
       },
       order: { createdDate: 'DESC' },
       take: limit,

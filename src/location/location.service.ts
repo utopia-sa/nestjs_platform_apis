@@ -44,6 +44,7 @@ export class LocationService {
     offset: number,
     searchString?: string,
   ) {
+    console.log(`State Log`);
     const countryRecord = await this.countryRepository.findOne({
       where: { id: countryId },
     });
@@ -129,13 +130,16 @@ export class LocationService {
     searchString?: string,
   ) {
     const where = searchString
-      ? { nameLowerCase: ILike(`%${searchString.toLowerCase().trim()}%`) }
+      ? [
+          { nameLowerCase: ILike(`%${searchString.toLowerCase().trim()}%`) },
+          { nameAr: ILike(`%${searchString.trim()}%`) },
+        ]
       : {};
 
     return this.countryRepository.findAndCount({
       take: limit,
       skip: offset - 1,
-      order: { name: 'ASC' },
+      order: { name: 'ASC', nameAr: 'ASC' },
       where,
     });
   }

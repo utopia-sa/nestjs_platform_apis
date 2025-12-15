@@ -20,7 +20,7 @@ export class SubCategoryEntity extends BaseEntity {
   @Column({ nullable: true })
   descriptionAr: string;
 
-  @Column()
+  @Column({ default: true })
   visibility: boolean;
 
   @ManyToOne(() => CategoryEntity, { nullable: false })
