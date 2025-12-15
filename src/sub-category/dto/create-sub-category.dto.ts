@@ -1,9 +1,21 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+} from 'class-validator';
 
 export class CreateSubCategoryDto {
   @IsString()
   @IsNotEmpty()
+  @Transform(({ value }) => value?.trim())
+  @Matches(/^[\w\s-]+$/, {
+    message:
+      'Category name can only contain letters, numbers, spaces, dashes, and underscores.',
+  })
   @ApiProperty({
     example: 'intensive course',
     description: 'Name of the service',
@@ -12,6 +24,11 @@ export class CreateSubCategoryDto {
 
   @IsString()
   @IsNotEmpty()
+  @Transform(({ value }) => value?.trim())
+  @Matches(/^[\w\s-]+$/, {
+    message:
+      'Category name can only contain letters, numbers, spaces, dashes, and underscores.',
+  })
   @ApiProperty({
     example: 'دورة مكثفة',
     description: 'Name of the service in arabic',
@@ -36,15 +53,15 @@ export class CreateSubCategoryDto {
   })
   descriptionAr?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @ApiProperty({
     example: true,
     description:
       'visibility of the institute (whether it should be publicly shown)',
-    default: false,
+    default: true,
     type: Boolean,
   })
-  visibility: boolean;
+  visibility?: boolean = true;
 
   @IsNotEmpty()
   @IsUUID()
