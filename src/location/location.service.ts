@@ -44,6 +44,7 @@ export class LocationService {
     offset: number,
     searchString?: string,
   ) {
+    console.log(`State Log`);
     const countryRecord = await this.countryRepository.findOne({
       where: { id: countryId },
     });
