@@ -45,10 +45,11 @@ export class ImageKitAssetProvider implements IAssetProvider {
     folderPath: string,
   ): Promise<IKResponse<UploadResponse>> {
     // console.log(`Uploading Using Image KIT`);
+    const cleanFolderPath = folderPath.replace(/^\/+|\/+$/g, '');
     const uploadOptions = {
       file: file.buffer.toString('base64'),
       fileName: file.originalname,
-      folder: folderPath,
+      folder: cleanFolderPath,
     };
 
     try {
