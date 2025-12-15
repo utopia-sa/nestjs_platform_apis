@@ -10,12 +10,13 @@ import {
 import { InstituteTypeEnum } from '../institute-type.enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { CreateInstituteBranchDto } from '../../institute-branch/dto/create-institute-branch.dto';
 
 export class CreateInstituteDto {
   @IsString()
   @IsNotEmpty()
+  @Transform(({ value }) => value?.trim())
   @ApiProperty({
     example: 'Tech University',
     description: 'Name of the institute',
@@ -24,6 +25,7 @@ export class CreateInstituteDto {
 
   @IsString()
   @IsNotEmpty()
+  @Transform(({ value }) => value?.trim())
   @ApiProperty({
     example: 'Tech University',
     description: 'Name of the institute',
