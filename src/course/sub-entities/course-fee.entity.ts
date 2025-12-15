@@ -1,6 +1,6 @@
+import { Entity, Column, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../database/base-entity';
 import { CurrencyEntity } from '../../finance/currency.entity';
-import { Entity, Column, ManyToOne } from 'typeorm';
 import { CourseEntity } from '../course.entity';
 
 @Entity('course_fees')
@@ -11,20 +11,20 @@ export class CourseFeeEntity extends BaseEntity {
   @Column()
   nameAr: string;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ nullable: false })
+  fromWeeks: number;
+
+  @Column({ nullable: false })
+  toWeeks: number;
+
+  @Column({ nullable: false })
   amount: number;
 
   @ManyToOne(() => CurrencyEntity, { nullable: false })
   currency: CurrencyEntity;
 
-  @Column({ type: 'date', nullable: false })
-  startDate: Date;
-
-  @Column({ type: 'date', nullable: false })
-  endDate: Date;
-
-  @Column()
-  isCalcPerWeek: boolean;
+  // @Column()
+  // isCalcPerWeek: boolean;
 
   @ManyToOne(() => CourseEntity, {
     nullable: false,

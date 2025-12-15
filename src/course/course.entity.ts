@@ -6,7 +6,9 @@ import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.e
 import { UserEntity } from 'src/user/user.entity';
 import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 import { CourseFeeEntity } from './sub-entities/course-fee.entity';
-import { CourseExtraFeeEntity } from './sub-entities/course-extra-fee.entity';
+// import { CourseFixedFeeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee.entity';
+// import { CourseSupplementFeeEntity } from './sub-entities/extra-fees/supplement/course-supplement-fee.entity';
+// import { CourseUnderAgeFeeEntity } from './sub-entities/extra-fees/under-age/course-under-age-fee.entity';
 
 @Entity('courses')
 @AIQueryable()
@@ -26,13 +28,28 @@ export class CourseEntity extends BaseEntity {
   @Column({ default: true })
   visibility: boolean;
 
-  @ManyToOne(() => InstituteBranchesEntity)
-  @JoinColumn()
-  instituteBranch: InstituteBranchesEntity;
+  @Column()
+  hoursPerWeek: number;
+
+  @Column()
+  lessonsPerWeek: number;
+
+  @Column({ nullable: true })
+  statingDate: Date;
+
+  @Column({ nullable: true })
+  endingDate: Date;
+
+  @Column()
+  minimumAge: number;
 
   @ManyToOne(() => SubCategoryEntity)
   @JoinColumn()
   subCategory: SubCategoryEntity;
+
+  @ManyToOne(() => InstituteBranchesEntity)
+  @JoinColumn()
+  instituteBranch: InstituteBranchesEntity;
 
   @ManyToOne(() => UserEntity)
   @JoinColumn()
@@ -43,8 +60,18 @@ export class CourseEntity extends BaseEntity {
   })
   fees: CourseFeeEntity[];
 
-  @OneToMany(() => CourseExtraFeeEntity, (fee) => fee.course, {
-    cascade: true,
-  })
-  extraFees: CourseExtraFeeEntity[];
+  // @OneToMany(() => CourseFixedFeeEntity, (fee) => fee.course, {
+  //   cascade: true,
+  // })
+  // fixedFees: CourseFixedFeeEntity[];
+
+  // @OneToMany(() => CourseSupplementFeeEntity, (fee) => fee.course, {
+  //   cascade: true,
+  // })
+  // supplementFees: CourseSupplementFeeEntity[];
+
+  // @OneToMany(() => CourseUnderAgeFeeEntity, (fee) => fee.course, {
+  //   cascade: true,
+  // })
+  // underAgeFees: CourseUnderAgeFeeEntity[];
 }

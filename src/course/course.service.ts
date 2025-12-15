@@ -55,9 +55,9 @@ export class CourseService {
       throw new HttpException(`Service Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
-    const courseDurationDto = createCourseDto.courseDurations;
+    // const courseDurationDto = createCourseDto.courseDurations;
 
-    await this.courseDurationChecker(courseDurationDto);
+    // await this.courseDurationChecker(courseDurationDto);
     // const courseDurationPriceEntities =
     //   this.buildCourseDurationPriceEntity(courseDurationDto);
     const courseEntity = this.courseRepo.create({
