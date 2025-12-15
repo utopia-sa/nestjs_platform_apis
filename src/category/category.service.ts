@@ -37,7 +37,6 @@ export class CategoryService {
     const category = await this.findCategoryByNameWithDeleted(
       createCategory.name,
     );
-    // // console.log('category', category);
 
     if (category) {
       const isDeleted = category?.deletedDate ? true : false;
@@ -95,7 +94,7 @@ export class CategoryService {
     });
   }
 
-  getCategoriesWithServices() {
+  getCategoriesWithSubCategories() {
     return this.categoryRepository.find({ relations: { subCategories: true } });
   }
 
