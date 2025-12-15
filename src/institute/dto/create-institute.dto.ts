@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  Matches,
   ValidateNested,
 } from 'class-validator';
 import { InstituteTypeEnum } from '../institute-type.enum';
@@ -16,6 +17,10 @@ import { CreateInstituteBranchDto } from '../../institute-branch/dto/create-inst
 export class CreateInstituteDto {
   @IsString()
   @IsNotEmpty()
+  @Matches(/^[\w\s-]+$/, {
+    message:
+      'Institute name can only contain letters, numbers, spaces, dashes, and underscores.',
+  })
   @Transform(({ value }) => value?.trim())
   @ApiProperty({
     example: 'Tech University',
