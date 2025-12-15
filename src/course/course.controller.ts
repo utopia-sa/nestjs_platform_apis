@@ -10,17 +10,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-
-// import { CreatecourseDto } from './dto/create-course.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { User } from 'src/auth/decorators/user.decorator';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
-import { Roles } from 'src/auth/decorators/role.decorator';
-// import { courseService } from './course.service';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { ApiQuery } from '@nestjs/swagger';
+
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { User } from '../auth/decorators/user.decorator';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { RoleEnum } from '../user/role.enum';
+import { Roles } from '../auth/decorators/role.decorator';
 import { CourseService } from './course.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 
