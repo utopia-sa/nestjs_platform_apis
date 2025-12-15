@@ -1,10 +1,12 @@
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { UserEntity } from 'src/user/user.entity';
 import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
+import { CourseFeeEntity } from './sub-entities/course-fee.entity';
+import { CourseExtraFeeEntity } from './sub-entities/course-extra-fee.entity';
 
 @Entity('courses')
 @AIQueryable()
@@ -30,9 +32,19 @@ export class CourseEntity extends BaseEntity {
 
   @ManyToOne(() => SubCategoryEntity)
   @JoinColumn()
-  service: SubCategoryEntity;
+  subCategory: SubCategoryEntity;
 
   @ManyToOne(() => UserEntity)
   @JoinColumn()
   owner: UserEntity;
+
+  @OneToMany(() => CourseFeeEntity, (fee) => fee.course, {
+    cascade: true,
+  })
+  fees: CourseFeeEntity[];
+
+  @OneToMany(() => CourseExtraFeeEntity, (fee) => fee.course, {
+    cascade: true,
+  })
+  extraFees: CourseExtraFeeEntity[];
 }

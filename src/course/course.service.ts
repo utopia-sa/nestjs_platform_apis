@@ -64,7 +64,7 @@ export class CourseService {
       ...createCourseDto,
       owner: { id: user.id },
       instituteBranch: { id: createCourseDto.instituteBranchId },
-      service: { id: createCourseDto.serviceId },
+      subCategory: { id: createCourseDto.serviceId },
       // durationPrices: courseDurationPriceEntities,
     });
     return await this.courseRepo.save(courseEntity);
@@ -155,7 +155,7 @@ export class CourseService {
           city: { state: true, country: true },
           institute: true,
         },
-        service: { category: true },
+        subCategory: { category: true },
       },
       order: { createdDate: 'DESC' },
       take: limit,
