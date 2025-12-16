@@ -16,8 +16,7 @@ import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 import { CourseFeeEntity } from './sub-entities/course-fee.entity';
 import { CourseUnderAgeFeeEntity } from './sub-entities/extra-fees/under-age/course-under-age-fee.entity';
 import { CourseFixedFeeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee.entity';
-// import { CourseSupplementFeeEntity } from './sub-entities/extra-fees/supplement/course-supplement-fee.entity';
-// import { CourseUnderAgeFeeEntity } from './sub-entities/extra-fees/under-age/course-under-age-fee.entity';
+import { CourseSupplementFeeEntity } from './sub-entities/extra-fees/supplement/course-supplement-fee.entity';
 
 @Entity('courses')
 @AIQueryable()
@@ -74,10 +73,10 @@ export class CourseEntity extends BaseEntity {
   })
   fixedFees: CourseFixedFeeEntity[];
 
-  // @OneToMany(() => CourseSupplementFeeEntity, (fee) => fee.course, {
-  //   cascade: true,
-  // })
-  // supplementFees: CourseSupplementFeeEntity[];
+  @OneToMany(() => CourseSupplementFeeEntity, (fee) => fee.course, {
+    cascade: true,
+  })
+  supplementFees: CourseSupplementFeeEntity[];
 
   @OneToOne(() => CourseUnderAgeFeeEntity, (fee) => fee.course)
   @JoinColumn()

@@ -5,7 +5,7 @@ import { BaseEntity } from '../../../../database/base-entity';
 
 @Entity('course_under_age_fees')
 export class CourseUnderAgeFeeEntity extends BaseEntity {
-  @Column()
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 
   @Column()

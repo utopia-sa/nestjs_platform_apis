@@ -12,7 +12,7 @@ export class CourseSupplementFeeEntity extends BaseEntity {
   @ManyToOne(() => CourseSupplementFeeTypeEntity, { nullable: false })
   type: CourseSupplementFeeTypeEntity;
 
-  @Column()
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 
   @Column({ type: 'date' })

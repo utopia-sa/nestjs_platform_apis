@@ -17,7 +17,7 @@ export class CourseFeeEntity extends BaseEntity {
   @Column({ nullable: false })
   toWeeks: number;
 
-  @Column({ nullable: false })
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 
   @ManyToOne(() => CurrencyEntity, { nullable: false })
