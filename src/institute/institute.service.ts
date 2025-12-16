@@ -307,7 +307,10 @@ export class InstituteService {
         const updatedBranch = existingBranchesMap.get(updateBranch.id);
         if (updatedBranch) {
           Object.assign(updatedBranch, updateBranch);
-          updatedRecords.push(updatedBranch);
+          updatedRecords.push({
+            ...updatedBranch,
+            ...(updatedBranch.city ? { cityId: updatedBranch.city.id } : {}),
+          });
           existingBranchesMap.delete(updateBranch.id);
         }
       }
