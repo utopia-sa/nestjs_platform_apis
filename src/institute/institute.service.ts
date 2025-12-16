@@ -276,14 +276,15 @@ export class InstituteService {
         });
         updatedOrCreatedBranches.push(createdEntity);
       }
+      if (branch.id) {
+        const existingBranch = existingBranchesMap.get(branch.id);
 
-      const existingBranch = existingBranchesMap.get(branch.id);
-
-      if (existingBranch) {
-        Object.assign(existingBranch, branch);
-        updatedOrCreatedBranches.push(existingBranch);
-      } else {
-        continue;
+        if (existingBranch) {
+          Object.assign(existingBranch, branch);
+          updatedOrCreatedBranches.push(existingBranch);
+        } else {
+          continue;
+        }
       }
     }
 
