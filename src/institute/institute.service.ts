@@ -16,6 +16,9 @@ import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 import { UpdateInstituteDto } from './dto/update-institute.dto';
 import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-institute-branch.dto';
+import { plainToInstance } from 'class-transformer';
+import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
+import { validateSync } from 'class-validator';
 
 @Injectable()
 export class InstituteService {
@@ -268,6 +271,16 @@ export class InstituteService {
   handleCreatingBranches(newBranches: UpdateInstituteBranchDto[]) {
     const newBranchEntities: InstituteBranchesEntity[] = [];
     for (const branch of newBranches) {
+      const dtoInstance = plainToInstance(CreateInstituteBranchDto, branch);
+      const errors = validateSync(dtoInstance);
+      if (errors.length > 0) {
+        const messages = errors
+          .map((error) => Object.values(error.constraints || {}))
+          .flat();
+
+        throw new HttpException(messages, HttpStatus.BAD_REQUEST);
+      }
+
       newBranchEntities.push(this.branchRepository.create({ ...branch }));
     }
     return newBranchEntities;
