@@ -5,7 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 
-import { DurationEntity } from 'src/duration/durations.entity';
+// import { DurationEntity } from 'src/duration/durations.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 import { CourseService } from './course.service';
 import { CourseController } from './course.controller';
@@ -20,7 +20,7 @@ import { CourseEntity } from './course.entity';
       InstituteBranchesEntity,
       SubCategoryEntity,
       // CourseDurationPriceEntity,
-      DurationEntity,
+      // DurationEntity,
       CurrencyEntity,
     ]),
   ],

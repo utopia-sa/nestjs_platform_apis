@@ -1,26 +1,29 @@
-// import { CourseEntity } from 'src/course/course.entity';
-// import { CurrencyEntity } from 'src/finance/currency.entity';
-// import { BaseEntity, Column, Entity, ManyToOne, Unique } from 'typeorm';
-// import { CourseSupplementFeeTypeEntity } from './course-supplement-fee-types.entity';
+import { Column, Entity, ManyToOne, Unique } from 'typeorm';
 
-// @Entity('course_supplement_fees')
-// @Unique(['course', 'type'])
-// export class CourseSupplementFeeEntity extends BaseEntity {
-//   @ManyToOne(() => CourseSupplementFeeTypeEntity, { nullable: false })
-//   type: CourseSupplementFeeTypeEntity;
+import { CurrencyEntity } from '../../../../finance/currency.entity';
 
-//   @Column({ precision: 10, scale: 2 })
-//   amount: number;
+import { CourseEntity } from '../../../course.entity';
+import { CourseSupplementFeeTypeEntity } from './course-supplement-fee-types.entity';
+import { BaseEntity } from '../../../../database/base-entity';
 
-//   @Column({ type: 'date' })
-//   startDate: Date;
+@Entity('course_supplement_fees')
+@Unique(['course', 'type'])
+export class CourseSupplementFeeEntity extends BaseEntity {
+  @ManyToOne(() => CourseSupplementFeeTypeEntity, { nullable: false })
+  type: CourseSupplementFeeTypeEntity;
 
-//   @Column({ type: 'date' })
-//   endDate: Date;
+  @Column()
+  amount: number;
 
-//   @ManyToOne(() => CurrencyEntity, { nullable: false })
-//   currency: CurrencyEntity;
+  @Column({ type: 'date' })
+  startDate: Date;
 
-//   @ManyToOne(() => CourseEntity, { nullable: false, onDelete: 'CASCADE' })
-//   course: CourseEntity;
-// }
+  @Column({ type: 'date' })
+  endDate: Date;
+
+  @ManyToOne(() => CurrencyEntity, { nullable: false })
+  currency: CurrencyEntity;
+
+  @ManyToOne(() => CourseEntity, { nullable: false, onDelete: 'CASCADE' })
+  course: CourseEntity;
+}

@@ -1,12 +1,21 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+} from 'typeorm';
+
 import { BaseEntity } from '../database/base-entity';
 
 import { AIQueryable } from '../utils/decorator/ai.decorator';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { UserEntity } from 'src/user/user.entity';
-import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
+import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
+import { UserEntity } from '../user/user.entity';
+import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 import { CourseFeeEntity } from './sub-entities/course-fee.entity';
-// import { CourseFixedFeeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee.entity';
+import { CourseUnderAgeFeeEntity } from './sub-entities/extra-fees/under-age/course-under-age-fee.entity';
+import { CourseFixedFeeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee.entity';
 // import { CourseSupplementFeeEntity } from './sub-entities/extra-fees/supplement/course-supplement-fee.entity';
 // import { CourseUnderAgeFeeEntity } from './sub-entities/extra-fees/under-age/course-under-age-fee.entity';
 
@@ -60,18 +69,17 @@ export class CourseEntity extends BaseEntity {
   })
   fees: CourseFeeEntity[];
 
-  // @OneToMany(() => CourseFixedFeeEntity, (fee) => fee.course, {
-  //   cascade: true,
-  // })
-  // fixedFees: CourseFixedFeeEntity[];
+  @OneToMany(() => CourseFixedFeeEntity, (fee) => fee.course, {
+    cascade: true,
+  })
+  fixedFees: CourseFixedFeeEntity[];
 
   // @OneToMany(() => CourseSupplementFeeEntity, (fee) => fee.course, {
   //   cascade: true,
   // })
   // supplementFees: CourseSupplementFeeEntity[];
 
-  // @OneToMany(() => CourseUnderAgeFeeEntity, (fee) => fee.course, {
-  //   cascade: true,
-  // })
-  // underAgeFees: CourseUnderAgeFeeEntity[];
+  @OneToOne(() => CourseUnderAgeFeeEntity, (fee) => fee.course)
+  @JoinColumn()
+  underAgeFee: CourseUnderAgeFeeEntity;
 }

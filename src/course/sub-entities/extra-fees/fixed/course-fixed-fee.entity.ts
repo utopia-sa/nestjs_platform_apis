@@ -1,20 +1,23 @@
-// import { CourseEntity } from 'src/course/course.entity';
-// import { CurrencyEntity } from 'src/finance/currency.entity';
-// import { BaseEntity, Column, Entity, ManyToOne, Unique } from 'typeorm';
-// import { CourseFixedFeeTypeEntity } from './course-fixed-fee-types.entity';
+import { Column, Entity, ManyToOne, Unique } from 'typeorm';
 
-// @Entity('course_fixed_fees')
-// @Unique(['course', 'type'])
-// export class CourseFixedFeeEntity extends BaseEntity {
-//   @ManyToOne(() => CourseFixedFeeTypeEntity, { nullable: false })
-//   type: CourseFixedFeeTypeEntity;
+import { CurrencyEntity } from '../../../../finance/currency.entity';
+import { BaseEntity } from '../../../../database/base-entity';
 
-//   @Column({ precision: 10, scale: 2 })
-//   amount: number;
+import { CourseEntity } from '../../../course.entity';
+import { CourseFixedFeeTypeEntity } from './course-fixed-fee-types.entity';
 
-//   @ManyToOne(() => CurrencyEntity, { nullable: false })
-//   currency: CurrencyEntity;
+@Entity('course_fixed_fees')
+@Unique(['course', 'type'])
+export class CourseFixedFeeEntity extends BaseEntity {
+  @ManyToOne(() => CourseFixedFeeTypeEntity, { nullable: false })
+  type: CourseFixedFeeTypeEntity;
 
-//   @ManyToOne(() => CourseEntity, { nullable: false, onDelete: 'CASCADE' })
-//   course: CourseEntity;
-// }
+  @Column()
+  amount: number;
+
+  @ManyToOne(() => CurrencyEntity, { nullable: false })
+  currency: CurrencyEntity;
+
+  @ManyToOne(() => CourseEntity, { nullable: false, onDelete: 'CASCADE' })
+  course: CourseEntity;
+}

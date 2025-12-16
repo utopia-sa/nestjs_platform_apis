@@ -1,18 +1,20 @@
-// import { CourseEntity } from 'src/course/course.entity';
-// import { CurrencyEntity } from 'src/finance/currency.entity';
-// import { BaseEntity, Column, Entity, ManyToOne } from 'typeorm';
+import { CourseEntity } from '../../../course.entity';
+import { CurrencyEntity } from '../../../../finance/currency.entity';
+import { Column, Entity, JoinColumn, ManyToOne, OneToOne } from 'typeorm';
+import { BaseEntity } from '../../../../database/base-entity';
 
-// @Entity('course_under_age_fees')
-// export class CourseUnderAgeFeeEntity extends BaseEntity {
-//   @Column({ precision: 10, scale: 2 })
-//   amount: number;
+@Entity('course_under_age_fees')
+export class CourseUnderAgeFeeEntity extends BaseEntity {
+  @Column()
+  amount: number;
 
-//   @Column()
-//   maxAge: number;
+  @Column()
+  maxAge: number;
 
-//   @ManyToOne(() => CurrencyEntity, { nullable: false })
-//   currency: CurrencyEntity;
+  @ManyToOne(() => CurrencyEntity)
+  currency: CurrencyEntity;
 
-//   @ManyToOne(() => CourseEntity, { nullable: false, onDelete: 'CASCADE' })
-//   course: CourseEntity;
-// }
+  @OneToOne(() => CourseEntity)
+  @JoinColumn()
+  course: CourseEntity;
+}
