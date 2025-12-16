@@ -245,10 +245,19 @@ export class InstituteService {
     //   ? this.handleBranches(institute, branches)
     //   : undefined;
     if (branches) {
-      const updated = this.handleBranches(institute, branches);
-      if (updated.length > 0) {
-        institute.branches = updated;
-      }
+      const { newBranches, existingBranches } =
+        this.splitBranchesToExistAndNotExist(branches);
+
+      const createdBranches = this.handleCreatingBranches(newBranches);
+
+      const { notTouchedBranches, updatedRecords } =
+        this.handleUpdatingBranches(existingBranches, institute.branches);
+
+      institute.branches = [
+        ...createdBranches,
+        ...updatedRecords,
+        ...notTouchedBranches,
+      ];
     }
 
     return await this.instituteRepository.save(institute);
@@ -256,13 +265,56 @@ export class InstituteService {
 
   // ... in InstituteService
 
+  handleCreatingBranches(newBranches: UpdateInstituteBranchDto[]) {
+    const newBranchEntities: InstituteBranchesEntity[] = [];
+    for (const branch of newBranches) {
+      newBranchEntities.push(this.branchRepository.create({ ...branch }));
+    }
+    return newBranchEntities;
+  }
+
+  handleUpdatingBranches(
+    updateBranches: UpdateInstituteBranchDto[],
+    existingBranches: InstituteBranchesEntity[],
+  ) {
+    const updatedRecords: InstituteBranchesEntity[] = [];
+
+    const existingBranchesMap = new Map(
+      existingBranches.map((branch) => [branch.id, branch]),
+    );
+
+    for (const updateBranch of updateBranches) {
+      if (updateBranch.id) {
+        const updatedBranch = existingBranchesMap.get(updateBranch.id);
+        if (updatedBranch) {
+          Object.assign(updatedBranch, updateBranch);
+          updatedRecords.push(updatedBranch);
+          existingBranchesMap.delete(updateBranch.id);
+        }
+      }
+    }
+    const notTouchedBranches = Array.from(existingBranchesMap.values());
+    return { notTouchedBranches, updatedRecords };
+  }
+
+  splitBranchesToExistAndNotExist(branches: UpdateInstituteBranchDto[]) {
+    const newBranches: UpdateInstituteBranchDto[] = [];
+    const existingBranches: UpdateInstituteBranchDto[] = [];
+    for (const branch of branches) {
+      if (!branch.id) {
+        newBranches.push(branch);
+      } else {
+        existingBranches.push(branch);
+      }
+    }
+
+    return { newBranches, existingBranches };
+  }
+
   handleBranches(
     institute: InstituteEntity,
     branches: UpdateInstituteBranchDto[],
   ) {
-    // const existingBranchesMap = new Map(
-    //   (institute.branches || []).map((branch) => [branch.id, branch]),
-    // );
     const existingBranchesMap = new Map(
       institute.branches.map((branch) => [branch.id, branch]),
     );
@@ -272,7 +324,7 @@ export class InstituteService {
       if (!branch.id) {
         const createdEntity = this.branchRepository.create({
           ...branch,
-          institute: institute,
+          institute: { id: institute.id },
         });
         updatedOrCreatedBranches.push(createdEntity);
       }
