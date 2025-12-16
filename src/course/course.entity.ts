@@ -1,12 +1,22 @@
-import { Column, Entity, JoinColumn, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToMany, ManyToOne,
+  OneToMany,
+  OneToOne,
+} from 'typeorm';
+
 import { BaseEntity } from '../database/base-entity';
 
 import { AIQueryable } from '../utils/decorator/ai.decorator';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { UserEntity } from 'src/user/user.entity';
-import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
+import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
+import { UserEntity } from '../user/user.entity';
+import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 import { CourseFeeEntity } from './sub-entities/course-fee.entity';
-import { CourseExtraFeeEntity } from './sub-entities/course-extra-fee.entity';
+import { CourseUnderAgeFeeEntity } from './sub-entities/extra-fees/under-age/course-under-age-fee.entity';
+import { CourseFixedFeeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee.entity';
+import { CourseSupplementFeeEntity } from './sub-entities/extra-fees/supplement/course-supplement-fee.entity';
 import { PackageEntity } from 'src/package/entities/package.entity';
 
 @Entity('courses')
@@ -27,13 +37,28 @@ export class CourseEntity extends BaseEntity {
   @Column({ default: true })
   visibility: boolean;
 
-  @ManyToOne(() => InstituteBranchesEntity)
-  @JoinColumn()
-  instituteBranch: InstituteBranchesEntity;
+  @Column()
+  hoursPerWeek: number;
+
+  @Column()
+  lessonsPerWeek: number;
+
+  @Column({ nullable: true })
+  statingDate: Date;
+
+  @Column({ nullable: true })
+  endingDate: Date;
+
+  @Column()
+  minimumAge: number;
 
   @ManyToOne(() => SubCategoryEntity)
   @JoinColumn()
   subCategory: SubCategoryEntity;
+
+  @ManyToOne(() => InstituteBranchesEntity)
+  @JoinColumn()
+  instituteBranch: InstituteBranchesEntity;
 
   @ManyToOne(() => UserEntity)
   @JoinColumn()
@@ -44,10 +69,19 @@ export class CourseEntity extends BaseEntity {
   })
   fees: CourseFeeEntity[];
 
-  @OneToMany(() => CourseExtraFeeEntity, (fee) => fee.course, {
+  @OneToMany(() => CourseFixedFeeEntity, (fee) => fee.course, {
     cascade: true,
   })
-  extraFees: CourseExtraFeeEntity[];
+  fixedFees: CourseFixedFeeEntity[];
+
+  @OneToMany(() => CourseSupplementFeeEntity, (fee) => fee.course, {
+    cascade: true,
+  })
+  supplementFees: CourseSupplementFeeEntity[];
+
+  @OneToOne(() => CourseUnderAgeFeeEntity, (fee) => fee.course)
+  @JoinColumn()
+  underAgeFee: CourseUnderAgeFeeEntity;
 
   @OneToMany(() => PackageEntity, (packages) => packages.course)
   packages: PackageEntity[];

@@ -9,8 +9,6 @@ import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 
 import { CurrencyEntity } from 'src/finance/currency.entity';
 
-import { DurationEntity } from 'src/duration/durations.entity';
-
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 import { CourseEntity } from './course.entity';
 
@@ -23,12 +21,6 @@ export class CourseService {
   constructor(
     @InjectRepository(CourseEntity)
     private courseRepo: Repository<CourseEntity>,
-
-    // @InjectRepository(CourseDurationPriceEntity)
-    // private courseDurationPriceRepo: Repository<CourseDurationPriceEntity>,
-
-    @InjectRepository(DurationEntity)
-    private durationRepo: Repository<DurationEntity>,
 
     @InjectRepository(InstituteBranchesEntity)
     private instituteBranchRepo: Repository<InstituteBranchesEntity>,
@@ -55,9 +47,9 @@ export class CourseService {
       throw new HttpException(`Service Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
-    const courseDurationDto = createCourseDto.courseDurations;
+    // const courseDurationDto = createCourseDto.courseDurations;
 
-    await this.courseDurationChecker(courseDurationDto);
+    // await this.courseDurationChecker(courseDurationDto);
     // const courseDurationPriceEntities =
     //   this.buildCourseDurationPriceEntity(courseDurationDto);
     const courseEntity = this.courseRepo.create({
@@ -94,14 +86,14 @@ export class CourseService {
         throw new HttpException(`currency Not Exist`, HttpStatus.BAD_REQUEST);
       }
 
-      const durationId = item.durationId;
-      const isDurationExist = await this.durationRepo.existsBy({
-        id: durationId,
-      });
+      // const durationId = item.durationId;
+      // const isDurationExist = await this.durationRepo.existsBy({
+      //   id: durationId,
+      // });
 
-      if (!isDurationExist) {
-        throw new HttpException(`duration Not Exist`, HttpStatus.BAD_REQUEST);
-      }
+      // if (!isDurationExist) {
+      //   throw new HttpException(`duration Not Exist`, HttpStatus.BAD_REQUEST);
+      // }
     }
   }
 

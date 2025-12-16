@@ -158,6 +158,7 @@ export class InstituteService {
       take: limit,
       skip: offset - 1,
       order: { createdDate: 'DESC' },
+      relations: { branches: { city: { country: true, state: true } } },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -165,7 +166,10 @@ export class InstituteService {
   async getInstituteById(id: string) {
     return await this.instituteRepository.findOne({
       where: { id: id },
-      relations: { owner: false },
+      relations: {
+        owner: false,
+        branches: { city: { country: true, state: true } },
+      },
     });
   }
 
