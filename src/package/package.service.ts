@@ -6,7 +6,7 @@ import { PackageEntity } from './entities/package.entity';
 import { Repository, In } from 'typeorm';
 import { CourseEntity } from 'src/course/course.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
+// import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
 export class PackageService {
@@ -17,14 +17,14 @@ export class PackageService {
     private readonly courseRepo: Repository<CourseEntity>,
     @InjectRepository(AccommodationEntity)
     private readonly accommodationRepo: Repository<AccommodationEntity>,
-    @InjectRepository(InstituteBranchesEntity)
-    private readonly branchRepo: Repository<InstituteBranchesEntity>,
+    // @InjectRepository(InstituteBranchesEntity)
+    // private readonly branchRepo: Repository<InstituteBranchesEntity>,
   ) { }
 
   async createPackage(createPackageDto: CreatePackageDto) {
 
-    const branch = await this.branchRepo.findOne({ where: { id: createPackageDto.branch } });
-    if (!branch) throw new HttpException('Branch not found', HttpStatus.NOT_FOUND);
+    // const branch = await this.branchRepo.findOne({ where: { id: createPackageDto.branch } });
+    // if (!branch) throw new HttpException('Branch not found', HttpStatus.NOT_FOUND);
 
     const course = await this.courseRepo.findOne({ where: { id: createPackageDto.course } });
     if (!course) throw new HttpException('courses not found', HttpStatus.NOT_FOUND);
@@ -35,7 +35,6 @@ export class PackageService {
     // const { branchId, courseId, accommodationId, ...packageData } = createPackageDto;
     const pkg = this.packageRepo.create({
       ...createPackageDto,
-      branch,
       course,
       accommodation
     });
@@ -44,14 +43,14 @@ export class PackageService {
 
   async findAll() {
     return await this.packageRepo.find({
-      relations: ['branch', 'courseId', 'accommodationId'],
+      relations: ['course', 'accommodation'],
     });
   }
 
   async findOne(id: string) {
     const pkg = await this.packageRepo.findOne({
       where: { id: id },
-      relations: ['branch', 'course', 'accommodation'],
+      relations: ['course', 'accommodation'],
     });
 
     if (!pkg) throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
@@ -68,6 +67,9 @@ export class PackageService {
 
   async remove(id: string) {
     const pkg = await this.findOne(id);
-    await this.packageRepo.remove(pkg);
+    if (!pkg) throw new HttpException('package not found', HttpStatus.NOT_FOUND)
+    // exception
+    // change to soft delete 
+    await this.packageRepo.softDelete({ id: pkg.id });
   }
 }

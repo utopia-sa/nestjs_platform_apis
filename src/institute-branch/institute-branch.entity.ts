@@ -36,6 +36,6 @@ export class InstituteBranchesEntity extends BaseEntity {
     nullable: false,
   })
   institute: InstituteEntity;
-  @OneToMany(() => PackageEntity, (packages) => packages.branch)
-  packages: PackageEntity[];
+  // @OneToMany(() => PackageEntity, (packages) => packages.branch)
+  // packages: PackageEntity[];
 }

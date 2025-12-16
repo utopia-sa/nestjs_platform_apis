@@ -19,8 +19,8 @@ export class PackageEntity extends BaseEntity {
     @Column()
     descriptionAr: string;
 
-    @ManyToOne(() => InstituteBranchesEntity, (branch) => branch.packages)
-    branch: InstituteBranchesEntity;
+    // @ManyToOne(() => InstituteBranchesEntity, (branch) => branch.packages)
+    // branch: InstituteBranchesEntity;
 
 
     // one course and one accommodation
