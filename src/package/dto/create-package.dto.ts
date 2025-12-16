@@ -1,8 +1,16 @@
+<<<<<<< HEAD
 import { ApiProperty } from "@nestjs/swagger";
 import { IsArray, IsNotEmpty, IsString, IsUUID } from "class-validator";
+=======
+import { IsArray, IsNotEmpty, IsString, IsUUID } from 'class-validator';
+>>>>>>> ec4ca992b3a16a95deff1ef45b704927f4c62758
 
 export class CreatePackageDto {
+  @IsString()
+  @IsNotEmpty()
+  title: string;
 
+<<<<<<< HEAD
     @IsString()
     @IsNotEmpty()
     @ApiProperty({
@@ -54,4 +62,21 @@ export class CreatePackageDto {
     })
     @IsNotEmpty()
     accommodation: string;
+=======
+  @IsString()
+  @IsNotEmpty()
+  description: string;
+
+  @IsString()
+  @IsNotEmpty()
+  branch: string;
+
+  @IsString()
+  @IsNotEmpty()
+  course: string;
+
+  @IsString()
+  @IsNotEmpty()
+  accommodation: string;
+>>>>>>> ec4ca992b3a16a95deff1ef45b704927f4c62758
 }

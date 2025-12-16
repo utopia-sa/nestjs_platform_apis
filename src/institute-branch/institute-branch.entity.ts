@@ -29,11 +29,12 @@ export class InstituteBranchesEntity extends BaseEntity {
   @Column({ default: true })
   visibility: boolean;
 
-  @ManyToOne(() => CityEntity)
+  @ManyToOne(() => CityEntity, { eager: true, nullable: false })
   city: CityEntity;
 
   @ManyToOne(() => InstituteEntity, (institute) => institute.branches, {
     nullable: false,
+    // cascade: true,
   })
   institute: InstituteEntity;
   // @OneToMany(() => PackageEntity, (packages) => packages.branch)

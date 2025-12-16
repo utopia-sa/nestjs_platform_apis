@@ -14,12 +14,21 @@ import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 import { InstituteTypeEnum } from './institute-type.enum';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { UpdateInstituteDto } from './dto/update-institute.dto';
+import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-institute-branch.dto';
+import { plainToInstance } from 'class-transformer';
+import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
+import { validateSync } from 'class-validator';
 
 @Injectable()
 export class InstituteService {
   constructor(
     @InjectRepository(InstituteEntity)
     private instituteRepository: Repository<InstituteEntity>,
+
+    @InjectRepository(InstituteBranchesEntity)
+    private branchRepository: Repository<InstituteBranchesEntity>,
+
     private readonly zohoService: ZohoService,
     private readonly branchesService: InstituteBranchesService,
     private readonly uploadAssetsService: UploadAssetsService,
@@ -200,17 +209,160 @@ export class InstituteService {
     });
   }
 
-  async updateInstitute(id: string, body: Partial<CreateInstituteDto>) {
+  // async updateInstitute(id: string, body: UpdateInstituteDto) {
+  //   const { branches } = body;
+  //   checkUpdateBody(body);
+  //   const institute = await this.instituteRepository.findOne({
+  //     where: { id: id },
+  //     relations: { branches: true },
+  //   });
+
+  //   if (!institute) {
+  //     throw new HttpException('Institute not found', HttpStatus.NOT_FOUND);
+  //   }
+  //   const updatedInstitute = Object.assign(institute, body);
+  //   return await this.instituteRepository.save(updatedInstitute);
+  // }
+
+  // ... existing imports ...
+
+  async updateInstitute(id: string, body: UpdateInstituteDto) {
+    const { branches, ...instituteData } = body;
+    console.log(branches);
+
     checkUpdateBody(body);
+
     const institute = await this.instituteRepository.findOne({
-      where: { id: id },
+      where: { id },
+      relations: { branches: true },
     });
 
     if (!institute) {
       throw new HttpException('Institute not found', HttpStatus.NOT_FOUND);
     }
-    const updatedInstitute = Object.assign(institute, body);
-    return await this.instituteRepository.save(updatedInstitute);
+
+    // Update institute itself
+    Object.assign(institute, instituteData);
+
+    // Handle branches
+    // institute.branches = branches
+    //   ? this.handleBranches(institute, branches)
+    //   : undefined;
+    if (branches) {
+      const { newBranches, existingBranches } =
+        this.splitBranchesToExistAndNotExist(branches);
+
+      const createdBranches = this.handleCreatingBranches(newBranches);
+
+      const { notTouchedBranches, updatedRecords } =
+        this.handleUpdatingBranches(existingBranches, institute.branches);
+
+      institute.branches = [
+        ...createdBranches,
+        ...updatedRecords,
+        ...notTouchedBranches,
+      ];
+    }
+
+    return await this.instituteRepository.save(institute);
+  }
+
+  // ... in InstituteService
+
+  handleCreatingBranches(newBranches: UpdateInstituteBranchDto[]) {
+    const newBranchEntities: InstituteBranchesEntity[] = [];
+    for (const branch of newBranches) {
+      const dtoInstance = plainToInstance(CreateInstituteBranchDto, branch);
+      const errors = validateSync(dtoInstance);
+      if (errors.length > 0) {
+        const messages = errors
+          .map((error) => Object.values(error.constraints || {}))
+          .flat();
+
+        throw new HttpException(messages, HttpStatus.BAD_REQUEST);
+      }
+
+      newBranchEntities.push(
+        this.branchRepository.create({
+          ...branch,
+          city: { id: branch.cityId },
+        }),
+      );
+    }
+    return newBranchEntities;
+  }
+
+  handleUpdatingBranches(
+    updateBranches: UpdateInstituteBranchDto[],
+    existingBranches: InstituteBranchesEntity[],
+  ) {
+    const updatedRecords: InstituteBranchesEntity[] = [];
+
+    const existingBranchesMap = new Map(
+      existingBranches.map((branch) => [branch.id, branch]),
+    );
+
+    for (const updateBranch of updateBranches) {
+      if (updateBranch.id) {
+        const updatedBranch = existingBranchesMap.get(updateBranch.id);
+        if (updatedBranch) {
+          Object.assign(updatedBranch, updateBranch);
+          updatedRecords.push({
+            ...updatedBranch,
+            ...(updatedBranch.city ? { cityId: updatedBranch.city.id } : {}),
+          });
+          existingBranchesMap.delete(updateBranch.id);
+        }
+      }
+    }
+    const notTouchedBranches = Array.from(existingBranchesMap.values());
+    return { notTouchedBranches, updatedRecords };
+  }
+
+  splitBranchesToExistAndNotExist(branches: UpdateInstituteBranchDto[]) {
+    const newBranches: UpdateInstituteBranchDto[] = [];
+    const existingBranches: UpdateInstituteBranchDto[] = [];
+    for (const branch of branches) {
+      if (!branch.id) {
+        newBranches.push(branch);
+      } else {
+        existingBranches.push(branch);
+      }
+    }
+
+    return { newBranches, existingBranches };
+  }
+
+  handleBranches(
+    institute: InstituteEntity,
+    branches: UpdateInstituteBranchDto[],
+  ) {
+    const existingBranchesMap = new Map(
+      institute.branches.map((branch) => [branch.id, branch]),
+    );
+
+    const updatedOrCreatedBranches: InstituteBranchesEntity[] = [];
+    for (const branch of branches) {
+      if (!branch.id) {
+        const createdEntity = this.branchRepository.create({
+          ...branch,
+          institute: { id: institute.id },
+        });
+        updatedOrCreatedBranches.push(createdEntity);
+      }
+      if (branch.id) {
+        const existingBranch = existingBranchesMap.get(branch.id);
+
+        if (existingBranch) {
+          Object.assign(existingBranch, branch);
+          updatedOrCreatedBranches.push(existingBranch);
+        } else {
+          continue;
+        }
+      }
+    }
+
+    return updatedOrCreatedBranches;
   }
 
   async getPartners() {

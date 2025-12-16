@@ -29,6 +29,7 @@ import {
   ApiExtraModels,
   ApiQuery,
 } from '@nestjs/swagger';
+import { UpdateInstituteDto } from './dto/update-institute.dto';
 
 @Controller('institute')
 @ApiExtraModels(CreateInstituteDto)
@@ -117,10 +118,8 @@ export class InstituteController {
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
-  updateInstitute(
-    @Param('id') id: string,
-    @Body() body: Partial<CreateInstituteDto>,
-  ) {
+  @ApiBody({ type: UpdateInstituteDto })
+  updateInstitute(@Param('id') id: string, @Body() body: UpdateInstituteDto) {
     // Implement update logic here
     return this.instituteService.updateInstitute(id, body);
   }
