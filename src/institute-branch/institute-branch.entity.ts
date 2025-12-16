@@ -1,8 +1,9 @@
-import { Entity, Column, ManyToOne } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
 import { InstituteEntity } from '../institute/institute.entity';
 import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { CityEntity } from '../location/city.entity';
+import { PackageEntity } from 'src/package/entities/package.entity';
 
 @Entity('institute_branches')
 @AIQueryable()
@@ -35,4 +36,6 @@ export class InstituteBranchesEntity extends BaseEntity {
     nullable: false,
   })
   institute: InstituteEntity;
+  @OneToMany(() => PackageEntity, (packages) => packages.branch)
+  packages: PackageEntity[];
 }

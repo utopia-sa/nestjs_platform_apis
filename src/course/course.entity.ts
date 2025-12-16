@@ -49,6 +49,6 @@ export class CourseEntity extends BaseEntity {
   })
   extraFees: CourseExtraFeeEntity[];
 
-  @ManyToOne(() => PackageEntity)
+  @OneToMany(() => PackageEntity, (packages) => packages.course)
   packages: PackageEntity[];
 }

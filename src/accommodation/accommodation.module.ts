@@ -9,6 +9,7 @@ import { AccommodationEntity } from './accommodation.entity';
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 import { AccommodationFeeTypeEntity } from './sub-entities/accommodation-fee-type.entity';
 import { AccommodationFeeEntity } from './sub-entities/accommodation-fee.entity';
+import { PackageModule } from 'src/package/package.module';
 
 @Module({
   imports: [
@@ -25,4 +26,4 @@ import { AccommodationFeeEntity } from './sub-entities/accommodation-fee.entity'
   providers: [AccommodationService],
   controllers: [AccommodationController],
 })
-export class AccommodationModule {}
+export class AccommodationModule { }

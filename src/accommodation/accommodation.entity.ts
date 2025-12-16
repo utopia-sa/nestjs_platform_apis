@@ -1,4 +1,4 @@
-import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, ManyToMany } from 'typeorm';
 
 import { BaseEntity } from '../database/base-entity';
 import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
@@ -7,6 +7,7 @@ import { AccommodationRoomTypeEntity } from './sub-entities/accommodation-room-t
 import { AccommodationBathroomTypeEntity } from './sub-entities/accommodation-bathroom-type.entity';
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 import { AccommodationFeeEntity } from './sub-entities/accommodation-fee.entity';
+import { PackageEntity } from 'src/package/entities/package.entity';
 
 @Entity('accommodations')
 export class AccommodationEntity extends BaseEntity {
@@ -47,4 +48,7 @@ export class AccommodationEntity extends BaseEntity {
 
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;
+
+  @OneToMany(() => PackageEntity, (packages) => packages.accommodation)
+  packages: PackageEntity[];
 }

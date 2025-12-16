@@ -11,6 +11,8 @@ import { CourseService } from './course.service';
 import { CourseController } from './course.controller';
 
 import { CourseEntity } from './course.entity';
+import { PackageEntity } from 'src/package/entities/package.entity';
+import { PackageModule } from 'src/package/package.module';
 // import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
 
 @Module({
@@ -21,10 +23,10 @@ import { CourseEntity } from './course.entity';
       SubCategoryEntity,
       // CourseDurationPriceEntity,
       DurationEntity,
-      CurrencyEntity,
+      CurrencyEntity
     ]),
   ],
   providers: [CourseService],
   controllers: [CourseController],
 })
-export class CourseModule {}
+export class CourseModule { }
