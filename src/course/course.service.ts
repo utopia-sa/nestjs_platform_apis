@@ -22,12 +22,6 @@ export class CourseService {
     @InjectRepository(CourseEntity)
     private courseRepo: Repository<CourseEntity>,
 
-    // @InjectRepository(CourseDurationPriceEntity)
-    // private courseDurationPriceRepo: Repository<CourseDurationPriceEntity>,
-
-    // @InjectRepository(DurationEntity)
-    // private durationRepo: Repository<DurationEntity>,
-
     @InjectRepository(InstituteBranchesEntity)
     private instituteBranchRepo: Repository<InstituteBranchesEntity>,
 
