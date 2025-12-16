@@ -11,17 +11,12 @@ import { CourseService } from './course.service';
 import { CourseController } from './course.controller';
 
 import { CourseEntity } from './course.entity';
-<<<<<<< HEAD
-import { PackageEntity } from 'src/package/entities/package.entity';
-import { PackageModule } from 'src/package/package.module';
-=======
 import { CourseFeeEntity } from './sub-entities/course-fee.entity';
-import { CourseFixedFeeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee.entity';
 import { CourseFixedFeeTypeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee-types.entity';
-import { CourseSupplementFeeEntity } from './sub-entities/extra-fees/supplement/course-supplement-fee.entity';
+import { CourseFixedFeeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee.entity';
 import { CourseSupplementFeeTypeEntity } from './sub-entities/extra-fees/supplement/course-supplement-fee-types.entity';
+import { CourseSupplementFeeEntity } from './sub-entities/extra-fees/supplement/course-supplement-fee.entity';
 import { CourseUnderAgeFeeEntity } from './sub-entities/extra-fees/under-age/course-under-age-fee.entity';
->>>>>>> 52f1c5d124a94298a40b4be89e53361b3c3e3be7
 // import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
 
 @Module({
@@ -37,16 +32,12 @@ import { CourseUnderAgeFeeEntity } from './sub-entities/extra-fees/under-age/cou
       // Other entities
       InstituteBranchesEntity,
       SubCategoryEntity,
-<<<<<<< HEAD
       // CourseDurationPriceEntity,
-      DurationEntity,
-      CurrencyEntity
-=======
+      // DurationEntity,
       CurrencyEntity,
->>>>>>> 52f1c5d124a94298a40b4be89e53361b3c3e3be7
     ]),
   ],
   providers: [CourseService],
   controllers: [CourseController],
 })
-export class CourseModule { }
+export class CourseModule {}

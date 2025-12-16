@@ -6,12 +6,13 @@ import { InstituteEntity } from './institute.entity';
 import { ZohoModule } from '../zoho/zoho.module';
 import { InstituteBranchesModule } from '../institute-branch/institute-branch.module';
 import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
+import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 // import { LocationModule } from '../location/location.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([InstituteEntity]),
+    TypeOrmModule.forFeature([InstituteEntity, InstituteBranchesEntity]),
     ZohoModule,
     InstituteBranchesModule,
     UploadAssetsModule,

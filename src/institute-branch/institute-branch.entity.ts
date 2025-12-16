@@ -34,6 +34,7 @@ export class InstituteBranchesEntity extends BaseEntity {
 
   @ManyToOne(() => InstituteEntity, (institute) => institute.branches, {
     nullable: false,
+    // cascade: true,
   })
   institute: InstituteEntity;
   @OneToMany(() => PackageEntity, (packages) => packages.branch)

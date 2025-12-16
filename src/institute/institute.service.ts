@@ -14,12 +14,18 @@ import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 import { InstituteTypeEnum } from './institute-type.enum';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { UpdateInstituteDto } from './dto/update-institute.dto';
+import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-institute-branch.dto';
 
 @Injectable()
 export class InstituteService {
   constructor(
     @InjectRepository(InstituteEntity)
     private instituteRepository: Repository<InstituteEntity>,
+
+    @InjectRepository(InstituteBranchesEntity)
+    private branchRepository: Repository<InstituteBranchesEntity>,
+
     private readonly zohoService: ZohoService,
     private readonly branchesService: InstituteBranchesService,
     private readonly uploadAssetsService: UploadAssetsService,
@@ -200,17 +206,88 @@ export class InstituteService {
     });
   }
 
-  async updateInstitute(id: string, body: Partial<CreateInstituteDto>) {
+  // async updateInstitute(id: string, body: UpdateInstituteDto) {
+  //   const { branches } = body;
+  //   checkUpdateBody(body);
+  //   const institute = await this.instituteRepository.findOne({
+  //     where: { id: id },
+  //     relations: { branches: true },
+  //   });
+
+  //   if (!institute) {
+  //     throw new HttpException('Institute not found', HttpStatus.NOT_FOUND);
+  //   }
+  //   const updatedInstitute = Object.assign(institute, body);
+  //   return await this.instituteRepository.save(updatedInstitute);
+  // }
+
+  // ... existing imports ...
+
+  async updateInstitute(id: string, body: UpdateInstituteDto) {
+    const { branches, ...instituteData } = body;
+
     checkUpdateBody(body);
+
     const institute = await this.instituteRepository.findOne({
-      where: { id: id },
+      where: { id },
+      relations: { branches: true },
     });
 
     if (!institute) {
       throw new HttpException('Institute not found', HttpStatus.NOT_FOUND);
     }
-    const updatedInstitute = Object.assign(institute, body);
-    return await this.instituteRepository.save(updatedInstitute);
+
+    // Update institute itself
+    Object.assign(institute, instituteData);
+
+    // Handle branches
+    // institute.branches = branches
+    //   ? this.handleBranches(institute, branches)
+    //   : undefined;
+    if (branches) {
+      const updated = this.handleBranches(institute, branches);
+      if (updated.length > 0) {
+        institute.branches = updated;
+      }
+    }
+
+    return await this.instituteRepository.save(institute);
+  }
+
+  // ... in InstituteService
+
+  handleBranches(
+    institute: InstituteEntity,
+    branches: UpdateInstituteBranchDto[],
+  ) {
+    // const existingBranchesMap = new Map(
+    //   (institute.branches || []).map((branch) => [branch.id, branch]),
+    // );
+    const existingBranchesMap = new Map(
+      institute.branches.map((branch) => [branch.id, branch]),
+    );
+
+    const updatedOrCreatedBranches: InstituteBranchesEntity[] = [];
+    for (const branch of branches) {
+      if (!branch.id) {
+        const createdEntity = this.branchRepository.create({
+          ...branch,
+          institute: institute,
+        });
+        updatedOrCreatedBranches.push(createdEntity);
+      }
+
+      const existingBranch = existingBranchesMap.get(branch.id);
+
+      if (existingBranch) {
+        Object.assign(existingBranch, branch);
+        updatedOrCreatedBranches.push(existingBranch);
+      } else {
+        continue;
+      }
+    }
+
+    return updatedOrCreatedBranches;
   }
 
   async getPartners() {
