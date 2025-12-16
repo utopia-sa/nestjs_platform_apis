@@ -228,6 +228,7 @@ export class InstituteService {
 
   async updateInstitute(id: string, body: UpdateInstituteDto) {
     const { branches, ...instituteData } = body;
+    console.log(branches);
 
     checkUpdateBody(body);
 
@@ -281,7 +282,12 @@ export class InstituteService {
         throw new HttpException(messages, HttpStatus.BAD_REQUEST);
       }
 
-      newBranchEntities.push(this.branchRepository.create({ ...branch }));
+      newBranchEntities.push(
+        this.branchRepository.create({
+          ...branch,
+          city: { id: branch.cityId },
+        }),
+      );
     }
     return newBranchEntities;
   }
