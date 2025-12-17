@@ -2,7 +2,7 @@ import {
   Column,
   Entity,
   JoinColumn,
-  ManyToMany, ManyToOne,
+  ManyToOne,
   OneToMany,
   OneToOne,
 } from 'typeorm';
