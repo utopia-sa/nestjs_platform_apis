@@ -3,7 +3,6 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { checkUpdateBody } from 'src/utils/check-partial-update.util';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 
