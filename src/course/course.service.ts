@@ -15,6 +15,7 @@ import { CourseEntity } from './course.entity';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CreateCourseFeeDto } from './dto/create-course-fee.dto';
 import { CourseFeeEntity } from './course-fee.entity';
+import { areIntervalWeekValid } from 'src/utils/check-interval-week.util';
 
 // import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
 
@@ -55,6 +56,13 @@ export class CourseService {
       throw new HttpException(`Sub Category Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
+    if (fees && !areIntervalWeekValid(fees)) {
+      throw new HttpException(
+        'Course fee intervals overlap or are invalid',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const feesEntities = fees ? this.createCourseFeeEntities(fees) : undefined;
 
     const courseEntity = this.courseRepo.create({
@@ -74,7 +82,7 @@ export class CourseService {
       const feeEntity = this.courseFeeRepo.create({
         ...fee,
         currency: { id: fee.currencyId },
-        course: { id: courseId ?? undefined },
+        course: courseId ? { id: courseId } : undefined,
       });
       courseFees.push(feeEntity);
     }
