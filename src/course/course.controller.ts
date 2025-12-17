@@ -3,7 +3,9 @@ import {
   Controller,
   DefaultValuePipe,
   Get,
+  Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -45,15 +47,15 @@ export class CourseController {
     return this.courseService.getPublicCourses(limit, offset);
   }
 
-  // @Patch(':id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
-  // updateInstitute(
-  //   @Param('id') id: string,
-  //   @Body() programBody: Partial<CreateCourseDto>,
-  // ) {
-  //   return this.courseService.updateCourse(id, programBody);
-  // }
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  updateInstitute(
+    @Param('id') id: string,
+    @Body() programBody: Partial<CreateCourseDto>,
+  ) {
+    return this.courseService.updateCourse(id, programBody);
+  }
 
   // @Get('filter')
   // @ApiQuery({ name: 'name', required: false, type: String })
