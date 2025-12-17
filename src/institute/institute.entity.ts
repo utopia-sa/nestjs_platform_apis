@@ -38,7 +38,6 @@ export class InstituteEntity extends BaseEntity {
 
   @OneToMany(() => InstituteBranchesEntity, (branch) => branch.institute, {
     cascade: ['insert', 'update'],
-    eager: true,
   })
   branches: InstituteBranchesEntity[];
 }

@@ -1,4 +1,13 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  DefaultValuePipe,
+  Get,
+  ParseIntPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { User } from '../auth/decorators/user.decorator';
@@ -8,6 +17,8 @@ import { RoleEnum } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 import { CourseService } from './course.service';
 import { CreateCourseDto } from './dto/create-course.dto';
+import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('courses')
 export class CourseController {
@@ -22,6 +33,18 @@ export class CourseController {
     return this.courseService.createCourse(user, createCourseDto);
   }
 
+  @Get('public')
+  @CacheKey('course')
+  @CacheTTL(10000)
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  getCourses(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return this.courseService.getPublicCourses(limit, offset);
+  }
+
   // @Patch(':id')
   // @UseGuards(JwtAuthGuard, RolesGuard)
   // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
@@ -30,18 +53,6 @@ export class CourseController {
   //   @Body() programBody: Partial<CreateCourseDto>,
   // ) {
   //   return this.courseService.updateCourse(id, programBody);
-  // }
-
-  // @Get('public')
-  // @CacheKey('course')
-  // @CacheTTL(10000)
-  // @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  // @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  // getcourses(
-  //   @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-  //   @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-  // ) {
-  //   return this.courseService.getPublicCourses(limit, offset);
   // }
 
   // @Get('filter')

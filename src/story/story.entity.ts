@@ -17,7 +17,6 @@ export class StoryEntity extends BaseEntity {
   visible: boolean;
 
   @ManyToOne(() => UserEntity, {
-    eager: false,
     nullable: false,
   })
   @JoinColumn()

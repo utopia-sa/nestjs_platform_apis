@@ -164,25 +164,14 @@ export class CourseService {
   ): Promise<PaginationResponseDto<CourseEntity>> {
     this.checkOffset(offset);
     const [items, total] = await this.courseRepo.findAndCount({
-      select: {
-        id: true,
-        name: true,
-        nameAr: true,
-        description: true,
-        descriptionAr: true,
-        // price: true,
-        // currency: true,
-        instituteBranch: true,
-        createdDate: true,
-      },
       where: { visibility: true },
       relations: {
-        // currency: true,
         instituteBranch: {
           city: { state: true, country: true },
           institute: true,
         },
         subCategory: { category: true },
+        fees: { currency: true },
       },
       order: { createdDate: 'DESC' },
       take: limit,
