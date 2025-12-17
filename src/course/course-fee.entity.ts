@@ -1,7 +1,8 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
-import { BaseEntity } from '../../database/base-entity';
-import { CurrencyEntity } from '../../finance/currency.entity';
-import { CourseEntity } from '../course.entity';
+
+import { BaseEntity } from '../database/base-entity';
+import { CurrencyEntity } from '../finance/currency.entity';
+import { CourseEntity } from './course.entity';
 
 @Entity('course_fees')
 export class CourseFeeEntity extends BaseEntity {

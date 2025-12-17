@@ -27,6 +27,7 @@ import { TemplateModule } from './template/template.module';
 import { PriceCalculatorModule } from './price-calculator/price-calculator.module';
 import { AccommodationModule } from './accommodation/accommodation.module';
 import { PackageModule } from './package/package.module';
+import { SharedInstituteFeeModule } from './shared-institute-fee/shared-institute-fee.module';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { PackageModule } from './package/package.module';
     PriceCalculatorModule,
     AccommodationModule,
     PackageModule,
+    SharedInstituteFeeModule,
   ],
   providers: [
     // {

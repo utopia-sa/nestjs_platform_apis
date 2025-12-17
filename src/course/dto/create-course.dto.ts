@@ -7,9 +7,13 @@ import {
   IsNumber,
   Matches,
   IsDateString,
+  IsArray,
+  ValidateNested,
 } from 'class-validator';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { CreateCourseFeeDto } from './create-course-fee.dto';
 
 export class CreateCourseDto {
   @IsString()
@@ -107,4 +111,15 @@ export class CreateCourseDto {
   @IsNotEmpty()
   @IsUUID()
   instituteBranchId: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateCourseFeeDto)
+  @ApiPropertyOptional({
+    type: () => CreateCourseFeeDto,
+    isArray: true,
+    description: 'List of course fee',
+  })
+  fees?: CreateCourseFeeDto[];
 }

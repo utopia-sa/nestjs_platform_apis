@@ -1,8 +1,8 @@
-import { BaseEntity } from '../../../../database/base-entity';
+import { BaseEntity } from '../../../database/base-entity';
 import { Column, Entity } from 'typeorm';
 
-@Entity('course_fixed_fee_types')
-export class CourseFixedFeeTypeEntity extends BaseEntity {
+@Entity('shared_institute_supplement_fee_types')
+export class SharedInstituteSupplementFeeTypeEntity extends BaseEntity {
   @Column({ unique: true })
   name: string;
 

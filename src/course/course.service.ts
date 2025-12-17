@@ -13,7 +13,9 @@ import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 import { CourseEntity } from './course.entity';
 
 import { CreateCourseDto } from './dto/create-course.dto';
-import { CreateCourseDuration } from './dto/create-course-duration.dto';
+import { CreateCourseFeeDto } from './dto/create-course-fee.dto';
+import { CourseFeeEntity } from './course-fee.entity';
+
 // import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
 
 @Injectable()
@@ -22,80 +24,105 @@ export class CourseService {
     @InjectRepository(CourseEntity)
     private courseRepo: Repository<CourseEntity>,
 
+    @InjectRepository(CourseFeeEntity)
+    private courseFeeRepo: Repository<CourseFeeEntity>,
+
     @InjectRepository(InstituteBranchesEntity)
     private instituteBranchRepo: Repository<InstituteBranchesEntity>,
 
     @InjectRepository(SubCategoryEntity)
-    private serviceRepo: Repository<SubCategoryEntity>,
+    private subCategoryRepo: Repository<SubCategoryEntity>,
 
     @InjectRepository(CurrencyEntity)
     private currencyRepo: Repository<CurrencyEntity>,
   ) {}
 
   async createCourse(user: JwtPayload, createCourseDto: CreateCourseDto) {
+    const { instituteBranchId, subCategoryId, fees } = createCourseDto;
+
     const isInstituteBranchExist = await this.instituteBranchRepo.existsBy({
-      id: createCourseDto.instituteBranchId,
+      id: instituteBranchId,
     });
     if (!isInstituteBranchExist) {
       throw new HttpException(`Institute Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
-    const isServiceExist = await this.serviceRepo.existsBy({
-      id: createCourseDto.subCategoryId,
+    const isSubCategoryExist = await this.subCategoryRepo.existsBy({
+      id: subCategoryId,
     });
-    if (!isServiceExist) {
-      throw new HttpException(`Service Not Exist`, HttpStatus.BAD_REQUEST);
+
+    if (!isSubCategoryExist) {
+      throw new HttpException(`Sub Category Not Exist`, HttpStatus.BAD_REQUEST);
     }
 
-    // const courseDurationDto = createCourseDto.courseDurations;
+    const feesEntities = fees ? this.createCourseFeeEntities(fees) : undefined;
 
-    // await this.courseDurationChecker(courseDurationDto);
-    // const courseDurationPriceEntities =
-    //   this.buildCourseDurationPriceEntity(courseDurationDto);
     const courseEntity = this.courseRepo.create({
       ...createCourseDto,
-      owner: { id: user.id },
-      instituteBranch: { id: createCourseDto.instituteBranchId },
-      subCategory: { id: createCourseDto.subCategoryId },
+      instituteBranch: { id: instituteBranchId },
+      subCategory: { id: subCategoryId },
+      fees: feesEntities,
       // durationPrices: courseDurationPriceEntities,
     });
     return await this.courseRepo.save(courseEntity);
   }
 
-  // buildCourseDurationPriceEntity(courseDurationArray: CreateCourseDuration[]) {
-  //   const finResult: CourseDurationPriceEntity[] = [];
-  //   for (const item of courseDurationArray) {
-  //     const courseDurationPriceEntity = this.courseDurationPriceRepo.create({
-  //       duration: { id: item.durationId },
-  //       currency: { id: item.currencyId },
-  //       price: item.price,
-  //     });
+  createCourseFeeEntities(fees: CreateCourseFeeDto[], courseId?: string) {
+    const courseFees: CourseFeeEntity[] = [];
 
-  //     finResult.push(courseDurationPriceEntity);
+    for (const fee of fees) {
+      const feeEntity = this.courseFeeRepo.create({
+        ...fee,
+        currency: { id: fee.currencyId },
+        course: { id: courseId ?? undefined },
+      });
+      courseFees.push(feeEntity);
+    }
+    return courseFees;
+  }
+
+  // createCourseFixedFeeEntities(fees: CreateCourseFeeDto[], courseId?: string) {
+  //   const courseFees: CourseFeeEntity[] = [];
+
+  //   for (const fee of fees) {
+  //     const feeEntity = this.courseFeeRepo.create({
+  //       ...fee,
+  //       currency: { id: fee.currencyId },
+  //       course: { id: courseId ?? undefined },
+  //     });
+  //     courseFees.push(feeEntity);
   //   }
-  //   return finResult;
+  //   return courseFees;
   // }
 
-  async courseDurationChecker(courseDurationArray: CreateCourseDuration[]) {
-    for (const item of courseDurationArray) {
-      const currencyId = item.currencyId;
-      const isCurrencyExist = await this.currencyRepo.existsBy({
-        id: currencyId,
-      });
-      if (!isCurrencyExist) {
-        throw new HttpException(`currency Not Exist`, HttpStatus.BAD_REQUEST);
-      }
+  // createCourseSupplementFeeEntities(
+  //   fees: CreateCourseFeeDto[],
+  //   courseId?: string,
+  // ) {
+  //   const courseFees: CourseFeeEntity[] = [];
 
-      // const durationId = item.durationId;
-      // const isDurationExist = await this.durationRepo.existsBy({
-      //   id: durationId,
-      // });
+  //   for (const fee of fees) {
+  //     const feeEntity = this.courseFeeRepo.create({
+  //       ...fee,
+  //       currency: { id: fee.currencyId },
+  //       course: { id: courseId ?? undefined },
+  //     });
+  //     courseFees.push(feeEntity);
+  //   }
+  //   return courseFees;
+  // }
 
-      // if (!isDurationExist) {
-      //   throw new HttpException(`duration Not Exist`, HttpStatus.BAD_REQUEST);
-      // }
-    }
-  }
+  // async courseDurationChecker(courseDurationArray: CreateCourseDuration[]) {
+  //   for (const item of courseDurationArray) {
+  //     const currencyId = item.currencyId;
+  //     const isCurrencyExist = await this.currencyRepo.existsBy({
+  //       id: currencyId,
+  //     });
+  //     if (!isCurrencyExist) {
+  //       throw new HttpException(`currency Not Exist`, HttpStatus.BAD_REQUEST);
+  //     }
+  //   }
+  // }
 
   async updateCourse(id: string, body: Partial<CreateCourseDto>) {
     checkUpdateBody(body);
