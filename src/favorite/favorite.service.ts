@@ -19,7 +19,7 @@ export class FavoriteService {
     ) { }
 
 
-    async addToFavorites(userId: string, packageId: string) {
+    async addOrRemoveFavorites(userId: string, packageId: string) {
         // can't declare 'package' as a var because its reserved
 
         const pkg = await this.packageRepo.findOne({ where: { id: packageId } });
@@ -27,7 +27,7 @@ export class FavoriteService {
 
         //   const user = await this.userService.findOne(userId);
         //   if (!user) throw new HttpException('user not found', HttpStatus.NOT_FOUND);
-        console.log(userId)
+        // console.log(userId)
         // if (!userId) throw new HttpException('user not found', HttpStatus.NOT_FOUND)
 
         const user = await this.userRepo.findOne({ where: { id: userId } });
@@ -39,17 +39,24 @@ export class FavoriteService {
             withDeleted: true
         });
 
+        // fav exist in db but removed before
         if (favExists && favExists.deletedDate) {
             favExists.deletedDate = null;
             return await this.favoriteRepo.save(favExists);
         }
 
-        if (favExists) {
-            throw new HttpException('already favorited', HttpStatus.CONFLICT);
+        // fav doesn't exist => create
+        if (!favExists) {
+            const fav = this.favoriteRepo.create({
+                user, package: pkg
+            })
+            return await this.favoriteRepo.save(fav);
         }
 
-        const favorite = this.favoriteRepo.create({ user, package: pkg });
-        return await this.favoriteRepo.save(favorite);
+        // fav already in db and wasn't removed => softDelete
+        if (favExists) {
+            return await this.favoriteRepo.softDelete(favExists.id);
+        }
     }
 
     /*
