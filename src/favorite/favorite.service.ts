@@ -27,7 +27,7 @@ export class FavoriteService {
 
         //   const user = await this.userService.findOne(userId);
         //   if (!user) throw new HttpException('user not found', HttpStatus.NOT_FOUND);
-        // console.log(userId)
+        console.log(userId)
         // if (!userId) throw new HttpException('user not found', HttpStatus.NOT_FOUND)
 
         const user = await this.userRepo.findOne({ where: { id: userId } });
