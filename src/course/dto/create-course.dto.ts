@@ -5,20 +5,23 @@ import {
   IsNotEmpty,
   IsUUID,
   IsNumber,
-  Matches,
   IsDateString,
+  IsArray,
+  ValidateNested,
 } from 'class-validator';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+import { CreateCourseFeeDto } from './create-course-fee.dto';
 
 export class CreateCourseDto {
   @IsString()
   @IsNotEmpty()
   @Transform(({ value }) => value?.trim())
-  @Matches(/^[\w\s-]+$/, {
-    message:
-      'Category name can only contain letters, numbers, spaces, dashes, and underscores.',
-  })
+  // @Matches(/^[\w\s-]+$/, {
+  //   message:
+  //     'Category name can only contain letters, numbers, spaces, dashes, and underscores.',
+  // })
   @ApiProperty({
     example: 'GE 15 – Standard General English',
     description: 'The name of the course.',
@@ -28,10 +31,10 @@ export class CreateCourseDto {
   @IsString()
   @IsNotEmpty()
   @Transform(({ value }) => value?.trim())
-  @Matches(/^[\w\s-]+$/, {
-    message:
-      'Category name can only contain letters, numbers, spaces, dashes, and underscores.',
-  })
+  // @Matches(/^[\w\s-]+$/, {
+  //   message:
+  //     'Category name can only contain letters, numbers, spaces, dashes, and underscores.',
+  // })
   @ApiPropertyOptional({
     example: 'باقة مميزة',
     description: 'The Arabic name of the course.',
@@ -75,16 +78,16 @@ export class CreateCourseDto {
     description: 'The starting date of the course (YYYY-MM-DD).',
   })
   @IsDateString()
-  @IsOptional()
-  startingDate?: string;
+  // @IsOptional()
+  startingDate: string;
 
   @ApiPropertyOptional({
     example: '2024-09-30',
     description: 'The ending date of the course (YYYY-MM-DD).',
   })
-  @IsDateString()
+  // @IsDateString()
   @IsOptional()
-  endingDate?: string;
+  endingDate: string;
 
   @IsNotEmpty()
   @IsNumber()
@@ -107,4 +110,15 @@ export class CreateCourseDto {
   @IsNotEmpty()
   @IsUUID()
   instituteBranchId: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateCourseFeeDto)
+  @ApiPropertyOptional({
+    type: () => CreateCourseFeeDto,
+    isArray: true,
+    description: 'List of course fee',
+  })
+  fees?: CreateCourseFeeDto[];
 }

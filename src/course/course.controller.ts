@@ -10,8 +10,6 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
-import { ApiQuery } from '@nestjs/swagger';
 
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { User } from '../auth/decorators/user.decorator';
@@ -21,6 +19,8 @@ import { RoleEnum } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 import { CourseService } from './course.service';
 import { CreateCourseDto } from './dto/create-course.dto';
+import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('courses')
 export class CourseController {
@@ -35,6 +35,18 @@ export class CourseController {
     return this.courseService.createCourse(user, createCourseDto);
   }
 
+  @Get('public')
+  @CacheKey('course')
+  @CacheTTL(10000)
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  getCourses(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return this.courseService.getPublicCourses(limit, offset);
+  }
+
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
@@ -45,50 +57,38 @@ export class CourseController {
     return this.courseService.updateCourse(id, programBody);
   }
 
-  @Get('public')
-  @CacheKey('course')
-  @CacheTTL(10000)
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  getcourses(
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-  ) {
-    return this.courseService.getPublicCourses(limit, offset);
-  }
-
-  @Get('filter')
-  @ApiQuery({ name: 'name', required: false, type: String })
-  @ApiQuery({ name: 'countryId', required: false, type: String })
-  @ApiQuery({ name: 'stateId', required: false, type: String })
-  @ApiQuery({ name: 'cityId', required: false, type: String })
-  @ApiQuery({
-    name: 'limit',
-    required: false,
-    type: Number,
-    description: 'Max items per page',
-    example: 10,
-  })
-  @ApiQuery({
-    name: 'offset',
-    required: false,
-    type: Number,
-    description: 'Page offset/index to start',
-    example: 1,
-  })
-  getCoursesByLocation(
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    @Query('name') name?: string,
-    @Query('countryId') country?: string,
-    @Query('stateId') state?: string,
-    @Query('cityId') city?: string,
-  ) {
-    return this.courseService.filterCourses(limit, offset, {
-      country,
-      state,
-      city,
-      name,
-    });
-  }
+  // @Get('filter')
+  // @ApiQuery({ name: 'name', required: false, type: String })
+  // @ApiQuery({ name: 'countryId', required: false, type: String })
+  // @ApiQuery({ name: 'stateId', required: false, type: String })
+  // @ApiQuery({ name: 'cityId', required: false, type: String })
+  // @ApiQuery({
+  //   name: 'limit',
+  //   required: false,
+  //   type: Number,
+  //   description: 'Max items per page',
+  //   example: 10,
+  // })
+  // @ApiQuery({
+  //   name: 'offset',
+  //   required: false,
+  //   type: Number,
+  //   description: 'Page offset/index to start',
+  //   example: 1,
+  // })
+  // getCoursesByLocation(
+  //   @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  //   @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  //   @Query('name') name?: string,
+  //   @Query('countryId') country?: string,
+  //   @Query('stateId') state?: string,
+  //   @Query('cityId') city?: string,
+  // ) {
+  //   return this.courseService.filterCourses(limit, offset, {
+  //     country,
+  //     state,
+  //     city,
+  //     name,
+  //   });
+  // }
 }

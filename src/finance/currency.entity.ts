@@ -8,4 +8,7 @@ export class CurrencyEntity extends BaseEntity {
 
   @Column()
   symbol: string;
+
+  @Column({ default: false })
+  isEnabled: boolean;
 }

@@ -27,6 +27,7 @@ import { TemplateModule } from './template/template.module';
 import { PriceCalculatorModule } from './price-calculator/price-calculator.module';
 import { AccommodationModule } from './accommodation/accommodation.module';
 import { PackageModule } from './package/package.module';
+import { InstituteBranchFeeModule } from './institute-branch-fee/institute-branch-fee.module';
 import { FavoriteModule } from './favorite/favorite.module';
 
 @Module({
@@ -57,6 +58,7 @@ import { FavoriteModule } from './favorite/favorite.module';
     PriceCalculatorModule,
     AccommodationModule,
     PackageModule,
+    InstituteBranchFeeModule,
     FavoriteModule
   ],
   providers: [

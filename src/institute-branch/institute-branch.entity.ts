@@ -3,7 +3,9 @@ import { InstituteEntity } from '../institute/institute.entity';
 import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { CityEntity } from '../location/city.entity';
-import { PackageEntity } from 'src/package/entities/package.entity';
+
+import { OneTimeFeeEntity } from 'src/institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
+import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
 
 @Entity('institute_branches')
 @AIQueryable()
@@ -29,7 +31,7 @@ export class InstituteBranchesEntity extends BaseEntity {
   @Column({ default: true })
   visibility: boolean;
 
-  @ManyToOne(() => CityEntity, { eager: true, nullable: false })
+  @ManyToOne(() => CityEntity, { nullable: false })
   city: CityEntity;
 
   @ManyToOne(() => InstituteEntity, (institute) => institute.branches, {
@@ -37,6 +39,13 @@ export class InstituteBranchesEntity extends BaseEntity {
     // cascade: true,
   })
   institute: InstituteEntity;
-  // @OneToMany(() => PackageEntity, (packages) => packages.branch)
-  // packages: PackageEntity[];
+
+  @OneToMany(() => OneTimeFeeEntity, (oneTimeFee) => oneTimeFee.instituteBranch)
+  oneTimeFees: OneTimeFeeEntity[];
+
+  @OneToMany(
+    () => SupplementFeeEntity,
+    (supplementFee) => supplementFee.instituteBranch,
+  )
+  supplementFees: SupplementFeeEntity[];
 }

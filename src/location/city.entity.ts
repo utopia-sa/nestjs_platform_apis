@@ -24,10 +24,9 @@ export class CityEntity extends BaseEntity {
 
   @ManyToOne(() => StateEntity, (state) => state.id, {
     nullable: true,
-    eager: true,
   })
   state: StateEntity;
 
-  @ManyToOne(() => CountryEntity, (country) => country.id, { eager: true })
+  @ManyToOne(() => CountryEntity, (country) => country.id)
   country: CountryEntity;
 }
