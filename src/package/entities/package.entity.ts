@@ -1,8 +1,9 @@
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
 import { CourseEntity } from 'src/course/course.entity';
 import { BaseEntity } from 'src/database/base-entity';
+import { FavoriteEntity } from 'src/favorite/favorite.entity';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { Column, Entity, ManyToOne, Unique } from 'typeorm';
+import { Column, Entity, ManyToOne, OneToMany, Unique } from 'typeorm';
 
 @Entity('packages')
 @Unique(['course', 'accommodation'])
@@ -35,4 +36,7 @@ export class PackageEntity extends BaseEntity {
     (accommodation) => accommodation.packages,
   )
   accommodation: AccommodationEntity;
+
+  @OneToMany(() => FavoriteEntity, fav => fav.package)
+  favoritedBy: FavoriteEntity[];
 }
