@@ -33,14 +33,16 @@ async function bootstrap() {
     .addTag('Utopia')
     .build();
   const theme = new SwaggerTheme();
-  const swaggerOptions: SwaggerUiOptions = {
+  const swaggerUiOptions: SwaggerUiOptions = {
     docExpansion: 'none', // or 'list', 'full'
+    tagsSorter: 'alpha',
+    operationsSorter: 'alpha',
   };
   const options: SwaggerCustomOptions = {
     explorer: true,
     customCss: theme.getBuffer(SwaggerThemeNameEnum.DARK),
     jsonDocumentUrl: 'docs/json',
-    swaggerOptions: swaggerOptions,
+    swaggerOptions: swaggerUiOptions,
   };
 
   const documentFactory = () => SwaggerModule.createDocument(app, config);

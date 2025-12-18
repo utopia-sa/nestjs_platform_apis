@@ -27,7 +27,7 @@ import { TemplateModule } from './template/template.module';
 import { PriceCalculatorModule } from './price-calculator/price-calculator.module';
 import { AccommodationModule } from './accommodation/accommodation.module';
 import { PackageModule } from './package/package.module';
-import { SharedInstituteFeeModule } from './shared-institute-fee/shared-institute-fee.module';
+import { InstituteBranchFeeModule } from './institute-branch-fee/institute-branch-fee.module';
 
 @Module({
   imports: [
@@ -57,7 +57,7 @@ import { SharedInstituteFeeModule } from './shared-institute-fee/shared-institut
     PriceCalculatorModule,
     AccommodationModule,
     PackageModule,
-    SharedInstituteFeeModule,
+    InstituteBranchFeeModule,
   ],
   providers: [
     // {

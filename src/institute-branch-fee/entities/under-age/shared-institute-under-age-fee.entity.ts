@@ -3,8 +3,8 @@ import { Column, Entity, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../database/base-entity';
 import { CurrencyEntity } from '../../../finance/currency.entity';
 
-@Entity('shared_institute_under_age_fees')
-export class SharedInstituteUnderAgeFeeEntity extends BaseEntity {
+@Entity('institute_branch_under_age_fees')
+export class InstituteBranchUnderAgeFeeEntity extends BaseEntity {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 

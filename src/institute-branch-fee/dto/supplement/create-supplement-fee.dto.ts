@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsDate, IsNotEmpty, IsNumber, IsUUID } from 'class-validator';
 
-export class CreateCourseSupplementFeeDto {
+export class CreateSupplementFeeDto {
   @IsUUID()
   @IsNotEmpty()
   @ApiProperty()

@@ -11,6 +11,11 @@ export class FinanceController {
     return this.financeService.getCurrencies();
   }
 
+  @Get('currencies/enabled')
+  getEnabledCurrencies() {
+    return this.financeService.getEnabledCurrencies();
+  }
+
   @Post('convert')
   convertMoney(@Body() convertMoneyDto: ConvertMoneyDto) {
     return this.financeService.convertMoney(convertMoneyDto);

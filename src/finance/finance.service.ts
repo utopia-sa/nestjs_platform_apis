@@ -15,6 +15,10 @@ export class FinanceService {
     return await this.packageRepo.find();
   }
 
+  async getEnabledCurrencies() {
+    return await this.packageRepo.find({ where: { isEnabled: true } });
+  }
+
   async convertMoney(convertMoneyDto: ConvertMoneyDto) {
     return await this.exchangeRate(convertMoneyDto);
   }

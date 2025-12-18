@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber, IsUUID } from 'class-validator';
 
-export class CreateCourseFixedFeeDto {
+export class CreateOneTimeFeeDto {
   @IsUUID()
   @IsNotEmpty()
   @ApiProperty()

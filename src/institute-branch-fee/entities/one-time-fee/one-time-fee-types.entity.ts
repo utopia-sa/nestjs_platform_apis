@@ -1,12 +1,12 @@
 import { BaseEntity } from '../../../database/base-entity';
 import { Column, Entity } from 'typeorm';
 
-@Entity('shared_institute_supplement_fee_types')
-export class SharedInstituteSupplementFeeTypeEntity extends BaseEntity {
-  @Column({ unique: true })
+@Entity('institute_branch_one_time_fee_types')
+export class OneTimeFeeTypeEntity extends BaseEntity {
+  @Column({ unique: true, nullable: false })
   name: string;
 
-  @Column({ unique: true })
+  @Column({ nullable: true })
   nameAr: string;
 
   @Column({ nullable: true })

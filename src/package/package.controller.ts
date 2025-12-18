@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
 import { PackageService } from './package.service';
 import { CreatePackageDto } from './dto/create-package.dto';
 import { UpdatePackageDto } from './dto/update-package.dto';
@@ -9,7 +18,7 @@ import { RoleEnum } from 'src/user/role.enum';
 
 @Controller('packages')
 export class PackageController {
-  constructor(private readonly packageService: PackageService) { }
+  constructor(private readonly packageService: PackageService) {}
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -35,7 +44,8 @@ export class PackageController {
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   async update(
     @Param('id') id: string,
-    @Body() updatePackageDto: UpdatePackageDto) {
+    @Body() updatePackageDto: UpdatePackageDto,
+  ) {
     return await this.packageService.update(id, updatePackageDto);
   }
 
