@@ -1,16 +1,18 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { InstituteBranchFeeService } from './institute-branch-fee.service';
 import { CreateOneTimeFeeDto } from './dto/one-time-fee/create-one-time-fee.dto';
-import { CreateSupplementFeeDto } from './dto/supplement/create-supplement-fee.dto';
+import { CreateSupplementFeeDto } from './dto/sessional-fee/create-supplement-fee.dto';
 import { CreateOneTimeFeeTypeDto } from './dto/one-time-fee/create-one-time-fee-type.dto';
-import { ApiBody } from '@nestjs/swagger';
+import { ApiBody, ApiExcludeEndpoint } from '@nestjs/swagger';
+import { CreateSupplementFeeTypeDto } from './dto/sessional-fee/create-supplement-fee-type.dto';
 
 @Controller('institute-branch-fee')
 export class InstituteBranchFeeController {
   constructor(private InstituteBranchFeeService: InstituteBranchFeeService) {}
-
+  // One Time Fee
   @Post('one-time-fee-types')
   @ApiBody({ type: CreateOneTimeFeeTypeDto })
+  @ApiExcludeEndpoint()
   createOneTimeFeeType(
     @Body() createOneTimeFeeTypeDto: CreateOneTimeFeeTypeDto,
   ) {
@@ -35,6 +37,24 @@ export class InstituteBranchFeeController {
       branchId,
       createOneTimeFeeDtoArray,
     );
+  }
+
+  // Supplement Fee
+
+  @Post('supplement-fee-types')
+  @ApiBody({ type: CreateSupplementFeeTypeDto })
+  @ApiExcludeEndpoint()
+  createSupplementFeeType(
+    @Body() createSupplementFeeTypeDto: CreateSupplementFeeTypeDto,
+  ) {
+    return this.InstituteBranchFeeService.createSupplementFeeType(
+      createSupplementFeeTypeDto,
+    );
+  }
+
+  @Get('supplement-fee-types')
+  getSupplementFeeTypes() {
+    return this.InstituteBranchFeeService.getSupplementFeeTypes();
   }
 
   @Post('supplement-fee/:branchId')

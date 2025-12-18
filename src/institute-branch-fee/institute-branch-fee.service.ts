@@ -5,9 +5,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OneTimeFeeEntity } from './entities/one-time-fee/one-time-fee.entity';
 import { SupplementFeeEntity } from './entities/supplement/supplement-fee.entity';
-import { CreateSupplementFeeDto } from './dto/supplement/create-supplement-fee.dto';
+import { CreateSupplementFeeDto } from './dto/sessional-fee/create-supplement-fee.dto';
 import { OneTimeFeeTypeEntity } from './entities/one-time-fee/one-time-fee-types.entity';
 import { CreateOneTimeFeeTypeDto } from './dto/one-time-fee/create-one-time-fee-type.dto';
+import { CreateSupplementFeeTypeDto } from './dto/sessional-fee/create-supplement-fee-type.dto';
+import { SupplementFeeTypeEntity } from './entities/supplement/supplement-fee-types.entity';
 
 @Injectable()
 export class InstituteBranchFeeService {
@@ -18,10 +20,13 @@ export class InstituteBranchFeeService {
     @InjectRepository(OneTimeFeeEntity)
     private oneTimeFeeRepo: Repository<OneTimeFeeEntity>,
 
+    @InjectRepository(SupplementFeeTypeEntity)
+    private supplementFeeTypeRepo: Repository<SupplementFeeTypeEntity>,
+
     @InjectRepository(SupplementFeeEntity)
     private supplementFeeRepo: Repository<SupplementFeeEntity>,
   ) {}
-
+  // One Time Fee
   async createOneTimeFeeType(createOneTimeFeeTypeDto: CreateOneTimeFeeTypeDto) {
     console.log(createOneTimeFeeTypeDto);
     const oneTimeFeeTypeEntity = this.oneTimeFeeTypeRepo.create({
@@ -51,6 +56,23 @@ export class InstituteBranchFeeService {
     }
 
     return await this.oneTimeFeeRepo.save(branchOneTimeFees);
+  }
+  // END One Time Fee
+
+  // Supplement Fee
+
+  async createSupplementFeeType(
+    createSupplementFeeTypeDto: CreateSupplementFeeTypeDto,
+  ) {
+    // console.log(createOneTimeFeeTypeDto);
+    const supplementFeeTypeEntity = this.supplementFeeTypeRepo.create({
+      ...createSupplementFeeTypeDto,
+    });
+    return await this.supplementFeeTypeRepo.save(supplementFeeTypeEntity);
+  }
+
+  async getSupplementFeeTypes() {
+    return await this.supplementFeeTypeRepo.find();
   }
 
   async createSupplementFee(
