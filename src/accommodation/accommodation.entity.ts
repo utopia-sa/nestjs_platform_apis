@@ -1,4 +1,4 @@
-import { Entity, Column, ManyToOne, OneToMany, ManyToMany } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, OneToOne } from 'typeorm';
 
 import { BaseEntity } from '../database/base-entity';
 import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
@@ -8,20 +8,21 @@ import { AccommodationBathroomTypeEntity } from './sub-entities/accommodation-ba
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 import { AccommodationFeeEntity } from './sub-entities/accommodation-fee.entity';
 import { PackageEntity } from 'src/package/entities/package.entity';
+import { AccommodationDepositFeeEntity } from './sub-entities/accommodation-refundable-deposite-fee.entity';
 
 @Entity('accommodations')
 export class AccommodationEntity extends BaseEntity {
-  @Column()
-  name: string;
+  // @Column()
+  // name: string;
 
-  @Column()
-  nameAr: string;
+  // @Column()
+  // nameAr: string;
 
-  @Column({ nullable: true, type: 'text' })
-  description: string;
+  // @Column({ nullable: true, type: 'text' })
+  // description: string;
 
-  @Column({ nullable: true, type: 'text' })
-  descriptionAr: string;
+  // @Column({ nullable: true, type: 'text' })
+  // descriptionAr: string;
 
   @Column({ nullable: true, default: null })
   underAgeSupplement: number;
@@ -45,6 +46,9 @@ export class AccommodationEntity extends BaseEntity {
     cascade: true,
   })
   fees: AccommodationFeeEntity[];
+
+  @OneToOne(() => AccommodationDepositFeeEntity)
+  depositFee: AccommodationDepositFeeEntity;
 
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;

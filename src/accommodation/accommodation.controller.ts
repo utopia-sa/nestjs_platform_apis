@@ -5,7 +5,7 @@ import { CreateRoomTypeDto } from './dto/sub-types/create-room-type.dto';
 import { AccommodationTypeDto } from './dto/sub-types/create-accommodation-type.dto';
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
-import { CreateAccommodationFeeTypeDto } from './dto/sub-types/create-accommodation-fee-type.dto';
+// import { CreateAccommodationFeeTypeDto } from './dto/sub-types/create-accommodation-fee-type.dto';
 
 @Controller('accommodation')
 export class AccommodationController {
@@ -51,19 +51,19 @@ export class AccommodationController {
     );
   }
 
-  @Get('fee-type')
-  accommodationFeeTypes() {
-    return this.accommodationService.getAccommodationFeeType();
-  }
+  // @Get('fee-type')
+  // accommodationFeeTypes() {
+  //   return this.accommodationService.getAccommodationFeeType();
+  // }
 
-  @Post('fee-type')
-  createAccommodationFeeTypes(
-    @Body() accommodationTypeDto: CreateAccommodationFeeTypeDto,
-  ) {
-    return this.accommodationService.createAccommodationFeeType(
-      accommodationTypeDto,
-    );
-  }
+  // @Post('fee-type')
+  // createAccommodationFeeTypes(
+  //   @Body() accommodationTypeDto: CreateAccommodationFeeTypeDto,
+  // ) {
+  //   return this.accommodationService.createAccommodationFeeType(
+  //     accommodationTypeDto,
+  //   );
+  // }
 
   @Post()
   createAccommodation(@Body() createAccommodationDto: CreateAccommodationDto) {

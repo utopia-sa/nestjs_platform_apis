@@ -3,27 +3,24 @@ import { BaseEntity } from '../../database/base-entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 import { AccommodationEntity } from '../accommodation.entity';
 
-import { AccommodationFeeTypeEntity } from './accommodation-fee-type.entity';
+// import { AccommodationFeeTypeEntity } from './accommodation-fee-type.entity';
 
 @Entity('accommodation_fees')
 export class AccommodationFeeEntity extends BaseEntity {
-  @ManyToOne(() => AccommodationFeeTypeEntity, { nullable: false })
-  feeType: AccommodationFeeTypeEntity;
+  // @ManyToOne(() => AccommodationFeeTypeEntity, { nullable: false })
+  // feeType: AccommodationFeeTypeEntity;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 
-  @ManyToOne(() => CurrencyEntity, { nullable: false })
+  @ManyToOne(() => CurrencyEntity, { nullable: true })
   currency: CurrencyEntity;
 
-  @Column({ type: 'date', nullable: false })
-  startDate: Date;
+  @Column({ type: 'date', nullable: true })
+  fromWeeks: Date;
 
-  @Column({ type: 'date', nullable: false })
-  endDate: Date;
-
-  @Column()
-  isCalcPerWeek: boolean;
+  @Column({ type: 'date', nullable: true })
+  toWeeks: Date;
 
   @ManyToOne(() => AccommodationEntity, {
     nullable: false,

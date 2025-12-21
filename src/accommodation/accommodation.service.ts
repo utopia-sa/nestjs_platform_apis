@@ -11,8 +11,7 @@ import { AccommodationEntity } from './accommodation.entity';
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
-import { AccommodationFeeTypeEntity } from './sub-entities/accommodation-fee-type.entity';
-import { CreateAccommodationFeeTypeDto } from './dto/sub-types/create-accommodation-fee-type.dto';
+
 import { AccommodationFeeEntity } from './sub-entities/accommodation-fee.entity';
 import { CreateAccommodationFeeDto } from './dto/sub-types/create-accommodation-fee.dto';
 
@@ -31,8 +30,8 @@ export class AccommodationService {
     @InjectRepository(AccommodationTypeEntity)
     private accommodationTypeRepo: Repository<AccommodationTypeEntity>,
 
-    @InjectRepository(AccommodationFeeTypeEntity)
-    private accommodationFeeTypeRepo: Repository<AccommodationFeeTypeEntity>,
+    // @InjectRepository(AccommodationFeeTypeEntity)
+    // private accommodationFeeTypeRepo: Repository<AccommodationFeeTypeEntity>,
 
     @InjectRepository(AccommodationFeeEntity)
     private accommodationFeeRepo: Repository<AccommodationFeeEntity>,
@@ -83,14 +82,15 @@ export class AccommodationService {
   // END accommodation Type FUN
 
   // accommodation Fee Type FUN
-  async getAccommodationFeeType() {
-    return await this.accommodationFeeTypeRepo.find();
-  }
-  async createAccommodationFeeType(
-    accommodationTypeFeeDto: CreateAccommodationFeeTypeDto,
-  ) {
-    return this.accommodationFeeTypeRepo.save(accommodationTypeFeeDto);
-  }
+  // async getAccommodationFeeType() {
+  //   return await this.accommodationFeeTypeRepo.find();
+  // }
+
+  // async createAccommodationFeeType(
+  //   accommodationTypeFeeDto: CreateAccommodationFeeTypeDto,
+  // ) {
+  //   return this.accommodationFeeTypeRepo.save(accommodationTypeFeeDto);
+  // }
 
   // END accommodation Type FUN
 
@@ -103,7 +103,8 @@ export class AccommodationService {
         bathroomType: true,
         instituteBranch: true,
         dietType: true,
-        fees: { feeType: true, currency: true },
+        fees: { currency: true },
+        depositFee: { currency: true },
       },
     });
   }
@@ -116,6 +117,7 @@ export class AccommodationService {
       accommodationTypeId,
       dietTypeId,
       fees,
+      depositFee,
     } = createAccommodationDto;
 
     const feesEntity = this.createAccommodationFees(fees);
@@ -128,6 +130,10 @@ export class AccommodationService {
       accommodationType: { id: accommodationTypeId },
       dietType: { id: dietTypeId },
       fees: feesEntity,
+      depositFee: {
+        amount: depositFee.amount,
+        currency: { id: depositFee.currencyId },
+      },
     });
     console.log(accommodationEntity);
     return await this.accommodationRepo.save(accommodationEntity);
@@ -138,8 +144,8 @@ export class AccommodationService {
     fees.forEach((fee) => {
       const accommodationFeeEntity = this.accommodationFeeRepo.create({
         ...fee,
-        currency: { id: fee.currency },
-        feeType: { id: fee.feeType },
+        currency: { id: fee.currencyId },
+        // feeType: { id: fee.feeType },
       });
       accommodationFees.push(accommodationFeeEntity);
     });

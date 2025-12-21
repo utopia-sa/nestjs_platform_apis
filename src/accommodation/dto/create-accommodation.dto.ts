@@ -1,49 +1,16 @@
 import {
-  IsString,
-  IsOptional,
   IsNumber,
   IsNotEmpty,
   IsUUID,
   ValidateNested,
   ArrayNotEmpty,
 } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { CreateAccommodationFeeDto } from './sub-types/create-accommodation-fee.dto';
 import { Type } from 'class-transformer';
+import { CreateAccommodationDepositFeeDto } from './sub-types/create-accommodation-refundable-deposite-fee.dto';
 
 export class CreateAccommodationDto {
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: 'Accommodation Name',
-    description: 'The name of the accommodation in English.',
-  })
-  name: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: 'اسم السكن',
-    description: 'The name of the accommodation in Arabic.',
-  })
-  nameAr: string;
-
-  @IsString()
-  @IsOptional()
-  @ApiPropertyOptional({
-    example: 'A nice description.',
-    description: 'Description of the accommodation in English.',
-  })
-  description?: string;
-
-  @IsString()
-  @IsOptional()
-  @ApiPropertyOptional({
-    example: 'وصف جميل.',
-    description: 'Description of the accommodation in Arabic.',
-  })
-  descriptionAr?: string;
-
   @IsNumber()
   @IsNotEmpty()
   @ApiProperty({
@@ -105,4 +72,9 @@ export class CreateAccommodationDto {
   @ArrayNotEmpty()
   @ApiProperty({ type: () => CreateAccommodationFeeDto, isArray: true })
   fees: CreateAccommodationFeeDto[];
+
+  @ValidateNested({ each: true })
+  @Type(() => CreateAccommodationDepositFeeDto)
+  @ApiProperty({ type: () => CreateAccommodationDepositFeeDto })
+  depositFee: CreateAccommodationDepositFeeDto;
 }
