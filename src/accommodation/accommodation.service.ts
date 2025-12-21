@@ -81,8 +81,10 @@ export class AccommodationService {
   async getAccommodationType(isDefault?: boolean) {
     return await this.accommodationTypeRepo.find({
       where: { isDefault: isDefault },
+      order: { sortNumber: 'ASC' },
     });
   }
+
   async createAccommodationType(accommodationTypeDto: AccommodationTypeDto) {
     return this.accommodationTypeRepo.save(accommodationTypeDto);
   }
