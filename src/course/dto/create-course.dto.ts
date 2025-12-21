@@ -29,7 +29,7 @@ export class CreateCourseDto {
   name: string;
 
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @Transform(({ value }) => value?.trim())
   // @Matches(/^[\w\s-]+$/, {
   //   message:

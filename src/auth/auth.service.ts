@@ -27,6 +27,8 @@ import { SmsProvidersEnum } from 'src/sms/providers/sms-providors.enum';
 import { ErrorLocaleDto } from 'src/utils/dto/error_locale.dto';
 import { AuthErrorCode } from './errors/auth-errors.enum';
 import { AuthErrorLocale } from './errors/auth-errors.locale';
+import { RegisterAdminIdentifierDto } from './dto/create-admin.dto';
+import { RoleEnum } from 'src/user/role.enum';
 
 @Injectable()
 export class AuthService {
@@ -41,8 +43,30 @@ export class AuthService {
     private configService: ConfigService,
   ) {}
 
-  async registerIdentifier(userIdentifier: RegisterIdentifierDto) {
+  async registerIdentifier(
+    userIdentifier: RegisterIdentifierDto,
+    user: JwtPayload,
+  ) {
     const { identifier, type } = userIdentifier;
+
+    const requesterRole = user ? user.role : undefined;
+
+    if (requesterRole && requesterRole != RoleEnum.ADMIN) {
+      throw new Error('Permission denied: Only admin role is allowed.');
+    }
+
+    if (!requesterRole) {
+      userIdentifier.role = RoleEnum.USER;
+    }
+
+    // const userRole = role ?? RoleEnum.USER;
+
+    // if (role && userRole !== RoleEnum.ADMIN) {
+    //   throw new Error('Permission denied: Only admin role is allowed.');
+    // }
+
+    // if (userRole !== RoleEnum.ADMIN) {
+    // }
 
     const isUserExist = await this.userService.findByEmailOrPhone(
       identifier,
@@ -70,7 +94,20 @@ export class AuthService {
         await this.userService.createPendingUser(pendingUserDto);
       // pendingUserRecord = pendingUser;
     }
+    const otpCode = await this.generateAndSendOtp(type, pendingUserRecord);
 
+    await this.otpService.createOtpRecordForPendingUsers(
+      pendingUserRecord,
+      otpCode,
+      OtpPurposeEnum.ACCOUNT_REGISTRATION,
+    );
+  }
+
+  async generateAndSendOtp(
+    type: UserIdentifierTypeEnum,
+    pendingUserRecord: PendingUserEntity,
+  ) {
+    const { identifier } = pendingUserRecord;
     const otpCode = this.otpService.generateOtp();
     // console.log(type);
     if (type === UserIdentifierTypeEnum.Email) {
@@ -91,13 +128,10 @@ export class AuthService {
         SmsProvidersEnum.MSEGAT,
       );
     }
-
-    await this.otpService.createOtpRecordForPendingUsers(
-      pendingUserRecord,
-      otpCode,
-      OtpPurposeEnum.ACCOUNT_REGISTRATION,
-    );
+    return otpCode;
   }
+
+  registerAdmin(createAdminDto: RegisterAdminIdentifierDto) {}
 
   async verifyRegisterOtp(verifyOtp: VerifyOtpDto) {
     const errorMessage: ErrorLocaleDto =

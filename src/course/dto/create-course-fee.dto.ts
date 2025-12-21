@@ -1,13 +1,21 @@
-import { IsNumber, IsString, IsNotEmpty, Min, IsUUID } from 'class-validator';
+import {
+  IsNumber,
+  IsString,
+  IsNotEmpty,
+  Min,
+  IsUUID,
+  IsOptional,
+} from 'class-validator';
 
 export class CreateCourseFeeDto {
   @IsString()
-  @IsNotEmpty()
-  name: string;
+  // @IsNotEmpty()
+  @IsOptional()
+  name?: string;
 
   @IsString()
-  @IsNotEmpty()
-  nameAr: string;
+  @IsOptional()
+  nameAr?: string;
 
   @IsNumber()
   @Min(1)

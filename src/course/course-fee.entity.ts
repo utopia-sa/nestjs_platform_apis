@@ -6,10 +6,10 @@ import { CourseEntity } from './course.entity';
 
 @Entity('course_fees')
 export class CourseFeeEntity extends BaseEntity {
-  @Column()
+  @Column({ nullable: true })
   name: string;
 
-  @Column()
+  @Column({ nullable: true })
   nameAr: string;
 
   @Column({ nullable: false })

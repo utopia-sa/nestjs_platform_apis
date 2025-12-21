@@ -12,6 +12,7 @@ import { ApiQuery } from '@nestjs/swagger';
 @Controller('users')
 export class UserController {
   constructor(private userService: UserService) {}
+
   @Get('students')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })

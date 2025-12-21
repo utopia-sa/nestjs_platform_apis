@@ -16,13 +16,13 @@ export class CourseEntity extends BaseEntity {
   @Column()
   name: string;
 
-  @Column()
+  @Column({ nullable: true })
   nameAr: string;
 
-  @Column()
+  @Column({ nullable: true })
   description: string;
 
-  @Column()
+  @Column({ nullable: true })
   descriptionAr: string;
 
   @Column({ default: true })

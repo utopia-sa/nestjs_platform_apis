@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsNotEmpty, IsOptional } from 'class-validator';
 import { IsEmailOrPhone } from '../../utils/decorator/email-or-phone.decorator';
 import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
+import { RoleEnum } from 'src/user/role.enum';
 
 export class RegisterIdentifierDto {
   @ApiProperty({
@@ -19,4 +20,12 @@ export class RegisterIdentifierDto {
   })
   @IsNotEmpty()
   type: UserIdentifierTypeEnum;
+
+  @ApiProperty({
+    enum: RoleEnum,
+    example: RoleEnum.USER,
+    description: 'Type of User',
+  })
+  @IsOptional()
+  role?: RoleEnum = RoleEnum.USER;
 }
