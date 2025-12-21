@@ -1,18 +1,11 @@
-// favorite.controller.ts
-import {
-  Controller,
-  Post,
-  Delete,
-  Get,
-  Param,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Post, Get, Param, UseGuards } from '@nestjs/common';
 import { User } from 'src/auth/decorators/user.decorator';
 import { FavoriteService } from './favorite.service';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
 @Controller('favorites')
+@ApiBearerAuth('Authorization')
 export class FavoriteController {
   constructor(private favoriteService: FavoriteService) {}
 

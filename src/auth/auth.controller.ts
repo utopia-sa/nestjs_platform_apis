@@ -4,7 +4,7 @@ import { RegisterIdentifierDto } from './dto/register-identifier.dto';
 import { LoginDto } from './dto/login-user.dto';
 import { JwtAuthGuard } from './guards/auth.guard';
 import { User } from './decorators/user.decorator';
-import { ApiOkResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse } from '@nestjs/swagger';
 import { LoginResponseDto } from './dto/response/login-response.dto';
 import { RegisterInfoDto } from './dto/register-password.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
@@ -69,6 +69,7 @@ export class AuthController {
   // }
 
   @Get('me')
+  @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard)
   getMe(@User() user) {
     return user;

@@ -38,7 +38,7 @@ async function bootstrap() {
         bearerFormat: 'JWT',
         description: 'Enter JWT token',
       },
-      'access-token',
+      'Authorization',
     )
     .build();
   const theme = new SwaggerTheme();
