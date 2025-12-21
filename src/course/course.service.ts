@@ -255,6 +255,31 @@ export class CourseService {
     // ...rest of your logic...
   }
 
+  async getInstituteBranchCourses(
+    limit: number,
+    offset: number,
+    instituteBranchId: string,
+  ) {
+    const institute = await this.instituteBranchRepo.existsBy({
+      id: instituteBranchId,
+    });
+    if (!institute) {
+      throw new HttpException(
+        'Institute Branch Not Exist',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    const [items, total] = await this.courseRepo.findAndCount({
+      where: { instituteBranch: { id: instituteBranchId } },
+      order: { createdDate: 'DESC' },
+      take: limit,
+      skip: offset - 1,
+    });
+
+    return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
   async getPublicCourses(
     limit: number,
     offset: number,

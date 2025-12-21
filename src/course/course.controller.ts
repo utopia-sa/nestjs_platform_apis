@@ -20,7 +20,7 @@ import { Roles } from '../auth/decorators/role.decorator';
 import { CourseService } from './course.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
-import { ApiQuery } from '@nestjs/swagger';
+import { ApiParam, ApiQuery } from '@nestjs/swagger';
 
 @Controller('courses')
 export class CourseController {
@@ -33,6 +33,29 @@ export class CourseController {
     @Body() createCourseDto: CreateCourseDto,
   ) {
     return this.courseService.createCourse(user, createCourseDto);
+  }
+
+  @Get('branch/:instituteBranchId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  @ApiParam({
+    name: 'instituteBranchId',
+    required: true,
+    type: String,
+    example: 'branch123',
+  })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  getInstituteBranchCourses(
+    @Param('instituteBranchId') instituteBranchId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return this.courseService.getInstituteBranchCourses(
+      limit,
+      offset,
+      instituteBranchId,
+    );
   }
 
   @Get('public')
