@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AccommodationBathroomTypeEntity } from './sub-entities/accommodation-bathroom-type.entity';
 import { Repository } from 'typeorm';
@@ -48,6 +48,15 @@ export class AccommodationService {
   }
 
   async createDietType(createDietTypeDto: CreateDietTypeDto) {
+    const isDietTypeExist = await this.accommodationDietTypeRepo.exists({
+      where: { name: createDietTypeDto.name },
+    });
+    if (isDietTypeExist) {
+      throw new HttpException(
+        'Diet Type Already Exist',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     return await this.accommodationDietTypeRepo.save(createDietTypeDto);
   }
   // End Diet Func
@@ -60,6 +69,17 @@ export class AccommodationService {
   }
 
   async createBathroomType(createBathroomType: CreateBathroomTypeDto) {
+    const isBathroomTypeExist = await this.accommodationBathroomTypeRepo.exists(
+      {
+        where: { name: createBathroomType.name },
+      },
+    );
+    if (isBathroomTypeExist) {
+      throw new HttpException(
+        'Bathroom Type Already Exist',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     return await this.accommodationBathroomTypeRepo.save(createBathroomType);
   }
   // End Bathroom Func
@@ -72,6 +92,16 @@ export class AccommodationService {
   }
 
   async createRoomType(createRoomTypeDto: CreateRoomTypeDto) {
+    const isRoomTypeExist = await this.accommodationRoomTypeRepo.exists({
+      where: { name: createRoomTypeDto.name },
+    });
+    if (isRoomTypeExist) {
+      throw new HttpException(
+        'Room Type Already Exist',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     return await this.accommodationRoomTypeRepo.save(createRoomTypeDto);
   }
 
@@ -86,6 +116,15 @@ export class AccommodationService {
   }
 
   async createAccommodationType(accommodationTypeDto: AccommodationTypeDto) {
+    const isAccommodationTypeExist = await this.accommodationTypeRepo.exists({
+      where: { name: accommodationTypeDto.name },
+    });
+    if (isAccommodationTypeExist) {
+      throw new HttpException(
+        'Accommodation Type Already Exist',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     return this.accommodationTypeRepo.save(accommodationTypeDto);
   }
 
@@ -120,6 +159,22 @@ export class AccommodationService {
     });
   }
 
+  async getAccommodationById(accommodationId: string) {
+    return await this.accommodationRepo.find({
+      where: { id: accommodationId },
+      relations: {
+        accommodationType: true,
+        roomType: true,
+        bathroomType: true,
+        instituteBranch: true,
+        dietType: true,
+        fees: { currency: true },
+        depositFee: { currency: true },
+        underAgeSupplement: { currency: true },
+      },
+    });
+  }
+
   async createAccommodation(createAccommodationDto: CreateAccommodationDto) {
     const {
       roomTypeId,
@@ -132,7 +187,11 @@ export class AccommodationService {
       underAgeFee,
     } = createAccommodationDto;
 
-    const feesEntity = this.createAccommodationFees(fees);
+    const feesEntity: AccommodationFeeEntity[] = [];
+
+    if (fees) {
+      feesEntity.push(...this.createAccommodationFees(fees));
+    }
 
     const accommodationEntity = this.accommodationRepo.create({
       ...createAccommodationDto,
@@ -141,15 +200,20 @@ export class AccommodationService {
       instituteBranch: { id: instituteBranchId },
       accommodationType: { id: accommodationTypeId },
       dietType: { id: dietTypeId },
-      fees: feesEntity,
-      depositFee: {
-        amount: depositFee.amount,
-        currency: { id: depositFee.currencyId },
-      },
-      underAgeSupplement: {
-        amount: underAgeFee.amount,
-        currency: { id: underAgeFee.currencyId },
-      },
+      fees: feesEntity ? feesEntity : [],
+      depositFee: depositFee
+        ? {
+            amount: depositFee.amount,
+            currency: { id: depositFee.currencyId },
+          }
+        : undefined,
+
+      underAgeSupplement: underAgeFee
+        ? {
+            amount: underAgeFee.amount,
+            currency: { id: underAgeFee.currencyId },
+          }
+        : undefined,
     });
     console.log(accommodationEntity);
     return await this.accommodationRepo.save(accommodationEntity);

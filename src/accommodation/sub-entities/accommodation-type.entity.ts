@@ -4,7 +4,7 @@ import { Entity, Column } from 'typeorm';
 @Entity('accommodation_types')
 export class AccommodationTypeEntity extends BaseEntity {
   //eg. None,HomeStay, Residence
-  @Column()
+  @Column({ unique: true })
   name: string;
 
   @Column()

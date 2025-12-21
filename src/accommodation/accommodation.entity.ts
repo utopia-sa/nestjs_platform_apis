@@ -1,4 +1,4 @@
-import { Entity, Column, ManyToOne, OneToMany, OneToOne } from 'typeorm';
+import { Entity, ManyToOne, OneToMany, OneToOne, Unique } from 'typeorm';
 
 import { BaseEntity } from '../database/base-entity';
 import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
@@ -12,6 +12,7 @@ import { AccommodationDepositFeeEntity } from './accommodation-refundable-deposi
 import { AccommodationUnderAgeFeeEntity } from './accommodation-under-age-fee.entity';
 
 @Entity('accommodations')
+@Unique(['accommodationType', 'instituteBranch'])
 export class AccommodationEntity extends BaseEntity {
   // @Column({ nullable: true, default: null })
   // underAgeSupplement: number;
@@ -36,11 +37,11 @@ export class AccommodationEntity extends BaseEntity {
   })
   fees: AccommodationFeeEntity[];
 
-  @OneToOne(() => AccommodationDepositFeeEntity)
-  depositFee: AccommodationDepositFeeEntity;
+  @OneToOne(() => AccommodationDepositFeeEntity, { nullable: true })
+  depositFee?: AccommodationDepositFeeEntity;
 
-  @OneToOne(() => AccommodationDepositFeeEntity)
-  underAgeSupplement: AccommodationUnderAgeFeeEntity;
+  @OneToOne(() => AccommodationDepositFeeEntity, { nullable: true })
+  underAgeSupplement?: AccommodationUnderAgeFeeEntity;
 
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;

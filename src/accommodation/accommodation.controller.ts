@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { AccommodationService } from './accommodation.service';
 import { CreateBathroomTypeDto } from './dto/sub-types/create-bathroom-type.dto';
 import { CreateRoomTypeDto } from './dto/sub-types/create-room-type.dto';
@@ -6,10 +14,17 @@ import { AccommodationTypeDto } from './dto/sub-types/create-accommodation-type.
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 import { convertStringBoolean } from 'src/utils/convert-string-boolean.util';
-import { ApiQuery } from '@nestjs/swagger';
+import { ApiParam, ApiQuery } from '@nestjs/swagger';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { RoleEnum } from 'src/user/role.enum';
+import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { RolesGuard } from 'src/auth/guards/role.guard';
+import { UUID } from 'typeorm/driver/mongodb/bson.typings.js';
 // import { CreateAccommodationFeeTypeDto } from './dto/sub-types/create-accommodation-fee-type.dto';
 
 @Controller('accommodation')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 export class AccommodationController {
   constructor(private accommodationService: AccommodationService) {}
 
@@ -71,9 +86,27 @@ export class AccommodationController {
   }
 
   @Get(':instituteBranchId')
+  @ApiParam({
+    name: 'instituteBranchId',
+    type: UUID,
+    description:
+      'Unique identifier of the institute branch whose accommodations are to be fetched',
+    example: '64dfbc7f9f1c2e8a4b1a1234',
+  })
   getAccommodationOfInstitute(
     @Param('instituteBranchId') instituteBranchId: string,
   ) {
     return this.accommodationService.getAccommodation(instituteBranchId);
+  }
+
+  @Get(':id')
+  @ApiParam({
+    name: 'id',
+    type: String,
+    description: 'Unique identifier of the Accommodation to be fetched',
+    example: '64dfbc7f9f1c2e8a4b1a1234',
+  })
+  getAccommodationById(@Param('id') accommodationId: string) {
+    return this.accommodationService.getAccommodationById(accommodationId);
   }
 }

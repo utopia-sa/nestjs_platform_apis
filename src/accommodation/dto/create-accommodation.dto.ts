@@ -1,9 +1,8 @@
 import {
-  IsNumber,
   IsNotEmpty,
   IsUUID,
   ValidateNested,
-  ArrayNotEmpty,
+  IsOptional,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { CreateAccommodationFeeDto } from './create-accommodation-fee.dto';
@@ -12,22 +11,6 @@ import { CreateAccommodationDepositFeeDto } from './create-accommodation-refunda
 import { CreateAccommodationUnderAgeFeeDto } from './create-accommodation-under-age-fee.dto';
 
 export class CreateAccommodationDto {
-  // @IsNumber()
-  // @IsNotEmpty()
-  // @ApiProperty({
-  //   example: '17',
-  //   description: 'Under this age it will have some additional fees',
-  // })
-  // underAgeSupplement: number;
-
-  // @IsNumber()
-  // @IsNotEmpty()
-  // @ApiProperty({
-  //   example: '18',
-  //   description: 'minimum age to be accepted',
-  // })
-  // minimumAge: number;
-
   @IsUUID()
   @IsNotEmpty()
   @ApiProperty({
@@ -70,17 +53,28 @@ export class CreateAccommodationDto {
 
   @ValidateNested({ each: true })
   @Type(() => CreateAccommodationFeeDto)
-  @ArrayNotEmpty()
-  @ApiProperty({ type: () => CreateAccommodationFeeDto, isArray: true })
-  fees: CreateAccommodationFeeDto[];
+  // @ArrayNotEmpty()
+  @IsOptional()
+  @ApiProperty({
+    type: () => CreateAccommodationFeeDto,
+    isArray: true,
+    required: false,
+  })
+  fees?: CreateAccommodationFeeDto[];
 
   @ValidateNested({ each: true })
   @Type(() => CreateAccommodationDepositFeeDto)
-  @ApiProperty({ type: () => CreateAccommodationDepositFeeDto })
-  depositFee: CreateAccommodationDepositFeeDto;
+  @ApiProperty({
+    type: () => CreateAccommodationDepositFeeDto,
+    required: false,
+  })
+  depositFee?: CreateAccommodationDepositFeeDto;
 
   @ValidateNested({ each: true })
   @Type(() => CreateAccommodationUnderAgeFeeDto)
-  @ApiProperty({ type: () => CreateAccommodationUnderAgeFeeDto })
-  underAgeFee: CreateAccommodationUnderAgeFeeDto;
+  @ApiProperty({
+    type: () => CreateAccommodationUnderAgeFeeDto,
+    required: false,
+  })
+  underAgeFee?: CreateAccommodationUnderAgeFeeDto;
 }

@@ -31,6 +31,15 @@ async function bootstrap() {
     .setDescription('This is the API documentation for Utopia')
     .setVersion('1.0')
     .addTag('Utopia')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Enter JWT token',
+      },
+      'access-token',
+    )
     .build();
   const theme = new SwaggerTheme();
   const swaggerUiOptions: SwaggerUiOptions = {
