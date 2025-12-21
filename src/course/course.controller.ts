@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -33,6 +34,13 @@ export class CourseController {
     @Body() createCourseDto: CreateCourseDto,
   ) {
     return this.courseService.createCourse(user, createCourseDto);
+  }
+
+  @Post(':id/toggle-visibility')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  visibilityToggle(@Param('id') id: string) {
+    return this.courseService.visibilityToggle(id);
   }
 
   @Get('branch/:instituteBranchId')
@@ -80,38 +88,10 @@ export class CourseController {
     return this.courseService.updateCourse(id, programBody);
   }
 
-  // @Get('filter')
-  // @ApiQuery({ name: 'name', required: false, type: String })
-  // @ApiQuery({ name: 'countryId', required: false, type: String })
-  // @ApiQuery({ name: 'stateId', required: false, type: String })
-  // @ApiQuery({ name: 'cityId', required: false, type: String })
-  // @ApiQuery({
-  //   name: 'limit',
-  //   required: false,
-  //   type: Number,
-  //   description: 'Max items per page',
-  //   example: 10,
-  // })
-  // @ApiQuery({
-  //   name: 'offset',
-  //   required: false,
-  //   type: Number,
-  //   description: 'Page offset/index to start',
-  //   example: 1,
-  // })
-  // getCoursesByLocation(
-  //   @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-  //   @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-  //   @Query('name') name?: string,
-  //   @Query('countryId') country?: string,
-  //   @Query('stateId') state?: string,
-  //   @Query('cityId') city?: string,
-  // ) {
-  //   return this.courseService.filterCourses(limit, offset, {
-  //     country,
-  //     state,
-  //     city,
-  //     name,
-  //   });
-  // }
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  deleteCourse(@Param('id') id: string) {
+    return this.courseService.deleteCourse(id);
+  }
 }

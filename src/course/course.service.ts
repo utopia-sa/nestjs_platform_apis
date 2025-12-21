@@ -77,6 +77,17 @@ export class CourseService {
     return await this.courseRepo.save(courseEntity);
   }
 
+  async visibilityToggle(courseId: string) {
+    const course = await this.courseRepo.findOne({
+      where: { id: courseId },
+    });
+    if (!course)
+      throw new HttpException('Course not found', HttpStatus.NOT_FOUND);
+
+    course.visibility = !course.visibility;
+    return this.courseRepo.save(course);
+  }
+
   createCourseFeeEntities(fees: CreateCourseFeeDto[], courseId?: string) {
     const courseFees: CourseFeeEntity[] = [];
 
@@ -352,5 +363,14 @@ export class CourseService {
         HttpStatus.BAD_REQUEST,
       );
     }
+  }
+
+  async deleteCourse(courseId: string): Promise<void> {
+    const course = await this.courseRepo.findOne({
+      where: { id: courseId },
+    });
+    if (!course)
+      throw new HttpException('Course not found', HttpStatus.NOT_FOUND);
+    await this.courseRepo.remove(course);
   }
 }
