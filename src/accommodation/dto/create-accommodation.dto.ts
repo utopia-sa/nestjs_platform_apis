@@ -9,23 +9,24 @@ import { ApiProperty } from '@nestjs/swagger';
 import { CreateAccommodationFeeDto } from './create-accommodation-fee.dto';
 import { Type } from 'class-transformer';
 import { CreateAccommodationDepositFeeDto } from './create-accommodation-refundable-deposite-fee.dto';
+import { CreateAccommodationUnderAgeFeeDto } from './create-accommodation-under-age-fee.dto';
 
 export class CreateAccommodationDto {
-  @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: '17',
-    description: 'Under this age it will have some additional fees',
-  })
-  underAgeSupplement: number;
+  // @IsNumber()
+  // @IsNotEmpty()
+  // @ApiProperty({
+  //   example: '17',
+  //   description: 'Under this age it will have some additional fees',
+  // })
+  // underAgeSupplement: number;
 
-  @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: '18',
-    description: 'minimum age to be accepted',
-  })
-  minimumAge: number;
+  // @IsNumber()
+  // @IsNotEmpty()
+  // @ApiProperty({
+  //   example: '18',
+  //   description: 'minimum age to be accepted',
+  // })
+  // minimumAge: number;
 
   @IsUUID()
   @IsNotEmpty()
@@ -77,4 +78,9 @@ export class CreateAccommodationDto {
   @Type(() => CreateAccommodationDepositFeeDto)
   @ApiProperty({ type: () => CreateAccommodationDepositFeeDto })
   depositFee: CreateAccommodationDepositFeeDto;
+
+  @ValidateNested({ each: true })
+  @Type(() => CreateAccommodationUnderAgeFeeDto)
+  @ApiProperty({ type: () => CreateAccommodationUnderAgeFeeDto })
+  underAgeFee: CreateAccommodationUnderAgeFeeDto;
 }

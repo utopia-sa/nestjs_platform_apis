@@ -9,14 +9,15 @@ import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-t
 import { AccommodationFeeEntity } from './accommodation-fee.entity';
 import { PackageEntity } from 'src/package/entities/package.entity';
 import { AccommodationDepositFeeEntity } from './accommodation-refundable-deposite-fee.entity';
+import { AccommodationUnderAgeFeeEntity } from './accommodation-under-age-fee.entity';
 
 @Entity('accommodations')
 export class AccommodationEntity extends BaseEntity {
-  @Column({ nullable: true, default: null })
-  underAgeSupplement: number;
+  // @Column({ nullable: true, default: null })
+  // underAgeSupplement: number;
 
-  @Column({ nullable: true, default: null })
-  minimumAge: number;
+  // @Column({ nullable: true, default: null })
+  // minimumAge: number;
 
   @ManyToOne(() => AccommodationTypeEntity, { nullable: false })
   accommodationType: AccommodationTypeEntity;
@@ -37,6 +38,9 @@ export class AccommodationEntity extends BaseEntity {
 
   @OneToOne(() => AccommodationDepositFeeEntity)
   depositFee: AccommodationDepositFeeEntity;
+
+  @OneToOne(() => AccommodationDepositFeeEntity)
+  underAgeSupplement: AccommodationUnderAgeFeeEntity;
 
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;

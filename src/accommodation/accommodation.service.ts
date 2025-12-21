@@ -115,6 +115,7 @@ export class AccommodationService {
         dietType: true,
         fees: { currency: true },
         depositFee: { currency: true },
+        underAgeSupplement: { currency: true },
       },
     });
   }
@@ -128,6 +129,7 @@ export class AccommodationService {
       dietTypeId,
       fees,
       depositFee,
+      underAgeFee,
     } = createAccommodationDto;
 
     const feesEntity = this.createAccommodationFees(fees);
@@ -143,6 +145,10 @@ export class AccommodationService {
       depositFee: {
         amount: depositFee.amount,
         currency: { id: depositFee.currencyId },
+      },
+      underAgeSupplement: {
+        amount: underAgeFee.amount,
+        currency: { id: underAgeFee.currencyId },
       },
     });
     console.log(accommodationEntity);
