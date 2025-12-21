@@ -1,10 +1,12 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { AccommodationService } from './accommodation.service';
 import { CreateBathroomTypeDto } from './dto/sub-types/create-bathroom-type.dto';
 import { CreateRoomTypeDto } from './dto/sub-types/create-room-type.dto';
 import { AccommodationTypeDto } from './dto/sub-types/create-accommodation-type.dto';
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
+import { convertStringBoolean } from 'src/utils/convert-string-boolean.util';
+import { ApiQuery } from '@nestjs/swagger';
 // import { CreateAccommodationFeeTypeDto } from './dto/sub-types/create-accommodation-fee-type.dto';
 
 @Controller('accommodation')
@@ -12,17 +14,22 @@ export class AccommodationController {
   constructor(private accommodationService: AccommodationService) {}
 
   @Get('diet-type')
-  dietTypes() {
-    return this.accommodationService.getDietTypes();
+  @ApiQuery({ name: 'isDefault', required: false, type: String })
+  dietTypes(@Query('isDefault') isDefault?: string) {
+    const isDefaultBoolean = convertStringBoolean(isDefault);
+    return this.accommodationService.getDietTypes(isDefaultBoolean);
   }
+
   @Post('diet-type')
   createDietType(@Body() createDietTypeDto: CreateDietTypeDto) {
     return this.accommodationService.createDietType(createDietTypeDto);
   }
 
   @Get('bathroom-type')
-  bathroomTypes() {
-    return this.accommodationService.getBathroomTypes();
+  @ApiQuery({ name: 'isDefault', required: false, type: String })
+  bathroomTypes(@Query('isDefault') isDefault?: string) {
+    const isDefaultBoolean = convertStringBoolean(isDefault);
+    return this.accommodationService.getBathroomTypes(isDefaultBoolean);
   }
   @Post('bathroom-type')
   createBathroomType(@Body() createBathroomType: CreateBathroomTypeDto) {
@@ -30,8 +37,11 @@ export class AccommodationController {
   }
 
   @Get('room-type')
-  roomTypes() {
-    return this.accommodationService.getRoomType();
+  @ApiQuery({ name: 'isDefault', required: false, type: String })
+  roomTypes(@Query('isDefault') isDefault?: string) {
+    const isDefaultBoolean = convertStringBoolean(isDefault);
+
+    return this.accommodationService.getRoomType(isDefaultBoolean);
   }
 
   @Post('room-type')
@@ -40,8 +50,10 @@ export class AccommodationController {
   }
 
   @Get('type')
-  accommodationTypes() {
-    return this.accommodationService.getAccommodationType();
+  @ApiQuery({ name: 'isDefault', required: false, type: String })
+  accommodationTypes(@Query('isDefault') isDefault?: string) {
+    const isDefaultBoolean = convertStringBoolean(isDefault);
+    return this.accommodationService.getAccommodationType(isDefaultBoolean);
   }
 
   @Post('type')
@@ -50,20 +62,6 @@ export class AccommodationController {
       accommodationTypeDto,
     );
   }
-
-  // @Get('fee-type')
-  // accommodationFeeTypes() {
-  //   return this.accommodationService.getAccommodationFeeType();
-  // }
-
-  // @Post('fee-type')
-  // createAccommodationFeeTypes(
-  //   @Body() accommodationTypeDto: CreateAccommodationFeeTypeDto,
-  // ) {
-  //   return this.accommodationService.createAccommodationFeeType(
-  //     accommodationTypeDto,
-  //   );
-  // }
 
   @Post()
   createAccommodation(@Body() createAccommodationDto: CreateAccommodationDto) {

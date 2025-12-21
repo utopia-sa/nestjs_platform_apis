@@ -1,15 +1,12 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
-import { BaseEntity } from '../../database/base-entity';
+import { BaseEntity } from '../database/base-entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
-import { AccommodationEntity } from '../accommodation.entity';
+import { AccommodationEntity } from './accommodation.entity';
 
 // import { AccommodationFeeTypeEntity } from './accommodation-fee-type.entity';
 
 @Entity('accommodation_fees')
 export class AccommodationFeeEntity extends BaseEntity {
-  // @ManyToOne(() => AccommodationFeeTypeEntity, { nullable: false })
-  // feeType: AccommodationFeeTypeEntity;
-
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 

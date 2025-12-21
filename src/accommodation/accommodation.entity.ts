@@ -6,24 +6,12 @@ import { AccommodationTypeEntity } from './sub-entities/accommodation-type.entit
 import { AccommodationRoomTypeEntity } from './sub-entities/accommodation-room-type.entity';
 import { AccommodationBathroomTypeEntity } from './sub-entities/accommodation-bathroom-type.entity';
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
-import { AccommodationFeeEntity } from './sub-entities/accommodation-fee.entity';
+import { AccommodationFeeEntity } from './accommodation-fee.entity';
 import { PackageEntity } from 'src/package/entities/package.entity';
-import { AccommodationDepositFeeEntity } from './sub-entities/accommodation-refundable-deposite-fee.entity';
+import { AccommodationDepositFeeEntity } from './accommodation-refundable-deposite-fee.entity';
 
 @Entity('accommodations')
 export class AccommodationEntity extends BaseEntity {
-  // @Column()
-  // name: string;
-
-  // @Column()
-  // nameAr: string;
-
-  // @Column({ nullable: true, type: 'text' })
-  // description: string;
-
-  // @Column({ nullable: true, type: 'text' })
-  // descriptionAr: string;
-
   @Column({ nullable: true, default: null })
   underAgeSupplement: number;
 

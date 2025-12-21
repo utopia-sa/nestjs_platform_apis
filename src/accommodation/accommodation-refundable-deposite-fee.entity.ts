@@ -1,7 +1,8 @@
 import { Entity, Column, ManyToOne, OneToOne } from 'typeorm';
-import { BaseEntity } from '../../database/base-entity';
+
 import { CurrencyEntity } from 'src/finance/currency.entity';
-import { AccommodationEntity } from '../accommodation.entity';
+import { BaseEntity } from '../database/base-entity';
+import { AccommodationEntity } from './accommodation.entity';
 
 // import { AccommodationFeeTypeEntity } from './accommodation-fee-type.entity';
 

@@ -12,8 +12,8 @@ import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 
-import { AccommodationFeeEntity } from './sub-entities/accommodation-fee.entity';
-import { CreateAccommodationFeeDto } from './dto/sub-types/create-accommodation-fee.dto';
+import { AccommodationFeeEntity } from './accommodation-fee.entity';
+import { CreateAccommodationFeeDto } from './dto/create-accommodation-fee.dto';
 
 @Injectable()
 export class AccommodationService {
@@ -41,8 +41,10 @@ export class AccommodationService {
   ) {}
 
   // Diet Func
-  async getDietTypes() {
-    return await this.accommodationDietTypeRepo.find();
+  async getDietTypes(isDefault?: boolean) {
+    return await this.accommodationDietTypeRepo.find({
+      where: { isDefault: isDefault },
+    });
   }
 
   async createDietType(createDietTypeDto: CreateDietTypeDto) {
@@ -51,8 +53,10 @@ export class AccommodationService {
   // End Diet Func
 
   // Bathroom Func
-  async getBathroomTypes() {
-    return await this.accommodationBathroomTypeRepo.find();
+  async getBathroomTypes(isDefault?: boolean) {
+    return await this.accommodationBathroomTypeRepo.find({
+      where: { isDefault: isDefault },
+    });
   }
 
   async createBathroomType(createBathroomType: CreateBathroomTypeDto) {
@@ -61,8 +65,10 @@ export class AccommodationService {
   // End Bathroom Func
 
   // ROOM Func
-  async getRoomType() {
-    return await this.accommodationRoomTypeRepo.find();
+  async getRoomType(isDefault?: boolean) {
+    return await this.accommodationRoomTypeRepo.find({
+      where: { isDefault: isDefault },
+    });
   }
 
   async createRoomType(createRoomTypeDto: CreateRoomTypeDto) {
@@ -72,8 +78,10 @@ export class AccommodationService {
   // END ROOM Func
 
   // accommodation Type FUN
-  async getAccommodationType() {
-    return await this.accommodationTypeRepo.find();
+  async getAccommodationType(isDefault?: boolean) {
+    return await this.accommodationTypeRepo.find({
+      where: { isDefault: isDefault },
+    });
   }
   async createAccommodationType(accommodationTypeDto: AccommodationTypeDto) {
     return this.accommodationTypeRepo.save(accommodationTypeDto);

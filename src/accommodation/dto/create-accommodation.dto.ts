@@ -6,9 +6,9 @@ import {
   ArrayNotEmpty,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { CreateAccommodationFeeDto } from './sub-types/create-accommodation-fee.dto';
+import { CreateAccommodationFeeDto } from './create-accommodation-fee.dto';
 import { Type } from 'class-transformer';
-import { CreateAccommodationDepositFeeDto } from './sub-types/create-accommodation-refundable-deposite-fee.dto';
+import { CreateAccommodationDepositFeeDto } from './create-accommodation-refundable-deposite-fee.dto';
 
 export class CreateAccommodationDto {
   @IsNumber()

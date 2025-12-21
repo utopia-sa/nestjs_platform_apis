@@ -15,4 +15,7 @@ export class AccommodationBathroomTypeEntity extends BaseEntity {
 
   @Column()
   description_ar: string;
+
+  @Column({ default: false })
+  isDefault: boolean;
 }
