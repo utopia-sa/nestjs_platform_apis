@@ -1,3 +1,4 @@
+import { SessionalFeeEntity } from './../institute-branch-fee/sessional/entity/sessional-fee.entity';
 import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
 import { InstituteEntity } from '../institute/institute.entity';
 import { BaseEntity } from '../database/base-entity';
@@ -43,6 +44,9 @@ export class InstituteBranchesEntity extends BaseEntity {
 
   @OneToMany(() => OneTimeFeeEntity, (oneTimeFee) => oneTimeFee.instituteBranch)
   oneTimeFees: OneTimeFeeEntity[];
+
+  @OneToMany(() => SessionalFeeEntity, (sessionalFee) => sessionalFee.instituteBranchId)
+  sessionalFee: SessionalFeeEntity[];
 
   // @OneToMany(
   //   () => SupplementFeeEntity,
