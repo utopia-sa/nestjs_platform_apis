@@ -12,30 +12,35 @@ import { CreateOneTimeFeeTypeDto } from './dto/create-one-time-fee-type.dto';
 import { UpdateOneTimeTypeDto } from './dto/update-one-time-fee-type.dto';
 import { CreateOneTimeFeeDto } from './dto/create-one-time-fee.dto';
 import { UpdateOneTimeFeeDto } from './dto/update-one-time-fee.dto';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-@Controller('fee/one-time-fee')
+@Controller('InstituteBranches/one-time-fee')
+@ApiTags('InstituteBranches/one-time-fee')
+// @Controller('travel-insurance')
 export class OneTimeFeeController {
-  constructor(private oneTimeService: OneTimeFeeService) { }
+  constructor(private oneTimeService: OneTimeFeeService) {}
 
   ////// one time fee types endpoints //////
 
-  @Post('/feetype')
-  @ApiOperation({ summary: 'create a new fee type' },)
+  @Get('/fee-type')
+  @ApiOperation({ summary: 'get all the fee types' })
+  // @ApiExcludeEndpoint()
+  async findAllFeeTypes() {
+    return await this.oneTimeService.findAllFeeTypes();
+  }
+
+  @Post('/fee-type')
+  @ApiOperation({ summary: 'create a new fee type' })
+  @ApiExcludeEndpoint()
   async createOneTimeTypeFee(
     @Body() createOneTimeType: CreateOneTimeFeeTypeDto,
   ) {
     return await this.oneTimeService.createOneTimeType(createOneTimeType);
   }
 
-  @Get('/feetype')
-  @ApiOperation({ summary: 'get all the fee types' },)
-  async findAllFeeTypes() {
-    return await this.oneTimeService.findAllFeeTypes();
-  }
-
-  @Patch('/feetype:id')
-  @ApiOperation({ summary: 'update the fee type' },)
+  @Patch('/fee-type:id')
+  @ApiOperation({ summary: 'update the fee type' })
+  @ApiExcludeEndpoint()
   async updateOneTimeType(
     @Param('id') id: string,
     @Body() updateOneTimeTypeDto: UpdateOneTimeTypeDto,
@@ -46,28 +51,29 @@ export class OneTimeFeeController {
     );
   }
 
-  @Delete('/feetype:id')
-  @ApiOperation({ summary: 'delete the fee type' },)
+  @Delete('/fee-type:id')
+  @ApiOperation({ summary: 'delete the fee type' })
+  @ApiExcludeEndpoint()
   async removeOneTimeType(@Param('id') id: string) {
     return await this.oneTimeService.removeOneTimeType(id);
   }
 
   ////// one time fee end points //////
 
-  @Post('/fee')
-  @ApiOperation({ summary: 'create a new fee' },)
+  @Post()
+  @ApiOperation({ summary: 'create a new fee' })
   async createOneTimeFee(@Body() createOneTimeFeeDto: CreateOneTimeFeeDto) {
     return await this.oneTimeService.createOneTimeFee(createOneTimeFeeDto);
   }
 
-  @Get('/fee')
-  @ApiOperation({ summary: 'fetch all the fees' },)
+  @Get()
+  @ApiOperation({ summary: 'fetch all the fees' })
   async findAllFees() {
     return await this.oneTimeService.findAllFees();
   }
 
-  @Patch('/fee:id')
-  @ApiOperation({ summary: 'update the fee' },)
+  @Patch(':id')
+  @ApiOperation({ summary: 'update the fee' })
   async updateOneTimeFee(
     @Param('id') id: string,
     @Body() updateOneTimeFeeDto: UpdateOneTimeFeeDto,
@@ -75,8 +81,8 @@ export class OneTimeFeeController {
     return await this.oneTimeService.updateOneTimeFee(id, updateOneTimeFeeDto);
   }
 
-  @Delete('/fee:id')
-  @ApiOperation({ summary: 'delete the fee' },)
+  @Delete(':id')
+  @ApiOperation({ summary: 'delete the fee' })
   async removeOneTimeFee(@Param('id') id: string) {
     return await this.oneTimeService.removeOneTimeFee(id);
   }
