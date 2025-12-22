@@ -1,11 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsNumber,
-  IsPositive,
-  IsInt,
-  IsUUID,
-  IsNotEmpty,
-} from 'class-validator';
+import { IsNumber, IsPositive, IsUUID, IsNotEmpty } from 'class-validator';
 
 export class CreateAirportTransferFeeDto {
   @IsUUID()
