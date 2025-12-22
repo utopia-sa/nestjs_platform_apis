@@ -36,4 +36,4 @@ import { CourseFeeEntity } from './course-fee.entity';
   providers: [CourseService],
   controllers: [CourseController],
 })
-export class CourseModule { }
+export class CourseModule {}

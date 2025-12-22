@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AirportEntity } from './airport.entity';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { CityEntity } from 'src/location/city.entity';
 import { CreateAirportDto } from './dto/create-air-port.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
 export class AirportService {
@@ -26,5 +27,23 @@ export class AirportService {
       city: { id: cityId },
     });
     return this.airportRepo.save(airport);
+  }
+
+  async findAll(limit: number, offset: number, searchString?: string) {
+    const where = searchString
+      ? [
+          { name: ILike(`%${searchString.toLowerCase().trim()}%`) },
+          { nameAr: ILike(`%${searchString.trim()}%`) },
+        ]
+      : {};
+
+    const [items, total] = await this.airportRepo.findAndCount({
+      take: limit,
+      skip: offset - 1,
+      order: { name: 'ASC', nameAr: 'ASC' },
+      where,
+    });
+
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 }
