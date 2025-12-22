@@ -32,7 +32,12 @@ export class PackageController {
   }
 
   @Get('public')
-  async findAll() {
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  async findAll(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
     return await this.packageService.findAll();
   }
 

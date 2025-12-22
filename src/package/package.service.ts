@@ -45,11 +45,14 @@ export class PackageService {
     return await this.packageRepo.save(pkg);
   }
 
-  async findAll() {
-    return await this.packageRepo.find({
+  async findAll(limit: number, offset: number) {
+    const [items, total] = await this.packageRepo.findAndCount({
       relations: { course: true, accommodation: true },
       order: { createdDate: 'ASC' },
+      take: limit,
+      skip: offset - 1,
     });
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 
   async findOne(id: string) {
@@ -67,6 +70,8 @@ export class PackageService {
     const [items, total] = await this.packageRepo.findAndCount({
       where: { course: { instituteBranch: { id } } },
       relations: { course: true, accommodation: true },
+      take: limit,
+      skip: offset - 1,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
@@ -76,6 +81,8 @@ export class PackageService {
     const [items, total] = await this.packageRepo.findAndCount({
       where: { course: { id } },
       relations: { course: true, accommodation: true },
+      take: limit,
+      skip: offset - 1,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
