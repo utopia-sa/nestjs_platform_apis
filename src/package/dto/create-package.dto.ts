@@ -1,20 +1,34 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString } from 'class-validator';
 
 export class CreatePackageDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  name: string;
 
-    @IsString()
-    @IsNotEmpty()
-    description: string;
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  nameAr: string;
 
-    @IsString()
-    @IsNotEmpty()
-    branch: string;
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  description: string;
 
-    @IsString()
-    @IsNotEmpty()
-    course: string;
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  descriptionAr: string;
 
-    @IsString()
-    @IsNotEmpty()
-    accommodation: string;
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  courseId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  accommodationId: string;
 }

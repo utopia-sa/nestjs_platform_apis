@@ -7,6 +7,9 @@ import {
   Param,
   Delete,
   UseGuards,
+  Query,
+  DefaultValuePipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { PackageService } from './package.service';
 import { CreatePackageDto } from './dto/create-package.dto';
@@ -15,6 +18,7 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
+import { ApiParam, ApiQuery } from '@nestjs/swagger';
 
 @Controller('packages')
 export class PackageController {
@@ -22,14 +26,54 @@ export class PackageController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Roles(RoleEnum.ADMIN)
   async createPackage(@Body() createPackageDto: CreatePackageDto) {
     return await this.packageService.createPackage(createPackageDto);
   }
 
-  @Get()
+  @Get('public')
   async findAll() {
     return await this.packageService.findAll();
+  }
+
+  @Get('institute/:id')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    example: '',
+    description: 'id of the Institute Branch',
+  })
+  async findByInstitute(
+    @Param('id') instituteId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return await this.packageService.findByInstitute(
+      instituteId,
+      limit,
+      offset,
+    );
+  }
+
+  @Get('course/:id')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    example: '',
+    description: 'id of the course',
+  })
+  async findByCourse(
+    @Param('id') courseId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return await this.packageService.findByCourse(courseId, limit, offset);
   }
 
   @Get(':id')
