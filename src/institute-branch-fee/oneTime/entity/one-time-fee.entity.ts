@@ -1,22 +1,20 @@
-import { BaseEntity } from "src/database/base-entity";
-import { Column, Entity, ManyToOne, Unique } from "typeorm";
-import { OneTimeFeeTypeEntity } from "./one-time-fee-type.entity";
-import { CurrencyEntity } from "src/finance/currency.entity";
+import { BaseEntity } from 'src/database/base-entity';
+import { Column, Entity, ManyToOne } from 'typeorm';
+import { OneTimeFeeTypeEntity } from './one-time-fee-type.entity';
+import { CurrencyEntity } from 'src/finance/currency.entity';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
-
-@Entity('one-time-fees')
+@Entity('ib_one_time_fees')
 export class OneTimeFeeEntity extends BaseEntity {
-    @Column({ type: 'decimal', precision: 10, scale: 2 })
-    amount: number;
+  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  amount: number;
 
-    @ManyToOne(() => OneTimeFeeTypeEntity, { nullable: false })
-    type: OneTimeFeeEntity;
+  @ManyToOne(() => OneTimeFeeTypeEntity, { nullable: false })
+  type: OneTimeFeeTypeEntity;
 
-    @ManyToOne(() => CurrencyEntity, { nullable: false })
-    currency: CurrencyEntity;
+  @ManyToOne(() => CurrencyEntity, { nullable: false })
+  currency: CurrencyEntity;
 
-    @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
-    instituteBranch: InstituteBranchesEntity;
-
+  @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
+  instituteBranch: InstituteBranchesEntity;
 }

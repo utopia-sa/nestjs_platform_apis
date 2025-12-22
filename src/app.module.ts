@@ -31,6 +31,7 @@ import { FavoriteModule } from './favorite/favorite.module';
 import { OneTimeFeeModule } from './institute-branch-fee/oneTime/one-time-fee.module';
 
 import { AirportModule } from './airport/airport.module';
+import { InstituteBrachFeeModule } from './institute-branch-fee/institute-branch-fee.module';
 
 @Module({
   imports: [
@@ -62,7 +63,8 @@ import { AirportModule } from './airport/airport.module';
     PackageModule,
     OneTimeFeeModule,
     FavoriteModule,
-    AirportModule
+    AirportModule,
+    InstituteBrachFeeModule,
   ],
   providers: [
     // {
@@ -72,4 +74,4 @@ import { AirportModule } from './airport/airport.module';
   ],
   controllers: [],
 })
-export class AppModule { }
+export class AppModule {}
