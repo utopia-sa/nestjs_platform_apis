@@ -1,115 +1,46 @@
-import { Injectable } from '@nestjs/common';
-import { CreateOneTimeFeeDto } from './dto/one-time-fee/create-one-time-fee.dto';
-import { InjectRepository } from '@nestjs/typeorm';
+import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { FeeNameEntity } from "./entities/fee-name.entity";
+import { FeeTypeEntity } from "./entities/fee-types.entity";
+import { FEE_NAMES_BY_TYPE } from "./enums/fee-name.enum";
+import { FeeTypeEnum } from "./enums/fee-type.enum";
 
-import { Repository } from 'typeorm';
-import { OneTimeFeeEntity } from './entities/one-time-fee/one-time-fee.entity';
-import { SupplementFeeEntity } from './entities/supplement/supplement-fee.entity';
-import { CreateSupplementFeeDto } from './dto/sessional-fee/create-supplement-fee.dto';
-import { OneTimeFeeTypeEntity } from './entities/one-time-fee/one-time-fee-types.entity';
-import { CreateOneTimeFeeTypeDto } from './dto/one-time-fee/create-one-time-fee-type.dto';
-import { CreateSupplementFeeTypeDto } from './dto/sessional-fee/create-supplement-fee-type.dto';
-import { SupplementFeeTypeEntity } from './entities/supplement/supplement-fee-types.entity';
-
+// fee-type.service.ts
 @Injectable()
-export class InstituteBranchFeeService {
+export class FeeTypeService {
   constructor(
-    @InjectRepository(OneTimeFeeTypeEntity)
-    private oneTimeFeeTypeRepo: Repository<OneTimeFeeTypeEntity>,
+    @InjectRepository(FeeTypeEntity)
+    private feeTypeRepo: Repository<FeeTypeEntity>,
+    @InjectRepository(FeeNameEntity)
+    private feeNameRepo: Repository<FeeNameEntity>,
+  ) { }
 
-    @InjectRepository(OneTimeFeeEntity)
-    private oneTimeFeeRepo: Repository<OneTimeFeeEntity>,
-
-    @InjectRepository(SupplementFeeTypeEntity)
-    private supplementFeeTypeRepo: Repository<SupplementFeeTypeEntity>,
-
-    @InjectRepository(SupplementFeeEntity)
-    private supplementFeeRepo: Repository<SupplementFeeEntity>,
-  ) {}
-  // One Time Fee
-  async createOneTimeFeeType(createOneTimeFeeTypeDto: CreateOneTimeFeeTypeDto) {
-    console.log(createOneTimeFeeTypeDto);
-    const oneTimeFeeTypeEntity = this.oneTimeFeeTypeRepo.create({
-      ...createOneTimeFeeTypeDto,
-    });
-    return await this.oneTimeFeeTypeRepo.save(oneTimeFeeTypeEntity);
+  async createFeeType(type: FeeTypeEnum, description: string, descriptionAr: string) {
+    const feeType = this.feeTypeRepo.create({ type, description, descriptionAr });
+    return await this.feeTypeRepo.save(feeType);
   }
 
-  async getOneTimeFeeTypes() {
-    return await this.oneTimeFeeTypeRepo.find();
-  }
+  // async addNameToFeeType(feeType: FeeTypeEnum, name: string) {
+  //   const feeType = await this.feeTypeRepo.findOne({ where: { feeType.: feeType } });
+  //   if (!feeType) throw new HttpException('Fee type not found', HttpStatus.NOT_FOUND);
 
-  async createOneTimeFee(
-    branchId: string,
-    createOneTimeFeeDtoArray: CreateOneTimeFeeDto[],
-  ) {
-    const branchOneTimeFees: OneTimeFeeEntity[] = [];
+  //   // const validNames = FEE_NAMES_BY_TYPE[feeType.type];
+  //   // if (!validNames.includes(name)) {
+  //   //   throw new HttpException(
+  //   //     `Invalid name "${name}" for fee type "${feeType.type}"`,
+  //   //     HttpStatus.BAD_REQUEST
+  //   //   );
+  //   // }
 
-    for (const oneTimeFee of createOneTimeFeeDtoArray) {
-      const oneTimeFeeEntity = this.oneTimeFeeRepo.create({
-        ...oneTimeFee,
-        instituteBranch: { id: branchId },
-        type: { id: oneTimeFee.typeId },
-        currency: { id: oneTimeFee.currencyId },
-      });
-      branchOneTimeFees.push(oneTimeFeeEntity);
-    }
-
-    return await this.oneTimeFeeRepo.save(branchOneTimeFees);
-  }
-  // END One Time Fee
-
-  // Supplement Fee
-
-  async createSupplementFeeType(
-    createSupplementFeeTypeDto: CreateSupplementFeeTypeDto,
-  ) {
-    // console.log(createOneTimeFeeTypeDto);
-    const supplementFeeTypeEntity = this.supplementFeeTypeRepo.create({
-      ...createSupplementFeeTypeDto,
-    });
-    return await this.supplementFeeTypeRepo.save(supplementFeeTypeEntity);
-  }
-
-  async getSupplementFeeTypes() {
-    return await this.supplementFeeTypeRepo.find();
-  }
-
-  async createSupplementFee(
-    branchId: string,
-    createSupplementFeeDtoArray: CreateSupplementFeeDto[],
-  ) {
-    const supplementFeeEntity: SupplementFeeEntity[] = [];
-
-    for (const supplementFee of createSupplementFeeDtoArray) {
-      const oneTimeFeeEntity = this.supplementFeeRepo.create({
-        ...supplementFee,
-        instituteBranch: { id: branchId },
-        type: { id: supplementFee.typeId },
-        currency: { id: supplementFee.currencyId },
-      });
-      supplementFeeEntity.push(oneTimeFeeEntity);
-    }
-
-    return await this.supplementFeeRepo.save(supplementFeeEntity);
-  }
-
-  // async createSupplementFee(
-  //   branchId: string,
-  //   createSupplementFeeDtoArray: CreateSupplementFeeDto[],
-  // ) {
-  //   const supplementFeeEntity: SupplementFeeEntity[] = [];
-
-  //   for (const supplementFee of createSupplementFeeDtoArray) {
-  //     const oneTimeFeeEntity = this.supplementFeeRepo.create({
-  //       ...supplementFee,
-  //       instituteBranch: { id: branchId },
-  //       type: { id: supplementFee.typeId },
-  //       currency: { id: supplementFee.currencyId },
-  //     });
-  //     supplementFeeEntity.push(oneTimeFeeEntity);
-  //   }
-
-  //   return await this.supplementFeeRepo.save(supplementFeeEntity);
+  //   const feeName = this.feeNameRepo.create({ name });
+  //   return await this.feeNameRepo.save(feeName);
   // }
+
+  async getFeeTypeWithNames(feeType: string) {
+    return await this.feeTypeRepo.findOne({
+      where: { id: feeType },
+      relations: ['names'],
+    });
+  }
 }
