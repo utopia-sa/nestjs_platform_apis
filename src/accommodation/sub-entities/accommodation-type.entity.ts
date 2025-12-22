@@ -21,4 +21,7 @@ export class AccommodationTypeEntity extends BaseEntity {
 
   @Column({ default: 1 })
   sortNumber: number;
+
+  @Column({ nullable: true })
+  iconUrl: string;
 }

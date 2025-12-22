@@ -18,4 +18,10 @@ export class AccommodationBathroomTypeEntity extends BaseEntity {
 
   @Column({ default: false })
   isDefault: boolean;
+
+  @Column({ default: 1 })
+  sortNumber: number;
+
+  @Column({ nullable: true })
+  iconUrl: string;
 }
