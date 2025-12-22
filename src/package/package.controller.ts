@@ -38,7 +38,7 @@ export class PackageController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
-    return await this.packageService.findAll();
+    return await this.packageService.findAll(limit, offset);
   }
 
   @Get('institute/:id')
