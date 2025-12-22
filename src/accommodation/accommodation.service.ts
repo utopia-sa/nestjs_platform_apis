@@ -187,6 +187,33 @@ export class AccommodationService {
       underAgeFee,
     } = createAccommodationDto;
 
+    const isRoomIdValid = await this.accommodationRoomTypeRepo.exists({
+      where: { id: roomTypeId },
+    });
+
+    if (!isRoomIdValid) {
+      throw new HttpException('Room Type Not Exist', HttpStatus.NOT_FOUND);
+    }
+
+    const isBathroomIdValid = await this.accommodationBathroomTypeRepo.exists({
+      where: { id: roomTypeId },
+    });
+
+    if (!isBathroomIdValid) {
+      throw new HttpException('Bathroom Type Not Exist', HttpStatus.NOT_FOUND);
+    }
+
+    const isAccommodationTypeExist = await this.accommodationTypeRepo.exists({
+      where: { id: accommodationTypeId },
+    });
+
+    if (!isAccommodationTypeExist) {
+      throw new HttpException(
+        'Accommodation Type Not Exist',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
     const feesEntity: AccommodationFeeEntity[] = [];
 
     if (fees) {
