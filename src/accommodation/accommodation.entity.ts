@@ -1,4 +1,11 @@
-import { Entity, ManyToOne, OneToMany, OneToOne, Unique } from 'typeorm';
+import {
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  OneToOne,
+  Unique,
+} from 'typeorm';
 
 import { BaseEntity } from '../database/base-entity';
 import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
@@ -38,9 +45,11 @@ export class AccommodationEntity extends BaseEntity {
   fees: AccommodationFeeEntity[];
 
   @OneToOne(() => AccommodationDepositFeeEntity, { nullable: true })
+  @JoinColumn()
   depositFee?: AccommodationDepositFeeEntity;
 
-  @OneToOne(() => AccommodationDepositFeeEntity, { nullable: true })
+  @OneToOne(() => AccommodationUnderAgeFeeEntity, { nullable: true })
+  @JoinColumn()
   underAgeSupplement?: AccommodationUnderAgeFeeEntity;
 
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })

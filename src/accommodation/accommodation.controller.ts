@@ -104,10 +104,10 @@ export class AccommodationController {
     );
   }
 
-  @Get(':instituteBranchId')
+  @Get('branch/:instituteBranchId')
   @ApiParam({
     name: 'instituteBranchId',
-    type: UUID,
+    type: String,
     description:
       'Unique identifier of the institute branch whose accommodations are to be fetched',
     example: '64dfbc7f9f1c2e8a4b1a1234',
@@ -116,6 +116,7 @@ export class AccommodationController {
   getAccommodationOfInstitute(
     @Param('instituteBranchId') instituteBranchId: string,
   ) {
+    // console.log(instituteBranchId);
     return this.accommodationService.getAccommodation(instituteBranchId);
   }
 
@@ -128,6 +129,7 @@ export class AccommodationController {
   })
   @ApiBearerAuth('Authorization')
   getAccommodationById(@Param('id') accommodationId: string) {
+    console.log(accommodationId);
     return this.accommodationService.getAccommodationById(accommodationId);
   }
 }

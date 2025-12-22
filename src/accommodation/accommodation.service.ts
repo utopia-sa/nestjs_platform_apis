@@ -160,6 +160,11 @@ export class AccommodationService {
   }
 
   async getAccommodationById(accommodationId: string) {
+    if (!accommodationId)
+      throw new HttpException(
+        'accommodation Id Not Found',
+        HttpStatus.NOT_FOUND,
+      );
     return await this.accommodationRepo.find({
       where: { id: accommodationId },
       relations: {
@@ -169,6 +174,8 @@ export class AccommodationService {
         instituteBranch: true,
         dietType: true,
         fees: { currency: true },
+        // depositFee: true,
+        // fees: { currency: true },
         depositFee: { currency: true },
         underAgeSupplement: { currency: true },
       },
@@ -196,7 +203,7 @@ export class AccommodationService {
     }
 
     const isBathroomIdValid = await this.accommodationBathroomTypeRepo.exists({
-      where: { id: roomTypeId },
+      where: { id: bathroomTypeId },
     });
 
     if (!isBathroomIdValid) {
