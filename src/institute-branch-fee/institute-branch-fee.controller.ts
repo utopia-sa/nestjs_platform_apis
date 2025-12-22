@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Param, Get } from "@nestjs/common";
-import { CreateFeeNameDto } from "./dto/create-fee-name.dto";
-import { CreateFeeTypeDto } from "./dto/create-fee-type.dto";
+// import { CreateFeeNameDto } from "./dto/create-fee-name.dto";
+// import { CreateFeeTypeDto } from "./dto/create-fee-type.dto";
 import { FeeTypeService } from "./institute-branch-fee.service";
 
 
@@ -9,9 +9,9 @@ export class FeeTypeController {
   constructor(private readonly feeTypeService: FeeTypeService) { }
 
   @Post()
-  async createFeeType(@Body() dto: CreateFeeTypeDto) {
-    return await this.feeTypeService.createFeeType(dto.type, dto.description, dto.descriptionAr);
-  }
+  // async createFeeType(@Body() dto: CreateFeeTypeDto) {
+  //   return await this.feeTypeService.createFeeType(dto.type, dto.description, dto.descriptionAr);
+  // }
 
   // @Post(':id/names')
   // async addNameToFeeType(
