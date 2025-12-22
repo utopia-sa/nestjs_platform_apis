@@ -16,12 +16,12 @@ export class SessionalFeeEntity extends BaseEntity {
     endDate: Date;
 
     @ManyToOne(() => CurrencyEntity, { nullable: false })
-    currencyId: CurrencyEntity;
+    currency: CurrencyEntity;
 
     @ManyToOne(() => SessionalTypeEntity, { nullable: false })
     sessionalFee: SessionalTypeEntity;
 
     @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
-    instituteBranchId: InstituteBranchesEntity;
+    instituteBranch: InstituteBranchesEntity;
 
 }

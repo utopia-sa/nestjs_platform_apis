@@ -32,6 +32,7 @@ import { OneTimeFeeModule } from './institute-branch-fee/oneTime/one-time-fee.mo
 
 import { AirportModule } from './airport/airport.module';
 import { InstituteBrachFeeModule } from './institute-branch-fee/institute-branch-fee.module';
+import { SessionalFeeModule } from './institute-branch-fee/sessional/sessional-fee.module';
 
 @Module({
   imports: [
@@ -64,7 +65,7 @@ import { InstituteBrachFeeModule } from './institute-branch-fee/institute-branch
     OneTimeFeeModule,
     FavoriteModule,
     AirportModule,
-    InstituteBrachFeeModule,
+    SessionalFeeModule
   ],
   providers: [
     // {
@@ -74,4 +75,4 @@ import { InstituteBrachFeeModule } from './institute-branch-fee/institute-branch
   ],
   controllers: [],
 })
-export class AppModule {}
+export class AppModule { }
