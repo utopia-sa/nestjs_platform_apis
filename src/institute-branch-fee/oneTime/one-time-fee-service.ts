@@ -33,6 +33,7 @@ export class OneTimeFeeService {
                 descriptionAr: createOneTimeType.descriptionAr
             }*/
         );
+        console.log(feeType);
 
         return await this.oneTimeTypeRepo.save(feeType);
 
