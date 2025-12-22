@@ -24,4 +24,7 @@ export class AccommodationTypeEntity extends BaseEntity {
 
   @Column({ nullable: true })
   iconUrl: string;
+
+  @Column({ nullable: true })
+  uniqueKey: string;
 }

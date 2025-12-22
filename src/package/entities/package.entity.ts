@@ -7,7 +7,7 @@ import { Column, Entity, ManyToOne, OneToMany, Unique } from 'typeorm';
 @Entity('packages')
 @Unique(['course', 'accommodation'])
 export class PackageEntity extends BaseEntity {
-  @Column()
+  @Column({ nullable: false })
   name: string;
 
   @Column({ nullable: true })
@@ -19,17 +19,22 @@ export class PackageEntity extends BaseEntity {
   @Column({ nullable: true })
   descriptionAr?: string;
 
-  @Column()
+  @Column({ nullable: true })
   imageUrl: string;
 
-  @ManyToOne(() => CourseEntity, (course) => course.packages)
+  @ManyToOne(() => CourseEntity, (course) => course.packages, {
+    nullable: false,
+  })
   course: CourseEntity;
 
   @ManyToOne(
     () => AccommodationEntity,
     (accommodation) => accommodation.packages,
+    { nullable: false },
   )
   accommodation: AccommodationEntity;
+
+  // travelInsuranceId: string;
 
   @OneToMany(() => FavoriteEntity, (fav) => fav.package)
   favoritedBy: FavoriteEntity[];

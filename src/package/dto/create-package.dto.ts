@@ -24,7 +24,7 @@ export class CreatePackageDto {
 
   @IsString()
   @IsNotEmpty()
-  @ApiProperty()
+  @ApiProperty({ required: true })
   courseId: string;
 
   @IsString()
