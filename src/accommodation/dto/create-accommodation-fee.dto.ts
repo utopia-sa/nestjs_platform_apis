@@ -1,4 +1,4 @@
-import { IsDateString, IsNotEmpty, IsNumber, IsUUID } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateAccommodationFeeDto {
@@ -21,13 +21,13 @@ export class CreateAccommodationFeeDto {
     description: 'Start date for the fee (ISO 8601 date string)',
     example: '2024-06-01',
   })
-  @IsDateString()
-  fromWeeks: string;
+  @IsNumber()
+  fromWeeks: number;
 
   @ApiProperty({
     description: 'End date for the fee (ISO 8601 date string)',
     example: '2024-06-30',
   })
-  @IsDateString()
-  toWeeks: string;
+  @IsNumber()
+  toWeeks: number;
 }

@@ -7,17 +7,17 @@ import { AccommodationEntity } from './accommodation.entity';
 
 @Entity('accommodation_fees')
 export class AccommodationFeeEntity extends BaseEntity {
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
   amount: number;
 
-  @ManyToOne(() => CurrencyEntity, { nullable: true })
+  @ManyToOne(() => CurrencyEntity, { nullable: false })
   currency: CurrencyEntity;
 
-  @Column({ type: 'date', nullable: true })
-  fromWeeks: Date;
+  @Column({ nullable: false })
+  fromWeeks: number;
 
-  @Column({ type: 'date', nullable: true })
-  toWeeks: Date;
+  @Column({ nullable: false })
+  toWeeks: number;
 
   @ManyToOne(() => AccommodationEntity, {
     nullable: false,
