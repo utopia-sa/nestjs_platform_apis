@@ -29,6 +29,7 @@ import { AccommodationModule } from './accommodation/accommodation.module';
 import { PackageModule } from './package/package.module';
 import { InstituteBranchFeeModule } from './institute-branch-fee/institute-branch-fee.module';
 import { FavoriteModule } from './favorite/favorite.module';
+import { AirportModule } from './airport/airport.module';
 
 @Module({
   imports: [
@@ -59,7 +60,8 @@ import { FavoriteModule } from './favorite/favorite.module';
     AccommodationModule,
     PackageModule,
     InstituteBranchFeeModule,
-    FavoriteModule
+    FavoriteModule,
+    AirportModule
   ],
   providers: [
     // {

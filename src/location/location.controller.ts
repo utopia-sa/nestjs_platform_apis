@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { LocationService } from './location.service';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
-import { ApiQuery } from '@nestjs/swagger';
+import { ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 
 @Controller('location')
 export class LocationController {
@@ -53,7 +53,7 @@ export class LocationController {
       'countryId',
       new ParseUUIDPipe({
         exceptionFactory: () => {
-          return new BadRequestException('country must be a valid UUID');
+          return new BadRequestException('state must be a valid UUID');
         },
       }),
     )
@@ -76,26 +76,40 @@ export class LocationController {
     return this.locationService.allowedCountries();
   }
 
-  @Get('cities/:countryId')
+  @Get('cities/c/:countryId')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiParam({
+    name: 'countryId',
+    type: String,
+    description: 'The UUID of the country',
+    example: 'c993c9d3-966a-4b14-a2d3-6c8e7fd65d83',
+  })
   getCitiesOfCountry(
     @Param(
       'countryId',
-      new ParseUUIDPipe({
-        exceptionFactory: () => {
-          return new BadRequestException('country must be a valid UUID');
-        },
-      }),
+      // new ParseUUIDPipe({
+      //   exceptionFactory: () => {
+      //     return new BadRequestException('country must be a valid UUID');
+      //   },
+      // }),
     )
     countryId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('searchString') searchString?: string,
   ) {
-    return this.locationService.getCitiesOfCountry(countryId, limit, offset);
+    console.log(countryId);
+    return this.locationService.getCitiesOfCountry(
+      countryId,
+      limit,
+      offset,
+      searchString,
+    );
   }
 
   @Post('toggle-enable-city')
+  @ApiBody({ type: CityWithStateDto })
   enableCity(@Body() cityWithState: CityWithStateDto) {
     return this.locationService.enableCity(cityWithState);
   }

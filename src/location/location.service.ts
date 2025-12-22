@@ -320,6 +320,65 @@ export class LocationService {
     });
   }
 
+  // async getCitiesOfCountry(
+  //   countryId: string,
+  //   limit: number,
+  //   offset: number,
+  //   searchString?: string,
+  // ) {
+  //   console.log(searchString);
+  //   if (offset === 0) {
+  //     throw new HttpException(
+  //       `offset must be positive`,
+  //       HttpStatus.BAD_REQUEST,
+  //     );
+  //   }
+  //   const countryRecord = await this.countryRepository.findOne({
+  //     where: { id: countryId },
+  //   });
+
+  //   if (!countryRecord) {
+  //     throw new HttpException(`Country Is Not Exist`, HttpStatus.BAD_REQUEST);
+  //   }
+
+  //   const allowedCities = await this.cityRepository.find({
+  //     where: { country: { id: countryId } },
+  //   });
+
+  //   // If city names are unique and case-insensitive in DB:
+  //   const dbCitiesMap = new Map(
+  //     allowedCities.map((city) => [city.name.toLowerCase(), city.isEnabled]),
+  //   );
+
+  //   const countryCode = countryRecord.isoCode;
+  //   const states = State.getStatesOfCountry(countryCode);
+
+  //   const cityStatePairs: CityWithStateDto[] = [];
+  //   states.forEach((state) => {
+  //     const cities = City.getCitiesOfState(countryCode, state.isoCode);
+  //     cities.forEach((city) => {
+  //       cityStatePairs.push({
+  //         countryId: countryId,
+  //         cityName: city.name,
+  //         stateName: state.name,
+  //         stateCode: state.isoCode,
+  //         isEnabled: dbCitiesMap.get(city.name.toLowerCase()) ?? false,
+  //       });
+  //     });
+  //   });
+
+  //   cityStatePairs.sort((a, b) => a.cityName.localeCompare(b.cityName));
+
+  //   // PAGINATION as before
+  //   const items = cityStatePairs.slice(offset, offset + limit);
+  //   return new PaginationResponseDto(
+  //     items,
+  //     cityStatePairs.length,
+  //     items.length,
+  //     offset,
+  //   );
+  // }
+
   async getCitiesOfCountry(
     countryId: string,
     limit: number,
@@ -367,13 +426,24 @@ export class LocationService {
       });
     });
 
-    cityStatePairs.sort((a, b) => a.cityName.localeCompare(b.cityName));
+    // Filter by searchString if provided
+    let filteredPairs = cityStatePairs;
+    if (searchString && searchString.trim() !== '') {
+      const lowerSearch = searchString.toLowerCase().trim();
+      filteredPairs = cityStatePairs.filter(
+        (pair) => pair.cityName.toLowerCase().includes(lowerSearch),
+        // Or to allow searching also in state:
+        // || pair.stateName.toLowerCase().includes(lowerSearch)
+      );
+    }
+
+    filteredPairs.sort((a, b) => a.cityName.localeCompare(b.cityName));
 
     // PAGINATION as before
-    const items = cityStatePairs.slice(offset, offset + limit);
+    const items = filteredPairs.slice(offset, offset + limit);
     return new PaginationResponseDto(
       items,
-      cityStatePairs.length,
+      filteredPairs.length,
       items.length,
       offset,
     );
