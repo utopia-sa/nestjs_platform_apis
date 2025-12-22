@@ -14,7 +14,7 @@ import { AccommodationTypeDto } from './dto/sub-types/create-accommodation-type.
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 import { convertStringBoolean } from 'src/utils/convert-string-boolean.util';
-import { ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiExcludeEndpoint, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
@@ -36,6 +36,7 @@ export class AccommodationController {
   }
 
   @Post('diet-type')
+  @ApiExcludeEndpoint()
   createDietType(@Body() createDietTypeDto: CreateDietTypeDto) {
     return this.accommodationService.createDietType(createDietTypeDto);
   }
@@ -46,7 +47,9 @@ export class AccommodationController {
     const isDefaultBoolean = convertStringBoolean(isDefault);
     return this.accommodationService.getBathroomTypes(isDefaultBoolean);
   }
+
   @Post('bathroom-type')
+  @ApiExcludeEndpoint()
   createBathroomType(@Body() createBathroomType: CreateBathroomTypeDto) {
     return this.accommodationService.createBathroomType(createBathroomType);
   }
@@ -60,6 +63,7 @@ export class AccommodationController {
   }
 
   @Post('room-type')
+  @ApiExcludeEndpoint()
   createRoomTypes(@Body() createRoomTypeDto: CreateRoomTypeDto) {
     return this.accommodationService.createRoomType(createRoomTypeDto);
   }
@@ -72,6 +76,7 @@ export class AccommodationController {
   }
 
   @Post('type')
+  @ApiExcludeEndpoint()
   createAccommodationTypes(@Body() accommodationTypeDto: AccommodationTypeDto) {
     return this.accommodationService.createAccommodationType(
       accommodationTypeDto,
