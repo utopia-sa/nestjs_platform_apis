@@ -21,7 +21,7 @@ export class CreateOneTimeFeeTypeDto {
     nameAr: string;
 
     @IsString()
-    @IsEmpty()
+    @IsNotEmpty()
     @ApiProperty({
         description: 'insert the description of the fee',
         example: 'paid once'
@@ -29,7 +29,7 @@ export class CreateOneTimeFeeTypeDto {
     description: string;
 
     @IsString()
-    @IsEmpty()
+    @IsNotEmpty()
     @ApiProperty({
         description: 'أدخل وصف الضريبة بالعربي',
         example: 'تدفع مرة واحدة'

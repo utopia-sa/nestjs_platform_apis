@@ -6,7 +6,6 @@ import { CreateOneTimeFeeTypeDto } from "./dto/create-one-time-fee-type.dto";
 import { UpdateOneTimeTypeDto } from "./dto/update-one-time-fee-type.dto";
 import { OneTimeFeeEntity } from "./entity/one-time-fee.entity";
 import { CreateOneTimeFeeDto } from "./dto/create-one-time-fee.dto";
-import { UpdateCourseFeeDto } from "src/course/dto/update-course-fee.dto";
 import { UpdateOneTimeFeeDto } from "./dto/update-one-time-fee.dto";
 
 @Injectable()

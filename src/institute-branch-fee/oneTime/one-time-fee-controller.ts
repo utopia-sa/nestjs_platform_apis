@@ -14,14 +14,14 @@ import { CreateOneTimeFeeDto } from './dto/create-one-time-fee.dto';
 import { UpdateOneTimeFeeDto } from './dto/update-one-time-fee.dto';
 import { ApiOperation } from '@nestjs/swagger';
 
-@Controller('fee/one-time-fee')
+@Controller('one-time-fee')
 export class OneTimeFeeController {
   constructor(private oneTimeService: OneTimeFeeService) { }
 
   ////// one time fee types endpoints //////
 
   @Post('/feetype')
-  @ApiOperation({ summary: 'create a new fee type' },)
+  @ApiOperation({ summary: 'create a new one time fee type' },)
   async createOneTimeTypeFee(
     @Body() createOneTimeType: CreateOneTimeFeeTypeDto,
   ) {

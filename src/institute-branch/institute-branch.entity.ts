@@ -45,7 +45,7 @@ export class InstituteBranchesEntity extends BaseEntity {
   @OneToMany(() => OneTimeFeeEntity, (oneTimeFee) => oneTimeFee.instituteBranch)
   oneTimeFees: OneTimeFeeEntity[];
 
-  @OneToMany(() => SessionalFeeEntity, (sessionalFee) => sessionalFee.instituteBranchId)
+  @OneToMany(() => SessionalFeeEntity, (sessionalFee) => sessionalFee.instituteBranch)
   sessionalFee: SessionalFeeEntity[];
 
   // @OneToMany(
