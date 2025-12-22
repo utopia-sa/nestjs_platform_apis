@@ -1,5 +1,6 @@
+import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
 import { BaseEntity } from '../database/base-entity';
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
 
 @Entity('currencies')
 export class CurrencyEntity extends BaseEntity {
@@ -11,4 +12,7 @@ export class CurrencyEntity extends BaseEntity {
 
   @Column({ default: false })
   isEnabled: boolean;
+
+  @OneToMany(() => OneTimeFeeEntity, (oneTimeFee) => oneTimeFee.currency)
+  oneTimeFee: OneTimeFeeEntity[];
 }

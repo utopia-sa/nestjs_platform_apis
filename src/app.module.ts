@@ -27,8 +27,9 @@ import { TemplateModule } from './template/template.module';
 import { PriceCalculatorModule } from './price-calculator/price-calculator.module';
 import { AccommodationModule } from './accommodation/accommodation.module';
 import { PackageModule } from './package/package.module';
-import { InstituteBranchFeeModule } from './institute-branch-fee/institute-branch-fee.module';
 import { FavoriteModule } from './favorite/favorite.module';
+import { OneTimeFeeModule } from './institute-branch-fee/oneTime/one-time-fee.module';
+
 import { AirportModule } from './airport/airport.module';
 
 @Module({
@@ -59,7 +60,7 @@ import { AirportModule } from './airport/airport.module';
     PriceCalculatorModule,
     AccommodationModule,
     PackageModule,
-    InstituteBranchFeeModule,
+    OneTimeFeeModule,
     FavoriteModule,
     AirportModule
   ],
@@ -69,5 +70,6 @@ import { AirportModule } from './airport/airport.module';
     //   useClass: RolesGuard,
     // },
   ],
+  controllers: [],
 })
 export class AppModule { }
