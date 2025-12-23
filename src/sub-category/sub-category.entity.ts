@@ -23,6 +23,9 @@ export class SubCategoryEntity extends BaseEntity {
   @Column({ default: true })
   visibility: boolean;
 
+  @Column({ nullable: true })
+  iconUrl: string;
+
   @ManyToOne(() => CategoryEntity, { nullable: false })
   @JoinColumn()
   category: CategoryEntity;

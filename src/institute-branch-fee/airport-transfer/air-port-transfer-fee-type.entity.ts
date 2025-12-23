@@ -14,4 +14,10 @@ export class AirportTransferFeeTypeEntity extends BaseEntity {
 
   @Column({ nullable: true })
   descriptionAr: string;
+
+  @Column({ nullable: true })
+  iconUrl: string;
+
+  @Column({ nullable: true, default: 1 })
+  sortNumber: number;
 }
