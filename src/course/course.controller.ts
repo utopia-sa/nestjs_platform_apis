@@ -73,6 +73,19 @@ export class CourseController {
     );
   }
 
+  @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    example: 'd55518f3-d9f8-4324-b139-bce6679ca2cb?offset',
+  })
+  getCourse(@Param('id') id: string) {
+    return this.courseService.getCourse(id);
+  }
+
   @Get('public')
   @CacheKey('course')
   @CacheTTL(10000)

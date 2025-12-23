@@ -283,12 +283,21 @@ export class CourseService {
 
     const [items, total] = await this.courseRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },
+      relations: { instituteBranch: { oneTimeFees: true } },
       order: { createdDate: 'DESC' },
       take: limit,
       skip: offset - 1,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
+  async getCourse(id: string) {
+    const course = await this.courseRepo.findOne({ where: { id: id } });
+    if (!course) {
+      throw new HttpException('Course Not Found', HttpStatus.NOT_FOUND);
+    }
+    return course;
   }
 
   async getPublicCourses(

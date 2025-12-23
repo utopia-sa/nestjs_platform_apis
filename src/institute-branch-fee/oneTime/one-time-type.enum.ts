@@ -1,0 +1,6 @@
+// oneTimeFeeType.enum.ts
+export enum OneTimeFeeTypeEnum {
+  REGISTRATION = 'REGISTRATION',
+  BOOK = 'BOOK',
+  ACCOMMODATION_PLACEMENT = 'ACCOMMODATION_PLACEMENT',
+}

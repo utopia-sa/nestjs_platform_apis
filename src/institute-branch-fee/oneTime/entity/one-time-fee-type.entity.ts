@@ -1,5 +1,6 @@
 import { BaseEntity } from 'src/database/base-entity';
 import { Column, Entity, Unique } from 'typeorm';
+import { OneTimeFeeTypeEnum } from '../one-time-type.enum';
 // import { OneTimeFeeEntity } from './one-time-fee.entity';
 
 @Unique(['name'])
@@ -7,6 +8,13 @@ import { Column, Entity, Unique } from 'typeorm';
 export class OneTimeFeeTypeEntity extends BaseEntity {
   @Column({ nullable: false })
   name: string;
+
+  @Column({
+    type: 'enum',
+    enum: OneTimeFeeTypeEnum,
+    unique: true,
+  })
+  code: OneTimeFeeTypeEnum;
 
   @Column()
   nameAr: string;
