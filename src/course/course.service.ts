@@ -293,7 +293,17 @@ export class CourseService {
   }
 
   async getCourse(id: string) {
-    const course = await this.courseRepo.findOne({ where: { id: id } });
+    const course = await this.courseRepo.findOne({
+      where: { id: id },
+      relations: {
+        instituteBranch: {
+          city: { state: true, country: true },
+          institute: true,
+        },
+        subCategory: { category: true },
+        fees: { currency: true },
+      },
+    });
     if (!course) {
       throw new HttpException('Course Not Found', HttpStatus.NOT_FOUND);
     }
