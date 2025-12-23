@@ -28,11 +28,9 @@ import { PriceCalculatorModule } from './price-calculator/price-calculator.modul
 import { AccommodationModule } from './accommodation/accommodation.module';
 import { PackageModule } from './package/package.module';
 import { FavoriteModule } from './favorite/favorite.module';
-import { OneTimeFeeModule } from './institute-branch-fee/oneTime/one-time-fee.module';
 
 import { AirportModule } from './airport/airport.module';
 import { InstituteBrachFeeModule } from './institute-branch-fee/institute-branch-fee.module';
-import { SessionalFeeModule } from './institute-branch-fee/sessional/sessional-fee.module';
 
 @Module({
   imports: [
@@ -61,11 +59,10 @@ import { SessionalFeeModule } from './institute-branch-fee/sessional/sessional-f
     TemplateModule,
     PriceCalculatorModule,
     AccommodationModule,
-    PackageModule,
-    OneTimeFeeModule,
     FavoriteModule,
     AirportModule,
-    SessionalFeeModule
+    InstituteBrachFeeModule,
+    PackageModule,
   ],
   providers: [
     // {
@@ -75,4 +72,4 @@ import { SessionalFeeModule } from './institute-branch-fee/sessional/sessional-f
   ],
   controllers: [],
 })
-export class AppModule { }
+export class AppModule {}

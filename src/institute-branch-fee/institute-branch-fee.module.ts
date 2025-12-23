@@ -15,6 +15,14 @@ import { TravelInsuranceController } from './travel-insurance/travel-insurance-b
 import { TravelInsuranceService } from './travel-insurance/travel-insurance-branch.service';
 import { TravelInsuranceEntity } from './travel-insurance/travel-insurance.entity';
 import { TravelInsuranceFeeEntity } from './travel-insurance/travel-insurance-fee.entity';
+import { OneTimeFeeController } from './oneTime/one-time-fee.controller';
+import { OneTimeFeeService } from './oneTime/one-time-fee.service';
+import { OneTimeFeeTypeEntity } from './oneTime/entity/one-time-fee-type.entity';
+import { OneTimeFeeEntity } from './oneTime/entity/one-time-fee.entity';
+import { SessionalFeeController } from './sessional/sessional-fee.controller';
+import { SessionalFeeService } from './sessional/sessional-fee.service';
+import { SessionalFeeEntity } from './sessional/entity/sessional-fee.entity';
+import { SessionalTypeEntity } from './sessional/entity/sessional-type.entity';
 
 @Module({
   imports: [
@@ -25,6 +33,12 @@ import { TravelInsuranceFeeEntity } from './travel-insurance/travel-insurance-fe
 
       TravelInsuranceFeeEntity,
       TravelInsuranceEntity,
+
+      OneTimeFeeTypeEntity,
+      OneTimeFeeEntity,
+
+      SessionalFeeEntity,
+      SessionalTypeEntity,
     ]),
   ],
 
@@ -32,12 +46,16 @@ import { TravelInsuranceFeeEntity } from './travel-insurance/travel-insurance-fe
     AirportTransferFeeService,
     DiscountBranchService,
     TravelInsuranceService,
+    OneTimeFeeService,
+    SessionalFeeService,
   ],
 
   controllers: [
     AirportTransferFeeController,
     DiscountBranchController,
     TravelInsuranceController,
+    OneTimeFeeController,
+    SessionalFeeController,
   ],
 })
 export class InstituteBrachFeeModule {}

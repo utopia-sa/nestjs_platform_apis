@@ -7,16 +7,15 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { OneTimeFeeService } from './one-time-fee-service';
+import { OneTimeFeeService } from './one-time-fee.service';
 import { CreateOneTimeFeeTypeDto } from './dto/create-one-time-fee-type.dto';
 import { UpdateOneTimeTypeDto } from './dto/update-one-time-fee-type.dto';
 import { CreateOneTimeFeeDto } from './dto/create-one-time-fee.dto';
 import { UpdateOneTimeFeeDto } from './dto/update-one-time-fee.dto';
 import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-@Controller('InstituteBranches/one-time-fee')
-@ApiTags('InstituteBranches/one-time-fee')
-// @Controller('travel-insurance')
+@ApiTags('InstituteBranches/oneTimeFees')
+@Controller('institute-branches/one-time-fee')
 export class OneTimeFeeController {
   constructor(private oneTimeService: OneTimeFeeService) {}
 

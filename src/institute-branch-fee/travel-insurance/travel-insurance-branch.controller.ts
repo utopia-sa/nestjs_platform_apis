@@ -5,8 +5,8 @@ import { CreateTravelInsuranceDto } from './dto/create-travel-insurance.dto';
 import { TravelInsuranceService } from './travel-insurance-branch.service';
 import { ApiTags } from '@nestjs/swagger';
 
-@ApiTags('InstituteBranches-travel-insurance-Fee')
-@Controller('travel-insurance')
+@ApiTags('InstituteBranches/TravelInsuranceFees')
+@Controller('institute-branches/travel-insurance')
 export class TravelInsuranceController {
   constructor(
     private readonly travelInsuranceService: TravelInsuranceService,

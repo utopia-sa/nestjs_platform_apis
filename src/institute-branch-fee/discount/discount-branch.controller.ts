@@ -12,8 +12,8 @@ import { DiscountBranchService } from './discount-branch.service';
 import { CreateDiscountBranchDto } from './dto/create-discount-branch.dto';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
 
-@Controller('discounts')
-@ApiTags('InstituteBranches-Discount-Fee') // <-- Your custom Swagger tag
+@Controller('institute-branches/discount-fees')
+@ApiTags('InstituteBranches/DiscountFee')
 export class DiscountBranchController {
   constructor(private readonly discountService: DiscountBranchService) {}
 
