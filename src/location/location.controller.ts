@@ -30,53 +30,53 @@ export class LocationController {
     return this.locationService.getCountries(limit, offset, searchString);
   }
 
-  @Get('states/:countryId')
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'searchString', required: false, example: 'Cairo' })
-  getAllState(
-    @Param('countryId', new ParseUUIDPipe()) country: string,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    @Query('searchString') searchString?: string,
-  ) {
-    return this.locationService.getStates(country, limit, offset, searchString);
-  }
+  // @Get('states/:countryId')
+  // @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  // @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  // @ApiQuery({ name: 'searchString', required: false, example: 'Cairo' })
+  // getAllState(
+  //   @Param('countryId', new ParseUUIDPipe()) country: string,
+  //   @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  //   @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  //   @Query('searchString') searchString?: string,
+  // ) {
+  //   return this.locationService.getStates(country, limit, offset, searchString);
+  // }
 
-  @Get('cities/:stateCode')
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'searchString', required: false, example: '' })
-  getCitiesOfState(
-    @Param('stateCode') stateCode: string,
-    @Query(
-      'countryId',
-      new ParseUUIDPipe({
-        exceptionFactory: () => {
-          return new BadRequestException('state must be a valid UUID');
-        },
-      }),
-    )
-    countryId: string,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    @Query('searchString') searchString?: string,
-  ) {
-    return this.locationService.getCitiesOfState(
-      countryId,
-      stateCode,
-      limit,
-      offset,
-      searchString,
-    );
-  }
+  // @Get('cities/:stateCode')
+  // @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  // @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  // @ApiQuery({ name: 'searchString', required: false, example: '' })
+  // getCitiesOfState(
+  //   @Param('stateCode') stateCode: string,
+  //   @Query(
+  //     'countryId',
+  //     new ParseUUIDPipe({
+  //       exceptionFactory: () => {
+  //         return new BadRequestException('state must be a valid UUID');
+  //       },
+  //     }),
+  //   )
+  //   countryId: string,
+  //   @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  //   @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  //   @Query('searchString') searchString?: string,
+  // ) {
+  //   return this.locationService.getCitiesOfState(
+  //     countryId,
+  //     stateCode,
+  //     limit,
+  //     offset,
+  //     searchString,
+  //   );
+  // }
 
   @Get('allowed-countries')
   allowedCountries() {
     return this.locationService.allowedCountries();
   }
 
-  @Get('cities/c/:countryId')
+  @Get('cities/:countryId')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   @ApiParam({
@@ -88,11 +88,11 @@ export class LocationController {
   getCitiesOfCountry(
     @Param(
       'countryId',
-      // new ParseUUIDPipe({
-      //   exceptionFactory: () => {
-      //     return new BadRequestException('country must be a valid UUID');
-      //   },
-      // }),
+      new ParseUUIDPipe({
+        exceptionFactory: () => {
+          return new BadRequestException('country must be a valid UUID');
+        },
+      }),
     )
     countryId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
