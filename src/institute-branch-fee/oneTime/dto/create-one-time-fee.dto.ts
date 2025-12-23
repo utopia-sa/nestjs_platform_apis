@@ -1,16 +1,20 @@
-import { IsNumber, IsUUID } from "class-validator";
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNumber, IsUUID } from 'class-validator';
 
 export class CreateOneTimeFeeDto {
-    @IsNumber()
-    amount: number;
+  @IsNumber()
+  @ApiProperty()
+  amount: number;
 
-    @IsUUID()
-    typeId: string;
+  @IsUUID()
+  @ApiProperty()
+  typeId: string;
 
-    @IsUUID()
-    currencyId: string;
+  @IsUUID()
+  @ApiProperty()
+  currencyId: string;
 
-    @IsUUID()
-    instituteBranchId: string;
-
+  @IsUUID()
+  @ApiProperty()
+  instituteBranchId: string;
 }

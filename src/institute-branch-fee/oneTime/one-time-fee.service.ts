@@ -69,13 +69,19 @@ export class OneTimeFeeService {
   ////// one time fee methods////////
 
   async createOneTimeFee(createOneTimeFee: CreateOneTimeFeeDto) {
+    const { currencyId, typeId, instituteBranchId } = createOneTimeFee;
     const feeTypeExist = await this.oneTimeTypeRepo.findOne({
-      where: { id: createOneTimeFee.typeId },
+      where: { id: typeId },
     });
     if (!feeTypeExist) {
       throw new HttpException("fee type doesn't exist", HttpStatus.NOT_FOUND);
     }
-    const fee = this.oneTimeFeeRepo.create(createOneTimeFee);
+    const fee = this.oneTimeFeeRepo.create({
+      ...createOneTimeFee,
+      currency: { id: currencyId },
+      instituteBranch: { id: instituteBranchId },
+      type: { id: typeId },
+    });
     return await this.oneTimeFeeRepo.save(fee);
   }
 
