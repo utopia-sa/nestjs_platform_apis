@@ -78,15 +78,15 @@ export class CreateCourseDto {
     description: 'The starting date of the course (YYYY-MM-DD).',
   })
   @IsDateString()
-  // @IsOptional()
+  @IsNotEmpty()
   startingDate: string;
 
   @ApiPropertyOptional({
     example: '2024-09-30',
     description: 'The ending date of the course (YYYY-MM-DD).',
   })
-  // @IsDateString()
-  @IsOptional()
+  @IsDateString()
+  @IsNotEmpty()
   endingDate: string;
 
   @IsNotEmpty()

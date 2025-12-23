@@ -66,7 +66,8 @@ export class CourseService {
     }
 
     const feesEntities = fees ? this.createCourseFeeEntities(fees) : undefined;
-
+    console.log(createCourseDto.startingDate);
+    console.log(createCourseDto.endingDate);
     const courseEntity = this.courseRepo.create({
       ...createCourseDto,
       instituteBranch: { id: instituteBranchId },

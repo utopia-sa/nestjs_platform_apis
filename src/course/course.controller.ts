@@ -21,9 +21,10 @@ import { Roles } from '../auth/decorators/role.decorator';
 import { CourseService } from './course.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
-import { ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 
 @Controller('courses')
+@ApiBearerAuth('Authorization')
 export class CourseController {
   constructor(private courseService: CourseService) {}
   @Post()

@@ -34,10 +34,10 @@ export class CourseEntity extends BaseEntity {
   @Column({ nullable: false })
   lessonsPerWeek: number;
 
-  @Column({ nullable: true })
-  statingDate: Date;
+  @Column({ nullable: false })
+  startingDate: Date;
 
-  @Column({ nullable: true })
+  @Column({ nullable: false })
   endingDate: Date;
 
   @Column()
