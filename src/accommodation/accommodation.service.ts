@@ -173,7 +173,7 @@ export class AccommodationService {
         'accommodation Id Not Found',
         HttpStatus.NOT_FOUND,
       );
-    return await this.accommodationRepo.find({
+    return await this.accommodationRepo.findOne({
       where: { id: accommodationId },
       relations: {
         accommodationType: true,
