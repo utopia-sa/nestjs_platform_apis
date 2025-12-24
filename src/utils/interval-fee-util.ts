@@ -1,8 +1,8 @@
 export type IntervalFeeType = {
   id?: string;
-  fromWeeks: number;
-  toWeeks: number;
-  amount: number;
+  fromWeeks?: number;
+  toWeeks?: number;
+  amount?: number;
 };
 
 export function splitFeesToExistAndNotExistUsingIdChecker<

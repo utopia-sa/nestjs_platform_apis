@@ -21,7 +21,8 @@ import { Roles } from '../auth/decorators/role.decorator';
 import { CourseService } from './course.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
-import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { UpdateCourseDto } from './dto/update-course.dto';
 
 @Controller('courses')
 @ApiBearerAuth('Authorization')
@@ -102,9 +103,10 @@ export class CourseController {
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @ApiBody({ type: UpdateCourseDto })
   updateInstitute(
     @Param('id') id: string,
-    @Body() programBody: Partial<CreateCourseDto>,
+    @Body() programBody: UpdateCourseDto,
   ) {
     return this.courseService.updateCourse(id, programBody);
   }

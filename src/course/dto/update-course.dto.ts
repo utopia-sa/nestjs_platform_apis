@@ -6,7 +6,7 @@ import { ValidateNested, IsOptional, IsArray } from 'class-validator';
 import { CreateCourseDto } from './create-course.dto';
 import { UpdateCourseFeeDto } from './update-course-fee.dto';
 
-export class UpdateInstituteDto extends PartialType(
+export class UpdateCourseDto extends PartialType(
   OmitType(CreateCourseDto, ['fees'] as const),
 ) {
   @IsOptional()

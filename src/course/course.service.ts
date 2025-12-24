@@ -19,6 +19,7 @@ import { UpdateCourseFeeDto } from './dto/update-course-fee.dto';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { splitFeesToExistAndNotExistUsingIdChecker } from 'src/utils/interval-fee-util';
+import { UpdateCourseDto } from './dto/update-course.dto';
 
 // import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
 
@@ -147,7 +148,7 @@ export class CourseService {
   //   }
   // }
 
-  async updateCourse(id: string, body: Partial<CreateCourseDto>) {
+  async updateCourse(id: string, body: UpdateCourseDto) {
     // checkUpdateBody(body);
     const { fees, ...courseData } = body;
 
@@ -184,13 +185,21 @@ export class CourseService {
       const { newFees, existingFees } =
         splitFeesToExistAndNotExistUsingIdChecker(fees);
 
+      console.log(newFees);
+
       const createdBranches = this.handleCreatingFees(newFees);
+
+      console.log(createdBranches);
 
       const { notTouchedFees, updatedRecords } = this.handleUpdatingFees(
         existingFees,
         course.fees,
       );
-      course.fees = [...createdBranches, ...updatedRecords, ...notTouchedFees];
+      updatedInstitute.fees = [
+        ...createdBranches,
+        ...updatedRecords,
+        ...notTouchedFees,
+      ];
     }
 
     return await this.courseRepo.save(updatedInstitute);
