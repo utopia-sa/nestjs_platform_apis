@@ -1,4 +1,5 @@
 import {
+  Column,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -26,6 +27,9 @@ export class AccommodationEntity extends BaseEntity {
 
   // @Column({ nullable: true, default: null })
   // minimumAge: number;
+
+  @Column({ type: 'boolean', default: true })
+  visibility: boolean;
 
   @ManyToOne(() => AccommodationTypeEntity, { nullable: false })
   accommodationType: AccommodationTypeEntity;

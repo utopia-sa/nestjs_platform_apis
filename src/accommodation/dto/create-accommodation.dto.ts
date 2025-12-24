@@ -3,6 +3,7 @@ import {
   IsUUID,
   ValidateNested,
   IsOptional,
+  IsBoolean,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { CreateAccommodationFeeDto } from './create-accommodation-fee.dto';
@@ -11,6 +12,10 @@ import { CreateAccommodationDepositFeeDto } from './create-accommodation-refunda
 import { CreateAccommodationUnderAgeFeeDto } from './create-accommodation-under-age-fee.dto';
 
 export class CreateAccommodationDto {
+  @IsNotEmpty()
+  @IsBoolean()
+  visibility: boolean = true;
+
   @IsUUID()
   @IsNotEmpty()
   @ApiProperty({

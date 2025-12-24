@@ -24,8 +24,6 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
-import { UUID } from 'typeorm/driver/mongodb/bson.typings.js';
-// import { CreateAccommodationFeeTypeDto } from './dto/sub-types/create-accommodation-fee-type.dto';
 
 @Controller('accommodation')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -102,6 +100,20 @@ export class AccommodationController {
     return this.accommodationService.createAccommodation(
       createAccommodationDto,
     );
+  }
+
+  @Post(':id/toggle-visibility')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    description: 'The ID of the accommodation to enable or disable visibility',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  visibilityToggle(@Param('id') id: string) {
+    return this.accommodationService.visibilityToggle(id);
   }
 
   @Get('branch/:instituteBranchId')

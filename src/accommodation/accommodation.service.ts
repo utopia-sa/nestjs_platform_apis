@@ -265,4 +265,15 @@ export class AccommodationService {
     });
     return accommodationFees;
   }
+
+  async visibilityToggle(accommodationId: string) {
+    const accommodation = await this.accommodationRepo.findOne({
+      where: { id: accommodationId },
+    });
+    if (!accommodation)
+      throw new HttpException('Accommodation not found', HttpStatus.NOT_FOUND);
+
+    accommodation.visibility = !accommodation.visibility;
+    return this.accommodationRepo.save(accommodation);
+  }
 }
