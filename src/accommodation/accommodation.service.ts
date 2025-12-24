@@ -164,7 +164,7 @@ export class AccommodationService {
         dietType: true,
         fees: { currency: true },
         depositFee: { currency: true },
-        underAgeSupplement: { currency: true },
+        underAgeSupplementFee: { currency: true },
       },
       take: limit,
       skip: offset - 1,
@@ -190,7 +190,7 @@ export class AccommodationService {
         // depositFee: true,
         // fees: { currency: true },
         depositFee: { currency: true },
-        underAgeSupplement: { currency: true },
+        underAgeSupplementFee: { currency: true },
       },
     });
   }
@@ -204,7 +204,7 @@ export class AccommodationService {
       dietTypeId,
       fees,
       depositFee,
-      underAgeFee,
+      underAgeSupplementFee,
     } = createAccommodationDto;
 
     const isRoomIdValid = await this.accommodationRoomTypeRepo.exists({
@@ -255,10 +255,10 @@ export class AccommodationService {
           }
         : undefined,
 
-      underAgeSupplement: underAgeFee
+      underAgeSupplementFee: underAgeSupplementFee
         ? {
-            amount: underAgeFee.amount,
-            currency: { id: underAgeFee.currencyId },
+            amount: underAgeSupplementFee.amount,
+            currency: { id: underAgeSupplementFee.currencyId },
           }
         : undefined,
     });
@@ -339,7 +339,7 @@ export class AccommodationService {
       dietTypeId,
       fees,
       depositFee,
-      underAgeFee,
+      underAgeSupplementFee,
       ...rest
     } = dto;
 
@@ -372,12 +372,12 @@ export class AccommodationService {
               currency: { id: depositFee.currencyId },
             }
           : existingAccommodation?.depositFee,
-        underAgeSupplement: underAgeFee
+        underAgeSupplementFee: underAgeSupplementFee
           ? {
-              amount: underAgeFee.amount,
-              currency: { id: underAgeFee.currencyId },
+              amount: underAgeSupplementFee.amount,
+              currency: { id: underAgeSupplementFee.currencyId },
             }
-          : existingAccommodation?.underAgeSupplement,
+          : existingAccommodation?.underAgeSupplementFee,
       });
     console.log('ENTITY');
     if (fees) {

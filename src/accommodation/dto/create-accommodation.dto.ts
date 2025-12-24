@@ -81,5 +81,5 @@ export class CreateAccommodationDto {
     type: () => CreateAccommodationUnderAgeFeeDto,
     required: false,
   })
-  underAgeFee?: CreateAccommodationUnderAgeFeeDto;
+  underAgeSupplementFee?: CreateAccommodationUnderAgeFeeDto;
 }

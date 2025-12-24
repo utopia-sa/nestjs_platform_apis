@@ -18,6 +18,7 @@ import { areIntervalWeekValid } from 'src/utils/check-interval-week.util';
 import { UpdateCourseFeeDto } from './dto/update-course-fee.dto';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
+import { splitFeesToExistAndNotExistUsingIdChecker } from 'src/utils/interval-fee-util';
 
 // import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
 
@@ -179,7 +180,9 @@ export class CourseService {
         );
       }
 
-      const { newFees, existingFees } = this.splitFeesToExistAndNotExist(fees);
+      // const { newFees, existingFees } = this.splitFeesToExistAndNotExist(fees);
+      const { newFees, existingFees } =
+        splitFeesToExistAndNotExistUsingIdChecker(fees);
 
       const createdBranches = this.handleCreatingFees(newFees);
 

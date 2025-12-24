@@ -54,7 +54,7 @@ export class AccommodationEntity extends BaseEntity {
 
   @OneToOne(() => AccommodationUnderAgeFeeEntity, { nullable: true })
   @JoinColumn()
-  underAgeSupplement?: AccommodationUnderAgeFeeEntity;
+  underAgeSupplementFee?: AccommodationUnderAgeFeeEntity;
 
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;
