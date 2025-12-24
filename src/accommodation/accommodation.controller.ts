@@ -1,8 +1,10 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Get,
   Param,
+  ParseIntPipe,
   Post,
   Query,
   UseGuards,
@@ -124,12 +126,20 @@ export class AccommodationController {
       'Unique identifier of the institute branch whose accommodations are to be fetched',
     example: '64dfbc7f9f1c2e8a4b1a1234',
   })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   @ApiBearerAuth('Authorization')
   getAccommodationOfInstitute(
     @Param('instituteBranchId') instituteBranchId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
     // console.log(instituteBranchId);
-    return this.accommodationService.getAccommodation(instituteBranchId);
+    return this.accommodationService.getAccommodationOfInstitute(
+      instituteBranchId,
+      limit,
+      offset,
+    );
   }
 
   @Get(':id')

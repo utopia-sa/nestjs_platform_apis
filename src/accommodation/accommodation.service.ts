@@ -14,6 +14,7 @@ import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 
 import { AccommodationFeeEntity } from './accommodation-fee.entity';
 import { CreateAccommodationFeeDto } from './dto/create-accommodation-fee.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
 export class AccommodationService {
@@ -143,8 +144,12 @@ export class AccommodationService {
 
   // END accommodation Type FUN
 
-  async getAccommodation(instituteBranchId: string) {
-    return await this.accommodationRepo.find({
+  async getAccommodationOfInstitute(
+    instituteBranchId: string,
+    limit: number,
+    offset: number,
+  ) {
+    const [items, total] = await this.accommodationRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },
       relations: {
         accommodationType: true,
@@ -156,7 +161,10 @@ export class AccommodationService {
         depositFee: { currency: true },
         underAgeSupplement: { currency: true },
       },
+      take: limit,
+      skip: offset - 1,
     });
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 
   async getAccommodationById(accommodationId: string) {
