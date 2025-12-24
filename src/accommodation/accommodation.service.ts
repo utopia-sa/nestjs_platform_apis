@@ -15,6 +15,11 @@ import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 import { AccommodationFeeEntity } from './accommodation-fee.entity';
 import { CreateAccommodationFeeDto } from './dto/create-accommodation-fee.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { areIntervalWeekValid } from 'src/utils/check-interval-week.util';
+import { UpdateAccommodationFeeDto } from './dto/update-accommodation-fee.dto';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { UpdateAccommodationDto } from './dto/update-accommodation.dto';
 
 @Injectable()
 export class AccommodationService {
@@ -263,21 +268,24 @@ export class AccommodationService {
 
   async updateAccommodation(
     id: string,
-    updateAccommodation: Partial<CreateAccommodationDto>,
+    updateAccommodationDto: UpdateAccommodationDto,
   ) {
     const accommodationRecord = await this.accommodationRepo.findOne({
       where: { id: id },
-      relations: { fees: true },
+      relations: { fees: { currency: true } },
     });
 
     if (!accommodationRecord) {
       throw new HttpException('accommodation not found', HttpStatus.NOT_FOUND);
     }
 
+    console.log(accommodationRecord.fees);
+
     const updatedInstitute = this._prepareAccommodationEntityData(
-      updateAccommodation,
+      updateAccommodationDto,
       accommodationRecord,
     );
+    console.log(updatedInstitute);
 
     return this.accommodationRepo.save(updatedInstitute);
   }
@@ -288,6 +296,7 @@ export class AccommodationService {
       const accommodationFeeEntity = this.accommodationFeeRepo.create({
         ...fee,
         currency: { id: fee.currencyId },
+
         // feeType: { id: fee.feeType },
       });
       accommodationFees.push(accommodationFeeEntity);
@@ -319,7 +328,7 @@ export class AccommodationService {
   }
 
   private _prepareAccommodationEntityData(
-    dto: Partial<CreateAccommodationDto>,
+    dto: UpdateAccommodationDto,
     existingAccommodation?: AccommodationEntity,
   ) {
     const {
@@ -334,39 +343,144 @@ export class AccommodationService {
       ...rest
     } = dto;
 
-    return this.accommodationRepo.create({
-      id: existingAccommodation
-        ? existingAccommodation.id
-        : existingAccommodation,
-      ...rest,
-      bathroomType: bathroomTypeId
-        ? { id: bathroomTypeId }
-        : existingAccommodation?.bathroomType,
-      roomType: roomTypeId
-        ? { id: roomTypeId }
-        : existingAccommodation?.roomType,
-      instituteBranch: instituteBranchId
-        ? { id: instituteBranchId }
-        : existingAccommodation?.instituteBranch,
-      accommodationType: accommodationTypeId
-        ? { id: accommodationTypeId }
-        : existingAccommodation?.accommodationType,
-      dietType: dietTypeId
-        ? { id: dietTypeId }
-        : existingAccommodation?.dietType,
-      fees:
-        fees && fees.length > 0
-          ? this.createAccommodationFees(fees)
-          : existingAccommodation?.fees || [],
-      depositFee: depositFee
-        ? { amount: depositFee.amount, currency: { id: depositFee.currencyId } }
-        : existingAccommodation?.depositFee,
-      underAgeSupplement: underAgeFee
-        ? {
-            amount: underAgeFee.amount,
-            currency: { id: underAgeFee.currencyId },
-          }
-        : existingAccommodation?.underAgeSupplement,
-    });
+    console.log(accommodationTypeId);
+
+    const accommodationEntity: AccommodationEntity =
+      this.accommodationRepo.create({
+        id: existingAccommodation
+          ? existingAccommodation.id
+          : existingAccommodation,
+        ...rest,
+        bathroomType: bathroomTypeId
+          ? { id: bathroomTypeId }
+          : existingAccommodation?.bathroomType,
+        roomType: roomTypeId
+          ? { id: roomTypeId }
+          : existingAccommodation?.roomType,
+        instituteBranch: instituteBranchId
+          ? { id: instituteBranchId }
+          : existingAccommodation?.instituteBranch,
+        accommodationType: accommodationTypeId
+          ? { id: accommodationTypeId }
+          : existingAccommodation?.accommodationType,
+        dietType: dietTypeId
+          ? { id: dietTypeId }
+          : existingAccommodation?.dietType,
+        depositFee: depositFee
+          ? {
+              amount: depositFee.amount,
+              currency: { id: depositFee.currencyId },
+            }
+          : existingAccommodation?.depositFee,
+        underAgeSupplement: underAgeFee
+          ? {
+              amount: underAgeFee.amount,
+              currency: { id: underAgeFee.currencyId },
+            }
+          : existingAccommodation?.underAgeSupplement,
+      });
+    console.log('ENTITY');
+    if (fees) {
+      accommodationEntity.fees = this.handleTheAccommodationFees(
+        fees,
+        existingAccommodation ?? accommodationEntity,
+      );
+    }
+
+    console.log(accommodationEntity);
+    return accommodationEntity;
+  }
+
+  splitFeesToExistAndNotExist(fees: UpdateAccommodationFeeDto[]) {
+    const newFees: UpdateAccommodationFeeDto[] = [];
+    const existingFeesToBeUpdated: UpdateAccommodationFeeDto[] = [];
+    for (const fee of fees) {
+      if (!fee.id) {
+        newFees.push(fee);
+      } else {
+        existingFeesToBeUpdated.push(fee);
+      }
+    }
+
+    return { newFees, existingFeesToBeUpdated };
+  }
+
+  handleCreatingFees(newFees: UpdateAccommodationFeeDto[]) {
+    const newFeesEntities: AccommodationFeeEntity[] = [];
+    for (const fee of newFees) {
+      const dtoInstance = plainToInstance(CreateAccommodationFeeDto, fee);
+      const errors = validateSync(dtoInstance);
+      if (errors.length > 0) {
+        const messages = errors
+          .map((error) => Object.values(error.constraints || {}))
+          .flat();
+
+        throw new HttpException(messages, HttpStatus.BAD_REQUEST);
+      }
+
+      newFeesEntities.push(
+        this.accommodationFeeRepo.create({
+          ...fee,
+          currency: { id: fee.currencyId },
+        }),
+      );
+    }
+    return newFeesEntities;
+  }
+
+  handleUpdatingFees(
+    updateFees: UpdateAccommodationFeeDto[],
+    existingFees: AccommodationFeeEntity[],
+  ) {
+    const updatedRecords: AccommodationFeeEntity[] = [];
+
+    const existingFeesMap = new Map(existingFees.map((fee) => [fee.id, fee]));
+
+    for (const updateFee of updateFees) {
+      if (updateFee.id) {
+        const updatedFee = existingFeesMap.get(updateFee.id);
+        if (updatedFee) {
+          Object.assign(updatedFee, updateFee);
+          updatedRecords.push({
+            ...updatedFee,
+            ...(updatedFee.currency ? { currency: updatedFee.currency } : {}),
+          });
+          existingFeesMap.delete(updateFee.id);
+        }
+      }
+    }
+    const notTouchedFees = Array.from(existingFeesMap.values());
+    return { notTouchedFees, updatedRecords };
+  }
+
+  handleTheAccommodationFees(
+    fees: UpdateAccommodationFeeDto[],
+    accommodationEntity: AccommodationEntity,
+  ) {
+    if (!areIntervalWeekValid(fees)) {
+      throw new HttpException(
+        'Accommodation fee intervals overlap or are invalid',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const { newFees, existingFeesToBeUpdated } =
+      this.splitFeesToExistAndNotExist(fees);
+
+    const createdBranches = this.handleCreatingFees(newFees);
+
+    const notTouchedFeesCopy: AccommodationFeeEntity[] = [];
+    const updatedRecordsCopy: AccommodationFeeEntity[] = [];
+    if (accommodationEntity.id) {
+      const { notTouchedFees, updatedRecords } = this.handleUpdatingFees(
+        existingFeesToBeUpdated,
+        accommodationEntity.fees,
+      );
+
+      notTouchedFeesCopy.push(...notTouchedFees);
+      updatedRecordsCopy.push(...updatedRecords);
+    }
+
+    return [...createdBranches, ...updatedRecordsCopy, ...notTouchedFeesCopy];
   }
 }
