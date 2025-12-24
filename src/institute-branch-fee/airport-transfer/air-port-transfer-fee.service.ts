@@ -28,6 +28,8 @@ export class AirportTransferFeeService {
   }
 
   async getTypes() {
-    return await this.airportTransferFeeTypeRepo.find();
+    return await this.airportTransferFeeTypeRepo.find({
+      order: { sortNumber: 'ASC' },
+    });
   }
 }
