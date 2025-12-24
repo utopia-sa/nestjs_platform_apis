@@ -18,7 +18,12 @@ import { areIntervalWeekValid } from 'src/utils/check-interval-week.util';
 import { UpdateCourseFeeDto } from './dto/update-course-fee.dto';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { splitFeesToExistAndNotExistUsingIdChecker } from 'src/utils/interval-fee-util';
+import {
+  handleCreatingFees,
+  handleDeletingFees,
+  handleUpdatingFees,
+  splitFeesToExistAndNotExistUsingIdChecker,
+} from 'src/utils/interval-fee-util';
 import { UpdateCourseDto } from './dto/update-course.dto';
 
 // import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
@@ -189,11 +194,27 @@ export class CourseService {
 
       console.log(newFees);
 
-      const createdBranches = this.handleCreatingFees(newFees);
+      // const createdBranches = this.handleCreatingFees(newFees);
+      const createdEntities = handleCreatingFees(
+        newFees,
+        (fee) =>
+          this.courseFeeRepo.create({
+            ...fee,
+            currency: { id: fee.currencyId },
+          }),
+        (dto) => {
+          const errors = validateSync(plainToInstance(CreateCourseFeeDto, dto));
+          return errors.flatMap((e) => Object.values(e.constraints || {}));
+        },
+      );
 
-      console.log(createdBranches);
+      // console.log(createdBranches);
 
-      const { notTouchedFees, updatedRecords } = this.handleUpdatingFees(
+      // const { notTouchedFees, updatedRecords } = this.handleUpdatingFees(
+      //   existingFees,
+      //   course.fees,
+      // );
+      const { notTouchedFees, updatedRecords } = handleUpdatingFees(
         existingFees,
         course.fees,
       );
@@ -209,7 +230,7 @@ export class CourseService {
       // const deletedFeesEntities = this.handleDeletingFees(deletedFees);
 
       updatedCourse.fees = [
-        ...createdBranches,
+        ...createdEntities,
         ...updatedRecords,
         ...notTouchedFees,
         ...deletedFeesEntities,
@@ -218,7 +239,9 @@ export class CourseService {
 
     deletedFees = fees && fees.length > 0 ? deletedFees : course.fees;
 
-    const deletedFeesEntities = this.handleDeletingFees(deletedFees);
+    const deletedFeesEntities = handleDeletingFees(deletedFees);
+
+    // const deletedFeesEntities = this.handleDeletingFees(deletedFees);
 
     console.log(deletedFeesEntities);
 

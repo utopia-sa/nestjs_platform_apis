@@ -20,37 +20,71 @@ export function splitFeesToExistAndNotExistUsingIdChecker<
   return { newFees, existingFees };
 }
 
-export function handleCreatingFees<T extends IntervalFeeType, E>(
-  newFees: T[],
-  factory: (dto: T) => E,
-): E[] {
-  return newFees.map((fee) => factory(fee));
-}
+// export function splitFeesToExistAndNotExist<T extends { id?: string }>(
+//   fees: T[],
+// ) {
+//   const newFees: T[] = [];
+//   const existingFees: T[] = [];
+//   for (const fee of fees) {
+//     if (!fee.id) {
+//       newFees.push(fee);
+//     } else {
+//       existingFees.push(fee);
+//     }
+//   }
+//   return { newFees, existingFees };
+// }
 
+// entityLike: your ORM entity
+// dtoLike: your DTO (e.g. UpdateCourseFeeDto)
 export function handleUpdatingFees<
-  T extends IntervalFeeType,
-  E extends { id: any },
+  T extends { id?: string },
+  E extends { id: string },
 >(
-  existingFeeDTOs: T[],
-  persistedEntities: E[],
-  updater?: (dto: T, entity: E) => void,
-): { updatedRecords: E[]; notTouchedFees: E[] } {
-  const updatedRecords: E[] = [];
-  const notTouchedFees: E[] = [];
+  updateFees: T[],
+  existingFees: E[],
+): { notTouchedFees: E[]; updatedRecords: (E & T)[] } {
+  const updatedRecords: (E & T)[] = [];
+  const existingFeesMap = new Map(existingFees.map((fee) => [fee.id, fee]));
 
-  for (const entity of persistedEntities) {
-    const matchDto = existingFeeDTOs.find((dto) => dto.id === entity.id);
-    if (matchDto) {
-      if (updater) {
-        updater(matchDto, entity);
-      } else {
-        // Shallow assign by default
-        Object.assign(entity, matchDto);
+  for (const updateFee of updateFees) {
+    if (updateFee.id) {
+      const updatedFee = existingFeesMap.get(updateFee.id);
+      if (updatedFee) {
+        updatedRecords.push({ ...updatedFee, ...updateFee });
+        existingFeesMap.delete(updateFee.id);
       }
-      updatedRecords.push(entity);
-    } else {
-      notTouchedFees.push(entity);
     }
   }
-  return { updatedRecords, notTouchedFees };
+  const notTouchedFees = Array.from(existingFeesMap.values());
+  return { notTouchedFees, updatedRecords };
+}
+
+// For soft delete
+export function handleDeletingFees<E extends { deletedDate?: Date | null }>(
+  deletedFeeRecords: E[],
+) {
+  const deletedFeesEntities: E[] = [];
+  for (const deletedFee of deletedFeeRecords) {
+    deletedFee.deletedDate = new Date();
+    deletedFeesEntities.push(deletedFee);
+  }
+  return deletedFeesEntities;
+}
+
+// For creation with validation
+export function handleCreatingFees<T, EF>(
+  newFees: T[],
+  entityFactory: (dto: T) => EF,
+  dtoValidator?: (dto: T) => string[], // returns array of errors/messages
+): EF[] {
+  const newFeesEntities: EF[] = [];
+  for (const fee of newFees) {
+    if (dtoValidator) {
+      const messages = dtoValidator(fee);
+      if (messages.length > 0) throw new Error(messages.join('; '));
+    }
+    newFeesEntities.push(entityFactory(fee));
+  }
+  return newFeesEntities;
 }
