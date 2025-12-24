@@ -353,6 +353,7 @@ export class CourseService {
         fees: { currency: true },
         subCategory: { category: true },
       },
+      order: { fees: { fromWeeks: 'ASC' } },
     });
     if (!course) {
       throw new HttpException('Course Not Found', HttpStatus.NOT_FOUND);
