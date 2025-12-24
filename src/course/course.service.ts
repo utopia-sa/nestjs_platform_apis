@@ -250,16 +250,28 @@ export class CourseService {
 
     // updatedCourse.fees.push(...deletedFeesEntities);
 
-    const newFeesArray = this.intervalFeeManger.prepareIntervalFees(
+    const feeDtos = this.intervalFeeManger.prepareIntervalFees(
       fees,
       course.fees,
-      (dto) =>
-        this.courseFeeRepo.create({ ...dto, currency: { id: dto.currencyId } }),
-      (dto) => {
-        const errors = validateSync(plainToInstance(CreateCourseFeeDto, dto));
-        return errors.flatMap((e) => Object.values(e.constraints ?? {}));
-      },
     );
+
+    for (const dto of feeDtos) {
+      const errors = validateSync(plainToInstance(CreateCourseFeeDto, dto));
+      if (errors.length > 0) {
+        const messages = errors.flatMap((e) =>
+          Object.values(e.constraints ?? {}),
+        );
+        throw new HttpException(messages, HttpStatus.BAD_REQUEST);
+      }
+    }
+
+    const newFeesArray = feeDtos.map((dto) =>
+      this.courseFeeRepo.create({
+        ...dto,
+        currency: { id: dto.currencyId },
+      }),
+    );
+
     updatedCourse.fees = newFeesArray;
     return await this.courseRepo.save(updatedCourse);
   }

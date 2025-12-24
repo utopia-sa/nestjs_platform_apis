@@ -1,16 +1,21 @@
 import { Injectable } from '@nestjs/common';
 
-type IdType = string | number | undefined;
+// A type ID for all supported entity ID shapes
+export type IdType = string | undefined;
 
 export interface IntervalFeeBase {
   id?: IdType;
   fromWeeks?: number;
   toWeeks?: number;
   amount?: number;
+  // Add additional fields as needed
 }
 
 @Injectable()
 export class IntervalFeeMangerService {
+  /**
+   * Splits fees into those with (existing) and without (new) IDs.
+   */
   splitFeesToExistAndNotExist<T extends IntervalFeeBase>(
     fees: T[],
   ): { newFees: T[]; existingFees: T[] } {
@@ -26,6 +31,10 @@ export class IntervalFeeMangerService {
     return { newFees, existingFees };
   }
 
+  /**
+   * Handle updating fees already in DB (matched by id).
+   * Returns: { notTouchedFees, updatedRecords }
+   */
   handleUpdatingFees<T extends { id?: IdType }, E extends { id: IdType }>(
     updateFees: T[],
     existingFees: E[],
@@ -45,80 +54,179 @@ export class IntervalFeeMangerService {
     return { notTouchedFees, updatedRecords };
   }
 
-  handleDeletingFees<E extends { deletedDate?: Date | null }>(
-    deletedFeeRecords: E[],
-  ): E[] {
-    for (const deletedFee of deletedFeeRecords) {
-      deletedFee.deletedDate = new Date();
-    }
-    return deletedFeeRecords;
-  }
+  /**
+   * Mark fees as deleted (soft delete logic)
+   */
+  //   handleDeletingFees<E extends { deletedDate?: Date | null }>(
+  //     deletedFeeRecords: E[],
+  //   ): E[] {
+  //     for (const deletedFee of deletedFeeRecords) {
+  //       deletedFee.deletedDate = new Date();
+  //     }
+  //     return deletedFeeRecords;
+  //   }
 
-  handleCreatingFees<T, EF>(
-    newFees: T[],
-    entityFactory: (dto: T) => EF,
-    dtoValidator?: (dto: T) => string[],
-  ): EF[] {
-    const newFeesEntities: EF[] = [];
-    for (const fee of newFees) {
-      if (dtoValidator) {
-        const messages = dtoValidator(fee);
-        if (messages.length > 0) throw new Error(messages.join('; '));
-      }
-      newFeesEntities.push(entityFactory(fee));
-    }
-    return newFeesEntities;
-  }
+  //   /**
+  //    * Purely prepares the updated fee array (NEW, UPDATED, SOFT-DELETED) for interval-based fees.
+  //    * Returns array of plain objects (DTOs), suitable for further processing (e.g. validation, entity creation).
+  //    *
+  //    * @param dtos - Incoming fee DTOs (e.g., from API or update form)
+  //    * @param existingEntities - Current (DB) entities
+  //    * @returns Array of DTOs to insert/update/delete
+  //    */
+  //   //   prepareIntervalFees<TDto extends IntervalFeeBase, TId = IdType>(
+  //   //     dtos: TDto[] | undefined,
+  //   //     existingEntities: (TDto & { id: TId; deletedDate?: Date | null })[],
+  //   //   ): Array<Partial<TDto> & { id?: TId; deletedDate?: Date | null }> {
+  //   //     // If incoming fees are undefined or empty (delete all):
+  //   //     if (!dtos || dtos.length === 0) {
+  //   //       return existingEntities.map((entity) => ({
+  //   //         ...entity,
+  //   //         deletedDate: new Date(),
+  //   //       }));
+  //   //     }
+
+  //   //     // New (no id), Existing (with id)
+  //   //     const newDtos = dtos.filter((fee) => !fee.id);
+  //   //     const existingDtos = dtos.filter((fee) => !!fee.id);
+
+  //   //     // Prepare creations
+  //   //     const createdDtos = newDtos.map((dto) => ({ ...dto }));
+
+  //   //     // Prepare updates
+  //   //     const existingEntityMap = new Map(existingEntities.map((e) => [e.id, e]));
+  //   //     const updatedDtos: Array<Partial<TDto> & { id?: TId }> = [];
+  //   //     const touchedIds = new Set<TId>();
+
+  //   //     for (const dto of existingDtos) {
+  //   //       //   const existing = dto.id ? existingEntityMap.get(dto.id) : undefined;
+  //   //       const existing = dto.id
+  //   //         ? existingEntityMap.get(dto.id as TId)
+  //   //         : undefined;
+  //   //       if (existing) {
+  //   //         touchedIds.add(dto.id as TId);
+  //   //         updatedDtos.push({ ...existing, ...dto });
+  //   //       }
+  //   //     }
+
+  //   //     // Mark for deletion (soft delete if not touched)
+  //   //     const deletedDtos = existingEntities
+  //   //       .filter((e) => !touchedIds.has(e.id))
+  //   //       .map((e) => ({ ...e, deletedDate: new Date() }));
+
+  //   //     return [...createdDtos, ...updatedDtos, ...deletedDtos];
+  //   //   }
+
+  //   prepareIntervalFees<
+  //     TDto extends IntervalFeeBase,
+  //     TId extends IdType = IdType,
+  //   >(
+  //     dtos: TDto[] | undefined,
+  //     existingEntities: (TDto & { id: TId; deletedDate?: Date | null })[],
+  //   ): Array<Partial<TDto> & { id?: TId; deletedDate?: Date | null }> {
+  //     if (!dtos || dtos.length === 0) {
+  //       return existingEntities.map((entity) => ({
+  //         ...entity,
+  //         deletedDate: new Date(),
+  //       }));
+  //     }
+
+  //     const newDtos = dtos.filter((fee) => !fee.id) as Partial<TDto>[];
+  //     const existingDtos = dtos.filter((fee) => !!fee.id);
+
+  //     // Always ensure all return items have { id, deletedDate? }
+  //     const createdDtos = newDtos.map((dto) => ({
+  //       ...dto,
+  //       deletedDate: undefined,
+  //     }));
+
+  //     const existingEntityMap = new Map(existingEntities.map((e) => [e.id, e]));
+  //     const updatedDtos: Array<
+  //       Partial<TDto> & { id?: TId; deletedDate?: Date | null }
+  //     > = [];
+  //     const touchedIds = new Set<TId>();
+
+  //     for (const dto of existingDtos) {
+  //       const id = dto.id as TId;
+  //       const existing = id ? existingEntityMap.get(id) : undefined;
+  //       if (existing) {
+  //         touchedIds.add(id);
+  //         updatedDtos.push({
+  //           ...existing,
+  //           ...dto,
+  //           deletedDate: undefined,
+  //         });
+  //       }
+  //     }
+
+  //     const deletedDtos = existingEntities
+  //       .filter((e) => !touchedIds.has(e.id))
+  //       .map((e) => ({
+  //         ...e,
+  //         deletedDate: new Date(),
+  //       }));
+
+  //     return [...createdDtos, ...updatedDtos, ...deletedDtos];
+  //   }
 
   prepareIntervalFees<
     TDto extends IntervalFeeBase,
-    TEntity extends { id?: IdType; deletedDate?: Date | null },
+    TId extends IdType = IdType,
   >(
     dtos: TDto[] | undefined,
-    existingEntities: TEntity[],
-    entityFactory: (dto: TDto) => TEntity,
-    dtoValidator?: (dto: TDto) => string[],
-  ): TEntity[] {
-    // If incoming fees are undefined (delete all):
+    existingEntities: (TDto & { id: TId; deletedDate?: Date | null })[],
+  ): Array<Partial<TDto> & { id?: TId; deletedDate?: Date | null }> {
     if (!dtos || dtos.length === 0) {
       return existingEntities.map((entity) => ({
         ...entity,
+        id: entity.id,
         deletedDate: new Date(),
       }));
     }
 
-    // Split into existing/new by id
+    // New fee DTOs (id-less)
     const newDtos = dtos.filter((fee) => !fee.id);
+    // Existing fee DTOs (have an id)
     const existingDtos = dtos.filter((fee) => !!fee.id);
 
-    // Create new entities
-    const createdEntities: TEntity[] = [];
-    for (const dto of newDtos) {
-      if (dtoValidator) {
-        const errors = dtoValidator(dto);
-        if (errors.length > 0) throw new Error(errors.join('; '));
-      }
-      createdEntities.push(entityFactory(dto));
-    }
+    // Prepare creations
+    const createdDtos = newDtos.map((dto) => ({
+      ...dto,
+      id: undefined,
+      deletedDate: undefined,
+    })) as Array<Partial<TDto> & { id?: TId; deletedDate?: Date | null }>;
 
-    // Prepare updating/touched records
+    // Updating/touched records
     const existingEntityMap = new Map(existingEntities.map((e) => [e.id, e]));
-    const updatedRecords: TEntity[] = [];
-    const touchedIds = new Set<IdType>();
+    const updatedDtos: Array<
+      Partial<TDto> & { id?: TId; deletedDate?: Date | null }
+    > = [];
+    const touchedIds = new Set<TId>();
 
     for (const dto of existingDtos) {
-      const existing = dto.id ? existingEntityMap.get(dto.id) : undefined;
+      const id = dto.id as TId;
+      const existing = id ? existingEntityMap.get(id) : undefined;
       if (existing) {
-        touchedIds.add(dto.id);
-        updatedRecords.push({ ...existing, ...dto });
+        touchedIds.add(id);
+        updatedDtos.push({
+          ...existing,
+          ...dto,
+          id, // coerce id to desired type
+          deletedDate: undefined,
+        });
       }
     }
 
-    // Find not touched: will be deleted/soft-deleted
-    const deletedEntities = existingEntities
+    // Deleted (soft-deleted) entries
+    const deletedDtos = existingEntities
       .filter((e) => !touchedIds.has(e.id))
-      .map((e) => ({ ...e, deletedDate: new Date() }));
+      .map((e) => ({
+        ...e,
+        id: e.id as TId,
+        deletedDate: new Date(),
+      })) as Array<Partial<TDto> & { id?: TId; deletedDate?: Date | null }>;
 
-    return [...createdEntities, ...updatedRecords, ...deletedEntities];
+    // Type assertion is safe because all items have id and deletedDate in the correct format.
+    return [...createdDtos, ...updatedDtos, ...deletedDtos];
   }
 }
