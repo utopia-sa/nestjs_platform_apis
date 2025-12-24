@@ -162,7 +162,7 @@ export class CourseService {
     }
     // const updatedInstitute = Object.assign(course, courseData);
 
-    const updatedInstitute = this.courseRepo.create({
+    const updatedCourse = this.courseRepo.create({
       id: course.id,
       ...courseData,
       subCategory: courseData.subCategoryId
@@ -172,7 +172,9 @@ export class CourseService {
         ? { id: courseData.instituteBranchId }
         : undefined,
     });
+    updatedCourse.fees = [];
 
+    let deletedFees: CourseFeeEntity[] = [];
     if (fees) {
       if (!areIntervalWeekValid(fees)) {
         throw new HttpException(
@@ -195,14 +197,45 @@ export class CourseService {
         existingFees,
         course.fees,
       );
-      updatedInstitute.fees = [
+
+      const incomingFeeIds = new Set(
+        fees.filter((fee) => fee.id).map((fee) => fee.id),
+      );
+      const deletedFeesEntities = course.fees.filter(
+        (existingFee) => existingFee.id && !incomingFeeIds.has(existingFee.id),
+      );
+      deletedFees.push(...deletedFeesEntities);
+
+      // const deletedFeesEntities = this.handleDeletingFees(deletedFees);
+
+      updatedCourse.fees = [
         ...createdBranches,
         ...updatedRecords,
         ...notTouchedFees,
+        ...deletedFeesEntities,
       ];
     }
 
-    return await this.courseRepo.save(updatedInstitute);
+    deletedFees = fees && fees.length > 0 ? deletedFees : course.fees;
+
+    const deletedFeesEntities = this.handleDeletingFees(deletedFees);
+
+    console.log(deletedFeesEntities);
+
+    updatedCourse.fees.push(...deletedFeesEntities);
+
+    return await this.courseRepo.save(updatedCourse);
+  }
+
+  handleDeletingFees(deletedFeeRecords: CourseFeeEntity[]) {
+    const deletedFeesEntities: CourseFeeEntity[] = [];
+
+    for (const deletedFee of deletedFeeRecords) {
+      deletedFee.deletedDate = new Date();
+      deletedFeesEntities.push(deletedFee);
+    }
+
+    return deletedFeesEntities;
   }
 
   handleUpdatingFees(
