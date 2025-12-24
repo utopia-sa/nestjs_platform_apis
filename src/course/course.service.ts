@@ -18,13 +18,14 @@ import { areIntervalWeekValid } from 'src/utils/check-interval-week.util';
 import { UpdateCourseFeeDto } from './dto/update-course-fee.dto';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import {
-  handleCreatingFees,
-  handleDeletingFees,
-  handleUpdatingFees,
-  splitFeesToExistAndNotExistUsingIdChecker,
-} from 'src/utils/interval-fee-util';
+// import {
+//   handleCreatingFees,
+//   handleDeletingFees,
+//   handleUpdatingFees,
+//   splitFeesToExistAndNotExistUsingIdChecker,
+// } from 'src/utils/interval-fee-util';
 import { UpdateCourseDto } from './dto/update-course.dto';
+import { IntervalFeeMangerService } from 'src/interval-fee-manger/interval-fee-manger.service';
 
 // import { CourseDurationPriceEntity } from './sub-entities/course-duration-price.entity';
 
@@ -45,6 +46,8 @@ export class CourseService {
 
     @InjectRepository(CurrencyEntity)
     private currencyRepo: Repository<CurrencyEntity>,
+
+    private readonly intervalFeeManger: IntervalFeeMangerService,
   ) {}
 
   async createCourse(user: JwtPayload, createCourseDto: CreateCourseDto) {
@@ -179,74 +182,85 @@ export class CourseService {
     });
     updatedCourse.fees = [];
 
-    let deletedFees: CourseFeeEntity[] = [];
-    if (fees) {
-      if (!areIntervalWeekValid(fees)) {
-        throw new HttpException(
-          'Course fee intervals overlap or are invalid',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
+    // let deletedFees: CourseFeeEntity[] = [];
+    // if (fees) {
+    //   if (!areIntervalWeekValid(fees)) {
+    //     throw new HttpException(
+    //       'Course fee intervals overlap or are invalid',
+    //       HttpStatus.BAD_REQUEST,
+    //     );
+    //   }
 
-      // const { newFees, existingFees } = this.splitFeesToExistAndNotExist(fees);
-      const { newFees, existingFees } =
-        splitFeesToExistAndNotExistUsingIdChecker(fees);
+    //   // const { newFees, existingFees } = this.splitFeesToExistAndNotExist(fees);
+    //   const { newFees, existingFees } =
+    //     splitFeesToExistAndNotExistUsingIdChecker(fees);
 
-      console.log(newFees);
+    //   console.log(newFees);
 
-      // const createdBranches = this.handleCreatingFees(newFees);
-      const createdEntities = handleCreatingFees(
-        newFees,
-        (fee) =>
-          this.courseFeeRepo.create({
-            ...fee,
-            currency: { id: fee.currencyId },
-          }),
-        (dto) => {
-          const errors = validateSync(plainToInstance(CreateCourseFeeDto, dto));
-          return errors.flatMap((e) => Object.values(e.constraints || {}));
-        },
-      );
+    //   // const createdBranches = this.handleCreatingFees(newFees);
+    //   const createdEntities = handleCreatingFees(
+    //     newFees,
+    //     (fee) =>
+    //       this.courseFeeRepo.create({
+    //         ...fee,
+    //         currency: { id: fee.currencyId },
+    //       }),
+    //     (dto) => {
+    //       const errors = validateSync(plainToInstance(CreateCourseFeeDto, dto));
+    //       return errors.flatMap((e) => Object.values(e.constraints || {}));
+    //     },
+    //   );
 
-      // console.log(createdBranches);
+    //   // console.log(createdBranches);
 
-      // const { notTouchedFees, updatedRecords } = this.handleUpdatingFees(
-      //   existingFees,
-      //   course.fees,
-      // );
-      const { notTouchedFees, updatedRecords } = handleUpdatingFees(
-        existingFees,
-        course.fees,
-      );
+    //   // const { notTouchedFees, updatedRecords } = this.handleUpdatingFees(
+    //   //   existingFees,
+    //   //   course.fees,
+    //   // );
+    //   const { notTouchedFees, updatedRecords } = handleUpdatingFees(
+    //     existingFees,
+    //     course.fees,
+    //   );
 
-      const incomingFeeIds = new Set(
-        fees.filter((fee) => fee.id).map((fee) => fee.id),
-      );
-      const deletedFeesEntities = course.fees.filter(
-        (existingFee) => existingFee.id && !incomingFeeIds.has(existingFee.id),
-      );
-      deletedFees.push(...deletedFeesEntities);
+    //   const incomingFeeIds = new Set(
+    //     fees.filter((fee) => fee.id).map((fee) => fee.id),
+    //   );
+    //   const deletedFeesEntities = course.fees.filter(
+    //     (existingFee) => existingFee.id && !incomingFeeIds.has(existingFee.id),
+    //   );
+    //   deletedFees.push(...deletedFeesEntities);
 
-      // const deletedFeesEntities = this.handleDeletingFees(deletedFees);
+    //   // const deletedFeesEntities = this.handleDeletingFees(deletedFees);
 
-      updatedCourse.fees = [
-        ...createdEntities,
-        ...updatedRecords,
-        ...notTouchedFees,
-        ...deletedFeesEntities,
-      ];
-    }
+    //   updatedCourse.fees = [
+    //     ...createdEntities,
+    //     ...updatedRecords,
+    //     ...notTouchedFees,
+    //     ...deletedFeesEntities,
+    //   ];
+    // }
 
-    deletedFees = fees && fees.length > 0 ? deletedFees : course.fees;
+    // deletedFees = fees && fees.length > 0 ? deletedFees : course.fees;
 
-    const deletedFeesEntities = handleDeletingFees(deletedFees);
+    // const deletedFeesEntities = handleDeletingFees(deletedFees);
 
-    // const deletedFeesEntities = this.handleDeletingFees(deletedFees);
+    // // const deletedFeesEntities = this.handleDeletingFees(deletedFees);
 
-    console.log(deletedFeesEntities);
+    // console.log(deletedFeesEntities);
 
-    updatedCourse.fees.push(...deletedFeesEntities);
+    // updatedCourse.fees.push(...deletedFeesEntities);
 
+    const newFeesArray = this.intervalFeeManger.prepareIntervalFees(
+      fees,
+      course.fees,
+      (dto) =>
+        this.courseFeeRepo.create({ ...dto, currency: { id: dto.currencyId } }),
+      (dto) => {
+        const errors = validateSync(plainToInstance(CreateCourseFeeDto, dto));
+        return errors.flatMap((e) => Object.values(e.constraints ?? {}));
+      },
+    );
+    updatedCourse.fees = newFeesArray;
     return await this.courseRepo.save(updatedCourse);
   }
 

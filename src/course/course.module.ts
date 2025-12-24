@@ -12,6 +12,7 @@ import { CourseController } from './course.controller';
 
 import { CourseEntity } from './course.entity';
 import { CourseFeeEntity } from './course-fee.entity';
+import { IntervalFeeMangerModule } from 'src/interval-fee-manger/interval-fee-manger.module';
 // import { CourseFeeEntity } from './sub-entities/course-fee.entity';
 // import { CourseFixedFeeTypeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee-types.entity';
 // import { CourseFixedFeeEntity } from './sub-entities/extra-fees/fixed/course-fixed-fee.entity';
@@ -32,6 +33,7 @@ import { CourseFeeEntity } from './course-fee.entity';
       // DurationEntity,
       CurrencyEntity,
     ]),
+    IntervalFeeMangerModule,
   ],
   providers: [CourseService],
   controllers: [CourseController],
