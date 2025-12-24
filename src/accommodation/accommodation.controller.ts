@@ -6,6 +6,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -19,6 +20,7 @@ import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 import { convertStringBoolean } from 'src/utils/convert-string-boolean.util';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiExcludeEndpoint,
   ApiParam,
   ApiQuery,
@@ -27,16 +29,17 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
+import { UpdateAccommodationDto } from './dto/update-accommodation.dto';
 
 @Controller('accommodation')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
+@ApiBearerAuth('Authorization')
 export class AccommodationController {
   constructor(private accommodationService: AccommodationService) {}
 
   @Get('diet-type')
   @ApiQuery({ name: 'isDefault', required: false, type: String })
-  @ApiBearerAuth('Authorization')
   dietTypes(@Query('isDefault') isDefault?: string) {
     const isDefaultBoolean = convertStringBoolean(isDefault);
     return this.accommodationService.getDietTypes(isDefaultBoolean);
@@ -44,14 +47,12 @@ export class AccommodationController {
 
   @Post('diet-type')
   @ApiExcludeEndpoint()
-  @ApiBearerAuth('Authorization')
   createDietType(@Body() createDietTypeDto: CreateDietTypeDto) {
     return this.accommodationService.createDietType(createDietTypeDto);
   }
 
   @Get('bathroom-type')
   @ApiQuery({ name: 'isDefault', required: false, type: String })
-  @ApiBearerAuth('Authorization')
   bathroomTypes(@Query('isDefault') isDefault?: string) {
     const isDefaultBoolean = convertStringBoolean(isDefault);
     return this.accommodationService.getBathroomTypes(isDefaultBoolean);
@@ -59,14 +60,12 @@ export class AccommodationController {
 
   @Post('bathroom-type')
   @ApiExcludeEndpoint()
-  @ApiBearerAuth('Authorization')
   createBathroomType(@Body() createBathroomType: CreateBathroomTypeDto) {
     return this.accommodationService.createBathroomType(createBathroomType);
   }
 
   @Get('room-type')
   @ApiQuery({ name: 'isDefault', required: false, type: String })
-  @ApiBearerAuth('Authorization')
   roomTypes(@Query('isDefault') isDefault?: string) {
     const isDefaultBoolean = convertStringBoolean(isDefault);
 
@@ -75,14 +74,12 @@ export class AccommodationController {
 
   @Post('room-type')
   @ApiExcludeEndpoint()
-  @ApiBearerAuth('Authorization')
   createRoomTypes(@Body() createRoomTypeDto: CreateRoomTypeDto) {
     return this.accommodationService.createRoomType(createRoomTypeDto);
   }
 
   @Get('type')
   @ApiQuery({ name: 'isDefault', required: false, type: String })
-  @ApiBearerAuth('Authorization')
   accommodationTypes(@Query('isDefault') isDefault?: string) {
     const isDefaultBoolean = convertStringBoolean(isDefault);
     return this.accommodationService.getAccommodationType(isDefaultBoolean);
@@ -90,7 +87,6 @@ export class AccommodationController {
 
   @Post('type')
   @ApiExcludeEndpoint()
-  @ApiBearerAuth('Authorization')
   createAccommodationTypes(@Body() accommodationTypeDto: AccommodationTypeDto) {
     return this.accommodationService.createAccommodationType(
       accommodationTypeDto,
@@ -98,7 +94,6 @@ export class AccommodationController {
   }
 
   @Post()
-  @ApiBearerAuth('Authorization')
   createAccommodation(@Body() createAccommodationDto: CreateAccommodationDto) {
     return this.accommodationService.createAccommodation(
       createAccommodationDto,
@@ -129,7 +124,6 @@ export class AccommodationController {
   })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  @ApiBearerAuth('Authorization')
   getAccommodationOfInstitute(
     @Param('instituteBranchId') instituteBranchId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
@@ -150,10 +144,20 @@ export class AccommodationController {
     description: 'Unique identifier of the Accommodation to be fetched',
     example: '64dfbc7f9f1c2e8a4b1a1234',
   })
-  @ApiBearerAuth('Authorization')
   getAccommodationById(@Param('id') accommodationId: string) {
     console.log(accommodationId);
     return this.accommodationService.getAccommodationById(accommodationId);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  @ApiBody({ type: UpdateAccommodationDto })
+  updateInstitute(
+    @Param('id') id: string,
+    @Body() programBody: UpdateAccommodationDto,
+  ) {
+    return this.accommodationService.updateAccommodation(id, programBody);
   }
 
   @Delete(':id')

@@ -261,6 +261,27 @@ export class AccommodationService {
     return await this.accommodationRepo.save(accommodationEntity);
   }
 
+  async updateAccommodation(
+    id: string,
+    updateAccommodation: Partial<CreateAccommodationDto>,
+  ) {
+    const accommodationRecord = await this.accommodationRepo.findOne({
+      where: { id: id },
+      relations: { fees: true },
+    });
+
+    if (!accommodationRecord) {
+      throw new HttpException('accommodation not found', HttpStatus.NOT_FOUND);
+    }
+
+    const updatedInstitute = this._prepareAccommodationEntityData(
+      updateAccommodation,
+      accommodationRecord,
+    );
+
+    return this.accommodationRepo.save(updatedInstitute);
+  }
+
   createAccommodationFees(fees: CreateAccommodationFeeDto[]) {
     const accommodationFees: AccommodationFeeEntity[] = [];
     fees.forEach((fee) => {
@@ -295,5 +316,57 @@ export class AccommodationService {
     }
 
     return await this.accommodationRepo.softDelete({ id: accommodationId });
+  }
+
+  private _prepareAccommodationEntityData(
+    dto: Partial<CreateAccommodationDto>,
+    existingAccommodation?: AccommodationEntity,
+  ) {
+    const {
+      roomTypeId,
+      bathroomTypeId,
+      instituteBranchId,
+      accommodationTypeId,
+      dietTypeId,
+      fees,
+      depositFee,
+      underAgeFee,
+      ...rest
+    } = dto;
+
+    return this.accommodationRepo.create({
+      id: existingAccommodation
+        ? existingAccommodation.id
+        : existingAccommodation,
+      ...rest,
+      bathroomType: bathroomTypeId
+        ? { id: bathroomTypeId }
+        : existingAccommodation?.bathroomType,
+      roomType: roomTypeId
+        ? { id: roomTypeId }
+        : existingAccommodation?.roomType,
+      instituteBranch: instituteBranchId
+        ? { id: instituteBranchId }
+        : existingAccommodation?.instituteBranch,
+      accommodationType: accommodationTypeId
+        ? { id: accommodationTypeId }
+        : existingAccommodation?.accommodationType,
+      dietType: dietTypeId
+        ? { id: dietTypeId }
+        : existingAccommodation?.dietType,
+      fees:
+        fees && fees.length > 0
+          ? this.createAccommodationFees(fees)
+          : existingAccommodation?.fees || [],
+      depositFee: depositFee
+        ? { amount: depositFee.amount, currency: { id: depositFee.currencyId } }
+        : existingAccommodation?.depositFee,
+      underAgeSupplement: underAgeFee
+        ? {
+            amount: underAgeFee.amount,
+            currency: { id: underAgeFee.currencyId },
+          }
+        : existingAccommodation?.underAgeSupplement,
+    });
   }
 }
