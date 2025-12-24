@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -153,5 +154,19 @@ export class AccommodationController {
   getAccommodationById(@Param('id') accommodationId: string) {
     console.log(accommodationId);
     return this.accommodationService.getAccommodationById(accommodationId);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    description: 'The ID of the accommodation to delete',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  deleteCourse(@Param('id') id: string) {
+    return this.accommodationService.deleteAccommodation(id);
   }
 }

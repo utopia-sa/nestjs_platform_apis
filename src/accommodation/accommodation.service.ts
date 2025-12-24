@@ -284,4 +284,16 @@ export class AccommodationService {
     accommodation.visibility = !accommodation.visibility;
     return this.accommodationRepo.save(accommodation);
   }
+
+  async deleteAccommodation(accommodationId: string) {
+    const isAccommodationExist = await this.accommodationRepo.exists({
+      where: { id: accommodationId },
+    });
+
+    if (!isAccommodationExist) {
+      throw new HttpException('Accommodation not found', HttpStatus.NOT_FOUND);
+    }
+
+    return await this.accommodationRepo.softDelete({ id: accommodationId });
+  }
 }
