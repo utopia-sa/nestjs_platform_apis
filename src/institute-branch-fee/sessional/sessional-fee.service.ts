@@ -15,7 +15,7 @@ export class SessionalFeeService {
     private sessionalTypeRepo: Repository<SessionalTypeEntity>,
     @InjectRepository(SessionalFeeEntity)
     private sessionalFeeRepo: Repository<SessionalFeeEntity>,
-  ) {}
+  ) { }
 
   ////// sessional fee type methods //////
 
@@ -61,7 +61,7 @@ export class SessionalFeeService {
   async createSessionalFee(createSessionalFeeArray: CreateSessionalFeeDto[]) {
     const typeIds = createSessionalFeeArray.map((dto) => dto.typeId);
 
-    const typeExist = await this.sessionalFeeRepo.find({
+    const typeExist = await this.sessionalTypeRepo.find({
       where: { id: In(typeIds) },
     });
 

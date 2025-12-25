@@ -17,7 +17,7 @@ import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
 @ApiTags('InstituteBranches/oneTimeFees')
 @Controller('institute-branches/one-time-fee')
 export class OneTimeFeeController {
-  constructor(private oneTimeService: OneTimeFeeService) {}
+  constructor(private oneTimeService: OneTimeFeeService) { }
 
   ////// one time fee types endpoints //////
 
@@ -61,8 +61,8 @@ export class OneTimeFeeController {
 
   @Post()
   @ApiOperation({ summary: 'create a new fee' })
-  async createOneTimeFee(@Body() createOneTimeFeeDto: CreateOneTimeFeeDto) {
-    return await this.oneTimeService.createOneTimeFee(createOneTimeFeeDto);
+  async createOneTimeFee(@Body() createOneTimeFeeArray: CreateOneTimeFeeDto[]) {
+    return await this.oneTimeService.createOneTimeFee(createOneTimeFeeArray);
   }
 
   @Get()

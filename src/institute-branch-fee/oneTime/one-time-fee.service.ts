@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { OneTimeFeeTypeEntity } from './entity/one-time-fee-type.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { CreateOneTimeFeeTypeDto } from './dto/create-one-time-fee-type.dto';
 import { UpdateOneTimeTypeDto } from './dto/update-one-time-fee-type.dto';
 import { OneTimeFeeEntity } from './entity/one-time-fee.entity';
@@ -15,7 +15,7 @@ export class OneTimeFeeService {
     private oneTimeTypeRepo: Repository<OneTimeFeeTypeEntity>,
     @InjectRepository(OneTimeFeeEntity)
     private oneTimeFeeRepo: Repository<OneTimeFeeEntity>,
-  ) {}
+  ) { }
 
   ////// one time fee Types methods////////
 
@@ -68,21 +68,32 @@ export class OneTimeFeeService {
 
   ////// one time fee methods////////
 
-  async createOneTimeFee(createOneTimeFee: CreateOneTimeFeeDto) {
-    const { currencyId, typeId, instituteBranchId } = createOneTimeFee;
-    const feeTypeExist = await this.oneTimeTypeRepo.findOne({
-      where: { id: typeId },
+  async createOneTimeFee(createOneTimeFeeArray: CreateOneTimeFeeDto[]) {
+    const typeIds = createOneTimeFeeArray.map((dto) => dto.typeId);
+    const feeTypesExist = await this.oneTimeTypeRepo.find({
+      where: { id: In(typeIds) },
     });
-    if (!feeTypeExist) {
-      throw new HttpException("fee type doesn't exist", HttpStatus.NOT_FOUND);
+
+    if (typeIds.length !== feeTypesExist.length) {
+      throw new HttpException(
+        "Some fee types don't exist",
+        HttpStatus.NOT_FOUND,
+      );
     }
-    const fee = this.oneTimeFeeRepo.create({
-      ...createOneTimeFee,
-      currency: { id: currencyId },
-      instituteBranch: { id: instituteBranchId },
-      type: { id: typeId },
-    });
-    return await this.oneTimeFeeRepo.save(fee);
+
+    const oneTimeFeeEntityArray: OneTimeFeeEntity[] = [];
+    for (const createOneTimeFeeDto of createOneTimeFeeArray) {
+      const { currencyId, typeId, instituteBranchId } = createOneTimeFeeDto;
+      const fee = this.oneTimeFeeRepo.create({
+        ...createOneTimeFeeDto,
+        currency: { id: currencyId },
+        instituteBranch: { id: instituteBranchId },
+        type: { id: typeId },
+      });
+      oneTimeFeeEntityArray.push(fee);
+    }
+
+    return await this.oneTimeFeeRepo.save(oneTimeFeeEntityArray);
   }
 
   async findAllFees() {
