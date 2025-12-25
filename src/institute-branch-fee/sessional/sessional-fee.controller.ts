@@ -1,14 +1,24 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { SessionalFeeService } from './sessional-fee.service';
-import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiExcludeEndpoint,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreateSessionalFeeTypeDto } from './dto/create-sessional-fee-type.dto';
 import { UpdateSessionalFeeTypeDto } from './dto/update-sessional-fee-type.dto';
 import { CreateSessionalFeeDto } from './dto/create-sessional-fee.dto';
@@ -23,6 +33,7 @@ export class SessionalFeeController {
 
   @Post('/type')
   @ApiOperation({ summary: 'create a new sessional fee type' })
+  @ApiExcludeEndpoint()
   async createSessionalFeeType(
     @Body() createSessionalType: CreateSessionalFeeTypeDto,
   ) {
@@ -32,13 +43,14 @@ export class SessionalFeeController {
   }
 
   @Get('/type')
-  @ApiOperation({ summary: 'get all the seesional fee types' })
+  @ApiExcludeEndpoint()
   async getAllSessionalTypes() {
     return await this.sessionalService.getAllSessionalTypes();
   }
 
   @Patch('/type/:id')
   @ApiOperation({ summary: 'update the fee type' })
+  @ApiExcludeEndpoint()
   async updateSessionalFeeType(
     @Param('id') id: string,
     @Body() updateSessionalFeeType: UpdateSessionalFeeTypeDto,
@@ -51,6 +63,7 @@ export class SessionalFeeController {
 
   @Delete('/type/:id')
   @ApiOperation({ summary: 'delete the sessional type' })
+  @ApiExcludeEndpoint()
   async removeSessionalType(@Param('id') id: string) {
     return await this.sessionalService.removeSessionalType(id);
   }
@@ -65,6 +78,28 @@ export class SessionalFeeController {
   ) {
     return await this.sessionalService.createSessionalFee(
       createSessionalFeeArray,
+    );
+  }
+
+  @Get('branch/:instituteBranchId')
+  @ApiParam({
+    name: 'instituteBranchId',
+    type: String,
+    description:
+      'Unique identifier of the institute branch whose accommodations are to be fetched',
+    example: '64dfbc7f9f1c2e8a4b1a1234',
+  })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  getAccommodationOfInstitute(
+    @Param('instituteBranchId') instituteBranchId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return this.sessionalService.getFeesOfInstitute(
+      instituteBranchId,
+      limit,
+      offset,
     );
   }
 

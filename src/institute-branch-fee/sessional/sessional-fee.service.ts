@@ -7,6 +7,7 @@ import { In, Repository } from 'typeorm';
 import { SessionalFeeEntity } from './entity/sessional-fee.entity';
 import { CreateSessionalFeeTypeDto } from './dto/create-sessional-fee-type.dto';
 import { UpdateSessionalFeeTypeDto } from './dto/update-sessional-fee-type.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
 export class SessionalFeeService {
@@ -15,7 +16,7 @@ export class SessionalFeeService {
     private sessionalTypeRepo: Repository<SessionalTypeEntity>,
     @InjectRepository(SessionalFeeEntity)
     private sessionalFeeRepo: Repository<SessionalFeeEntity>,
-  ) { }
+  ) {}
 
   ////// sessional fee type methods //////
 
@@ -61,6 +62,17 @@ export class SessionalFeeService {
   async createSessionalFee(createSessionalFeeArray: CreateSessionalFeeDto[]) {
     const typeIds = createSessionalFeeArray.map((dto) => dto.typeId);
 
+    const instituteBranches = new Set(
+      createSessionalFeeArray.map((dto) => dto.branchId),
+    );
+
+    if (instituteBranches.size > 1) {
+      throw new HttpException(
+        'Multiple branch IDs found, only one is allowed.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const typeExist = await this.sessionalTypeRepo.find({
       where: { id: In(typeIds) },
     });
@@ -71,7 +83,20 @@ export class SessionalFeeService {
         HttpStatus.BAD_REQUEST,
       );
     }
+    const branchId = Array.from(instituteBranches)[0]; // this is the single allowed branchId
 
+    const isThereAnySessionalWithTheSameType = await this.sessionalFeeRepo.find(
+      {
+        where: { instituteBranch: { id: branchId }, type: { id: In(typeIds) } },
+      },
+    );
+
+    if (isThereAnySessionalWithTheSameType.length > 0) {
+      throw new HttpException(
+        `You Can't Recreate this type for the same institute`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     const sessionalFeeEntityArray: SessionalFeeEntity[] = [];
     for (const sessionalFeeDto of createSessionalFeeArray) {
       const { currencyId, branchId, typeId } = sessionalFeeDto;
@@ -91,6 +116,27 @@ export class SessionalFeeService {
 
   async getAllFees() {
     return await this.sessionalFeeRepo.find();
+  }
+
+  async getFeesOfInstitute(
+    instituteBranchId: string,
+    limit: number,
+    offset: number,
+  ) {
+    // return await this.sessionalFeeRepo.find({
+    //   where: { instituteBranch: { id: instituteBranchId } },
+    // });
+
+    const [items, total] = await this.sessionalFeeRepo.findAndCount({
+      where: { instituteBranch: { id: instituteBranchId } },
+      relations: {
+        instituteBranch: true,
+        type: true,
+      },
+      take: limit,
+      skip: offset - 1,
+    });
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 
   async updateSessionalFee(
