@@ -26,19 +26,19 @@ export class TravelInsuranceService {
     const { instituteBranchId, fees } = dto;
 
     // Prepare the fees
-    const feesEntity: TravelInsuranceFeeEntity[] = [];
+    const feesEntityArray: TravelInsuranceFeeEntity[] = [];
     for (const feeDto of fees) {
       const fee = this.travelInsuranceFeeRepo.create({
         ...feeDto,
         currency: { id: feeDto.currencyId },
       });
-      feesEntity.push(fee);
+      feesEntityArray.push(fee);
     }
 
     const travelInsurance = this.travelInsuranceRepo.create({
       ...dto,
       instituteBranch: { id: instituteBranchId },
-      fees: fees,
+      fees: feesEntityArray,
     });
 
     return await this.travelInsuranceRepo.save(travelInsurance);
