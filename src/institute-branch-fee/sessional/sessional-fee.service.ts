@@ -3,7 +3,7 @@ import { CreateSessionalFeeDto } from './dto/create-sessional-fee.dto';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SessionalTypeEntity } from './entity/sessional-type.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { SessionalFeeEntity } from './entity/sessional-fee.entity';
 import { CreateSessionalFeeTypeDto } from './dto/create-sessional-fee-type.dto';
 import { UpdateSessionalFeeTypeDto } from './dto/update-sessional-fee-type.dto';
@@ -59,15 +59,13 @@ export class SessionalFeeService {
   ////// sessional fees methods //////
 
   async createSessionalFee(createSessionalFeeArray: CreateSessionalFeeDto[]) {
-    // const typeExist = await this.sessionalFeeRepo.findOne({
-    //   where: { id: createSessionalFee.typeId },
-    // });
-    // if (!typeExist) {
-    //   throw new HttpException("fee type doesn't exist", HttpStatus.NOT_FOUND);
-    // }
     const typeIds = createSessionalFeeArray.map((dto) => dto.typeId);
 
-    if (typeIds.length != createSessionalFeeArray.length) {
+    const typeExist = await this.sessionalFeeRepo.find({
+      where: { id: In(typeIds) },
+    });
+
+    if (typeIds.length != typeExist.length) {
       throw new HttpException(
         `You Can't Duplicate the type`,
         HttpStatus.BAD_REQUEST,
