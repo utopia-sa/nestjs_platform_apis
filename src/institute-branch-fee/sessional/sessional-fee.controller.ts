@@ -8,7 +8,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { SessionalFeeService } from './sessional-fee.service';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateSessionalFeeTypeDto } from './dto/create-sessional-fee-type.dto';
 import { UpdateSessionalFeeTypeDto } from './dto/update-sessional-fee-type.dto';
 import { CreateSessionalFeeDto } from './dto/create-sessional-fee.dto';
@@ -59,8 +59,13 @@ export class SessionalFeeController {
 
   @Post('/fee')
   @ApiOperation({ summary: 'create a new sessional fee' })
-  async createSessionalFee(@Body() createSessionalFee: CreateSessionalFeeDto) {
-    return await this.sessionalService.createSessionalFee(createSessionalFee);
+  @ApiBody({ type: [CreateSessionalFeeDto] })
+  async createSessionalFee(
+    @Body() createSessionalFeeArray: CreateSessionalFeeDto[],
+  ) {
+    return await this.sessionalService.createSessionalFee(
+      createSessionalFeeArray,
+    );
   }
 
   @Get('/fee')
