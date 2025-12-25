@@ -12,7 +12,8 @@ import { CreateOneTimeFeeTypeDto } from './dto/create-one-time-fee-type.dto';
 import { UpdateOneTimeTypeDto } from './dto/update-one-time-fee-type.dto';
 import { CreateOneTimeFeeDto } from './dto/create-one-time-fee.dto';
 import { UpdateOneTimeFeeDto } from './dto/update-one-time-fee.dto';
-import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CreateSessionalFeeDto } from '../sessional/dto/create-sessional-fee.dto';
 
 @ApiTags('InstituteBranches/oneTimeFees')
 @Controller('institute-branches/one-time-fee')
@@ -61,6 +62,7 @@ export class OneTimeFeeController {
 
   @Post()
   @ApiOperation({ summary: 'create a new fee' })
+  @ApiBody({ type: [CreateSessionalFeeDto] })
   async createOneTimeFee(@Body() createOneTimeFeeArray: CreateOneTimeFeeDto[]) {
     return await this.oneTimeService.createOneTimeFee(createOneTimeFeeArray);
   }
