@@ -8,6 +8,7 @@ import { AccommodationTypeEntity } from './sub-entities/accommodation-type.entit
 import { AccommodationEntity } from './accommodation.entity';
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 import { AccommodationFeeEntity } from './accommodation-fee.entity';
+import { IntervalFeeMangerModule } from 'src/interval-fee-manger/interval-fee-manger.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { AccommodationFeeEntity } from './accommodation-fee.entity';
       AccommodationFeeEntity,
       AccommodationEntity,
     ]),
+    IntervalFeeMangerModule,
   ],
   providers: [AccommodationService],
   controllers: [AccommodationController],

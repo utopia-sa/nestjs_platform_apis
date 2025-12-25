@@ -20,6 +20,7 @@ import { UpdateAccommodationFeeDto } from './dto/update-accommodation-fee.dto';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { UpdateAccommodationDto } from './dto/update-accommodation.dto';
+import { IntervalFeeMangerService } from 'src/interval-fee-manger/interval-fee-manger.service';
 
 @Injectable()
 export class AccommodationService {
@@ -44,6 +45,8 @@ export class AccommodationService {
 
     @InjectRepository(AccommodationEntity)
     private accommodationRepo: Repository<AccommodationEntity>,
+
+    private intervalFeeManger: IntervalFeeMangerService,
   ) {}
 
   // Diet Func
@@ -270,9 +273,10 @@ export class AccommodationService {
     id: string,
     updateAccommodationDto: UpdateAccommodationDto,
   ) {
+    const { fees } = updateAccommodationDto;
     const accommodationRecord = await this.accommodationRepo.findOne({
       where: { id: id },
-      relations: { fees: { currency: true } },
+      relations: { fees: true },
     });
 
     if (!accommodationRecord) {
@@ -281,13 +285,51 @@ export class AccommodationService {
 
     console.log(accommodationRecord.fees);
 
-    const updatedInstitute = this._prepareAccommodationEntityData(
+    // const updatedInstitute = this._prepareAccommodationEntityData(
+    //   updateAccommodationDto,
+    //   accommodationRecord,
+    // );
+    // console.log(updatedInstitute);
+    const updatedAccommodationMeta = this._prepareAccommodationEntityData(
       updateAccommodationDto,
       accommodationRecord,
     );
-    console.log(updatedInstitute);
 
-    return this.accommodationRepo.save(updatedInstitute);
+    const accommodationFeesAsDto = accommodationRecord.fees.map((fee) => ({
+      ...fee,
+      currencyId: fee.currency?.id,
+    }));
+
+    const feeDtoArray = this.intervalFeeManger.prepareIntervalFees(
+      fees,
+      accommodationFeesAsDto,
+    );
+
+    // console.log(feeDtoArray);
+
+    for (const dto of feeDtoArray) {
+      const errors = validateSync(
+        plainToInstance(UpdateAccommodationFeeDto, dto),
+      );
+      if (errors.length > 0) {
+        const messages = errors.flatMap((e) =>
+          Object.values(e.constraints ?? {}),
+        );
+        throw new HttpException(messages, HttpStatus.BAD_REQUEST);
+      }
+    }
+
+    const newFeesArray = feeDtoArray.map((dto) =>
+      this.accommodationFeeRepo.create({
+        ...dto,
+        currency: { id: dto.currency?.id },
+      }),
+    );
+    console.log(newFeesArray);
+
+    updatedAccommodationMeta.fees = newFeesArray;
+
+    return this.accommodationRepo.save(updatedAccommodationMeta);
   }
 
   createAccommodationFees(fees: CreateAccommodationFeeDto[]) {
@@ -337,7 +379,6 @@ export class AccommodationService {
       instituteBranchId,
       accommodationTypeId,
       dietTypeId,
-      fees,
       depositFee,
       underAgeSupplementFee,
       ...rest
@@ -379,15 +420,6 @@ export class AccommodationService {
             }
           : existingAccommodation?.underAgeSupplementFee,
       });
-    console.log('ENTITY');
-    if (fees) {
-      accommodationEntity.fees = this.handleTheAccommodationFees(
-        fees,
-        existingAccommodation ?? accommodationEntity,
-      );
-    }
-
-    console.log(accommodationEntity);
     return accommodationEntity;
   }
 
