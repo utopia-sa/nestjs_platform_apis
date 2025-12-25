@@ -65,6 +65,14 @@ export class SessionalFeeService {
     // if (!typeExist) {
     //   throw new HttpException("fee type doesn't exist", HttpStatus.NOT_FOUND);
     // }
+    const typeIds = createSessionalFeeArray.map((dto) => dto.typeId);
+
+    if (typeIds.length != createSessionalFeeArray.length) {
+      throw new HttpException(
+        `You Can't Duplicate the type`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
 
     const sessionalFeeEntityArray: SessionalFeeEntity[] = [];
     for (const sessionalFeeDto of createSessionalFeeArray) {
