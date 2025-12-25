@@ -60,8 +60,6 @@ export class SessionalFeeService {
   ////// sessional fees methods //////
 
   async createSessionalFee(createSessionalFeeArray: CreateSessionalFeeDto[]) {
-    const typeIds = createSessionalFeeArray.map((dto) => dto.typeId);
-
     const instituteBranches = new Set(
       createSessionalFeeArray.map((dto) => dto.branchId),
     );
@@ -73,16 +71,19 @@ export class SessionalFeeService {
       );
     }
 
+    const typeIds = createSessionalFeeArray.map((dto) => dto.typeId);
+
     const typeExist = await this.sessionalTypeRepo.find({
       where: { id: In(typeIds) },
     });
 
-    if (typeIds.length != typeExist.length) {
+    if (typeIds.length > typeExist.length) {
       throw new HttpException(
         `You Can't Duplicate the type`,
         HttpStatus.BAD_REQUEST,
       );
     }
+
     const branchId = Array.from(instituteBranches)[0]; // this is the single allowed branchId
 
     const isThereAnySessionalWithTheSameType = await this.sessionalFeeRepo.find(
@@ -97,6 +98,7 @@ export class SessionalFeeService {
         HttpStatus.BAD_REQUEST,
       );
     }
+
     const sessionalFeeEntityArray: SessionalFeeEntity[] = [];
     for (const sessionalFeeDto of createSessionalFeeArray) {
       const { currencyId, branchId, typeId } = sessionalFeeDto;
