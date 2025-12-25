@@ -13,7 +13,7 @@ export class CreateCourseFeeDto {
   toWeeks: number;
 
   @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
+  @Min(1)
   @ApiProperty({ example: 250, description: 'amount of the course' })
   amount: number;
 

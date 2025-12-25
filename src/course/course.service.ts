@@ -256,7 +256,7 @@ export class CourseService {
     );
 
     for (const dto of feeDtos) {
-      const errors = validateSync(plainToInstance(CreateCourseFeeDto, dto));
+      const errors = validateSync(plainToInstance(UpdateCourseDto, dto));
       if (errors.length > 0) {
         const messages = errors.flatMap((e) =>
           Object.values(e.constraints ?? {}),
