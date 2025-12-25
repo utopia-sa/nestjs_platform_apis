@@ -25,7 +25,7 @@ export class SessionalFeeEntity extends BaseEntity {
   instituteBranch: InstituteBranchesEntity;
 
   @ManyToOne(() => SessionalTypeEntity, (type) => type.sessionalFees, {
-    nullable: false,
+    nullable: true,
   })
   type: SessionalTypeEntity;
 }
