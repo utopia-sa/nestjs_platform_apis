@@ -387,7 +387,7 @@ export class CourseService {
       },
       order: { createdDate: 'DESC' },
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
@@ -430,7 +430,7 @@ export class CourseService {
       },
       order: { createdDate: 'DESC' },
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -473,7 +473,7 @@ export class CourseService {
       });
     }
     qb.take(limit);
-    qb.skip(offset - 1);
+    qb.skip(offset * limit - 1);
     const [items, total] = await qb.getManyAndCount();
     return new PaginationResponseDto(items, total, items.length, offset);
   }

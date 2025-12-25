@@ -165,7 +165,7 @@ export class InstituteService {
     }
     const [items, total] = await this.instituteRepository.findAndCount({
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
       order: { createdDate: 'DESC' },
       relations: { branches: { city: { country: true, state: true } } },
     });

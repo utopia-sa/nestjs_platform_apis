@@ -50,7 +50,7 @@ export class PackageService {
       relations: { course: true, accommodation: true },
       order: { createdDate: 'ASC' },
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -71,7 +71,7 @@ export class PackageService {
       where: { course: { instituteBranch: { id } } },
       relations: { course: true, accommodation: true },
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
@@ -82,7 +82,7 @@ export class PackageService {
       where: { course: { id } },
       relations: { course: true, accommodation: true },
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);

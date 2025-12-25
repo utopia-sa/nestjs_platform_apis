@@ -39,7 +39,7 @@ export class AirportService {
 
     const [items, total] = await this.airportRepo.findAndCount({
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
       order: { name: 'ASC', nameAr: 'ASC' },
       where,
     });

@@ -134,7 +134,7 @@ export class SessionalFeeService {
         type: true,
       },
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }

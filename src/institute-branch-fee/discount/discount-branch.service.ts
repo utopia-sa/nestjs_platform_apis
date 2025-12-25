@@ -34,7 +34,7 @@ export class DiscountBranchService {
     const [items, total] = await this.discountRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },
       take: limit,
-      skip: offset - 1,
+      skip: offset * limit - 1,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
