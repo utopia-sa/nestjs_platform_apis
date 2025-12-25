@@ -15,13 +15,15 @@ export class AirportTransferFeeService {
     private airportTransferFeeTypeRepo: Repository<AirportTransferFeeTypeEntity>,
   ) {}
   async createAirportFee(createDto: CreateAirportTransferFeeDto) {
-    const { typeId, currencyId, airportId, amount } = createDto;
+    const { typeId, currencyId, airportId, amount, instituteBranchId } =
+      createDto;
 
     const airportTransferFeeEntity = this.airportTransferFeeRepo.create({
       amount: amount,
       currency: { id: currencyId },
       airport: { id: airportId },
       type: { id: typeId },
+      instituteBranch: { id: instituteBranchId },
     });
 
     return await this.airportTransferFeeRepo.save(airportTransferFeeEntity);
