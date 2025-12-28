@@ -17,7 +17,6 @@ export class CreateDiscountBranchDto {
 
   @IsNotEmpty()
   @IsDateString()
-  @Max(100)
   @ApiProperty()
   startDate: Date;
 
