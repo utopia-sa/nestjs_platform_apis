@@ -1,34 +1,52 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+  IsUUID,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreatePackageDto {
-  @IsString()
   @IsNotEmpty()
-  @ApiProperty()
+  @IsString()
   name: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @ApiProperty()
-  nameAr: string;
+  nameAr?: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @ApiProperty()
-  description: string;
+  description?: string;
 
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @ApiProperty()
-  descriptionAr: string;
+  descriptionAr?: string;
 
-  @IsString()
+  // @IsOptional()
+  // @IsUrl()
+  // imageUrl?: string;
+
   @IsNotEmpty()
-  @ApiProperty({ required: true })
+  @IsUUID()
   courseId: string;
 
-  @IsString()
   @IsNotEmpty()
-  @ApiProperty()
-  accommodationId: string;
+  @IsUUID()
+  accommodationId: string; // Accept accommodation id (number) from client
+
+  @IsOptional()
+  @IsUUID()
+  travelInsuranceFeeId?: string; // id of travelInsuranceFee
+
+  @IsOptional()
+  @IsUUID()
+  airportFeeId: string; // id of airport transfer fee
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => String)
+  packageCourseFees?: string[]; // Array of ids or a different DTO if you use nested creation
 }

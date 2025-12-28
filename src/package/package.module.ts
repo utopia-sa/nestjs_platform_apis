@@ -9,15 +9,22 @@ import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.e
 import { CourseModule } from 'src/course/course.module';
 import { InstituteBranchesModule } from 'src/institute-branch/institute-branch.module';
 import { AccommodationModule } from 'src/accommodation/accommodation.module';
+import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([PackageEntity, CourseEntity, AccommodationEntity, InstituteBranchesEntity]),
+    TypeOrmModule.forFeature([
+      PackageEntity,
+      PackageCourseFeeEntity,
+      CourseEntity,
+      AccommodationEntity,
+      InstituteBranchesEntity,
+    ]),
     CourseModule,
     InstituteBranchesModule,
-    AccommodationModule
+    AccommodationModule,
   ],
   controllers: [PackageController],
   providers: [PackageService],
 })
-export class PackageModule { }
+export class PackageModule {}

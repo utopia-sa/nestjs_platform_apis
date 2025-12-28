@@ -7,6 +7,7 @@ import { Repository } from 'typeorm';
 import { CourseEntity } from 'src/course/course.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
 // import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
@@ -14,6 +15,9 @@ export class PackageService {
   constructor(
     @InjectRepository(PackageEntity)
     private readonly packageRepo: Repository<PackageEntity>,
+
+    @InjectRepository(PackageCourseFeeEntity)
+    private readonly packageCourseFeeRepo: Repository<PackageCourseFeeEntity>,
 
     @InjectRepository(CourseEntity)
     private readonly courseRepo: Repository<CourseEntity>,
@@ -23,7 +27,13 @@ export class PackageService {
   ) {}
 
   async createPackage(createPackageDto: CreatePackageDto) {
-    const { courseId, accommodationId } = createPackageDto;
+    const {
+      courseId,
+      accommodationId,
+      airportFeeId,
+      travelInsuranceFeeId,
+      packageCourseFees,
+    } = createPackageDto;
 
     const course = await this.courseRepo.findOne({
       where: { id: courseId },
@@ -39,10 +49,26 @@ export class PackageService {
 
     const pkg = this.packageRepo.create({
       ...createPackageDto,
-      course,
-      accommodation,
+      course: { id: courseId },
+      accommodation: { id: accommodationId },
+      airportFee: { id: airportFeeId },
+      travelInsuranceFee: { id: travelInsuranceFeeId },
+      packageCourseFees: packageCourseFees
+        ? this.createPackageCourseFeesEntity(packageCourseFees)
+        : undefined,
     });
     return await this.packageRepo.save(pkg);
+  }
+
+  createPackageCourseFeesEntity(packageCourseFees: string[]) {
+    const packageCourseFeesEntities: PackageCourseFeeEntity[] = [];
+    for (const packageId of packageCourseFees) {
+      const packageEntity = this.packageCourseFeeRepo.create({
+        courseFee: { id: packageId },
+      });
+      packageCourseFeesEntities.push(packageEntity);
+    }
+    return packageCourseFeesEntities;
   }
 
   async findAll(limit: number, offset: number) {
