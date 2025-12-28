@@ -4,23 +4,21 @@ name: Mirror to Bitbucket
 on:
   push:
     branches:
-      - main  # or any branch you want to trigger the mirroring
+      - main    # Change this if you want a different branch, or use `'*'` for all branches
 
 jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout GitHub repository
-        uses: actions/checkout@v4
-
-      - name: Mirror to Bitbucket
+      - name: Mirror GitHub repo to Bitbucket
         env:
-          BITBUCKET_USER: ${{ secrets.BITBUCKET_USER }}
-          BITBUCKET_APP_PASSWORD: ${{ secrets.BITBUCKET_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}         # Default GitHub Actions token
+          BITBUCKET_USER: ${{ secrets.BITBUCKET_USER }}     # Add this in your repo secrets
+          BITBUCKET_APP_PASSWORD: ${{ secrets.BITBUCKET_APP_PASSWORD }} # Add this in your repo secrets
         run: |
           echo "🔄 Cloning GitHub repo..."
-          git clone --mirror https://github.com/utopia-master/utopia_platform_nestjs.git repo.git
+          git clone --mirror https://x-access-token:${GITHUB_TOKEN}@github.com/utopia-master/utopia_platform_nestjs.git repo.git
           cd repo.git
           echo "🚀 Pushing to Bitbucket..."
           git push --mirror https://${BITBUCKET_USER}:${BITBUCKET_APP_PASSWORD}@bitbucket.org/utopia-llc/utopia_platform_nestjs.git
-          echo "Bitbucket Push Completed Successfully"
+          echo "Mirroring completed successfully."
