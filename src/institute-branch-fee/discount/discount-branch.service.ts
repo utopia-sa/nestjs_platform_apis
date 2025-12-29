@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DiscountBranchEntity } from './discount-branch.entity';
@@ -40,7 +40,19 @@ export class DiscountBranchService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  updateDiscount(id: string, updateDiscountDto: UpdateDiscountBranchDto) {
-    
+  async updateDiscount(id: string, updateDiscountDto: UpdateDiscountBranchDto) {
+    const isDiscountExist = await this.discountRepo.exists({
+      where: { id: id },
+    });
+    if (!isDiscountExist) {
+      throw new HttpException(`Discount Not Exist`, HttpStatus.BAD_REQUEST);
+    }
+
+    const discountEntity = this.discountRepo.create({
+      id: id,
+      ...updateDiscountDto,
+    });
+
+    return await this.discountRepo.save(discountEntity);
   }
 }
