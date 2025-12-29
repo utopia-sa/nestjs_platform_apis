@@ -12,6 +12,9 @@ export class OneTimeFeeEntity extends BaseEntity {
   @ManyToOne(() => OneTimeFeeTypeEntity, { nullable: false })
   type: OneTimeFeeTypeEntity;
 
+  @Column({ default: true })
+  visibility: boolean;
+
   @ManyToOne(() => CurrencyEntity, { nullable: false })
   currency: CurrencyEntity;
 

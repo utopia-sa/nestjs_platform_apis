@@ -1,35 +1,46 @@
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
+  Query,
+  UseGuards,
 } from '@nestjs/common';
 import { OneTimeFeeService } from './one-time-fee.service';
 import { CreateOneTimeFeeTypeDto } from './dto/create-one-time-fee-type.dto';
 import { UpdateOneTimeTypeDto } from './dto/update-one-time-fee-type.dto';
 import { CreateOneTimeFeeDto } from './dto/create-one-time-fee.dto';
 import { UpdateOneTimeFeeDto } from './dto/update-one-time-fee.dto';
-import { ApiBody, ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiExcludeEndpoint,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreateSessionalFeeDto } from '../sessional/dto/create-sessional-fee.dto';
+import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 
 @ApiTags('InstituteBranches/oneTimeFees')
 @Controller('institute-branches/one-time-fee')
 export class OneTimeFeeController {
-  constructor(private oneTimeService: OneTimeFeeService) { }
+  constructor(private oneTimeService: OneTimeFeeService) {}
 
   ////// one time fee types endpoints //////
 
-  @Get('/fee-type')
+  @Get('/type')
   @ApiOperation({ summary: 'get all the fee types' })
   // @ApiExcludeEndpoint()
   async findAllFeeTypes() {
     return await this.oneTimeService.findAllFeeTypes();
   }
 
-  @Post('/fee-type')
+  @Post('/type')
   @ApiOperation({ summary: 'create a new fee type' })
   @ApiExcludeEndpoint()
   async createOneTimeTypeFee(
@@ -38,7 +49,7 @@ export class OneTimeFeeController {
     return await this.oneTimeService.createOneTimeType(createOneTimeType);
   }
 
-  @Patch('/fee-type:id')
+  @Patch('/type:id')
   @ApiOperation({ summary: 'update the fee type' })
   @ApiExcludeEndpoint()
   async updateOneTimeType(
@@ -51,7 +62,7 @@ export class OneTimeFeeController {
     );
   }
 
-  @Delete('/fee-type:id')
+  @Delete('/type:id')
   @ApiOperation({ summary: 'delete the fee type' })
   @ApiExcludeEndpoint()
   async removeOneTimeType(@Param('id') id: string) {
@@ -67,10 +78,23 @@ export class OneTimeFeeController {
     return await this.oneTimeService.createOneTimeFee(createOneTimeFeeArray);
   }
 
-  @Get()
-  @ApiOperation({ summary: 'fetch all the fees' })
-  async findAllFees() {
-    return await this.oneTimeService.findAllFees();
+  @Get('institute-branch/:instituteBranchId')
+  @UseGuards(JwtAuthGuard)
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiOperation({
+    summary: 'fetch all the fees for a specific institute branch',
+  })
+  async findAllFeesByInstituteBranch(
+    @Param('instituteBranchId') instituteBranchId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return await this.oneTimeService.findOneTimeFeesOfBranch(
+      instituteBranchId,
+      limit,
+      offset,
+    );
   }
 
   @Patch(':id')

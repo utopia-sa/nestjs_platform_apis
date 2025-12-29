@@ -7,6 +7,7 @@ import { UpdateOneTimeTypeDto } from './dto/update-one-time-fee-type.dto';
 import { OneTimeFeeEntity } from './entity/one-time-fee.entity';
 import { CreateOneTimeFeeDto } from './dto/create-one-time-fee.dto';
 import { UpdateOneTimeFeeDto } from './dto/update-one-time-fee.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
 export class OneTimeFeeService {
@@ -15,7 +16,7 @@ export class OneTimeFeeService {
     private oneTimeTypeRepo: Repository<OneTimeFeeTypeEntity>,
     @InjectRepository(OneTimeFeeEntity)
     private oneTimeFeeRepo: Repository<OneTimeFeeEntity>,
-  ) { }
+  ) {}
 
   ////// one time fee Types methods////////
 
@@ -100,12 +101,23 @@ export class OneTimeFeeService {
     return await this.oneTimeFeeRepo.find();
   }
 
-  async updateOneTimeFee(id: string, updateOneTimeFeeDto: UpdateOneTimeFeeDto) {
-    // const feeTypeExist = await this.oneTimeTypeRepo.findOne({ where: { id: updateOneTimeFeeDto.typeId } });
-    // if (!feeTypeExist) {
-    //     throw new HttpException('fee type doesn\'t exist', HttpStatus.NOT_FOUND);
-    // }
+  async findOneTimeFeesOfBranch(
+    instituteBranchId: string,
+    limit: number,
+    offset: number,
+  ) {
+    const [items, total] = await this.oneTimeFeeRepo.findAndCount({
+      where: { instituteBranch: { id: instituteBranchId } },
+      relations: { type: true },
+      take: limit,
+      skip: (offset - 1) * limit,
+      order: { createdDate: 'DESC' },
+    });
 
+    return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
+  async updateOneTimeFee(id: string, updateOneTimeFeeDto: UpdateOneTimeFeeDto) {
     const fee = await this.oneTimeFeeRepo.findOne({
       where: { id: updateOneTimeFeeDto.typeId },
     });
