@@ -97,6 +97,12 @@ export class OneTimeFeeController {
     );
   }
 
+  @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  async findFeeById(@Param('id') feeId: string) {
+    return await this.oneTimeService.findFee(feeId);
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'update the fee' })
   async updateOneTimeFee(
