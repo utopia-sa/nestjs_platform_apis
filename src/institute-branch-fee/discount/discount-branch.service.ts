@@ -40,6 +40,10 @@ export class DiscountBranchService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
+  async getDiscountById(id: string) {
+    return await this.discountRepo.findOne({ where: { id } });
+  }
+
   async updateDiscount(id: string, updateDiscountDto: UpdateDiscountBranchDto) {
     const isDiscountExist = await this.discountRepo.exists({
       where: { id: id },
