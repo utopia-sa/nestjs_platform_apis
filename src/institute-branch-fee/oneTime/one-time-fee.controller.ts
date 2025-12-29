@@ -17,6 +17,7 @@ import { UpdateOneTimeTypeDto } from './dto/update-one-time-fee-type.dto';
 import { CreateOneTimeFeeDto } from './dto/create-one-time-fee.dto';
 import { UpdateOneTimeFeeDto } from './dto/update-one-time-fee.dto';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiExcludeEndpoint,
   ApiOperation,
@@ -25,9 +26,15 @@ import {
 } from '@nestjs/swagger';
 import { CreateSessionalFeeDto } from '../sessional/dto/create-sessional-fee.dto';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { RoleEnum } from 'src/user/role.enum';
+import { RolesGuard } from 'src/auth/guards/role.guard';
 
 @ApiTags('InstituteBranches/oneTimeFees')
 @Controller('institute-branches/one-time-fee')
+@ApiBearerAuth('Authorization')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 export class OneTimeFeeController {
   constructor(private oneTimeService: OneTimeFeeService) {}
 

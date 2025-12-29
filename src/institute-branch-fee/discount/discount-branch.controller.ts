@@ -7,10 +7,12 @@ import {
   Query,
   DefaultValuePipe,
   ParseIntPipe,
+  Patch,
 } from '@nestjs/common';
 import { DiscountBranchService } from './discount-branch.service';
 import { CreateDiscountBranchDto } from './dto/create-discount-branch.dto';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { UpdateDiscountBranchDto } from './dto/update-discount-branch.dto';
 
 @Controller('institute-branches/discount-fees')
 @ApiTags('InstituteBranches/DiscountFee')
@@ -35,5 +37,13 @@ export class DiscountBranchController {
       limit,
       offset,
     );
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id') discountId: string,
+    @Body() updateDiscountDto: UpdateDiscountBranchDto,
+  ) {
+    return this.discountService.updateDiscount(discountId, updateDiscountDto);
   }
 }

@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { DiscountBranchEntity } from './discount-branch.entity';
 import { CreateDiscountBranchDto } from './dto/create-discount-branch.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { UpdateDiscountBranchDto } from './dto/update-discount-branch.dto';
 
 @Injectable()
 export class DiscountBranchService {
@@ -37,5 +38,9 @@ export class DiscountBranchService {
       skip: (offset - 1) * limit,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
+  updateDiscount(id: string, updateDiscountDto: UpdateDiscountBranchDto) {
+    
   }
 }
