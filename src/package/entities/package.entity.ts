@@ -38,7 +38,7 @@ export class PackageEntity extends BaseEntity {
   @ManyToOne(
     () => AccommodationEntity,
     (accommodation) => accommodation.packages,
-    { nullable: false },
+    { nullable: true },
   )
   accommodation: AccommodationEntity;
 

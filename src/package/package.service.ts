@@ -38,14 +38,16 @@ export class PackageService {
     const course = await this.courseRepo.findOne({
       where: { id: courseId },
     });
-    if (!course)
+    if (!course) {
       throw new HttpException('courses not found', HttpStatus.NOT_FOUND);
+    }
 
     const accommodation = await this.accommodationRepo.findOne({
       where: { id: accommodationId },
     });
-    if (!accommodation)
+    if (!accommodation) {
       throw new HttpException('accommodation not found', HttpStatus.NOT_FOUND);
+    }
 
     const pkg = this.packageRepo.create({
       ...createPackageDto,
