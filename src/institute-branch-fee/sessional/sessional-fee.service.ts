@@ -120,6 +120,10 @@ export class SessionalFeeService {
     return await this.sessionalFeeRepo.find();
   }
 
+  async getFeeById(id: string) {
+    return await this.sessionalFeeRepo.find({ where: { id: id } });
+  }
+
   async getFeesOfInstitute(
     instituteBranchId: string,
     limit: number,

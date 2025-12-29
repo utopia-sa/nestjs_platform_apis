@@ -82,7 +82,7 @@ export class SessionalFeeController {
     );
   }
 
-  @Get('branch/:instituteBranchId')
+  @Get('institute-branch/:instituteBranchId')
   @ApiParam({
     name: 'instituteBranchId',
     type: String,
@@ -104,10 +104,22 @@ export class SessionalFeeController {
     );
   }
 
-  @Get('/fee')
+  // @Get('/fee')
+  // @ApiOperation({ summary: 'fetch all the sessional fees' })
+  // async getAllFees() {
+  //   return await this.sessionalService.getAllFees();
+  // }
+
+  @Get(':id')
   @ApiOperation({ summary: 'fetch all the sessional fees' })
-  async getAllFees() {
-    return await this.sessionalService.getAllFees();
+  @ApiParam({
+    name: 'id',
+    type: String,
+    description: 'Unique identifier of the sessional id to be fetched',
+    example: '64dfbc7f9f1c2e8a4b1a1234',
+  })
+  async getAllFees(@Param('id') id: string) {
+    return await this.sessionalService.getFeeById(id);
   }
 
   @Patch('/fee/:id')
