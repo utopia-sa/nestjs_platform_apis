@@ -32,6 +32,7 @@ export class PackageEntity extends BaseEntity {
 
   @OneToMany(() => PackageCourseFeeEntity, (pcf) => pcf.package, {
     cascade: true,
+    nullable: false,
   })
   packageCourseFees: PackageCourseFeeEntity[];
 

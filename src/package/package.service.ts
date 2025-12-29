@@ -8,6 +8,7 @@ import { CourseEntity } from 'src/course/course.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
+import { CreatePackageCourseFeeDto } from './dto/create-package-course-fee.dto';
 // import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
@@ -62,11 +63,13 @@ export class PackageService {
     return await this.packageRepo.save(pkg);
   }
 
-  createPackageCourseFeesEntity(packageCourseFees: string[]) {
+  createPackageCourseFeesEntity(
+    packageCourseFees: CreatePackageCourseFeeDto[],
+  ) {
     const packageCourseFeesEntities: PackageCourseFeeEntity[] = [];
-    for (const packageId of packageCourseFees) {
+    for (const packageCourse of packageCourseFees) {
       const packageEntity = this.packageCourseFeeRepo.create({
-        courseFee: { id: packageId },
+        courseFee: { id: packageCourse.courseFeeId },
       });
       packageCourseFeesEntities.push(packageEntity);
     }
