@@ -136,4 +136,15 @@ export class OneTimeFeeService {
     if (!fee) throw new HttpException('fee not found', HttpStatus.NOT_FOUND);
     return await this.oneTimeFeeRepo.softDelete(fee.id);
   }
+
+  async visibilityToggle(id: string) {
+    const oneTimeFee = await this.oneTimeFeeRepo.findOne({
+      where: { id: id },
+    });
+    if (!oneTimeFee)
+      throw new HttpException('one-Time-Fee not found', HttpStatus.NOT_FOUND);
+
+    oneTimeFee.visibility = !oneTimeFee.visibility;
+    return this.oneTimeFeeRepo.save(oneTimeFee);
+  }
 }

@@ -21,6 +21,7 @@ import {
   ApiBody,
   ApiExcludeEndpoint,
   ApiOperation,
+  ApiParam,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
@@ -123,5 +124,19 @@ export class OneTimeFeeController {
   @ApiOperation({ summary: 'delete the fee' })
   async removeOneTimeFee(@Param('id') id: string) {
     return await this.oneTimeService.removeOneTimeFee(id);
+  }
+
+  @Post(':id/toggle-visibility')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    description: 'The ID of the course to delete',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  visibilityToggle(@Param('id') id: string) {
+    return this.oneTimeService.visibilityToggle(id);
   }
 }
