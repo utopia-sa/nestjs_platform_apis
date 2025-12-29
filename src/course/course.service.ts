@@ -387,7 +387,7 @@ export class CourseService {
       },
       order: { createdDate: 'DESC' },
       take: limit,
-      skip: offset * limit - 1,
+      skip: (offset - 1) * limit,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
@@ -430,7 +430,7 @@ export class CourseService {
       },
       order: { createdDate: 'DESC' },
       take: limit,
-      skip: offset * limit - 1,
+      skip: (offset - 1) * limit,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }

@@ -138,7 +138,7 @@ export class LocationService {
 
     return this.countryRepository.findAndCount({
       take: limit,
-      skip: offset * limit - 1,
+      skip: (offset - 1) * limit,
       order: { name: 'ASC', nameAr: 'ASC' },
       where,
     });
@@ -667,7 +667,7 @@ export class LocationService {
       where: { country: { id: countryId } },
       relations: { country: true, state: true },
       take: limit,
-      skip: offset * limit - 1,
+      skip: (offset - 1) * limit,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);

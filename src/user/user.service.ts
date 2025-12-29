@@ -167,7 +167,7 @@ export class UserService {
 
     const [items, total] = await this.userRepository.findAndCount({
       where: whereClause,
-      skip: offset * limit - 1,
+      skip: (offset - 1) * limit,
       take: limit,
       relations: { profile: true },
     });

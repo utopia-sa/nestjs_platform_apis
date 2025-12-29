@@ -170,7 +170,7 @@ export class AccommodationService {
         underAgeSupplementFee: { currency: true },
       },
       take: limit,
-      skip: offset * limit - 1,
+      skip: (offset - 1) * limit,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }

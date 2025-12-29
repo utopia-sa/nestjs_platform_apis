@@ -28,13 +28,13 @@ export class DiscountBranchService {
 
   async findDiscountsByInstitute(
     instituteBranchId: string,
-    limit: number,
-    offset: number,
+    limit: number, // 10
+    offset: number, // 1
   ) {
     const [items, total] = await this.discountRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },
       take: limit,
-      skip: offset * limit - 1,
+      skip: (offset - 1) * limit,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }

@@ -22,16 +22,16 @@ export class DiscountBranchController {
     return this.discountService.createDiscount(createDiscountDto);
   }
 
-  @Get(':instituteId')
+  @Get(':instituteBranchId')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   async findByInstitute(
-    @Param('instituteId') instituteId: string,
+    @Param('instituteBranchId') instituteBranchId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
     return this.discountService.findDiscountsByInstitute(
-      instituteId,
+      instituteBranchId,
       limit,
       offset,
     );
