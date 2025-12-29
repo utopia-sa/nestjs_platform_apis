@@ -32,10 +32,13 @@ export class AirportService {
   async findAll(limit: number, offset: number, searchString?: string) {
     const where = searchString
       ? [
-          { name: ILike(`%${searchString.toLowerCase().trim()}%`) },
-          { nameAr: ILike(`%${searchString.trim()}%`) },
+          {
+            name: ILike(`%${searchString.toLowerCase().trim()}%`),
+            visibility: true,
+          },
+          { nameAr: ILike(`%${searchString.trim()}%`), visibility: true },
         ]
-      : {};
+      : { visibility: true };
 
     const [items, total] = await this.airportRepo.findAndCount({
       take: limit,

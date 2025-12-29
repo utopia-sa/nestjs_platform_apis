@@ -380,7 +380,7 @@ export class CourseService {
     }
 
     const [items, total] = await this.courseRepo.findAndCount({
-      where: { instituteBranch: { id: instituteBranchId } },
+      where: { instituteBranch: { id: instituteBranchId }, visibility: true },
       relations: {
         instituteBranch: { oneTimeFees: { type: true } },
         fees: { currency: true },

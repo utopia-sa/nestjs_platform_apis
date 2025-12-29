@@ -23,7 +23,7 @@ export class InstituteEntity extends BaseEntity {
   @Column({ nullable: true })
   logoUrl: string;
 
-  @Column()
+  @Column({ default: true })
   visibility: boolean;
 
   @Column()

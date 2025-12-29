@@ -158,7 +158,7 @@ export class AccommodationService {
     offset: number,
   ) {
     const [items, total] = await this.accommodationRepo.findAndCount({
-      where: { instituteBranch: { id: instituteBranchId } },
+      where: { instituteBranch: { id: instituteBranchId }, visibility: true },
       relations: {
         accommodationType: true,
         roomType: true,
