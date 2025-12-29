@@ -10,10 +10,10 @@ import { RegisterInfoDto } from './dto/register-password.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { ResetIdentifierDto } from './dto/reset/reset-identifier.dto';
 import { ResetPasswordDto } from './dto/reset/reset-password.dto';
-import { RegisterAdminIdentifierDto } from './dto/create-admin.dto';
-import { Roles } from './decorators/role.decorator';
-import { RolesGuard } from './guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
+// import { RegisterAdminIdentifierDto } from './dto/create-admin.dto';
+// import { Roles } from './decorators/role.decorator';
+// import { RolesGuard } from './guards/role.guard';
+// import { RoleEnum } from 'src/user/role.enum';
 import { JwtPayload } from './payload/jwt.payload';
 import { OptionalAuthGuard } from './guards/optional.guard';
 
