@@ -145,6 +145,7 @@ export class SessionalFeeService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
+  
   async updateSessionalFee(
     id: string,
     updateSessionalFeeDto: UpdateSessionalFeeDto,
