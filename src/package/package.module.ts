@@ -10,6 +10,9 @@ import { CourseModule } from 'src/course/course.module';
 import { InstituteBranchesModule } from 'src/institute-branch/institute-branch.module';
 import { AccommodationModule } from 'src/accommodation/accommodation.module';
 import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
+import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
+import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 
 @Module({
   imports: [
@@ -19,6 +22,9 @@ import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
       CourseEntity,
       AccommodationEntity,
       InstituteBranchesEntity,
+      AirportTransferFeeEntity,
+
+      TravelInsuranceFeeEntity,
     ]),
     CourseModule,
     InstituteBranchesModule,

@@ -3,12 +3,16 @@ import { CreatePackageDto } from './dto/create-package.dto';
 import { UpdatePackageDto } from './dto/update-package.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PackageEntity } from './entities/package.entity';
-import { Repository } from 'typeorm';
+import { ObjectLiteral, Repository } from 'typeorm';
 import { CourseEntity } from 'src/course/course.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
 import { CreatePackageCourseFeeDto } from './dto/create-package-course-fee.dto';
+import { CourseFeeEntity } from 'src/course/course-fee.entity';
+import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
+import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 // import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
@@ -25,6 +29,12 @@ export class PackageService {
 
     @InjectRepository(AccommodationEntity)
     private readonly accommodationRepo: Repository<AccommodationEntity>,
+
+    @InjectRepository(AirportTransferFeeEntity)
+    private readonly airportTransferFee: Repository<AirportTransferFeeEntity>,
+
+    @InjectRepository(TravelInsuranceFeeEntity)
+    private readonly travelInsuranceFeeRepo: Repository<TravelInsuranceFeeEntity>,
   ) {}
 
   async createPackage(createPackageDto: CreatePackageDto) {
@@ -38,29 +48,58 @@ export class PackageService {
 
     const course = await this.courseRepo.findOne({
       where: { id: courseId },
+      relations: { fees: true },
     });
     if (!course) {
       throw new HttpException('courses not found', HttpStatus.NOT_FOUND);
     }
 
-    const accommodation = await this.accommodationRepo.findOne({
-      where: { id: accommodationId },
-    });
-    if (!accommodation) {
-      throw new HttpException('accommodation not found', HttpStatus.NOT_FOUND);
-    }
+    const { accommodation, travelInsurance, airportTransfer } =
+      await this.getRelatedEntitiesIfExist(
+        accommodationId,
+        travelInsuranceFeeId,
+        airportFeeId,
+      );
+
+    this.checkPackageCourseFeeIsValid(course.fees, packageCourseFees);
 
     const pkg = this.packageRepo.create({
       ...createPackageDto,
-      course: { id: courseId },
-      accommodation: { id: accommodationId },
-      airportFee: { id: airportFeeId },
-      travelInsuranceFee: { id: travelInsuranceFeeId },
+      course: { id: course.id },
+
       packageCourseFees: packageCourseFees
         ? this.createPackageCourseFeesEntity(packageCourseFees)
         : undefined,
+
+      accommodation: accommodation ? { id: accommodation.id } : accommodation,
+
+      airportFee: airportTransfer
+        ? { id: airportTransfer.id }
+        : airportTransfer,
+
+      travelInsuranceFee: travelInsurance
+        ? { id: travelInsurance.id }
+        : travelInsurance,
     });
+
     return await this.packageRepo.save(pkg);
+  }
+
+  checkPackageCourseFeeIsValid(
+    courseFee: CourseFeeEntity[],
+    packageCourseFee: CreatePackageCourseFeeDto[],
+  ) {
+    const validIds = new Set(courseFee.map((fee) => fee.id));
+
+    const extraIds = packageCourseFee
+      .map((pkg) => pkg.courseFeeId)
+      .filter((id) => !validIds.has(id));
+
+    if (extraIds.length > 0) {
+      throw new Error(
+        `Invalid course IDs in package Fee: ${extraIds.join(', ')}`,
+      );
+    }
   }
 
   createPackageCourseFeesEntity(
@@ -133,5 +172,54 @@ export class PackageService {
       throw new HttpException('package not found', HttpStatus.NOT_FOUND);
 
     await this.packageRepo.softDelete({ id: pkg.id });
+  }
+
+  async checkEntityExists<T extends ObjectLiteral>(
+    repository: Repository<T>,
+    id: string,
+    notFoundMessage: string,
+  ): Promise<T> {
+    const entity = await repository.findOne({ where: { id } as any });
+    if (!entity) {
+      throw new HttpException(notFoundMessage, HttpStatus.NOT_FOUND);
+    }
+    return entity;
+  }
+
+  async getRelatedEntitiesIfExist(
+    accommodationId?: string,
+    travelInsuranceId?: string,
+    airportTransferId?: string,
+  ) {
+    // Only fetch if ID is provided; otherwise return undefined.
+    const accommodation = accommodationId
+      ? await this.checkEntityExists(
+          this.accommodationRepo,
+          accommodationId,
+          'accommodation not found',
+        )
+      : undefined;
+
+    const travelInsurance = travelInsuranceId
+      ? await this.checkEntityExists(
+          this.travelInsuranceFeeRepo,
+          travelInsuranceId,
+          'travel insurance not found',
+        )
+      : undefined;
+
+    const airportTransfer = airportTransferId
+      ? await this.checkEntityExists(
+          this.airportTransferFee,
+          airportTransferId,
+          'airport transfer not found',
+        )
+      : undefined;
+
+    return {
+      accommodation,
+      travelInsurance,
+      airportTransfer,
+    };
   }
 }
