@@ -3,6 +3,7 @@ import {
   IsDate,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsPositive,
   IsUUID,
 } from 'class-validator';
@@ -16,6 +17,10 @@ export class CreateSessionalFeeDto {
     example: 'booking fee',
   })
   amount: number;
+
+  @ApiProperty({ required: false, default: true })
+  @IsOptional()
+  visibility?: boolean;
 
   @IsDate()
   @IsNotEmpty()

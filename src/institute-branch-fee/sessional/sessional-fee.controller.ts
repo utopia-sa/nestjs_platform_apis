@@ -9,9 +9,11 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiExcludeEndpoint,
   ApiOperation,
@@ -25,11 +27,18 @@ import { CreateSessionalFeeTypeDto } from './dto/create-sessional-fee-type.dto';
 import { UpdateSessionalFeeTypeDto } from './dto/update-sessional-fee-type.dto';
 import { CreateSessionalFeeDto } from './dto/create-sessional-fee.dto';
 import { UpdateSessionalFeeDto } from './dto/update-sessional-fee.dto';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { RolesGuard } from 'src/auth/guards/role.guard';
+import { RoleEnum } from 'src/user/role.enum';
 
 @ApiTags('InstituteBranches/SessionalFees')
 @Controller('institute-branches/sessional-fee')
+@ApiBearerAuth('Authorization')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 export class SessionalFeeController {
-  constructor(private sessionalService: SessionalFeeService) {}
+  constructor(private sessionalService: SessionalFeeService) { }
 
   ///// sessional fee type endpoints //////
 
@@ -138,6 +147,18 @@ export class SessionalFeeController {
 
   @Delete('/fee/:id')
   async removeSessionalFee(@Param('id') id: string) {
-    return await this.sessionalService.removeSessionalFee(id);
+    return await this.sessionalService.removeSessionalType(id);
+  }
+
+  @Post(':id/toggle-visibility')
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    description: 'The ID of the sessional fee',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  visibilityToggle(@Param('id') id: string) {
+    return this.sessionalService.visibilityToggle(id);
   }
 }

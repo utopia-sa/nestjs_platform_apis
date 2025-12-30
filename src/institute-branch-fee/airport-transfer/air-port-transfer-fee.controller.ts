@@ -2,42 +2,104 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { CreateAirportTransferFeeDto } from './dto/create-airport-fee.dto';
+import { UpdateAirportTransferFeeDto } from './dto/update-airport-fee.dto';
+import { CreateAirPortFeeTypeDto } from './dto/create-airport-fee-type.dto';
+import { UpdateAirportFeeTypeDto } from './dto/update-airport-fee-type.dto';
 import { AirportTransferFeeService } from './air-port-transfer-fee.service';
-import { ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiExcludeEndpoint,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { RolesGuard } from 'src/auth/guards/role.guard';
+import { RoleEnum } from 'src/user/role.enum';
+import { Roles } from 'src/auth/decorators/role.decorator';
 
 @Controller('institute-branches/airport-fees')
 @ApiTags('InstituteBranches/AirportFees')
+@ApiBearerAuth('Authorization')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 export class AirportTransferFeeController {
-  constructor(private airportService: AirportTransferFeeService) {}
+  constructor(private readonly airportService: AirportTransferFeeService) { }
+
+  ////// airport fee types endpoints //////
+
+  @Get('/type')
+  @ApiOperation({ summary: 'get all the airport fee types' })
+  async findAllFeeTypes() {
+    return await this.airportService.findAllFeeTypes();
+  }
+
+  @Post('/type')
+  @ApiOperation({ summary: 'create a new airport fee type' })
+  @ApiExcludeEndpoint()
+  async createAirportFeeType(@Body() createDto: CreateAirPortFeeTypeDto) {
+    return await this.airportService.createAirportFeeType(createDto);
+  }
+
+  @Patch('/type/:id')
+  @ApiOperation({ summary: 'update the airport fee type' })
+  @ApiExcludeEndpoint()
+  async updateAirportFeeType(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateAirportFeeTypeDto,
+  ) {
+    return await this.airportService.updateAirportFeeType(id, updateDto);
+  }
+
+  @Delete('/type/:id')
+  @ApiOperation({ summary: 'delete the airport fee type' })
+  @ApiExcludeEndpoint()
+  async removeAirportFeeType(@Param('id') id: string) {
+    return await this.airportService.removeAirportFeeType(id);
+  }
+
+  ////// airport fee endpoints //////
 
   @Post()
-  async create(@Body() createDto: CreateAirportTransferFeeDto) {
-    return this.airportService.createAirportFee(createDto);
+  @ApiOperation({ summary: 'create new airport fees' })
+  @ApiBody({ type: [CreateAirportTransferFeeDto] })
+  async createAirportFee(
+    @Body() createAirportFeeArray: CreateAirportTransferFeeDto[],
+  ) {
+    return await this.airportService.createAirportFee(createAirportFeeArray);
   }
 
   @Get('institute-branch/:instituteBranchId')
+  @UseGuards(JwtAuthGuard)
   @ApiParam({
     name: 'instituteBranchId',
     type: String,
-    description:
-      'Unique identifier of the institute branch whose accommodations are to be fetched',
+    description: 'Unique identifier of the institute branch',
     example: '64dfbc7f9f1c2e8a4b1a1234',
   })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  getAccommodationOfInstitute(
+  @ApiOperation({
+    summary: 'fetch all the airport fees for a specific institute branch',
+  })
+  async findAllFeesByInstituteBranch(
     @Param('instituteBranchId') instituteBranchId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
-    return this.airportService.getFeesOfInstitute(
+    return await this.airportService.findAirportFeesOfBranch(
       instituteBranchId,
       limit,
       offset,
@@ -45,19 +107,30 @@ export class AirportTransferFeeController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'fetch all the sessional fees' })
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'fetch airport fee by id' })
   @ApiParam({
     name: 'id',
     type: String,
-    description: 'Unique identifier of the sessional id to be fetched',
+    description: 'Unique identifier of the airport fee',
     example: '64dfbc7f9f1c2e8a4b1a1234',
   })
-  getAllFees(@Param('id') id: string) {
-    return this.airportService.getFeeById(id);
+  async findFeeById(@Param('id') feeId: string) {
+    return await this.airportService.findFee(feeId);
   }
 
-  @Get('/type')
-  async getTypes() {
-    return this.airportService.getTypes();
+  @Patch(':id')
+  @ApiOperation({ summary: 'update the airport fee' })
+  async updateAirportFee(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateAirportTransferFeeDto,
+  ) {
+    return await this.airportService.updateAirportFee(id, updateDto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'delete the airport fee' })
+  async removeAirportFee(@Param('id') id: string) {
+    return await this.airportService.removeAirportFee(id);
   }
 }

@@ -1,20 +1,81 @@
 // ... existing imports ...
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Patch, Query, UseGuards } from '@nestjs/common';
 
 import { CreateTravelInsuranceDto } from './dto/create-travel-insurance.dto';
 import { TravelInsuranceService } from './travel-insurance-branch.service';
-import { ApiBody, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { RolesGuard } from 'src/auth/guards/role.guard';
+import { RoleEnum } from 'src/user/role.enum';
+import { UpdateTravelInsuranceDto } from './dto/update-travel-insurance.dto';
 
 @ApiTags('InstituteBranches/TravelInsuranceFees')
 @Controller('institute-branches/travel-insurance')
+@ApiBearerAuth('Authorization')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 export class TravelInsuranceController {
   constructor(
     private readonly travelInsuranceService: TravelInsuranceService,
-  ) {}
+  ) { }
 
   @Post()
   @ApiBody({ type: CreateTravelInsuranceDto })
   async create(@Body() dto: CreateTravelInsuranceDto) {
     return this.travelInsuranceService.createTravelInsurance(dto);
+  }
+
+  @Get('institute-branch/:instituteBranchId')
+  @ApiParam({
+    name: 'instituteBranchId',
+    type: String,
+    description: 'Unique identifier of the institute branch',
+    example: '64dfbc7f9f1c2e8a4b1a1234',
+  })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  async findByInstituteBranch(
+    @Param('instituteBranchId') instituteBranchId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return this.travelInsuranceService.findByInstituteBranch(
+      instituteBranchId,
+      limit,
+      offset,
+    );
+  }
+
+  @Get(':id')
+  @ApiParam({ name: 'id', required: true })
+  async findById(@Param('id') id: string) {
+    return this.travelInsuranceService.findById(id);
+  }
+
+  // @Patch(':id')
+  // @ApiBody({ type: UpdateTravelInsuranceDto })
+  // async update(
+  //   @Param('id') id: string,
+  //   @Body() updateDto: UpdateTravelInsuranceDto,
+  // ) {
+  //   return this.travelInsuranceService.update(id, updateDto);
+  // }
+
+  @Delete(':id')
+  async remove(@Param('id') id: string) {
+    return this.travelInsuranceService.remove(id);
+  }
+
+  @Post(':id/toggle-visibility')
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    description: 'The ID of the travel insurane fee',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  visibilityToggle(@Param('id') id: string) {
+    return this.travelInsuranceService.visibilityToggle(id);
   }
 }

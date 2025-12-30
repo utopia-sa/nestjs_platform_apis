@@ -10,6 +10,9 @@ export class SessionalFeeEntity extends BaseEntity {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 
+  @Column({ default: true })
+  visibility: boolean;
+
   @CreateDateColumn()
   startDate: Date;
 

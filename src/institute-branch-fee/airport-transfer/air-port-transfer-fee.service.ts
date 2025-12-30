@@ -1,60 +1,161 @@
-import { Get, Injectable, Param } from '@nestjs/common';
-import { CreateAirportTransferFeeDto } from './dto/create-airport-fee.dto';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository } from 'typeorm';
+import { CreateAirportTransferFeeDto } from './dto/create-airport-fee.dto';
+import { UpdateAirportTransferFeeDto } from './dto/update-airport-fee.dto';
+import { CreateAirPortFeeTypeDto } from './dto/create-airport-fee-type.dto';
+import { UpdateAirportFeeTypeDto } from './dto/update-airport-fee-type.dto';
 import { AirportTransferFeeEntity } from './air-port-fee.entity';
-import { Repository } from 'typeorm';
 import { AirportTransferFeeTypeEntity } from './air-port-transfer-fee-type.entity';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
-import { ApiOperation, ApiParam } from '@nestjs/swagger';
 
 @Injectable()
 export class AirportTransferFeeService {
   constructor(
     @InjectRepository(AirportTransferFeeEntity)
     private airportTransferFeeRepo: Repository<AirportTransferFeeEntity>,
-
     @InjectRepository(AirportTransferFeeTypeEntity)
     private airportTransferFeeTypeRepo: Repository<AirportTransferFeeTypeEntity>,
   ) {}
-  async createAirportFee(createDto: CreateAirportTransferFeeDto) {
-    const { typeId, currencyId, airportId, amount, instituteBranchId } =
-      createDto;
 
-    const airportTransferFeeEntity = this.airportTransferFeeRepo.create({
-      amount: amount,
-      currency: { id: currencyId },
-      airport: { id: airportId },
-      type: { id: typeId },
-      instituteBranch: { id: instituteBranchId },
+  ////// airport fee Types methods //////
+
+  async createAirportFeeType(createDto: CreateAirPortFeeTypeDto) {
+    const feeExist = await this.airportTransferFeeTypeRepo.findOne({
+      where: { name: createDto.name },
     });
+    if (feeExist) {
+      throw new HttpException(
+        'Airport fee type already exists',
+        HttpStatus.CONFLICT,
+      );
+    }
 
-    return await this.airportTransferFeeRepo.save(airportTransferFeeEntity);
+    const feeType = this.airportTransferFeeTypeRepo.create(createDto);
+    return await this.airportTransferFeeTypeRepo.save(feeType);
   }
 
-  async getFeesOfInstitute(
+  async findAllFeeTypes() {
+    return await this.airportTransferFeeTypeRepo.find({
+      order: { sortNumber: 'ASC' },
+    });
+  }
+
+  async updateAirportFeeType(id: string, updateDto: UpdateAirportFeeTypeDto) {
+    const feeExist = await this.airportTransferFeeTypeRepo.findOne({
+      where: { id: id },
+    });
+    if (!feeExist) {
+      throw new HttpException(
+        "Airport fee type doesn't exist",
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    Object.assign(feeExist, updateDto);
+    return await this.airportTransferFeeTypeRepo.save(feeExist);
+  }
+
+  async removeAirportFeeType(id: string) {
+    const feeExist = await this.airportTransferFeeTypeRepo.findOne({
+      where: { id: id },
+    });
+    if (!feeExist) {
+      throw new HttpException(
+        "Airport fee type doesn't exist",
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    return await this.airportTransferFeeTypeRepo.softDelete(feeExist.id);
+  }
+
+  ////// airport fee methods //////
+
+  async createAirportFee(createAirportFeeArray: CreateAirportTransferFeeDto[]) {
+    const typeIds = createAirportFeeArray.map((dto) => dto.typeId);
+    const feeTypesExist = await this.airportTransferFeeTypeRepo.find({
+      where: { id: In(typeIds) },
+    });
+
+    if (typeIds.length !== feeTypesExist.length) {
+      throw new HttpException(
+        "Some airport fee types don't exist",
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    const airportFeeEntityArray: AirportTransferFeeEntity[] = [];
+    for (const createDto of createAirportFeeArray) {
+      const { currencyId, typeId, instituteBranchId, airportId } = createDto;
+      const fee = this.airportTransferFeeRepo.create({
+        ...createDto,
+        currency: { id: currencyId },
+        instituteBranch: { id: instituteBranchId },
+        type: { id: typeId },
+        airport: { id: airportId },
+      });
+      airportFeeEntityArray.push(fee);
+    }
+
+    return await this.airportTransferFeeRepo.save(airportFeeEntityArray);
+  }
+
+  async findAllFees() {
+    return await this.airportTransferFeeRepo.find();
+  }
+
+  async findFee(id: string) {
+    return await this.airportTransferFeeRepo.findOne({
+      where: { id: id },
+      relations: { type: true, currency: true, airport: true },
+    });
+  }
+
+  async findAirportFeesOfBranch(
     instituteBranchId: string,
     limit: number,
     offset: number,
   ) {
     const [items, total] = await this.airportTransferFeeRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },
-      relations: {
-        instituteBranch: true,
-        type: true,
-      },
+      relations: { type: true, currency: true, airport: true },
       take: limit,
       skip: (offset - 1) * limit,
+      order: { createdDate: 'DESC' },
     });
+
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  async getFeeById(id: string) {
-    return await this.airportTransferFeeRepo.findOne({ where: { id: id } });
+  async updateAirportFee(id: string, updateDto: UpdateAirportTransferFeeDto) {
+    const fee = await this.airportTransferFeeRepo.findOne({
+      where: { id: id },
+    });
+    if (!fee)
+      throw new HttpException('Airport fee not found', HttpStatus.NOT_FOUND);
+
+    const { typeId, currencyId, airportId, instituteBranchId, ...rest } =
+      updateDto;
+
+    Object.assign(fee, rest);
+
+    if (typeId) fee.type = { id: typeId } as any;
+    if (currencyId) fee.currency = { id: currencyId } as any;
+    if (airportId) fee.airport = { id: airportId } as any;
+    if (instituteBranchId)
+      fee.instituteBranch = { id: instituteBranchId } as any;
+
+    return await this.airportTransferFeeRepo.save(fee);
   }
 
-  async getTypes() {
-    return await this.airportTransferFeeTypeRepo.find({
-      order: { sortNumber: 'ASC' },
+  async removeAirportFee(id: string) {
+    const fee = await this.airportTransferFeeRepo.findOne({
+      where: { id: id },
     });
+    if (!fee)
+      throw new HttpException('Airport fee not found', HttpStatus.NOT_FOUND);
+
+    return await this.airportTransferFeeRepo.softDelete(fee.id);
   }
 }

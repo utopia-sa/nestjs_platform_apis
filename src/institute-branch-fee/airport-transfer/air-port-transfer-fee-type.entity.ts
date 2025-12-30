@@ -1,10 +1,18 @@
 import { BaseEntity } from 'src/database/base-entity';
 import { Column, Entity } from 'typeorm';
+import { AirPortFeeTypeEnum } from './air-port-fee-types.enum';
 
 @Entity('ib_airport_transfer_fee_type')
 export class AirportTransferFeeTypeEntity extends BaseEntity {
   @Column()
   name: string;
+
+  @Column({
+    type: 'enum',
+    enum: AirPortFeeTypeEnum,
+    unique: true,
+  })
+  code: AirPortFeeTypeEnum;
 
   @Column({ nullable: true })
   nameAr: string;
