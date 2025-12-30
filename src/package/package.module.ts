@@ -9,16 +9,18 @@ import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.e
 import { CourseModule } from 'src/course/course.module';
 import { InstituteBranchesModule } from 'src/institute-branch/institute-branch.module';
 import { AccommodationModule } from 'src/accommodation/accommodation.module';
-import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
+// import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
 import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
+import { PackageDurationEntity } from './entities/package-duration.entity';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       PackageEntity,
-      PackageCourseFeeEntity,
+      PackageDurationEntity,
+      // PackageCourseFeeEntity,
       CourseEntity,
       AccommodationEntity,
       InstituteBranchesEntity,

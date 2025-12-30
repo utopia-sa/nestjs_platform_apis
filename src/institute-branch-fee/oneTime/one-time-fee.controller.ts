@@ -37,7 +37,7 @@ import { RolesGuard } from 'src/auth/guards/role.guard';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
 export class OneTimeFeeController {
-  constructor(private oneTimeService: OneTimeFeeService) { }
+  constructor(private oneTimeService: OneTimeFeeService) {}
 
   ////// one time fee types endpoints //////
 

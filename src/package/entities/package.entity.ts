@@ -3,9 +3,9 @@ import { CourseEntity } from 'src/course/course.entity';
 import { BaseEntity } from 'src/database/base-entity';
 import { FavoriteEntity } from 'src/favorite/favorite.entity';
 import { Column, Entity, ManyToOne, OneToMany, Unique } from 'typeorm';
-import { PackageCourseFeeEntity } from './package-course-fee.entity';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { PackageDurationMapEntity } from './package-duration-map.entity';
 
 @Entity('packages')
 @Unique(['course', 'accommodation'])
@@ -30,11 +30,16 @@ export class PackageEntity extends BaseEntity {
   })
   course: CourseEntity;
 
-  @OneToMany(() => PackageCourseFeeEntity, (pcf) => pcf.package, {
+  // @OneToMany(() => PackageCourseFeeEntity, (pcf) => pcf.package, {
+  //   cascade: true,
+  //   nullable: false,
+  // })
+  // packageCourseFees: PackageCourseFeeEntity[];
+
+  @OneToMany(() => PackageDurationMapEntity, (map) => map.package, {
     cascade: true,
-    nullable: false,
   })
-  packageCourseFees: PackageCourseFeeEntity[];
+  durationMaps: PackageDurationMapEntity[];
 
   @ManyToOne(
     () => AccommodationEntity,

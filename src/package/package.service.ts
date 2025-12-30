@@ -7,12 +7,12 @@ import { ObjectLiteral, Repository } from 'typeorm';
 import { CourseEntity } from 'src/course/course.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
-import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
+// import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
 import { CreatePackageCourseFeeDto } from './dto/create-package-course-fee.dto';
 import { CourseFeeEntity } from 'src/course/course-fee.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
-import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
+import { PackageDurationEntity } from './entities/package-duration.entity';
 // import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
@@ -21,8 +21,8 @@ export class PackageService {
     @InjectRepository(PackageEntity)
     private readonly packageRepo: Repository<PackageEntity>,
 
-    @InjectRepository(PackageCourseFeeEntity)
-    private readonly packageCourseFeeRepo: Repository<PackageCourseFeeEntity>,
+    @InjectRepository(PackageDurationEntity)
+    private readonly packageDurationRepo: Repository<PackageDurationEntity>,
 
     @InjectRepository(CourseEntity)
     private readonly courseRepo: Repository<CourseEntity>,
@@ -54,6 +54,8 @@ export class PackageService {
       throw new HttpException('courses not found', HttpStatus.NOT_FOUND);
     }
 
+    this.checkPackageCourseFeeIsValid(course.fees, packageCourseFees);
+
     const { accommodation, travelInsurance, airportTransfer } =
       await this.getRelatedEntitiesIfExist(
         accommodationId,
@@ -61,28 +63,26 @@ export class PackageService {
         airportFeeId,
       );
 
-    this.checkPackageCourseFeeIsValid(course.fees, packageCourseFees);
+    // const pkg = this.packageRepo.create({
+    //   ...createPackageDto,
+    //   course: { id: course.id },
 
-    const pkg = this.packageRepo.create({
-      ...createPackageDto,
-      course: { id: course.id },
+    //   packageCourseFees: packageCourseFees
+    //     ? this.createPackageCourseFeesEntity(packageCourseFees)
+    //     : undefined,
 
-      packageCourseFees: packageCourseFees
-        ? this.createPackageCourseFeesEntity(packageCourseFees)
-        : undefined,
+    //   accommodation: accommodation ? { id: accommodation.id } : accommodation,
 
-      accommodation: accommodation ? { id: accommodation.id } : accommodation,
+    //   airportFee: airportTransfer
+    //     ? { id: airportTransfer.id }
+    //     : airportTransfer,
 
-      airportFee: airportTransfer
-        ? { id: airportTransfer.id }
-        : airportTransfer,
+    //   travelInsuranceFee: travelInsurance
+    //     ? { id: travelInsurance.id }
+    //     : travelInsurance,
+    // });
 
-      travelInsuranceFee: travelInsurance
-        ? { id: travelInsurance.id }
-        : travelInsurance,
-    });
-
-    return await this.packageRepo.save(pkg);
+    // return await this.packageRepo.save(pkg);
   }
 
   checkPackageCourseFeeIsValid(
@@ -102,18 +102,18 @@ export class PackageService {
     }
   }
 
-  createPackageCourseFeesEntity(
-    packageCourseFees: CreatePackageCourseFeeDto[],
-  ) {
-    const packageCourseFeesEntities: PackageCourseFeeEntity[] = [];
-    for (const packageCourse of packageCourseFees) {
-      const packageEntity = this.packageCourseFeeRepo.create({
-        courseFee: { id: packageCourse.courseFeeId },
-      });
-      packageCourseFeesEntities.push(packageEntity);
-    }
-    return packageCourseFeesEntities;
-  }
+  // createPackageCourseFeesEntity(
+  //   packageCourseFees: CreatePackageCourseFeeDto[],
+  // ) {
+  //   const packageCourseFeesEntities: PackageCourseFeeEntity[] = [];
+  //   for (const packageCourse of packageCourseFees) {
+  //     const packageEntity = this.packageCourseFeeRepo.create({
+  //       courseFee: { id: packageCourse.courseFeeId },
+  //     });
+  //     packageCourseFeesEntities.push(packageEntity);
+  //   }
+  //   return packageCourseFeesEntities;
+  // }
 
   async findAll(limit: number, offset: number) {
     const [items, total] = await this.packageRepo.findAndCount({
@@ -172,6 +172,43 @@ export class PackageService {
       throw new HttpException('package not found', HttpStatus.NOT_FOUND);
 
     await this.packageRepo.softDelete({ id: pkg.id });
+  }
+
+  async getPackageDurationForCourse(courseId: string) {
+    const course = await this.courseRepo.findOne({
+      where: { id: courseId },
+      relations: { fees: true },
+    });
+
+    if (!course) {
+      throw new HttpException('Course not found', HttpStatus.NOT_FOUND);
+    }
+
+    const courseFees = course.fees;
+
+    if (courseFees.length === 0) {
+      throw new HttpException('Course Fee not exist', HttpStatus.NOT_FOUND);
+    }
+
+    const fixedPackageDurations = await this.packageDurationRepo.find();
+
+    const result = fixedPackageDurations.map((duration) => {
+      // Find a fee that covers this duration
+      const matchingFee = course.fees.find(
+        (fee) =>
+          duration.fromWeek >= fee.fromWeeks && duration.toWeek <= fee.toWeeks,
+      );
+
+      return {
+        durationId: duration.id,
+        name: duration.name,
+        price: matchingFee ? Number(matchingFee.amount) : null,
+        currency: matchingFee ? matchingFee.currency : null,
+        feeId: matchingFee ? matchingFee.id : null,
+      };
+    });
+
+    return result;
   }
 
   async checkEntityExists<T extends ObjectLiteral>(
