@@ -193,10 +193,10 @@ export class PackageService {
     const fixedPackageDurations = await this.packageDurationRepo.find();
 
     const result = fixedPackageDurations.map((duration) => {
-      // Find a fee that covers this duration
+      // Find a fee whose range covers the end of this duration
       const matchingFee = course.fees.find(
         (fee) =>
-          duration.fromWeek >= fee.fromWeeks && duration.toWeek <= fee.toWeeks,
+          fee.fromWeeks <= duration.toWeek && fee.toWeeks >= duration.toWeek,
       );
 
       return {
