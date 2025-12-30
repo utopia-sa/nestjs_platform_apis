@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Delete, HttpException, HttpStatus, Injectable, Param } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DiscountBranchEntity } from './discount-branch.entity';
@@ -6,12 +6,13 @@ import { CreateDiscountBranchDto } from './dto/create-discount-branch.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 import { UpdateDiscountBranchDto } from './dto/update-discount-branch.dto';
 
+
 @Injectable()
 export class DiscountBranchService {
   constructor(
     @InjectRepository(DiscountBranchEntity)
     private discountRepo: Repository<DiscountBranchEntity>,
-  ) {}
+  ) { }
 
   async createDiscount(createDiscountDto: CreateDiscountBranchDto) {
     const { startDate, endDate, percentage, instituteBranchId } =
@@ -29,8 +30,8 @@ export class DiscountBranchService {
 
   async findDiscountsByInstitute(
     instituteBranchId: string,
-    limit: number, // 10
-    offset: number, // 1
+    limit: number,
+    offset: number,
   ) {
     const [items, total] = await this.discountRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },
@@ -45,18 +46,26 @@ export class DiscountBranchService {
   }
 
   async updateDiscount(id: string, updateDiscountDto: UpdateDiscountBranchDto) {
-    const isDiscountExist = await this.discountRepo.exists({
-      where: { id: id },
-    });
-    if (!isDiscountExist) {
-      throw new HttpException(`Discount Not Exist`, HttpStatus.BAD_REQUEST);
+    const discount = await this.discountRepo.findOne({ where: { id } });
+    if (!discount) {
+      throw new HttpException('Discount Not Found', HttpStatus.NOT_FOUND);
     }
 
-    const discountEntity = this.discountRepo.create({
-      id: id,
-      ...updateDiscountDto,
-    });
+    const { instituteBranchId, ...rest } = updateDiscountDto;
+    Object.assign(discount, rest);
 
-    return await this.discountRepo.save(discountEntity);
+    if (instituteBranchId) {
+      discount.instituteBranch = { id: instituteBranchId } as any;
+    }
+
+    return await this.discountRepo.save(discount);
+  }
+
+  async removeDiscount(id: string) {
+    const discount = await this.discountRepo.findOne({ where: { id } });
+    if (!discount) {
+      throw new HttpException('Discount not found', HttpStatus.NOT_FOUND);
+    }
+    return await this.discountRepo.softDelete(discount.id);
   }
 }

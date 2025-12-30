@@ -16,7 +16,7 @@ export class SessionalFeeService {
     private sessionalTypeRepo: Repository<SessionalTypeEntity>,
     @InjectRepository(SessionalFeeEntity)
     private sessionalFeeRepo: Repository<SessionalFeeEntity>,
-  ) {}
+  ) { }
 
   ////// sessional fee type methods //////
 
@@ -145,22 +145,30 @@ export class SessionalFeeService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  
-  async updateSessionalFee(
-    id: string,
-    updateSessionalFeeDto: UpdateSessionalFeeDto,
-  ) {
-    const fee = await this.sessionalFeeRepo.findOne({
-      where: { id: updateSessionalFeeDto.typeId },
-    });
+
+  async updateSessionalFee(id: string, updateSessionalFeeDto: UpdateSessionalFeeDto) {
+    // WRONG: where: { id: updateSessionalFeeDto.typeId }
+    const fee = await this.sessionalFeeRepo.findOne({ where: { id } });
     if (!fee) throw new HttpException('fee not found', HttpStatus.NOT_FOUND);
-    Object.assign(fee, updateSessionalFeeDto);
+
+    const { currencyId, branchId, typeId, ...rest } = updateSessionalFeeDto;
+    Object.assign(fee, rest);
+
+    if (currencyId) fee.currency = { id: currencyId } as any;
+    if (branchId) fee.instituteBranch = { id: branchId } as any;
+    if (typeId) fee.type = { id: typeId } as any;
+
     return await this.sessionalFeeRepo.save(fee);
   }
 
-  async removeSessionalFee(id: string) {
-    const fee = await this.sessionalFeeRepo.findOne({ where: { id: id } });
-    if (!fee) throw new HttpException('fee not found', HttpStatus.NOT_FOUND);
-    return await this.sessionalFeeRepo.softDelete(fee.id);
+  async visibilityToggle(id: string) {
+    const sessionalFee = await this.sessionalFeeRepo.findOne({
+      where: { id: id },
+    });
+    if (!sessionalFee)
+      throw new HttpException('Sessional fee not found', HttpStatus.NOT_FOUND);
+
+    sessionalFee.visibility = !sessionalFee.visibility;
+    return this.sessionalFeeRepo.save(sessionalFee);
   }
 }

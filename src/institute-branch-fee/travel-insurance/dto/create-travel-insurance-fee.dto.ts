@@ -6,6 +6,7 @@ import {
   Min,
   IsPositive,
   IsUUID,
+  IsOptional,
 } from 'class-validator';
 
 export class CreateTravelInsuranceFeeDto {
@@ -20,6 +21,10 @@ export class CreateTravelInsuranceFeeDto {
   @Min(2)
   @ApiProperty()
   toWeeks: number;
+
+  @ApiProperty({ required: false, default: true })
+  @IsOptional()
+  visibility?: boolean;
 
   @IsNumber({}, { message: 'amount must be a number' })
   @IsNotEmpty()

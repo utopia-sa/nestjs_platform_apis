@@ -8,16 +8,25 @@ import {
   DefaultValuePipe,
   ParseIntPipe,
   Patch,
+  Delete,
+  UseGuards,
 } from '@nestjs/common';
 import { DiscountBranchService } from './discount-branch.service';
 import { CreateDiscountBranchDto } from './dto/create-discount-branch.dto';
-import { ApiBody, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { UpdateDiscountBranchDto } from './dto/update-discount-branch.dto';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { RolesGuard } from 'src/auth/guards/role.guard';
+import { RoleEnum } from 'src/user/role.enum';
 
 @Controller('institute-branches/discount-fees')
 @ApiTags('InstituteBranches/DiscountFee')
+@ApiBearerAuth('Authorization')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 export class DiscountBranchController {
-  constructor(private readonly discountService: DiscountBranchService) {}
+  constructor(private readonly discountService: DiscountBranchService) { }
 
   @Post()
   async create(@Body() createDiscountDto: CreateDiscountBranchDto) {
@@ -52,5 +61,11 @@ export class DiscountBranchController {
     @Body() updateDiscountDto: UpdateDiscountBranchDto,
   ) {
     return this.discountService.updateDiscount(discountId, updateDiscountDto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'delete discount' })
+  async removeDiscount(@Param('id') id: string) {
+    return await this.discountService.removeDiscount(id);
   }
 }
