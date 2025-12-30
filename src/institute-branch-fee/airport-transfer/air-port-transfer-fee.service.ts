@@ -16,7 +16,7 @@ export class AirportTransferFeeService {
     private airportTransferFeeRepo: Repository<AirportTransferFeeEntity>,
     @InjectRepository(AirportTransferFeeTypeEntity)
     private airportTransferFeeTypeRepo: Repository<AirportTransferFeeTypeEntity>,
-  ) { }
+  ) {}
 
   ////// airport fee Types methods //////
 
@@ -72,9 +72,7 @@ export class AirportTransferFeeService {
 
   ////// airport fee methods //////
 
-  async createAirportFee(
-    createAirportFeeArray: CreateAirportTransferFeeDto[],
-  ) {
+  async createAirportFee(createAirportFeeArray: CreateAirportTransferFeeDto[]) {
     const typeIds = createAirportFeeArray.map((dto) => dto.typeId);
     const feeTypesExist = await this.airportTransferFeeTypeRepo.find({
       where: { id: In(typeIds) },
