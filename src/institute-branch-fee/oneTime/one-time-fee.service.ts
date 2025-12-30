@@ -104,7 +104,7 @@ export class OneTimeFeeService {
   async findFee(id: string) {
     return await this.oneTimeFeeRepo.find({
       where: { id: id },
-      relations: { type: true },
+      relations: { type: true, currency: true },
     });
   }
 
