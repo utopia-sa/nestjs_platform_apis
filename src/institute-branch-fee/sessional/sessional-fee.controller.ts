@@ -38,7 +38,7 @@ import { RoleEnum } from 'src/user/role.enum';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
 export class SessionalFeeController {
-  constructor(private sessionalService: SessionalFeeService) { }
+  constructor(private sessionalService: SessionalFeeService) {}
 
   ///// sessional fee type endpoints //////
 
@@ -122,7 +122,6 @@ export class SessionalFeeController {
   // }
 
   @Get(':id')
-  @ApiOperation({ summary: 'fetch all the sessional fees' })
   @ApiParam({
     name: 'id',
     type: String,

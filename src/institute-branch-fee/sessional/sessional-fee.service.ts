@@ -132,10 +132,6 @@ export class SessionalFeeService {
     limit: number,
     offset: number,
   ) {
-    // return await this.sessionalFeeRepo.find({
-    //   where: { instituteBranch: { id: instituteBranchId } },
-    // });
-
     const [items, total] = await this.sessionalFeeRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },
       relations: {
