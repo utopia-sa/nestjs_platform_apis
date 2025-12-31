@@ -74,9 +74,9 @@ export class AirportTransferFeeController {
 
   @Post()
   @ApiOperation({ summary: 'create new airport fees' })
-  @ApiBody({ type: [CreateAirportTransferFeeDto] })
+  @ApiBody({ type: CreateAirportTransferFeeDto })
   async createAirportFee(
-    @Body() createAirportFeeArray: CreateAirportTransferFeeDto[],
+    @Body() createAirportFeeArray: CreateAirportTransferFeeDto,
   ) {
     return await this.airportService.createAirportFee(createAirportFeeArray);
   }
