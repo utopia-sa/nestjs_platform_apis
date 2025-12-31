@@ -199,10 +199,17 @@ export class PackageService {
 
     const result = fixedPackageDurations.map((duration) => {
       // Find a fee whose range covers the end of this duration
-      const matchingFee = course.fees.find(
+      let matchingFee = course.fees.find(
         (fee) =>
           fee.fromWeeks <= duration.toWeek && fee.toWeeks >= duration.toWeek,
       );
+
+      if (!matchingFee) {
+        matchingFee =
+          course.fees
+            .filter((fee) => fee.toWeeks <= duration.toWeek)
+            .sort((a, b) => b.toWeeks - a.toWeeks)[0] || null;
+      }
 
       return {
         durationId: duration.id,
