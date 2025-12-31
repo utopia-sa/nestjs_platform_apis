@@ -6,6 +6,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -104,7 +105,7 @@ export class SessionalFeeController {
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   getAccommodationOfInstitute(
-    @Param('instituteBranchId') instituteBranchId: string,
+    @Param('instituteBranchId', new ParseUUIDPipe()) instituteBranchId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
@@ -128,14 +129,14 @@ export class SessionalFeeController {
     description: 'Unique identifier of the sessional id to be fetched',
     example: '64dfbc7f9f1c2e8a4b1a1234',
   })
-  async getAllFees(@Param('id') id: string) {
+  async getAllFees(@Param('id', new ParseUUIDPipe()) id: string) {
     return await this.sessionalService.getFeeById(id);
   }
 
   @Patch('/fee/:id')
   @ApiOperation({ summary: 'update the sessional fee' })
   async updateSessionalFee(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() updateSessionalFee: UpdateSessionalFeeDto,
   ) {
     return await this.sessionalService.updateSessionalFee(
@@ -145,7 +146,7 @@ export class SessionalFeeController {
   }
 
   @Delete('/fee/:id')
-  async removeSessionalFee(@Param('id') id: string) {
+  async removeSessionalFee(@Param('id', new ParseUUIDPipe()) id: string) {
     return await this.sessionalService.removeSessionalType(id);
   }
 
@@ -157,7 +158,7 @@ export class SessionalFeeController {
     description: 'The ID of the sessional fee',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  visibilityToggle(@Param('id') id: string) {
+  visibilityToggle(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.sessionalService.visibilityToggle(id);
   }
 }
