@@ -178,6 +178,6 @@ export class SessionalFeeService {
     });
     if (!sessionalExist)
       throw new HttpException("sessional doesn't exist", HttpStatus.NOT_FOUND);
-    return await this.sessionalTypeRepo.softDelete(sessionalExist.id);
+    return await this.sessionalFeeRepo.softDelete({ id: id });
   }
 }
