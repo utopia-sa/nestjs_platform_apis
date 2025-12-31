@@ -14,6 +14,9 @@ export class DiscountBranchEntity extends BaseEntity {
   @Column({ nullable: false })
   endDate: Date;
 
+  @Column({ default: true })
+  visibility: boolean;
+
   @ManyToOne(() => InstituteBranchesEntity, {
     nullable: false,
   })

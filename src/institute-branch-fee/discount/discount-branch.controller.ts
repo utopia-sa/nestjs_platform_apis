@@ -13,7 +13,14 @@ import {
 } from '@nestjs/common';
 import { DiscountBranchService } from './discount-branch.service';
 import { CreateDiscountBranchDto } from './dto/create-discount-branch.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { UpdateDiscountBranchDto } from './dto/update-discount-branch.dto';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
@@ -26,7 +33,7 @@ import { RoleEnum } from 'src/user/role.enum';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
 export class DiscountBranchController {
-  constructor(private readonly discountService: DiscountBranchService) { }
+  constructor(private readonly discountService: DiscountBranchService) {}
 
   @Post()
   async create(@Body() createDiscountDto: CreateDiscountBranchDto) {
@@ -67,5 +74,19 @@ export class DiscountBranchController {
   @ApiOperation({ summary: 'delete discount' })
   async removeDiscount(@Param('id') id: string) {
     return await this.discountService.removeDiscount(id);
+  }
+
+  @Post(':id/toggle-visibility')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    description: 'The ID of the discount to hide/show',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  visibilityToggle(@Param('id') id: string) {
+    return this.discountService.visibilityToggle(id);
   }
 }

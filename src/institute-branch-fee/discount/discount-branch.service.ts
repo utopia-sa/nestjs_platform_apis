@@ -1,4 +1,4 @@
-import { Delete, HttpException, HttpStatus, Injectable, Param } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DiscountBranchEntity } from './discount-branch.entity';
@@ -6,13 +6,12 @@ import { CreateDiscountBranchDto } from './dto/create-discount-branch.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 import { UpdateDiscountBranchDto } from './dto/update-discount-branch.dto';
 
-
 @Injectable()
 export class DiscountBranchService {
   constructor(
     @InjectRepository(DiscountBranchEntity)
     private discountRepo: Repository<DiscountBranchEntity>,
-  ) { }
+  ) {}
 
   async createDiscount(createDiscountDto: CreateDiscountBranchDto) {
     const { startDate, endDate, percentage, instituteBranchId } =
@@ -67,5 +66,16 @@ export class DiscountBranchService {
       throw new HttpException('Discount not found', HttpStatus.NOT_FOUND);
     }
     return await this.discountRepo.softDelete(discount.id);
+  }
+
+  async visibilityToggle(id: string) {
+    const discountFee = await this.discountRepo.findOne({
+      where: { id: id },
+    });
+    if (!discountFee)
+      throw new HttpException('discount-Fee not found', HttpStatus.NOT_FOUND);
+
+    discountFee.visibility = !discountFee.visibility;
+    return this.discountRepo.save(discountFee);
   }
 }
