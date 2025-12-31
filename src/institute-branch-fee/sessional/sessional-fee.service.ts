@@ -123,7 +123,7 @@ export class SessionalFeeService {
   async getFeeById(id: string) {
     return await this.sessionalFeeRepo.findOne({
       where: { id: id },
-      relations: { currency: true },
+      relations: { currency: true, type: true },
     });
   }
 
