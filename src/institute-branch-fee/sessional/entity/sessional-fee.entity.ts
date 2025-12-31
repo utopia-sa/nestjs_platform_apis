@@ -4,7 +4,7 @@ import { Column, CreateDateColumn, Entity, Index, ManyToOne } from 'typeorm';
 import { SessionalTypeEntity } from './sessional-type.entity';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
-@Entity('ib_sessional_fee_Entity')
+@Entity('ib_sessional_fee')
 // @Unique(['type', 'instituteBranch', 'deletedDate'])
 @Index('unique_type_institute_branch_active', ['type', 'instituteBranch'], {
   unique: true,
