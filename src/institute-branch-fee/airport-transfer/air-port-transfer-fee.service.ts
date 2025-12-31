@@ -74,59 +74,32 @@ export class AirportTransferFeeService {
   ////// airport fee methods //////
 
   async createAirportFee(createAirportFee: CreateAirportTransferFeeDto) {
-    const { instituteBranchId, fees } = createAirportFee;
-    if (this.checkAirportTypeDtoDuplicates(fees)) {
-      throw new HttpException(
-        `We Can't accept duplicates`,
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    const { instituteBranchId, airportId, typeId, currencyId, amount } =
+      createAirportFee;
 
-    const typeIds = fees.map((dto) => dto.typeId);
-
-    const feeTypesExist = await this.airportTransferFeeTypeRepo.find({
-      where: { id: In(typeIds) },
-    });
-
-    if (typeIds.length !== feeTypesExist.length) {
-      throw new HttpException(
-        "Some airport fee types don't exist",
-        HttpStatus.NOT_FOUND,
-      );
-    }
-
-    const airportFeesForTheInstitute = await this.airportTransferFeeRepo.find({
-      where: { id: createAirportFee.instituteBranchId },
-      relations: { type: true, airport: true },
-    });
-
-    if (
-      this.isExistingAirportTransferAndDtoDuplicates(
-        airportFeesForTheInstitute,
-        fees,
-      )
-    ) {
-      throw new HttpException(
-        `Can't insert duplicates`,
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-    // checkIfTypes();
-
-    const airportFeeEntityArray: AirportTransferFeeEntity[] = [];
-    for (const createDto of fees) {
-      const { currencyId, typeId, airportId } = createDto;
-      const fee = this.airportTransferFeeRepo.create({
-        ...createDto,
-        currency: { id: currencyId },
-        instituteBranch: { id: instituteBranchId },
-        type: { id: typeId },
-        airport: { id: airportId },
+    const isAirportWithSameTypeExist =
+      await this.airportTransferFeeRepo.findOne({
+        where: {
+          instituteBranch: { id: instituteBranchId },
+          type: { id: typeId },
+          airport: { id: airportId },
+        },
       });
-      airportFeeEntityArray.push(fee);
+    if (isAirportWithSameTypeExist) {
+      throw new HttpException(
+        `Sorry this airport with the same type already exist`,
+        HttpStatus.CONFLICT,
+      );
     }
 
-    return await this.airportTransferFeeRepo.save(airportFeeEntityArray);
+    const newAirPort = this.airportTransferFeeRepo.create({
+      instituteBranch: { id: instituteBranchId },
+      type: { id: typeId },
+      airport: { id: airportId },
+      currency: { id: currencyId },
+      amount: amount,
+    });
+    return await this.airportTransferFeeRepo.save(newAirPort);
   }
 
   isExistingAirportTransferAndDtoDuplicates(
@@ -199,23 +172,34 @@ export class AirportTransferFeeService {
   }
 
   async updateAirportFee(id: string, updateDto: UpdateAirportTransferFeeDto) {
-    const fee = await this.airportTransferFeeRepo.findOne({
+    const airportFee = await this.airportTransferFeeRepo.findOne({
       where: { id: id },
+      relations: {
+        instituteBranch: true,
+        type: true,
+        airport: true,
+        currency: true,
+      },
     });
-    if (!fee)
+    if (!airportFee)
       throw new HttpException('Airport fee not found', HttpStatus.NOT_FOUND);
 
     // const { instituteBranchId, fees } = updateDto;
 
     // Object.assign(fee, fees);
+    const { instituteBranchId, typeId, airportId, currencyId, amount } =
+      updateDto;
+    const updatedAirportFee = this.airportTransferFeeRepo.create({
+      id: airportFee.id,
+      instituteBranch: instituteBranchId
+        ? { id: instituteBranchId }
+        : airportFee.instituteBranch,
+      type: typeId ? { id: typeId } : airportFee.type,
+      airport: airportId ? { id: airportId } : airportFee.airport,
+      currency: currencyId ? { id: currencyId } : airportFee.currency,
+    });
 
-    const { typeId, currencyId, airportId } = updateDto;
-
-    if (typeId) fee.type = { id: typeId } as any;
-    if (currencyId) fee.currency = { id: currencyId } as any;
-    if (airportId) fee.airport = { id: airportId } as any;
-
-    return await this.airportTransferFeeRepo.save(fee);
+    return await this.airportTransferFeeRepo.save(updatedAirportFee);
   }
 
   async removeAirportFee(id: string) {

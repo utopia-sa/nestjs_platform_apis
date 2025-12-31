@@ -1,12 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import {
-  ArrayMinSize,
-  IsNotEmpty,
-  IsUUID,
-  ValidateNested,
-} from 'class-validator';
-import { AirportTransferFeeItemDto } from './create-airport-transfer-fee-item.dto';
+
+import { IsNotEmpty, IsNumber, IsPositive, IsUUID } from 'class-validator';
 
 export class CreateAirportTransferFeeDto {
   @IsUUID()
@@ -14,9 +8,23 @@ export class CreateAirportTransferFeeDto {
   @ApiProperty()
   instituteBranchId: string;
 
-  @ValidateNested({ each: true })
-  @Type(() => AirportTransferFeeItemDto)
-  @ArrayMinSize(1)
-  @ApiProperty({ type: [AirportTransferFeeItemDto] })
-  fees: AirportTransferFeeItemDto[];
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty()
+  typeId: string;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  @ApiProperty()
+  amount: number;
+
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty()
+  currencyId: string;
+
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty()
+  airportId: string;
 }
