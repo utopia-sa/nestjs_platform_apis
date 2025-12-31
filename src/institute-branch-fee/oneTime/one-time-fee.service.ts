@@ -136,7 +136,7 @@ export class OneTimeFeeService {
       updateOneTimeFeeDto;
 
     // Object.assign(fee, updateOneTimeFeeDto);
-    this.oneTimeFeeRepo.create({
+    const updatedFee = this.oneTimeFeeRepo.create({
       id: fee.id,
       amount: amount ? amount : fee.amount,
       visibility: visibility ? visibility : fee.visibility,
@@ -146,7 +146,7 @@ export class OneTimeFeeService {
         ? { id: instituteBranchId }
         : fee.instituteBranch,
     });
-    return await this.oneTimeFeeRepo.save(fee);
+    return await this.oneTimeFeeRepo.save(updatedFee);
   }
 
   async removeOneTimeFee(id: string) {
