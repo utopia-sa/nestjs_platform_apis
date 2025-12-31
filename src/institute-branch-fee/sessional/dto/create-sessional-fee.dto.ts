@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsDate,
   IsNotEmpty,
@@ -23,6 +24,7 @@ export class CreateSessionalFeeDto {
   visibility?: boolean;
 
   @IsDate()
+  @Type(() => Date)
   @IsNotEmpty()
   @ApiProperty({
     description: 'start date of the service',
@@ -31,6 +33,7 @@ export class CreateSessionalFeeDto {
   startDate: Date;
 
   @IsDate()
+  @Type(() => Date)
   @IsNotEmpty()
   @ApiProperty({
     description: 'end date of the service',

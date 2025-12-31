@@ -5,8 +5,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { SessionalTypeEntity } from './entity/sessional-type.entity';
 import { In, Repository } from 'typeorm';
 import { SessionalFeeEntity } from './entity/sessional-fee.entity';
-import { CreateSessionalFeeTypeDto } from './dto/create-sessional-fee-type.dto';
-import { UpdateSessionalFeeTypeDto } from './dto/update-sessional-fee-type.dto';
+import { CreateSessionalFeeTypeDto } from './dto/type/create-sessional-fee-type.dto';
+import { UpdateSessionalFeeTypeDto } from './dto/type/update-sessional-fee-type.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 
 @Injectable()
@@ -152,11 +152,10 @@ export class SessionalFeeService {
     const fee = await this.sessionalFeeRepo.findOne({ where: { id } });
     if (!fee) throw new HttpException('fee not found', HttpStatus.NOT_FOUND);
 
-    const { currencyId, branchId, typeId, ...rest } = updateSessionalFeeDto;
+    const { currencyId, typeId, ...rest } = updateSessionalFeeDto;
     Object.assign(fee, rest);
 
     if (currencyId) fee.currency = { id: currencyId } as any;
-    if (branchId) fee.instituteBranch = { id: branchId } as any;
     if (typeId) fee.type = { id: typeId } as any;
 
     return await this.sessionalFeeRepo.save(fee);

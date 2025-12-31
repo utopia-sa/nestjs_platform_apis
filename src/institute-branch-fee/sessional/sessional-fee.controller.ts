@@ -24,8 +24,8 @@ import {
 } from '@nestjs/swagger';
 
 import { SessionalFeeService } from './sessional-fee.service';
-import { CreateSessionalFeeTypeDto } from './dto/create-sessional-fee-type.dto';
-import { UpdateSessionalFeeTypeDto } from './dto/update-sessional-fee-type.dto';
+import { CreateSessionalFeeTypeDto } from './dto/type/create-sessional-fee-type.dto';
+import { UpdateSessionalFeeTypeDto } from './dto/type/update-sessional-fee-type.dto';
 import { CreateSessionalFeeDto } from './dto/create-sessional-fee.dto';
 import { UpdateSessionalFeeDto } from './dto/update-sessional-fee.dto';
 import { Roles } from 'src/auth/decorators/role.decorator';
