@@ -172,4 +172,13 @@ export class SessionalFeeService {
     sessionalFee.visibility = !sessionalFee.visibility;
     return this.sessionalFeeRepo.save(sessionalFee);
   }
+
+  async removeSessional(id: string) {
+    const sessionalExist = await this.sessionalFeeRepo.findOne({
+      where: { id: id },
+    });
+    if (!sessionalExist)
+      throw new HttpException("sessional doesn't exist", HttpStatus.NOT_FOUND);
+    return await this.sessionalTypeRepo.softDelete(sessionalExist.id);
+  }
 }

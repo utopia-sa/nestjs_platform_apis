@@ -147,7 +147,7 @@ export class SessionalFeeController {
 
   @Delete('/fee/:id')
   async removeSessionalFee(@Param('id', new ParseUUIDPipe()) id: string) {
-    return await this.sessionalService.removeSessionalType(id);
+    return await this.sessionalService.removeSessional(id);
   }
 
   @Post(':id/toggle-visibility')
