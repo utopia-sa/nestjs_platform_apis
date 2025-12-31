@@ -16,7 +16,7 @@ export class SessionalFeeService {
     private sessionalTypeRepo: Repository<SessionalTypeEntity>,
     @InjectRepository(SessionalFeeEntity)
     private sessionalFeeRepo: Repository<SessionalFeeEntity>,
-  ) { }
+  ) {}
 
   ////// sessional fee type methods //////
 
@@ -121,7 +121,10 @@ export class SessionalFeeService {
   }
 
   async getFeeById(id: string) {
-    return await this.sessionalFeeRepo.find({ where: { id: id } });
+    return await this.sessionalFeeRepo.find({
+      where: { id: id },
+      relations: { currency: true },
+    });
   }
 
   async getFeesOfInstitute(
@@ -145,8 +148,10 @@ export class SessionalFeeService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-
-  async updateSessionalFee(id: string, updateSessionalFeeDto: UpdateSessionalFeeDto) {
+  async updateSessionalFee(
+    id: string,
+    updateSessionalFeeDto: UpdateSessionalFeeDto,
+  ) {
     // WRONG: where: { id: updateSessionalFeeDto.typeId }
     const fee = await this.sessionalFeeRepo.findOne({ where: { id } });
     if (!fee) throw new HttpException('fee not found', HttpStatus.NOT_FOUND);
