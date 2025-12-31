@@ -23,6 +23,7 @@ import { SessionalFeeController } from './sessional/sessional-fee.controller';
 import { SessionalFeeService } from './sessional/sessional-fee.service';
 import { SessionalFeeEntity } from './sessional/entity/sessional-fee.entity';
 import { SessionalTypeEntity } from './sessional/entity/sessional-type.entity';
+import { IntervalFeeMangerModule } from 'src/interval-fee-manger/interval-fee-manger.module';
 
 @Module({
   imports: [
@@ -40,6 +41,8 @@ import { SessionalTypeEntity } from './sessional/entity/sessional-type.entity';
       SessionalFeeEntity,
       SessionalTypeEntity,
     ]),
+
+    IntervalFeeMangerModule,
   ],
 
   providers: [

@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   Query,
   UseGuards,
+  Patch,
 } from '@nestjs/common';
 
 import { CreateTravelInsuranceDto } from './dto/create-travel-insurance.dto';
@@ -25,6 +26,7 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
+import { UpdateTravelInsuranceDto } from './dto/update-travel-insurance.dto';
 
 @ApiTags('InstituteBranches/TravelInsuranceFees')
 @Controller('institute-branches/travel-insurance')
@@ -69,14 +71,11 @@ export class TravelInsuranceController {
     return this.travelInsuranceService.findById(id);
   }
 
-  // @Patch(':id')
-  // @ApiBody({ type: UpdateTravelInsuranceDto })
-  // async update(
-  //   @Param('id') id: string,
-  //   @Body() updateDto: UpdateTravelInsuranceDto,
-  // ) {
-  //   return this.travelInsuranceService.update(id, updateDto);
-  // }
+  @Patch(':id')
+  @ApiBody({ type: UpdateTravelInsuranceDto })
+  update(@Param('id') id: string, @Body() updateDto: UpdateTravelInsuranceDto) {
+    return this.travelInsuranceService.updateTravelInsurance(id, updateDto);
+  }
 
   @Delete(':id')
   async remove(@Param('id') id: string) {
