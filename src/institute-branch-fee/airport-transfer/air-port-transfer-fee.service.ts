@@ -191,6 +191,7 @@ export class AirportTransferFeeService {
       updateDto;
     const updatedAirportFee = this.airportTransferFeeRepo.create({
       id: airportFee.id,
+      amount: amount ? amount : airportFee.amount,
       instituteBranch: instituteBranchId
         ? { id: instituteBranchId }
         : airportFee.instituteBranch,
