@@ -112,7 +112,7 @@ export class OneTimeFeeController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'update the fee' })
+  @ApiOperation({ summary: 'update the one time fee' })
   async updateOneTimeFee(
     @Param('id') id: string,
     @Body() updateOneTimeFeeDto: UpdateOneTimeFeeDto,

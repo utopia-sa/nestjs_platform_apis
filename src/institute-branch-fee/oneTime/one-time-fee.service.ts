@@ -126,11 +126,26 @@ export class OneTimeFeeService {
 
   async updateOneTimeFee(id: string, updateOneTimeFeeDto: UpdateOneTimeFeeDto) {
     const fee = await this.oneTimeFeeRepo.findOne({
-      where: { id: updateOneTimeFeeDto.typeId },
+      where: { id: id },
     });
-    if (!fee) throw new HttpException('fee not found', HttpStatus.NOT_FOUND);
+    if (!fee) {
+      throw new HttpException('one time fee not found', HttpStatus.NOT_FOUND);
+    }
 
-    Object.assign(fee, updateOneTimeFeeDto);
+    const { amount, visibility, typeId, currencyId, instituteBranchId } =
+      updateOneTimeFeeDto;
+
+    // Object.assign(fee, updateOneTimeFeeDto);
+    this.oneTimeFeeRepo.create({
+      id: fee.id,
+      amount: amount ? amount : fee.amount,
+      visibility: visibility ? visibility : fee.visibility,
+      type: typeId ? { id: typeId } : fee.type,
+      currency: currencyId ? { id: currencyId } : fee.currency,
+      instituteBranch: instituteBranchId
+        ? { id: instituteBranchId }
+        : fee.instituteBranch,
+    });
     return await this.oneTimeFeeRepo.save(fee);
   }
 
