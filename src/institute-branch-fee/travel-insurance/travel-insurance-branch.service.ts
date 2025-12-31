@@ -26,6 +26,17 @@ export class TravelInsuranceService {
     // });
     const { instituteBranchId, fees } = dto;
 
+    const travelInsuranceOfBranch = await this.travelInsuranceRepo.findOne({
+      where: { instituteBranch: { id: instituteBranchId } },
+    });
+
+    if (travelInsuranceOfBranch) {
+      throw new HttpException(
+        `Travel Insurance Already Exist Modify it instead`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     // Prepare the fees
     const feesEntityArray: TravelInsuranceFeeEntity[] = [];
     for (const feeDto of fees) {
