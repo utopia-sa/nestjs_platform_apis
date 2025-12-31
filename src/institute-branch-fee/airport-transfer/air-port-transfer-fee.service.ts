@@ -158,4 +158,18 @@ export class AirportTransferFeeService {
 
     return await this.airportTransferFeeRepo.softDelete(fee.id);
   }
+
+  async visibilityToggle(id: string) {
+    const airportTransferFee = await this.airportTransferFeeRepo.findOne({
+      where: { id: id },
+    });
+    if (!airportTransferFee)
+      throw new HttpException(
+        'airport-transfer-Fee not found',
+        HttpStatus.NOT_FOUND,
+      );
+
+    airportTransferFee.visibility = !airportTransferFee.visibility;
+    return this.airportTransferFeeRepo.save(airportTransferFee);
+  }
 }

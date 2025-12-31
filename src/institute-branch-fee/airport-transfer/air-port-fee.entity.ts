@@ -8,6 +8,9 @@ import { AirportEntity } from 'src/airport/airport.entity';
 @Entity('ib_airport_transfer_fee')
 @Unique(['type', 'airport', 'instituteBranch']) // <-- Add this line
 export class AirportTransferFeeEntity extends BaseEntity {
+  @Column({ default: true })
+  visibility: boolean;
+
   @ManyToOne(() => AirportTransferFeeTypeEntity, { nullable: false })
   type: AirportTransferFeeTypeEntity;
 
