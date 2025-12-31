@@ -1,12 +1,16 @@
 import { BaseEntity } from 'src/database/base-entity';
-import { Column, Entity, ManyToOne, Unique } from 'typeorm';
+import { Column, Entity, Index, ManyToOne } from 'typeorm';
 import { AirportTransferFeeTypeEntity } from './air-port-transfer-fee-type.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { AirportEntity } from 'src/airport/airport.entity';
 
 @Entity('ib_airport_transfer_fee')
-@Unique(['type', 'airport', 'instituteBranch']) // <-- Add this line
+// @Unique(['type', 'airport', 'instituteBranch'])
+@Index('IDX_UNIQUE_AIRPORT_FEE', ['type', 'airport', 'instituteBranch'], {
+  unique: true,
+  where: '"deleted_date" IS NULL',
+})
 export class AirportTransferFeeEntity extends BaseEntity {
   @Column({ default: true })
   visibility: boolean;

@@ -33,6 +33,7 @@ export class CreateTravelInsuranceFeeDto {
     example: 250.0,
   })
   @Type(() => Number)
+  @IsPositive()
   amount: number;
 
   @IsNotEmpty()
