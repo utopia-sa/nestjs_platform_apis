@@ -3,23 +3,17 @@ import {
   Get,
   Post,
   Body,
-  Patch,
   Param,
-  Delete,
   UseGuards,
-  Query,
-  DefaultValuePipe,
-  ParseIntPipe,
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { PackageService } from './package.service';
 import { CreatePackageDto } from './dto/create-package.dto';
-import { UpdatePackageDto } from './dto/update-package.dto';
+
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
-import { ApiParam, ApiQuery } from '@nestjs/swagger';
 
 @Controller('packages')
 export class PackageController {

@@ -13,6 +13,7 @@ import { CourseFeeEntity } from 'src/course/course-fee.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { PackageDurationEntity } from './entities/package-duration.entity';
+import { PackageDurationMapEntity } from './entities/package-duration-map.entity';
 // import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
@@ -23,6 +24,9 @@ export class PackageService {
 
     @InjectRepository(PackageDurationEntity)
     private readonly packageDurationRepo: Repository<PackageDurationEntity>,
+
+    @InjectRepository(PackageDurationMapEntity)
+    private readonly packageDurationMapRepo: Repository<PackageDurationMapEntity>,
 
     @InjectRepository(CourseEntity)
     private readonly courseRepo: Repository<CourseEntity>,
@@ -63,26 +67,26 @@ export class PackageService {
         airportFeeId,
       );
 
-    // const pkg = this.packageRepo.create({
-    //   ...createPackageDto,
-    //   course: { id: course.id },
+    const pkg = this.packageRepo.create({
+      ...createPackageDto,
+      course: { id: course.id },
 
-    //   packageCourseFees: packageCourseFees
-    //     ? this.createPackageCourseFeesEntity(packageCourseFees)
-    //     : undefined,
+      durationMaps: packageCourseFees
+        ? this.createPackageCourseFeesEntity(packageCourseFees)
+        : undefined,
 
-    //   accommodation: accommodation ? { id: accommodation.id } : accommodation,
+      accommodation: accommodation ? { id: accommodation.id } : accommodation,
 
-    //   airportFee: airportTransfer
-    //     ? { id: airportTransfer.id }
-    //     : airportTransfer,
+      airportFee: airportTransfer
+        ? { id: airportTransfer.id }
+        : airportTransfer,
 
-    //   travelInsuranceFee: travelInsurance
-    //     ? { id: travelInsurance.id }
-    //     : travelInsurance,
-    // });
+      travelInsuranceFee: travelInsurance
+        ? { id: travelInsurance.id }
+        : travelInsurance,
+    });
 
-    // return await this.packageRepo.save(pkg);
+    return await this.packageRepo.save(pkg);
   }
 
   checkPackageCourseFeeIsValid(
@@ -102,18 +106,19 @@ export class PackageService {
     }
   }
 
-  // createPackageCourseFeesEntity(
-  //   packageCourseFees: CreatePackageCourseFeeDto[],
-  // ) {
-  //   const packageCourseFeesEntities: PackageCourseFeeEntity[] = [];
-  //   for (const packageCourse of packageCourseFees) {
-  //     const packageEntity = this.packageCourseFeeRepo.create({
-  //       courseFee: { id: packageCourse.courseFeeId },
-  //     });
-  //     packageCourseFeesEntities.push(packageEntity);
-  //   }
-  //   return packageCourseFeesEntities;
-  // }
+  createPackageCourseFeesEntity(
+    packageCourseFees: CreatePackageCourseFeeDto[],
+  ) {
+    const packageDurationMapEntity: PackageDurationMapEntity[] = [];
+    for (const packageCourse of packageCourseFees) {
+      const packageEntity = this.packageDurationMapRepo.create({
+        courseFee: { id: packageCourse.courseFeeId },
+        duration: { id: packageCourse.durationId },
+      });
+      packageDurationMapEntity.push(packageEntity);
+    }
+    return packageDurationMapEntity;
+  }
 
   async findAll(limit: number, offset: number) {
     const [items, total] = await this.packageRepo.findAndCount({

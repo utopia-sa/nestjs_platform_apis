@@ -10,25 +10,25 @@ import { CreatePackageCourseFeeDto } from './create-package-course-fee.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreatePackageDto {
-  @IsNotEmpty()
-  @IsString()
-  @ApiProperty()
-  name: string;
+  // @IsNotEmpty()
+  // @IsString()
+  // @ApiProperty()
+  // name: string;
 
-  @IsOptional()
-  @IsString()
-  @ApiProperty()
-  nameAr?: string;
+  // @IsOptional()
+  // @IsString()
+  // @ApiProperty()
+  // nameAr?: string;
 
-  @IsOptional()
-  @IsString()
-  @ApiProperty()
-  description?: string;
+  // @IsOptional()
+  // @IsString()
+  // @ApiProperty()
+  // description?: string;
 
-  @IsOptional()
-  @IsString()
-  @ApiProperty()
-  descriptionAr?: string;
+  // @IsOptional()
+  // @IsString()
+  // @ApiProperty()
+  // descriptionAr?: string;
 
   // @IsOptional()
   // @IsUrl()

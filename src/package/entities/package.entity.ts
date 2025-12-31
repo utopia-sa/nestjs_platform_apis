@@ -10,20 +10,20 @@ import { PackageDurationMapEntity } from './package-duration-map.entity';
 @Entity('packages')
 @Unique(['course', 'accommodation'])
 export class PackageEntity extends BaseEntity {
-  @Column({ nullable: false })
-  name: string;
+  // @Column({ nullable: false })
+  // name: string;
 
-  @Column({ nullable: true })
-  nameAr?: string;
+  // @Column({ nullable: true })
+  // nameAr?: string;
 
-  @Column({ nullable: true })
-  description?: string;
+  // @Column({ nullable: true })
+  // description?: string;
 
-  @Column({ nullable: true })
-  descriptionAr?: string;
+  // @Column({ nullable: true })
+  // descriptionAr?: string;
 
-  @Column({ nullable: true })
-  imageUrl: string;
+  // @Column({ nullable: true })
+  // imageUrl: string;
 
   @ManyToOne(() => CourseEntity, (course) => course.packages, {
     nullable: false,
