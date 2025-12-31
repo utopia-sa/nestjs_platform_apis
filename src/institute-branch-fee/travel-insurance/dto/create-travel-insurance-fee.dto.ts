@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsInt,
   IsNumber,
@@ -26,10 +27,12 @@ export class CreateTravelInsuranceFeeDto {
   @IsOptional()
   visibility?: boolean;
 
-  @IsNumber({}, { message: 'amount must be a number' })
-  @IsNotEmpty()
-  @IsPositive()
-  @ApiProperty()
+  @IsNumber()
+  @ApiProperty({
+    description: 'Fee amount',
+    example: 250.0,
+  })
+  @Type(() => Number)
   amount: number;
 
   @IsNotEmpty()
