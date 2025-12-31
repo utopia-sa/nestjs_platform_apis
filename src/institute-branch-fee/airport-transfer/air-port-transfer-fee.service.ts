@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { CreateAirportTransferFeeDto } from './dto/create-airport-fee.dto';
 import { UpdateAirportTransferFeeDto } from './dto/update-airport-fee.dto';
 import { CreateAirPortFeeTypeDto } from './dto/create-airport-fee-type.dto';
@@ -8,7 +8,7 @@ import { UpdateAirportFeeTypeDto } from './dto/update-airport-fee-type.dto';
 import { AirportTransferFeeEntity } from './air-port-fee.entity';
 import { AirportTransferFeeTypeEntity } from './air-port-transfer-fee-type.entity';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
-import { AirportTransferFeeItemDto } from './dto/create-airport-transfer-fee-item.dto';
+// import { AirportTransferFeeItemDto } from './dto/create-airport-transfer-fee-item.dto';
 
 @Injectable()
 export class AirportTransferFeeService {
@@ -100,48 +100,6 @@ export class AirportTransferFeeService {
       amount: amount,
     });
     return await this.airportTransferFeeRepo.save(newAirPort);
-  }
-
-  isExistingAirportTransferAndDtoDuplicates(
-    existingAirportFeesForTheInstitute: AirportTransferFeeEntity[],
-    airportTransferDto: AirportTransferFeeItemDto[],
-  ) {
-    // Index the existing entities for fast lookup
-    const existingKeys = new Set(
-      existingAirportFeesForTheInstitute.map(
-        (fee) => `${fee.type.id}-${fee.airport.id}`,
-      ),
-    );
-
-    // Collect all duplicate items
-    const duplicates: AirportTransferFeeItemDto[] = [];
-    for (const dto of airportTransferDto) {
-      const key = `${dto.typeId}-${dto.airportId}`;
-      if (existingKeys.has(key)) {
-        duplicates.push(dto);
-      }
-    }
-
-    // If any duplicates found, throw/return error
-    if (duplicates.length > 0) {
-      // Example: throw error, or adapt to validation response as you need
-      return true;
-    }
-    return false;
-  }
-
-  checkAirportTypeDtoDuplicates(
-    airportTransferItems: AirportTransferFeeItemDto[],
-  ): boolean {
-    const seen = new Set<string>();
-    for (const item of airportTransferItems) {
-      const key = `${item.airportId}_${item.typeId}`;
-      if (seen.has(key)) {
-        return true;
-      }
-      seen.add(key);
-    }
-    return false;
   }
 
   async findAllFees() {
