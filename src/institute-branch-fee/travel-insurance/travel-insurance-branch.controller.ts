@@ -1,14 +1,30 @@
 // ... existing imports ...
-import { Controller, Post, Body, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Patch, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  DefaultValuePipe,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 
 import { CreateTravelInsuranceDto } from './dto/create-travel-insurance.dto';
 import { TravelInsuranceService } from './travel-insurance-branch.service';
-import { ApiBearerAuth, ApiBody, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
-import { UpdateTravelInsuranceDto } from './dto/update-travel-insurance.dto';
 
 @ApiTags('InstituteBranches/TravelInsuranceFees')
 @Controller('institute-branches/travel-insurance')
@@ -18,7 +34,7 @@ import { UpdateTravelInsuranceDto } from './dto/update-travel-insurance.dto';
 export class TravelInsuranceController {
   constructor(
     private readonly travelInsuranceService: TravelInsuranceService,
-  ) { }
+  ) {}
 
   @Post()
   @ApiBody({ type: CreateTravelInsuranceDto })

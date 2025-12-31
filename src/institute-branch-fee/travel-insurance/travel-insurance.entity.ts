@@ -1,16 +1,23 @@
-import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, Index } from 'typeorm';
 
 import { BaseEntity } from '../../database/base-entity';
 import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
 import { TravelInsuranceFeeEntity } from './travel-insurance-fee.entity';
 
 @Entity('ib_travel_insurance')
+@Index('IDX_UNIQUE_TRAVEL_INSURANCE', ['instituteBranch'], {
+  unique: true,
+  where: '"deleted_date" IS NULL',
+})
 export class TravelInsuranceEntity extends BaseEntity {
   @Column()
   description: string;
 
   @Column()
   descriptionAr: string;
+
+  @Column({ default: true })
+  visibility: boolean;
 
   @OneToMany(() => TravelInsuranceFeeEntity, (fee) => fee.travelInsurance, {
     cascade: true,

@@ -15,14 +15,8 @@ export class TravelInsuranceFeeEntity extends BaseEntity {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   amount: number;
 
-  @Column({ default: true })
-  visibility: boolean;
-
   @ManyToOne(() => CurrencyEntity, { nullable: false })
   currency: CurrencyEntity;
-
-  // @Column()
-  // isCalcPerWeek: boolean;
 
   @ManyToOne(() => TravelInsuranceEntity, {
     nullable: false,
