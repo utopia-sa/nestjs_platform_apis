@@ -1,9 +1,13 @@
 import { BaseEntity } from 'src/database/base-entity';
-import { Column, Entity, Unique } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { OneTimeFeeTypeEnum } from '../one-time-type.enum';
 // import { OneTimeFeeEntity } from './one-time-fee.entity';
 
-@Unique(['name'])
+// @Unique(['name'])
+@Index('IDX_UNIQUE_ONE_TIME_FEE_TYPE', ['name'], {
+  unique: true,
+  where: '"deleted_date" IS NULL',
+})
 @Entity('ib_one_time_fee_type')
 export class OneTimeFeeTypeEntity extends BaseEntity {
   @Column({ nullable: false })

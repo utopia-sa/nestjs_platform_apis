@@ -1,8 +1,11 @@
 import { BaseEntity } from 'src/database/base-entity';
-import { Column, Entity, OneToMany, Unique } from 'typeorm';
+import { Column, Entity, Index, OneToMany } from 'typeorm';
 import { SessionalFeeEntity } from './sessional-fee.entity';
 
-@Unique(['name', 'nameAr'])
+@Index('IDX_UNIQUE_SESSIONAL_TYPE', ['name'], {
+  unique: true,
+  where: '"deleted_date" IS NULL',
+})
 @Entity('ib_Sessional_Type_Entity')
 export class SessionalTypeEntity extends BaseEntity {
   @Column()

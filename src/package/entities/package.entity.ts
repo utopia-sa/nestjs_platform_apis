@@ -2,13 +2,17 @@ import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
 import { CourseEntity } from 'src/course/course.entity';
 import { BaseEntity } from 'src/database/base-entity';
 import { FavoriteEntity } from 'src/favorite/favorite.entity';
-import { Column, Entity, ManyToOne, OneToMany, Unique } from 'typeorm';
+import { Entity, Index, ManyToOne, OneToMany } from 'typeorm';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
 import { PackageDurationMapEntity } from './package-duration-map.entity';
 
 @Entity('packages')
-@Unique(['course', 'accommodation'])
+// @Unique(['course', 'accommodation'])
+@Index('IDX_UNIQUE_PACKAGE', ['course', 'accommodation'], {
+  unique: true,
+  where: '"deleted_date" IS NULL',
+})
 export class PackageEntity extends BaseEntity {
   // @Column({ nullable: false })
   // name: string;

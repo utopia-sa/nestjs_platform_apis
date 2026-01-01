@@ -1,11 +1,11 @@
 import {
   Column,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToMany,
   OneToOne,
-  Unique,
 } from 'typeorm';
 
 import { BaseEntity } from '../database/base-entity';
@@ -20,7 +20,11 @@ import { AccommodationDepositFeeEntity } from './accommodation-refundable-deposi
 import { AccommodationUnderAgeFeeEntity } from './accommodation-under-age-fee.entity';
 
 @Entity('accommodations')
-@Unique(['accommodationType', 'instituteBranch'])
+// @Unique(['accommodationType', 'instituteBranch'])
+@Index('IDX_UNIQUE_ACCOMMODATION', ['accommodationType', 'instituteBranch'], {
+  unique: true,
+  where: '"deleted_date" IS NULL',
+})
 export class AccommodationEntity extends BaseEntity {
   // @Column({ nullable: true, default: null })
   // underAgeSupplement: number;
