@@ -40,6 +40,7 @@ export class CreatePackageDto {
   courseId: string;
 
   @ValidateNested({ each: true })
+  @ApiProperty()
   packageCourseFees: CreatePackageCourseFeeDto[];
 
   @IsOptional()
