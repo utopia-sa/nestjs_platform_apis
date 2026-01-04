@@ -14,14 +14,16 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('packages')
+@ApiBearerAuth('Authorization')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 export class PackageController {
   constructor(private readonly packageService: PackageService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
   async createPackage(@Body() createPackageDto: CreatePackageDto) {
     return await this.packageService.createPackage(createPackageDto);
   }

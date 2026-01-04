@@ -13,11 +13,19 @@ export class PriceCalculatorService {
     private packageRepository: Repository<PackageEntity>,
   ) {}
   async calcPackage(body: CalculatePackagePriceDto) {
-    const { packageId, duration } = body;
+    const { packageId, expectedDuration } = body;
 
     const packageRecord = await this.packageRepository.findOne({
       where: { id: packageId },
-      relations: { course: { fees: { currency: true } } },
+      relations: {
+        course: {
+          fees: { currency: true },
+          instituteBranch: {
+            oneTimeFees: { currency: true },
+            sessionalFee: { currency: true },
+          },
+        },
+      },
     });
 
     if (!packageRecord) {
@@ -27,7 +35,10 @@ export class PriceCalculatorService {
       );
     }
 
-    const courseCost = this.calcCourseCost(packageRecord.course, duration);
+    const courseCost = this.calcCourseCost(
+      packageRecord.course,
+      expectedDuration,
+    );
   }
 
   calcCourseCost(course: CourseEntity, customerDuration: number) {
@@ -51,4 +62,8 @@ export class PriceCalculatorService {
 
     return fee;
   }
+
+  calcInstituteFees() {}
+
+  calcOneTimeFees() {}
 }

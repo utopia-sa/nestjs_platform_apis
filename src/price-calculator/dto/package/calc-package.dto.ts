@@ -9,5 +9,5 @@ export class CalculatePackagePriceDto {
   @IsPositive()
   @IsNotEmpty()
   @Min(1)
-  duration: number;
+  expectedDuration: number;
 }

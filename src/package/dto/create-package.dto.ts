@@ -8,6 +8,7 @@ import {
 
 import { CreatePackageCourseFeeDto } from './create-package-course-fee.dto';
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 
 export class CreatePackageDto {
   // @IsNotEmpty()
@@ -39,8 +40,14 @@ export class CreatePackageDto {
   @ApiProperty()
   courseId: string;
 
+  // @ValidateNested({ each: true })
+  // @ApiProperty({ type: CreatePackageCourseFeeDto, isArray: true })
+  // packageCourseFees: CreatePackageCourseFeeDto[];
+
   @ValidateNested({ each: true })
   @ApiProperty()
+  @Type(() => CreatePackageCourseFeeDto) // This line is critical!
+  @ApiProperty({ type: CreatePackageCourseFeeDto, isArray: true })
   packageCourseFees: CreatePackageCourseFeeDto[];
 
   @IsOptional()
