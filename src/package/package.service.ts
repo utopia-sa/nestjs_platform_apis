@@ -172,7 +172,7 @@ export class PackageService {
   }
 
   async remove(id: string) {
-    const pkg = await this.findOne(id);
+    const pkg = await this.packageRepo.findOne({ where: { id } });
     if (!pkg)
       throw new HttpException('package not found', HttpStatus.NOT_FOUND);
 
