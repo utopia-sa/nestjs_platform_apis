@@ -136,7 +136,12 @@ export class PackageService {
       where: { id: id },
       relations: {
         course: true,
-        accommodation: true,
+        accommodation: {
+          accommodationType: true,
+          roomType: true,
+          bathroomType: true,
+          dietType: true,
+        },
         travelInsuranceFee: { currency: true },
         airportFee: { currency: true },
         durationMaps: true,
