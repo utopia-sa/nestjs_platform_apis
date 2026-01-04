@@ -9,6 +9,7 @@ import {
   Query,
   DefaultValuePipe,
   ParseIntPipe,
+  Delete,
 } from '@nestjs/common';
 import { PackageService } from './package.service';
 import { CreatePackageDto } from './dto/create-package.dto';
@@ -98,12 +99,10 @@ export class PackageController {
   //   return await this.packageService.update(id, updatePackageDto);
   // }
 
-  // @Delete(':id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
-  // async remove(@Param('id') id: string) {
-  //   return await this.packageService.remove(id);
-  // }
+  @Delete(':id')
+  async remove(@Param('id') id: string) {
+    return await this.packageService.remove(id);
+  }
 
   @Get('duration/:courseId')
   async getPackageDurationForCourse(
