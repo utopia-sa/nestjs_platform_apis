@@ -205,13 +205,22 @@ export class PackageService {
   async update(id: string, updatePackageDto: UpdatePackageDto) {
     const pkg = await this.packageRepo.findOne({
       where: { id: id },
-      relations: { durationMaps: true },
+      relations: { durationMaps: { courseFee: true, duration: true } },
     });
     if (!pkg) {
       throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
     }
 
     const durationMap = pkg.durationMaps;
+    // const { updatePackageDto } = updatePackageDto;
+    if (updatePackageDto.packageCourseFees) {
+      const x = this.updatePackageCourseFees(
+        durationMap,
+        updatePackageDto.packageCourseFees,
+      );
+      console.log(x);
+    }
+
     const {
       courseId,
       accommodationId,
@@ -253,16 +262,38 @@ export class PackageService {
     const creating: PackageDurationMapEntity[] = [];
     const deleting: PackageDurationMapEntity[] = [];
     for (const feeDto of packageCourseFees) {
+      console.log(feeDto);
       if (feeDto.id) {
+        const existingRecord = packageDurationMapEntity.find(
+          (e) => e.id === feeDto.id,
+        );
+        if (!existingRecord) {
+          continue;
+        }
         // Exists: Update record
         // await this.packageCourseFeeRepo.update({ id: feeDto.id }, feeDto);
 
         updating.push(
-          this.packageDurationMapRepo.create({ id: feeDto.id, ...feeDto }),
+          this.packageDurationMapRepo.create({
+            id: feeDto.id,
+            ...feeDto,
+            duration: feeDto.durationId
+              ? { id: feeDto.durationId }
+              : existingRecord.duration,
+            courseFee: feeDto.courseFeeId
+              ? { id: feeDto.courseFeeId }
+              : existingRecord.courseFee,
+          }),
         );
       } else {
         // New: Insert record (attach to packageId)
-        creating.push(this.packageDurationMapRepo.create({ ...feeDto }));
+        creating.push(
+          this.packageDurationMapRepo.create({
+            ...feeDto,
+            duration: { id: feeDto.durationId },
+            courseFee: { id: feeDto.courseFeeId },
+          }),
+        );
       }
     }
 
@@ -272,7 +303,7 @@ export class PackageService {
       deleting.push(
         this.packageDurationMapRepo.create({
           id: del.id,
-          deletedDate: Date.now(),
+          deletedDate: new Date(),
         }),
       );
       // await this.packageCourseFeeRepo.delete({ id: del.id });
