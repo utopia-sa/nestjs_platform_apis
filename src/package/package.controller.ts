@@ -21,6 +21,7 @@ import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
 import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdatePackageDto } from './dto/update-package.dto';
+import { Public } from 'src/auth/decorators/public.decorator';
 
 @Controller('packages')
 @ApiBearerAuth('Authorization')
@@ -35,11 +36,13 @@ export class PackageController {
   }
 
   @Get('public')
+  @Public()
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   async findAll(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    // @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
   ) {
     return await this.packageService.findAll(limit, offset);
   }

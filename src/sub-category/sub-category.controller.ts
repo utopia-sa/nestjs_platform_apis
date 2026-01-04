@@ -18,14 +18,15 @@ import { Roles } from '../auth/decorators/role.decorator';
 import { SubCategoryService } from './sub-category.service';
 import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
+import { Public } from 'src/auth/decorators/public.decorator';
 
 @Controller('subCategory')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
 export class subCategoryController {
   constructor(private subCategoryService: SubCategoryService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   createSubCategory(
     @Body() subCategoryDto: CreateSubCategoryDto,
     @User() user: JwtPayload,
@@ -34,15 +35,11 @@ export class subCategoryController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
   deleteSubCategory(@Param('id') id: string) {
     return this.subCategoryService.deleteSubCategory(id);
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   updateSubCategory(
     @Param('id') id: string,
     @Body() subCategoryDto: UpdateSubCategoryDto,
@@ -51,18 +48,17 @@ export class subCategoryController {
   }
 
   @Get('public')
+  @Public()
   getPublicSubCategories() {
     return this.subCategoryService.getPublicSubCategories();
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard)
   getSubCategories() {
     return this.subCategoryService.getSubCategories();
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard)
   getSubCategoryById(@Param('id') id: string) {
     return this.subCategoryService.getSubCategoryById(id);
   }

@@ -30,16 +30,17 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { UpdateInstituteDto } from './dto/update-institute.dto';
+import { Public } from 'src/auth/decorators/public.decorator';
 
 @Controller('institute')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 @ApiExtraModels(CreateInstituteDto)
 export class InstituteController {
   constructor(private instituteService: InstituteService) {}
 
   @Post()
   @UseInterceptors(FileInterceptor('logo'))
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   @ApiBody({ type: CreateInstituteDto })
   createInstitute(
     @User() user: JwtPayload,
@@ -50,8 +51,6 @@ export class InstituteController {
 
   @Post(':id/logo')
   @UseInterceptors(FileInterceptor('logo'))
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     description: 'Logo image file',
@@ -74,24 +73,22 @@ export class InstituteController {
   }
 
   @Get('deleted')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
   getDeletedInstitutes() {
     return this.instituteService.getDeletedInstitutes();
   }
+
   @Get('Partners')
+  @Public()
   getPartners() {
     return this.instituteService.getPartners();
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard)
   getInstituteById(@Param('id') id: string) {
     return this.instituteService.getInstituteById(id);
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard)
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   getInstitutes(
@@ -102,22 +99,16 @@ export class InstituteController {
   }
 
   @Delete('multiple')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
   deleteInstitutes(@Body() deleteInstituteDto: DeleteInstitutesDto) {
     return this.instituteService.deleteMultipleInstitutes(deleteInstituteDto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
   deleteInstitute(@Param('id') id: string) {
     return this.instituteService.deleteInstitute(id);
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   @ApiBody({ type: UpdateInstituteDto })
   updateInstitute(@Param('id') id: string, @Body() body: UpdateInstituteDto) {
     // Implement update logic here
