@@ -2,7 +2,7 @@ import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
 import { CourseEntity } from 'src/course/course.entity';
 import { BaseEntity } from 'src/database/base-entity';
 import { FavoriteEntity } from 'src/favorite/favorite.entity';
-import { Entity, Index, ManyToOne, OneToMany } from 'typeorm';
+import { Column, Entity, Index, ManyToOne, OneToMany } from 'typeorm';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
 import { PackageDurationMapEntity } from './package-duration-map.entity';
@@ -33,12 +33,6 @@ export class PackageEntity extends BaseEntity {
   })
   course: CourseEntity;
 
-  // @OneToMany(() => PackageCourseFeeEntity, (pcf) => pcf.package, {
-  //   cascade: true,
-  //   nullable: false,
-  // })
-  // packageCourseFees: PackageCourseFeeEntity[];
-
   @OneToMany(() => PackageDurationMapEntity, (map) => map.package, {
     cascade: true,
   })
@@ -59,4 +53,7 @@ export class PackageEntity extends BaseEntity {
 
   @OneToMany(() => FavoriteEntity, (fav) => fav.package)
   favoritedBy: FavoriteEntity[];
+
+  @Column({ default: true })
+  visibility: boolean;
 }

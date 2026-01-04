@@ -1,13 +1,13 @@
 import {
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
-  IsString,
   IsUUID,
   ValidateNested,
 } from 'class-validator';
 
 import { CreatePackageCourseFeeDto } from './create-package-course-fee.dto';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
 export class CreatePackageDto {
@@ -63,5 +63,13 @@ export class CreatePackageDto {
   @IsOptional()
   @IsUUID()
   @ApiProperty()
-  airportFeeId?: string; // id of airport transfer fee
+  airportFeeId?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'Whether the course is visible.',
+  })
+  @IsBoolean()
+  @IsOptional()
+  visibility?: boolean = true;
 }

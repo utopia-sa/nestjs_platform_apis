@@ -111,4 +111,18 @@ export class PackageController {
   ) {
     return this.packageService.getPackageDurationForCourse(courseId);
   }
+
+  // @Post(':id/toggle-visibility')
+  // @UseGuards(JwtAuthGuard, RolesGuard)
+  // @Roles(RoleEnum.ADMIN)
+  // @ApiParam({
+  //   name: 'id',
+  //   required: true,
+  //   type: String,
+  //   description: 'The ID of the accommodation to enable or disable visibility',
+  //   example: '123e4567-e89b-12d3-a456-426614174000',
+  // })
+  // visibilityToggle(@Param('id') id: string) {
+  //   return this.accommodationService.visibilityToggle(id);
+  // }
 }
