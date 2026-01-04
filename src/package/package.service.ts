@@ -271,4 +271,15 @@ export class PackageService {
       airportTransfer,
     };
   }
+
+  async visibilityToggle(packageId: string) {
+    const packageRecord = await this.packageRepo.findOne({
+      where: { id: packageId },
+    });
+    if (!packageRecord)
+      throw new HttpException('package not found', HttpStatus.NOT_FOUND);
+
+    packageRecord.visibility = !packageRecord.visibility;
+    return this.packageRepo.save(packageRecord);
+  }
 }
