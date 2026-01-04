@@ -123,7 +123,21 @@ export class PackageService {
 
   async findAll(limit: number, offset: number) {
     const [items, total] = await this.packageRepo.findAndCount({
-      relations: { course: true, accommodation: true },
+      relations: {
+        course: true,
+        accommodation: {
+          accommodationType: true,
+          roomType: true,
+          bathroomType: true,
+          dietType: true,
+        },
+        travelInsuranceFee: { currency: true },
+        airportFee: { currency: true, airport: true, type: true },
+        durationMaps: {
+          duration: true,
+          courseFee: { currency: true },
+        },
+      },
       order: { createdDate: 'ASC' },
       take: limit,
       skip: (offset - 1) * limit,
@@ -144,7 +158,7 @@ export class PackageService {
         },
         travelInsuranceFee: { currency: true },
         airportFee: { currency: true, airport: true, type: true },
-        durationMaps: true,
+        durationMaps: { courseFee: { currency: true }, duration: true },
       },
     });
 

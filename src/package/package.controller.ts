@@ -34,15 +34,15 @@ export class PackageController {
     return await this.packageService.createPackage(createPackageDto);
   }
 
-  // @Get('public')
-  // @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  // @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  // async findAll(
-  //   @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-  //   @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-  // ) {
-  //   return await this.packageService.findAll(limit, offset);
-  // }
+  @Get('public')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  async findAll(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return await this.packageService.findAll(limit, offset);
+  }
 
   @Get('institute/:id')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })

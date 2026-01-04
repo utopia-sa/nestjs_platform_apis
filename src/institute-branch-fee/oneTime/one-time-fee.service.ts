@@ -115,7 +115,7 @@ export class OneTimeFeeService {
   ) {
     const [items, total] = await this.oneTimeFeeRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },
-      relations: { type: true },
+      relations: { type: true, currency: true },
       take: limit,
       skip: (offset - 1) * limit,
       order: { createdDate: 'DESC' },
