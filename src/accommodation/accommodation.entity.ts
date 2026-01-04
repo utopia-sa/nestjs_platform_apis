@@ -54,14 +54,14 @@ export class AccommodationEntity extends BaseEntity {
 
   @OneToOne(() => AccommodationDepositFeeEntity, {
     nullable: true,
-    cascade: true
+    cascade: true,
   })
   @JoinColumn()
   depositFee?: AccommodationDepositFeeEntity;
 
   @OneToOne(() => AccommodationUnderAgeFeeEntity, {
     nullable: true,
-    cascade: true
+    cascade: true,
   })
   @JoinColumn()
   underAgeSupplementFee?: AccommodationUnderAgeFeeEntity;

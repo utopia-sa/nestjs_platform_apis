@@ -143,7 +143,7 @@ export class PackageService {
           dietType: true,
         },
         travelInsuranceFee: { currency: true },
-        airportFee: { currency: true },
+        airportFee: { currency: true, airport: true, type: true },
         durationMaps: true,
       },
     });
@@ -164,7 +164,7 @@ export class PackageService {
           bathroomType: true,
           dietType: true,
         },
-        airportFee: { currency: true },
+        airportFee: { currency: true, airport: true, type: true },
         travelInsuranceFee: { currency: true },
       },
       take: limit,
