@@ -55,6 +55,8 @@ export class CourseEntity extends BaseEntity {
   // @JoinColumn()
   // owner: UserEntity;
 
+  // currency:
+
   @OneToMany(() => CourseFeeEntity, (fee) => fee.course, {
     cascade: true,
   })
