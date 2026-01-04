@@ -8,7 +8,6 @@ import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-trans
 import { PackageDurationMapEntity } from './package-duration-map.entity';
 
 @Entity('packages')
-// @Unique(['course', 'accommodation'])
 @Index('IDX_UNIQUE_PACKAGE', ['course', 'accommodation'], {
   unique: true,
   where: '"deleted_date" IS NULL',

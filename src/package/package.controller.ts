@@ -6,6 +6,9 @@ import {
   Param,
   UseGuards,
   ParseUUIDPipe,
+  Query,
+  DefaultValuePipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { PackageService } from './package.service';
 import { CreatePackageDto } from './dto/create-package.dto';
@@ -14,7 +17,7 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 
 @Controller('packages')
 @ApiBearerAuth('Authorization')
@@ -38,27 +41,27 @@ export class PackageController {
   //   return await this.packageService.findAll(limit, offset);
   // }
 
-  // @Get('institute/:id')
-  // @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  // @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  // @ApiParam({
-  //   name: 'id',
-  //   required: true,
-  //   type: String,
-  //   example: '',
-  //   description: 'id of the Institute Branch',
-  // })
-  // async findByInstitute(
-  //   @Param('id') instituteId: string,
-  //   @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-  //   @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-  // ) {
-  //   return await this.packageService.findByInstitute(
-  //     instituteId,
-  //     limit,
-  //     offset,
-  //   );
-  // }
+  @Get('institute/:id')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    example: '',
+    description: 'id of the Institute Branch',
+  })
+  async findByInstitute(
+    @Param('id') instituteId: string,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+  ) {
+    return await this.packageService.findByInstitute(
+      instituteId,
+      limit,
+      offset,
+    );
+  }
 
   // @Get('course/:id')
   // @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
