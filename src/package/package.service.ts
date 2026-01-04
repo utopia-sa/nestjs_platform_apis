@@ -14,6 +14,7 @@ import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-trans
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { PackageDurationEntity } from './entities/package-duration.entity';
 import { PackageDurationMapEntity } from './entities/package-duration-map.entity';
+import { UpdatePackageCourseFeeDto } from './dto/update-package-course-fee.dto';
 // import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
@@ -164,11 +165,82 @@ export class PackageService {
   }
 
   async update(id: string, updatePackageDto: UpdatePackageDto) {
-    const pkg = await this.findOne(id);
-    if (!pkg)
+    const pkg = await this.packageRepo.findOne({
+      where: { id: id },
+      relations: { durationMaps: true },
+    });
+    if (!pkg) {
       throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
-    Object.assign(pkg, updatePackageDto);
-    return await this.packageRepo.save(pkg);
+    }
+
+    const durationMap = pkg.durationMaps;
+    const {
+      courseId,
+      accommodationId,
+      airportFeeId,
+      travelInsuranceFeeId,
+      packageCourseFees,
+    } = updatePackageDto;
+    const packageEntity = this.packageRepo.create({
+      id: pkg.id,
+      course: courseId ? { id: courseId } : pkg.course,
+      accommodation: accommodationId
+        ? { id: accommodationId }
+        : pkg.accommodation,
+      airportFee: airportFeeId ? { id: airportFeeId } : pkg.airportFee,
+      travelInsuranceFee: travelInsuranceFeeId
+        ? { id: travelInsuranceFeeId }
+        : pkg.travelInsuranceFee,
+      durationMaps: packageCourseFees
+        ? this.updatePackageCourseFees(durationMap, packageCourseFees)
+        : pkg.durationMaps,
+    });
+    return await this.packageRepo.save(packageEntity);
+  }
+
+  updatePackageCourseFees(
+    packageDurationMapEntity: PackageDurationMapEntity[],
+    packageCourseFees: UpdatePackageCourseFeeDto[],
+  ) {
+    // 1. Fetch existing course fees for this package
+    const existingFees = packageDurationMapEntity;
+
+    // 2. Create a set of incoming IDs
+    const incomingIds = new Set(
+      packageCourseFees.filter((f) => f.id).map((f) => f.id),
+    );
+
+    // 3. Update existing and insert new
+    const updating: PackageDurationMapEntity[] = [];
+    const creating: PackageDurationMapEntity[] = [];
+    const deleting: PackageDurationMapEntity[] = [];
+    for (const feeDto of packageCourseFees) {
+      if (feeDto.id) {
+        // Exists: Update record
+        // await this.packageCourseFeeRepo.update({ id: feeDto.id }, feeDto);
+
+        updating.push(
+          this.packageDurationMapRepo.create({ id: feeDto.id, ...feeDto }),
+        );
+      } else {
+        // New: Insert record (attach to packageId)
+        creating.push(this.packageDurationMapRepo.create({ ...feeDto }));
+      }
+    }
+
+    // 4. Remove deleted records (those not in incomingIds)
+    const toDelete = existingFees.filter((fee) => !incomingIds.has(fee.id));
+    for (const del of toDelete) {
+      deleting.push(
+        this.packageDurationMapRepo.create({
+          id: del.id,
+          deletedDate: Date.now(),
+        }),
+      );
+      // await this.packageCourseFeeRepo.delete({ id: del.id });
+    }
+
+    return [...creating, ...updating, ...deleting];
   }
 
   async remove(id: string) {

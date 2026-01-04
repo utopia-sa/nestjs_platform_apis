@@ -10,6 +10,7 @@ import {
   DefaultValuePipe,
   ParseIntPipe,
   Delete,
+  Patch,
 } from '@nestjs/common';
 import { PackageService } from './package.service';
 import { CreatePackageDto } from './dto/create-package.dto';
@@ -19,6 +20,7 @@ import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
 import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { UpdatePackageDto } from './dto/update-package.dto';
 
 @Controller('packages')
 @ApiBearerAuth('Authorization')
@@ -89,15 +91,15 @@ export class PackageController {
   //   return await this.packageService.findOne(id);
   // }
 
-  // @Patch(':id')
+  @Patch(':id')
   // @UseGuards(JwtAuthGuard, RolesGuard)
   // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
-  // async update(
-  //   @Param('id') id: string,
-  //   @Body() updatePackageDto: UpdatePackageDto,
-  // ) {
-  //   return await this.packageService.update(id, updatePackageDto);
-  // }
+  async update(
+    @Param('id') id: string,
+    @Body() updatePackageDto: UpdatePackageDto,
+  ) {
+    return await this.packageService.update(id, updatePackageDto);
+  }
 
   @Delete(':id')
   async remove(@Param('id') id: string) {
