@@ -84,12 +84,12 @@ export class PackageController {
   //   return await this.packageService.findByCourse(courseId, limit, offset);
   // }
 
-  // @Get(':id')
+  @Get(':id')
   // @UseGuards(JwtAuthGuard, RolesGuard)
   // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
-  // async findOne(@Param('id') id: string) {
-  //   return await this.packageService.findOne(id);
-  // }
+  async findOne(@Param('id') id: string) {
+    return await this.packageService.findOne(id);
+  }
 
   @Patch(':id')
   // @UseGuards(JwtAuthGuard, RolesGuard)

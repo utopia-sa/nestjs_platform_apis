@@ -134,7 +134,13 @@ export class PackageService {
   async findOne(id: string) {
     const pkg = await this.packageRepo.findOne({
       where: { id: id },
-      relations: { course: true, accommodation: true },
+      relations: {
+        course: true,
+        accommodation: true,
+        travelInsuranceFee: { currency: true },
+        airportFee: { currency: true },
+        durationMaps: true,
+      },
     });
 
     if (!pkg)
@@ -145,7 +151,12 @@ export class PackageService {
   async findByInstitute(id: string, limit: number, offset: number) {
     const [items, total] = await this.packageRepo.findAndCount({
       where: { course: { instituteBranch: { id } } },
-      relations: { course: true, accommodation: true },
+      relations: {
+        course: true,
+        accommodation: { fees: { currency: true } },
+        airportFee: { currency: true },
+        travelInsuranceFee: { currency: true },
+      },
       take: limit,
       skip: (offset - 1) * limit,
     });
