@@ -158,7 +158,12 @@ export class PackageService {
       where: { course: { instituteBranch: { id } } },
       relations: {
         course: true,
-        accommodation: { fees: { currency: true } },
+        accommodation: {
+          accommodationType: true,
+          roomType: true,
+          bathroomType: true,
+          dietType: true,
+        },
         airportFee: { currency: true },
         travelInsuranceFee: { currency: true },
       },
