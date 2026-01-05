@@ -35,7 +35,7 @@ export async function seedCountries(dataSource: DataSource) {
     countriesEntities.push(countryEntity);
   }
 
-  const countriesRecords = await countryRepo.save(countriesEntities);
+  await countryRepo.save(countriesEntities);
   // console.log(`Countries Inserted ${countriesRecords.length}`);
 }
 

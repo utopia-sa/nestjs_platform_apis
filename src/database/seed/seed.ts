@@ -1,11 +1,17 @@
 import createDataSource from '../typeorm.config';
+import { seedAccommodationBathroomTypes } from './accommodation/bathroom-type/accommodation-bathroom-type-.seed';
+import { seedAccommodationDietTypes } from './accommodation/diet/accommodation-diet-type.seed';
+import { seedAccommodationRoomTypes } from './accommodation/room-type/accommodation-room-type.seed';
+import { seedAccommodationTypes } from './accommodation/type/accommodation-type.seed';
 import { addAdmissionTypes } from './admission/admission-type.seed';
+import { loadAirportTransferTypes } from './airport-transfeer-type/airport-transfeer-type.seed';
 import { seedAssetType } from './asset/asset-type.seed';
 import { seedCategories } from './categories/categories.seed';
 import { allowedCountries } from './countries/allowed-countries.seed';
 import { seedCountries } from './countries/contries.seed';
 import { loadCurrency } from './currency/currency.seed';
-import { seedLanguageServices } from './services/services.seed';
+import { seedPackageDuration } from './package-duration/package-duration.seed';
+import { seedLanguageServices } from './sub-categories/sub-categories.seed';
 import { seedUsers } from './user/user.seed';
 async function runSeed() {
   const dataSource = await createDataSource;
@@ -18,15 +24,15 @@ async function runSeed() {
   await seedUsers(dataSource);
   // USERS
 
-  // COUNTRIES
+  // // COUNTRIES
   await seedCountries(dataSource);
 
   await allowedCountries(dataSource);
-  // COUNTRIES
+  // // COUNTRIES
 
-  // ADMISSION
+  // // ADMISSION
   await addAdmissionTypes(dataSource);
-  // ADMISSION
+  // // ADMISSION
 
   await seedCategories(dataSource);
 
@@ -36,6 +42,17 @@ async function runSeed() {
 
   await seedAssetType(dataSource);
 
+  await loadAirportTransferTypes(dataSource);
+
+  await seedPackageDuration(dataSource);
+
+  await seedAccommodationTypes(dataSource);
+
+  await seedAccommodationRoomTypes(dataSource);
+
+  await seedAccommodationDietTypes(dataSource);
+
+  await seedAccommodationBathroomTypes(dataSource);
   // console.log('✅ Seeding complete');
 
   await dataSource.destroy();

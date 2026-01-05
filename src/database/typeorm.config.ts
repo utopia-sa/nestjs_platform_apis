@@ -22,6 +22,7 @@ async function createDataSource() {
     synchronize: false,
     migrationsRun: false,
     migrations: [__dirname + '/migrations/*{.ts,.js}'],
+    // migrationsTableName: 'public.migrations',
     logging: true,
     namingStrategy: new SnakeNamingStrategy(),
   });

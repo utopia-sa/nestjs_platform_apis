@@ -12,7 +12,9 @@ export async function addAdmissionTypes(dataSource: DataSource) {
 
   // Insert new records
   const newRecords = createNewAdmissionEntities(existingIds, admissionTypeRepo);
+
   // Delete records not in the array
+
   const deletedRecords = deleteAdmissionRecords(admissionRecords);
 
   if (newRecords.length > 0 || deletedRecords.length > 0) {

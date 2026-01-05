@@ -1,0 +1,45 @@
+import { AccommodationDietTypeEntity } from 'src/accommodation/sub-entities/accommodation-diet-type.entity';
+
+export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>[] =
+  [
+    {
+      name: 'None',
+      name_ar: 'None',
+      description: 'None',
+      description_ar: 'None',
+      isDefault: true,
+      iconUrl:
+        'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/accommodation/diet_type/no_diet.png?updatedAt=1767615952966',
+      sortNumber: 1,
+    },
+    {
+      name: 'Half Board',
+      name_ar: 'هاف بورد',
+      description: 'breakfast and dinner',
+      description_ar: 'هاف بورد شامل وجبتين فطار و عشاء',
+      isDefault: false,
+      iconUrl:
+        'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/accommodation/diet_type/halfboard_diet.png?updatedAt=1767615953022',
+      sortNumber: 3,
+    },
+    {
+      name: 'Breakfast Only',
+      name_ar: 'وجبه فطار فقط',
+      description: 'breakfast only meal',
+      description_ar: 'وجبه فطار فقط',
+      isDefault: false,
+      iconUrl:
+        'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/accommodation/diet_type/breakfast_diet.png?updatedAt=1767615953009',
+      sortNumber: 2,
+    },
+    {
+      name: 'Full Board (All Meals)',
+      name_ar: 'جميع الوجبات',
+      description: 'full board all meals',
+      description_ar: 'جميع الوجبات',
+      isDefault: false,
+      iconUrl:
+        'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/accommodation/diet_type/fullboard_diet.png?updatedAt=1767615952972',
+      sortNumber: 4,
+    },
+  ];

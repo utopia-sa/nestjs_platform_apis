@@ -3,32 +3,34 @@ import { DataSource } from 'typeorm';
 
 import { CreateProfileDto } from '../../../profile/dto/create-profile.dto';
 import { CreateUserDto } from '../../../user/dto/create-user.dto';
-import { RoleEnum } from '../../../user/role.enum';
+
 import { UserEntity } from '../../../user/user.entity';
 import { UserService } from '../../../user/user.service';
-import { PendingUserEntity } from 'src/user/pending-user.entity';
-import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
+import { PendingUserEntity } from '../../../user/pending-user.entity';
+import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
 
 // ... existing code for countries seeding ...
 
 export async function seedUsers(dataSource: DataSource) {
+  // const authService = new AuthService();
   const userRepo = dataSource.getRepository(UserEntity);
   const pendingUserRepo = dataSource.getRepository(PendingUserEntity);
+
   const usersRecords: UserEntity[] = await userRepo.find();
   const isUsersExist: boolean = usersRecords.length > 0 ? true : false;
 
   if (isUsersExist) {
-    // console.log(`There's Users Already Exist In the Table I Will Exist`);
+    console.log(`There's Users Already Exist In the Table I Will Exist`);
     return;
   }
 
   const userService = new UserService(userRepo, pendingUserRepo);
   const superPass = 'Secret1544';
-  const adminPassword = await bcrypt.hash(superPass, 10);
+  const adminPassword = await hashPassword(superPass);
 
   // Admin user
   const adminUser: CreateUserDto = {
-    identifier: 'admin@example.com',
+    identifier: 'admin@utopia.sa',
     type: UserIdentifierTypeEnum.Email,
     // phone: '1234567890',
     password: adminPassword,
@@ -38,12 +40,13 @@ export async function seedUsers(dataSource: DataSource) {
   const adminProfile: CreateProfileDto = {
     name: 'Admin',
     legalName: 'Default Admin',
+    email: adminUser.identifier,
   };
 
   // Moderator user
   const modPassword = await bcrypt.hash(superPass, 10);
   const modUser: CreateUserDto = {
-    identifier: 'moderator@example.com',
+    identifier: 'moderator@utopia.sa',
     type: UserIdentifierTypeEnum.Email,
     // phone: '2345678901',
     password: modPassword,
@@ -53,6 +56,7 @@ export async function seedUsers(dataSource: DataSource) {
   const modProfile: CreateProfileDto = {
     name: 'Default Moderator',
     legalName: 'Default Moderator',
+    email: modUser.identifier,
   };
 
   // Seed users
@@ -60,4 +64,12 @@ export async function seedUsers(dataSource: DataSource) {
   await userService.createUser(modUser, modProfile);
 
   // console.log('✅ Seeded admin and moderator users');
+}
+
+async function hashPassword(password: string): Promise<string> {
+  if (password) {
+    const salt = await bcrypt.genSalt(10);
+    return await bcrypt.hash(password, salt);
+  }
+  throw new Error('Password cannot be empty');
 }

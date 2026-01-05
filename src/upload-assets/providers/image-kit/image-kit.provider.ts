@@ -44,7 +44,8 @@ export class ImageKitAssetProvider implements IAssetProvider {
     file: Express.Multer.File,
     folderPath: string,
   ): Promise<IKResponse<UploadResponse>> {
-    const cleanFolderPath = folderPath.replace(/\s+/g, '_');
+    const cleanFolderPath =
+      this.config.app.nodeEnv + folderPath.replace(/\s+/g, '_');
 
     const uploadOptions = {
       file: file.buffer.toString('base64'),
