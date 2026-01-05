@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+} from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from '../user/user.entity';
 import { InstituteTypeEnum } from './institute-type.enum';
@@ -7,8 +14,12 @@ import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('institutes')
 @AIQueryable()
+@Index('IDX_UNIQUE_INSTITUTE_NAME', ['name'], {
+  unique: true,
+  where: '"deleted_date" IS NULL',
+})
 export class InstituteEntity extends BaseEntity {
-  @Column({ unique: true })
+  @Column()
   name: string;
 
   @Column({ nullable: true })
