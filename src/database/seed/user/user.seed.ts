@@ -8,6 +8,7 @@ import { UserEntity } from '../../../user/user.entity';
 import { UserService } from '../../../user/user.service';
 import { PendingUserEntity } from '../../../user/pending-user.entity';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
+import { RoleEnum } from 'src/user/role.enum';
 
 // ... existing code for countries seeding ...
 
@@ -25,7 +26,7 @@ export async function seedUsers(dataSource: DataSource) {
   }
 
   const userService = new UserService(userRepo, pendingUserRepo);
-  const superPass = 'Secret1544';
+  const superPass = 'Secret1544$4$';
   const adminPassword = await hashPassword(superPass);
 
   // Admin user
@@ -60,8 +61,8 @@ export async function seedUsers(dataSource: DataSource) {
   };
 
   // Seed users
-  await userService.createUser(adminUser, adminProfile);
-  await userService.createUser(modUser, modProfile);
+  await userService.createUser(adminUser, adminProfile, RoleEnum.ADMIN);
+  await userService.createUser(modUser, modProfile, RoleEnum.MODERATOR);
 
   // console.log('✅ Seeded admin and moderator users');
 }

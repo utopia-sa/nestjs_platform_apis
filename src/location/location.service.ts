@@ -440,7 +440,10 @@ export class LocationService {
     filteredPairs.sort((a, b) => a.cityName.localeCompare(b.cityName));
 
     // PAGINATION as before
-    const items = filteredPairs.slice(offset, offset + limit);
+    const skip = (offset - 1) * limit;
+
+    const items = filteredPairs.slice(skip, skip + limit);
+
     return new PaginationResponseDto(
       items,
       filteredPairs.length,

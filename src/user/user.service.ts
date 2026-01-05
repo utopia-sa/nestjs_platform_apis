@@ -21,10 +21,15 @@ export class UserService {
     private pendingUserRepository: Repository<PendingUserEntity>,
   ) {}
 
-  async createUser(user: CreateUserDto, profile: CreateProfileDto) {
+  async createUser(
+    user: CreateUserDto,
+    profile: CreateProfileDto,
+    role?: RoleEnum,
+  ) {
     const userEntity = this.userRepository.create({
       ...user,
       profile: { ...profile },
+      role: role,
     });
     return await this.userRepository.save(userEntity);
   }
