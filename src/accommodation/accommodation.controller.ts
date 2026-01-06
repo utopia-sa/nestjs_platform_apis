@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseBoolPipe,
   ParseIntPipe,
   Patch,
   Post,
@@ -124,16 +125,26 @@ export class AccommodationController {
   })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiQuery({
+    name: 'visibility',
+    required: false,
+    type: Boolean,
+    description: 'Filter accommodations by visibility. If not sent, fetch all.',
+    example: true,
+  })
   getAccommodationOfInstitute(
     @Param('instituteBranchId') instituteBranchId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('visibility')
+    visibility?: boolean, // <-- added
   ) {
     // console.log(instituteBranchId);
     return this.accommodationService.getAccommodationOfInstitute(
       instituteBranchId,
       limit,
       offset,
+      visibility,
     );
   }
 
