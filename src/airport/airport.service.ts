@@ -5,6 +5,7 @@ import { ILike, Repository } from 'typeorm';
 import { CityEntity } from 'src/location/city.entity';
 import { CreateAirportDto } from './dto/create-air-port.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { EditAirportDto } from './dto/edit-airport.dto';
 
 @Injectable()
 export class AirportService {
@@ -48,5 +49,21 @@ export class AirportService {
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
+  async update(id: string, dto: EditAirportDto): Promise<AirportEntity> {
+    const airport = await this.airportRepo.findOne({ where: { id } });
+    if (!airport) throw new NotFoundException('Airport not found');
+
+    if (dto.cityId) {
+      const city = await this.cityRepo.findOne({ where: { id: dto.cityId } });
+      if (!city) throw new NotFoundException('City not found');
+      airport.city = city;
+    }
+    if (dto.name !== undefined) airport.name = dto.name;
+    if (dto.nameAr !== undefined) airport.nameAr = dto.nameAr;
+    if (dto.visibility !== undefined) airport.visibility = dto.visibility;
+
+    return this.airportRepo.save(airport);
   }
 }
