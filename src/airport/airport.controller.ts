@@ -14,8 +14,8 @@ import { AirportEntity } from './airport.entity';
 
 import { CreateAirportDto } from './dto/create-air-port.dto';
 import { AirportService } from './airport.service';
-import { ApiParam, ApiQuery } from '@nestjs/swagger';
-import { EditAirportDto } from './dto/edit-airport.dto';
+import { ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { UpdateAirportDto } from './dto/update-airport.dto';
 
 @Controller('airport')
 export class AirportController {
@@ -39,10 +39,24 @@ export class AirportController {
   }
 
   @Patch(':id')
+  @ApiBody({
+    type: UpdateAirportDto,
+    description: 'Fields to update for the specified airport',
+    examples: {
+      example1: {
+        value: {
+          name: 'string',
+          nameAr: 'string',
+          visibility: true,
+          cityId: 'string',
+        },
+      },
+    },
+  })
   @ApiParam({ name: 'id', type: 'string', required: true })
   async update(
     @Param('id') id: string,
-    @Body() dto: EditAirportDto,
+    @Body() dto: UpdateAirportDto,
   ): Promise<AirportEntity> {
     return this.airportService.update(id, dto);
   }
