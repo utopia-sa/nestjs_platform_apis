@@ -1,8 +1,19 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  UploadedFiles,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { InstituteBranchesService } from './institute-branch.service';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
-import { ApiBody } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes } from '@nestjs/swagger';
+import { UploadVideoDto } from './dto/upload-videos.dto';
+import { FilesInterceptor } from '@nestjs/platform-express';
 
 @Controller('i-branches')
 export class InstituteBranchesController {
@@ -27,5 +38,62 @@ export class InstituteBranchesController {
     @Body() branches: CreateInstituteBranchDto[],
   ) {
     return this.branchService.addBranch(instituteId, branches);
+  }
+
+  @Post(':branchId/videos')
+  uploadVideos(
+    @Param('branchId') branchId: string, // Or number, as appropriate
+    @Body() videosArray: UploadVideoDto[],
+  ) {
+    return this.branchService.uploadVideos(branchId, videosArray);
+  }
+
+  // @Post(':id/logo')
+  //   @UseInterceptors(FileInterceptor('logo'))
+  //   @ApiConsumes('multipart/form-data')
+  //   @ApiBody({
+  //     description: 'Logo image file',
+  //     schema: {
+  //       type: 'object',
+  //       properties: {
+  //         logo: {
+  //           type: 'string',
+  //           format: 'binary',
+  //         },
+  //       },
+  //     },
+  //   })
+  //   uploadLogo(
+  //     @Param('id') id: string,
+  //     @UploadedFile() logo: Express.Multer.File,
+  //   ) {
+  //     // @User() user: JwtPayload,
+  //     return this.instituteService.uploadLogo(id, logo);
+  //   }
+
+  @Post(':branchId/images')
+  @UseInterceptors(FilesInterceptor('images', 10)) // up to 10 images; adjust as needed
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    description: 'Multiple image files',
+    schema: {
+      type: 'object',
+      properties: {
+        images: {
+          type: 'array',
+          items: {
+            type: 'string',
+            format: 'binary',
+          },
+        },
+      },
+    },
+  })
+  async uploadImages(
+    @Param('branchId') branchId: string,
+    @UploadedFiles() images: Express.Multer.File[],
+  ) {
+    // Your implementation, e.g.:
+    return this.branchService.uploadImagesToImageKit(branchId, images);
   }
 }

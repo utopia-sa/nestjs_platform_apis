@@ -5,15 +5,28 @@ import { In, Repository } from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
+import { UploadVideoDto } from './dto/upload-videos.dto';
+import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
+import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
+import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
     @InjectRepository(InstituteBranchesEntity)
-    private branchRepository: Repository<InstituteBranchesEntity>,
+    private instituteBranchRepo: Repository<InstituteBranchesEntity>,
 
     @InjectRepository(InstituteEntity)
     private instituteRepository: Repository<InstituteEntity>,
+
+    @InjectRepository(InstituteBranchVideosEntity)
+    private instituteVideoRepo: Repository<InstituteBranchVideosEntity>,
+
+    @InjectRepository(InstituteBranchImagesEntity)
+    private instituteBranchImagesRepo: Repository<InstituteBranchImagesEntity>,
+
     private readonly locationService: LocationService,
+
+    private readonly uploadAssetsService: UploadAssetsService,
   ) {}
   createBranchesEntity(
     branchesInfo: CreateInstituteBranchDto[],
@@ -22,7 +35,7 @@ export class InstituteBranchesService {
     const branchesEntities: InstituteBranchesEntity[] = [];
 
     for (const branch of branchesInfo) {
-      const branchEntity = this.branchRepository.create({
+      const branchEntity = this.instituteBranchRepo.create({
         ...branch,
         city: { id: branch.cityId },
         institute: institute ? { id: institute?.id } : undefined,
@@ -33,7 +46,7 @@ export class InstituteBranchesService {
   }
 
   async getBranches(id: string) {
-    return await this.branchRepository.find({
+    return await this.instituteBranchRepo.find({
       where: { institute: { id: id } },
     });
   }
@@ -50,30 +63,30 @@ export class InstituteBranchesService {
     }
 
     const branchesEntities = this.createBranchesEntity(branches, institute);
-    return await this.branchRepository.save(branchesEntities);
+    return await this.instituteBranchRepo.save(branchesEntities);
   }
 
   async getBranchesOfInstitute(instituteId: string) {
-    return await this.branchRepository.find({
+    return await this.instituteBranchRepo.find({
       where: { institute: { id: instituteId } },
     });
   }
 
   async getBranchesOfMultipleInstitutes(institutesIds: string[]) {
-    return await this.branchRepository.find({
+    return await this.instituteBranchRepo.find({
       where: { institute: { id: In(institutesIds) } },
     });
   }
 
   async deleteMultipleBranchesUsingInstituteId(institutes: string[]) {
-    await this.branchRepository.softDelete({
+    await this.instituteBranchRepo.softDelete({
       institute: { id: In(institutes) },
     });
   }
 
   async getCountriesOfInstitutes() {
     return (
-      this.branchRepository
+      this.instituteBranchRepo
         .createQueryBuilder('branch')
         .leftJoinAndSelect('branch.country', 'country')
         .select('country.id')
@@ -83,5 +96,82 @@ export class InstituteBranchesService {
         .distinct(true)
         .getRawMany()
     );
+  }
+
+  async uploadVideos(branchId: string, videosArray: UploadVideoDto[]) {
+    const isBranchExist = await this.instituteBranchRepo.exists({
+      where: { id: branchId },
+    });
+
+    if (!isBranchExist) {
+      throw new HttpException(
+        'Institute Branch Not Founded',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    const videoEntities: InstituteBranchVideosEntity[] = [];
+
+    for (const video of videosArray) {
+      videoEntities.push(
+        this.instituteVideoRepo.create({
+          instituteBranch: { id: branchId },
+          ...video,
+        }),
+      );
+    }
+    return await this.instituteVideoRepo.save(videoEntities);
+  }
+
+  async uploadImagesToImageKit(
+    instituteBranchId: string,
+    images: Express.Multer.File[],
+  ) {
+    if (!images) {
+      throw new HttpException(`images not exist`, HttpStatus.BAD_REQUEST);
+    }
+    const instituteBranchRecord = await this.instituteBranchRepo.findOne({
+      where: { id: instituteBranchId },
+      relations: { institute: true },
+    });
+
+    if (!instituteBranchRecord) {
+      throw new HttpException(
+        `the institute Branch is not exist`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    // const logoUrl = (
+    //   await this.uploadAssetsService.uploadInstituteLogo(
+    //     logo,
+    //     instituteRecord.name,
+    //   )
+    // ).url;
+    console.log(instituteBranchRecord.institute);
+    const uploadedImages =
+      await this.uploadAssetsService.uploadInstituteBranchImages(
+        images,
+        instituteBranchRecord.institute.name,
+        instituteBranchRecord.name,
+      );
+
+    console.log(uploadedImages);
+
+    // console.log(uploadedImages);
+
+    // const imageEntities: InstituteBranchImagesEntity[] = [];
+    // for (const image of uploadedImages) {
+    //   console.log(image);
+    //   imageEntities.push(
+    //     this.instituteBranchImagesRepo.create({
+    //       imgUrl: image?.url,
+    //       asset: { id: image?.id },
+    //       instituteBranch: { id: instituteBranchId },
+    //     }),
+    //   );
+    // }
+
+    // return await this.instituteBranchImagesRepo.save(imageEntities);
   }
 }

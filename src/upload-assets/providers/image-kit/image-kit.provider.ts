@@ -40,12 +40,49 @@ export class ImageKitAssetProvider implements IAssetProvider {
     return assetEntity;
   }
 
+  async mainMultiple(
+    files: Express.Multer.File[],
+    paths: Map<string, string>,
+    userId: string,
+    typeId: string,
+  ) {
+    // const uploadResult: IKResponse<UploadResponse>[] = [];
+    // for (const file of files) {
+    //   const folderPath = paths.get(file.originalname);
+    //   if (!folderPath) {
+    //     continue;
+    //   }
+    //   const uploadedFile = await this.upload(file, folderPath);
+    //   uploadResult.push(uploadedFile);
+    //   // console.log(uploadedFile);
+    // }
+    const uploadResults = await Promise.all(
+      files.map(async (file) => {
+        const folderPath = paths.get(file.originalname);
+        console.log(folderPath);
+        if (folderPath) {
+          const uploadedFile = await this.upload(file, folderPath);
+          console.log(uploadedFile);
+          return this.mapResponseToAssetEntity(uploadedFile, userId, typeId);
+        } else {
+          return;
+        }
+      }),
+    );
+    // console.log(uploadResults);
+    return uploadResults; // Array of AssetEntity
+  }
+
   async upload(
     file: Express.Multer.File,
     folderPath: string,
   ): Promise<IKResponse<UploadResponse>> {
+    console.log(folderPath);
+
     const cleanFolderPath =
       this.config.app.nodeEnv + '/' + folderPath.replace(/\s+/g, '_');
+
+    console.log(cleanFolderPath);
 
     const uploadOptions = {
       file: file.buffer.toString('base64'),

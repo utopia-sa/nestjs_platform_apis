@@ -83,6 +83,50 @@ export class UploadAssetsService {
       instituteName,
     );
   }
+
+  async uploadInstituteBranchImages(
+    files: Express.Multer.File[],
+    instituteName: string,
+    instituteBranchName: string,
+  ) {
+    // console.log(`Uploading Avatar`);
+    const assetTypeRecord = await this.getAssetTypeByName(
+      AssetTypeEnum.INSTITUTE,
+    );
+    // console.log(assetTypeRecord);
+    // this.isAssetTypeNull(assetType);
+    if (!assetTypeRecord) {
+      throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
+    }
+
+    const paths = new Map<string, string>();
+
+    files.forEach((file, idx) => {
+      const fileNamePart = `${instituteName}/${instituteBranchName}`;
+
+      const uniquePath = this.renderPathWithPlaceHolder(
+        AssetPathEnum.INSTITUTE_BRANCH_IMAGES,
+        placeHolderEnum.INSTITUTE_BRANCH,
+        fileNamePart,
+      );
+      paths.set(file.originalname, uniquePath); // original filename as key
+    });
+
+    console.log(paths);
+
+    // const path = this.renderPathWithPlaceHolder(
+    //   AssetPathEnum.INSTITUTE_LOGO,
+    //   placeHolderEnum.INSTITUTE,
+    //   instituteName,
+    // );
+    // console.log(`Institute Logo Path`, path);
+    return await this.imageKitAssetProvider.mainMultiple(
+      files,
+      paths,
+      assetTypeRecord.id,
+      instituteName,
+    );
+  }
   async getAssetTypeByName(type: AssetTypeEnum) {
     return await this.assetTypeRepo.findOne({
       where: { name: type },
@@ -107,7 +151,8 @@ export class UploadAssetsService {
     placeHolder: string,
     value: string,
   ) {
-    return assetBaseUrl + pathWithPlaceHolder.replace(placeHolder, value);
+    const whiteValue = value.replace(/\p{White_Space}+/gu, '_');
+    return assetBaseUrl + pathWithPlaceHolder.replace(placeHolder, whiteValue);
   }
 
   //   async upload(file: Express.Multer.File): Promise<unknown> {

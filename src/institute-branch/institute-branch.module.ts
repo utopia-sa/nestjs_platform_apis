@@ -5,16 +5,24 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
 import { LocationModule } from '../location/location.module';
 import { InstituteEntity } from '../institute/institute.entity';
-import { PackageEntity } from 'src/package/entities/package.entity';
-import { PackageModule } from 'src/package/package.module';
+
+import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
+import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
+import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([InstituteBranchesEntity, InstituteEntity]),
+    TypeOrmModule.forFeature([
+      InstituteBranchesEntity,
+      InstituteEntity,
+      InstituteBranchVideosEntity,
+      InstituteBranchImagesEntity,
+    ]),
     LocationModule,
+    UploadAssetsModule,
   ],
   controllers: [InstituteBranchesController],
   providers: [InstituteBranchesService],
   exports: [InstituteBranchesService],
 })
-export class InstituteBranchesModule { }
+export class InstituteBranchesModule {}

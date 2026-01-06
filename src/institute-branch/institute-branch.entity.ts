@@ -5,6 +5,8 @@ import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { CityEntity } from '../location/city.entity';
 import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
+import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
+import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
 
 // import { OneTimeFeeEntity } from 'src/institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
 // import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
@@ -51,9 +53,17 @@ export class InstituteBranchesEntity extends BaseEntity {
   )
   sessionalFee: SessionalFeeEntity[];
 
-  // @OneToMany(
-  //   () => SupplementFeeEntity,
-  //   (supplementFee) => supplementFee.instituteBranch,
-  // )
-  // supplementFees: SupplementFeeEntity[];
+  @OneToMany(
+    () => InstituteBranchVideosEntity,
+    (media) => media.instituteBranch,
+    { cascade: true },
+  )
+  videos: InstituteBranchVideosEntity[];
+
+  @OneToMany(
+    () => InstituteBranchImagesEntity,
+    (media) => media.instituteBranch,
+    { cascade: true },
+  )
+  images: InstituteBranchImagesEntity[];
 }
