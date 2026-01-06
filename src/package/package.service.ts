@@ -157,6 +157,7 @@ export class PackageService {
           bathroomType: true,
           dietType: true,
           underAgeSupplementFee: { currency: true },
+          fees: { currency: true },
         },
         travelInsuranceFee: { currency: true },
         airportFee: { currency: true, airport: true, type: true },
