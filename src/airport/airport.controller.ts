@@ -2,24 +2,32 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 
 import { AirportEntity } from './airport.entity';
 
 import { CreateAirportDto } from './dto/create-air-port.dto';
 import { AirportService } from './airport.service';
-import { ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateAirportDto } from './dto/update-airport.dto';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { RolesGuard } from 'src/auth/guards/role.guard';
+import { RoleEnum } from 'src/user/role.enum';
+import { UUID } from 'typeorm/driver/mongodb/bson.typings.js';
 
 @Controller('airport')
 export class AirportController {
-  constructor(private readonly airportService: AirportService) {}
+  constructor(private readonly airportService: AirportService) { }
 
   @Post()
   async create(@Body() dto: CreateAirportDto): Promise<AirportEntity> {
@@ -60,4 +68,47 @@ export class AirportController {
   ): Promise<AirportEntity> {
     return this.airportService.update(id, dto);
   }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'fetch ariport by id' })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    description: 'Unique identifier of the airport to be fetched',
+    example: '67314616-bc77-41a7-87e2-5f2b936de0fa',
+  })
+  async getAirportById(@Param('id', ParseUUIDPipe) id: string) {
+    return await this.airportService.getAirportById(id)
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  @ApiOperation({ summary: 'delete airport by id' })
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    description: 'The ID of the airport to delete',
+    example: '67314616-bc77-41a7-87e2-5f2b936de0fa',
+  })
+  async removeAirportById(@Param('id', ParseUUIDPipe) id: string) {
+    return await this.airportService.removeAirportById(id);
+  }
+
+  @Post(':id/toggle-visibility')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  @ApiOperation({ summary: "change the visibility of the airport" })
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    description: 'The ID of the airport to enable or disable visibility',
+    example: '67314616-bc77-41a7-87e2-5f2b936de0fa',
+  })
+  visibilityToggle(@Param('id', ParseUUIDPipe) id: string) {
+    return this.airportService.visibilityToggle(id);
+  }
+
 }

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AirportEntity } from './airport.entity';
 import { ILike, Repository } from 'typeorm';
@@ -14,7 +14,7 @@ export class AirportService {
     private readonly airportRepo: Repository<AirportEntity>,
     @InjectRepository(CityEntity)
     private readonly cityRepo: Repository<CityEntity>,
-  ) {}
+  ) { }
   async create(dto: CreateAirportDto): Promise<AirportEntity> {
     // Find the referenced city
     const { cityId } = dto;
@@ -33,12 +33,12 @@ export class AirportService {
   async findAll(limit: number, offset: number, searchString?: string) {
     const where = searchString
       ? [
-          {
-            name: ILike(`%${searchString.toLowerCase().trim()}%`),
-            visibility: true,
-          },
-          { nameAr: ILike(`%${searchString.trim()}%`), visibility: true },
-        ]
+        {
+          name: ILike(`%${searchString.toLowerCase().trim()}%`),
+          visibility: true,
+        },
+        { nameAr: ILike(`%${searchString.trim()}%`), visibility: true },
+      ]
       : { visibility: true };
 
     const [items, total] = await this.airportRepo.findAndCount({
@@ -65,5 +65,36 @@ export class AirportService {
     if (dto.visibility !== undefined) airport.visibility = dto.visibility;
 
     return this.airportRepo.save(airport);
+  }
+
+  async getAirportById(id: string) {
+    const airPortExist = await this.airportRepo.findOne({
+      where: { id: id },
+      relations: {
+        city: true
+      }
+    });
+    if (!airPortExist) throw new HttpException('air port doesn\'t exist', HttpStatus.NOT_FOUND);
+
+    return await this.airportRepo.save(airPortExist);
+  }
+
+  async removeAirportById(id: string) {
+    const airPortExist = await this.airportRepo.findOne({ where: { id: id } });
+    if (!airPortExist) throw new HttpException('air port doesn\'t exist', HttpStatus.NOT_FOUND);
+    return await this.airportRepo.softDelete(id);
+    // return 'airport deleted successfully';
+  }
+
+  async visibilityToggle(id: string) {
+    const airport = await this.airportRepo.findOne({
+      where: { id: id },
+    });
+    if (!airport)
+      throw new HttpException('airport not found', HttpStatus.NOT_FOUND);
+
+    airport.visibility = !airport.visibility;
+    return await this.airportRepo.save(airport);
+    // return 'visiblity changed successfully'
   }
 }
