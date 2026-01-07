@@ -23,11 +23,12 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
-import { UUID } from 'typeorm/driver/mongodb/bson.typings.js';
 
 @Controller('airport')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 export class AirportController {
-  constructor(private readonly airportService: AirportService) { }
+  constructor(private readonly airportService: AirportService) {}
 
   @Post()
   async create(@Body() dto: CreateAirportDto): Promise<AirportEntity> {
@@ -38,12 +39,21 @@ export class AirportController {
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'searchString', required: false, example: 'Canada' })
+  @ApiQuery({
+    name: 'visibility',
+    required: false,
+    type: Boolean,
+    description: 'Filter accommodations by visibility. If not sent, fetch all.',
+    example: true,
+  })
   async getAll(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('searchString') searchString?: string,
+    @Query('visibility')
+    visibility?: boolean, // <-- added
   ) {
-    return this.airportService.findAll(limit, offset, searchString);
+    return this.airportService.findAll(limit, offset, searchString, visibility);
   }
 
   @Patch(':id')
@@ -78,12 +88,10 @@ export class AirportController {
     example: '67314616-bc77-41a7-87e2-5f2b936de0fa',
   })
   async getAirportById(@Param('id', ParseUUIDPipe) id: string) {
-    return await this.airportService.getAirportById(id)
+    return await this.airportService.getAirportById(id);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
   @ApiOperation({ summary: 'delete airport by id' })
   @ApiParam({
     name: 'id',
@@ -97,9 +105,7 @@ export class AirportController {
   }
 
   @Post(':id/toggle-visibility')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
-  @ApiOperation({ summary: "change the visibility of the airport" })
+  @ApiOperation({ summary: 'change the visibility of the airport' })
   @ApiParam({
     name: 'id',
     required: true,
@@ -110,5 +116,4 @@ export class AirportController {
   visibilityToggle(@Param('id', ParseUUIDPipe) id: string) {
     return this.airportService.visibilityToggle(id);
   }
-
 }
