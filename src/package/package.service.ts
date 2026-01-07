@@ -122,7 +122,7 @@ export class PackageService {
   }
 
   async findAll(limit: number, offset: number, visibility?: boolean) {
-    console.log(visibility)
+    // console.log(visibility)
     const [items, total] = await this.packageRepo.findAndCount({
       relations: {
         course: true,
