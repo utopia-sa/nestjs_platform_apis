@@ -32,7 +32,7 @@ export class InstituteService {
     private readonly zohoService: ZohoService,
     private readonly branchesService: InstituteBranchesService,
     private readonly uploadAssetsService: UploadAssetsService,
-  ) {}
+  ) { }
 
   async getInstituteWithNameEvenIfDeleted(name: string) {
     return await this.instituteRepository.findOne({
@@ -156,7 +156,7 @@ export class InstituteService {
     return i;
   }
 
-  async getInstitutes(limit: number, offset: number) {
+  async getInstitutes(limit: number, offset: number, searchString?: string, visibility?: boolean) {
     if (offset === 0) {
       throw new HttpException(
         `Offset must start with one`,
