@@ -37,7 +37,7 @@ import { Public } from 'src/auth/decorators/public.decorator';
 @Roles(RoleEnum.ADMIN)
 @ApiExtraModels(CreateInstituteDto)
 export class InstituteController {
-  constructor(private instituteService: InstituteService) { }
+  constructor(private instituteService: InstituteService) {}
 
   @Post()
   @UseInterceptors(FileInterceptor('logo'))
@@ -91,15 +91,30 @@ export class InstituteController {
   @Get()
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'searchString', required: false, type: String, example: 'institute name' })
-  @ApiQuery({ name: 'visibility', required: false, type: Boolean, example: true })
+  @ApiQuery({
+    name: 'searchString',
+    required: false,
+    type: String,
+    example: 'institute name',
+  })
+  @ApiQuery({
+    name: 'visibility',
+    required: false,
+    type: Boolean,
+    example: true,
+  })
   getInstitutes(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('searchString') searchString?: string,
-    @Query('visibility') visibility?: boolean
+    @Query('visibility') visibility?: boolean,
   ) {
-    return this.instituteService.getInstitutes(limit, offset, searchString, visibility);
+    return this.instituteService.getInstitutes(
+      limit,
+      offset,
+      searchString,
+      visibility,
+    );
   }
 
   @Delete('multiple')
