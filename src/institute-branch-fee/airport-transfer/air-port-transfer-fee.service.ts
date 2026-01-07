@@ -17,7 +17,7 @@ export class AirportTransferFeeService {
     private airportTransferFeeRepo: Repository<AirportTransferFeeEntity>,
     @InjectRepository(AirportTransferFeeTypeEntity)
     private airportTransferFeeTypeRepo: Repository<AirportTransferFeeTypeEntity>,
-  ) {}
+  ) { }
 
   ////// airport fee Types methods //////
 
@@ -117,6 +117,7 @@ export class AirportTransferFeeService {
     instituteBranchId: string,
     limit: number,
     offset: number,
+    visibility?: boolean,
   ) {
     const [items, total] = await this.airportTransferFeeRepo.findAndCount({
       where: { instituteBranch: { id: instituteBranchId } },

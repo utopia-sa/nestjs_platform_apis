@@ -29,6 +29,7 @@ import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
+import { boolean } from 'zod';
 
 @Controller('institute-branches/airport-fees')
 @ApiTags('InstituteBranches/AirportFees')
@@ -36,7 +37,7 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
 export class AirportTransferFeeController {
-  constructor(private readonly airportService: AirportTransferFeeService) {}
+  constructor(private readonly airportService: AirportTransferFeeService) { }
 
   ////// airport fee types endpoints //////
 
@@ -91,18 +92,29 @@ export class AirportTransferFeeController {
   })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'searchString', required: false, example: 'arrival fee' })
   @ApiOperation({
     summary: 'fetch all the airport fees for a specific institute branch',
+  })
+  @ApiQuery({
+    name: 'visibility',
+    required: false,
+    type: Boolean,
+    description: 'Filter airport fees by visibility',
+    example: true,
+
   })
   async findAllFeesByInstituteBranch(
     @Param('instituteBranchId') instituteBranchId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('visibility') visibility?: boolean,
   ) {
     return await this.airportService.findAirportFeesOfBranch(
       instituteBranchId,
       limit,
       offset,
+      visibility
     );
   }
 
