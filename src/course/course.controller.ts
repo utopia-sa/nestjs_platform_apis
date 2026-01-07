@@ -30,7 +30,7 @@ import { Public } from 'src/auth/decorators/public.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
 export class CourseController {
-  constructor(private courseService: CourseService) {}
+  constructor(private courseService: CourseService) { }
   @Post()
   // @UseGuards(JwtAuthGuard, RolesGuard)
   // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
@@ -66,15 +66,25 @@ export class CourseController {
   })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'searchString', required: false, example: 'Course 1' })
+  @ApiQuery({
+    name: 'visibility',
+    required: false,
+    type: Boolean,
+    description: 'filter courses by visibility',
+    example: true
+  })
   getInstituteBranchCourses(
     @Param('instituteBranchId') instituteBranchId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('visibility') visibility?: boolean,
   ) {
     return this.courseService.getInstituteBranchCourses(
       limit,
       offset,
       instituteBranchId,
+      visibility
     );
   }
 

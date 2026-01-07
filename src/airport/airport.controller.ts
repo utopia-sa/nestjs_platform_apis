@@ -28,7 +28,7 @@ import { RoleEnum } from 'src/user/role.enum';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
 export class AirportController {
-  constructor(private readonly airportService: AirportService) {}
+  constructor(private readonly airportService: AirportService) { }
 
   @Post()
   async create(@Body() dto: CreateAirportDto): Promise<AirportEntity> {
@@ -50,8 +50,7 @@ export class AirportController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('searchString') searchString?: string,
-    @Query('visibility')
-    visibility?: boolean, // <-- added
+    @Query('visibility') visibility?: boolean, // <-- added
   ) {
     return this.airportService.findAll(limit, offset, searchString, visibility);
   }

@@ -48,7 +48,7 @@ export class CourseService {
     private currencyRepo: Repository<CurrencyEntity>,
 
     private readonly intervalFeeManger: IntervalFeeMangerService,
-  ) {}
+  ) { }
 
   async createCourse(user: JwtPayload, createCourseDto: CreateCourseDto) {
     const { instituteBranchId, subCategoryId, fees } = createCourseDto;
@@ -368,6 +368,7 @@ export class CourseService {
     limit: number,
     offset: number,
     instituteBranchId: string,
+    visibility?: boolean
   ) {
     const institute = await this.instituteBranchRepo.existsBy({
       id: instituteBranchId,
