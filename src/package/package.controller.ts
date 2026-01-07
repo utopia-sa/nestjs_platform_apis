@@ -90,6 +90,7 @@ export class PackageController {
   @Get(':id')
   // @UseGuards(JwtAuthGuard, RolesGuard)
   // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Public()
   async findOne(@Param('id') id: string) {
     return await this.packageService.findOne(id);
   }
