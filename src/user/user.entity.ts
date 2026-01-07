@@ -35,5 +35,5 @@ export class UserEntity extends BaseEntity {
   profile: ProfileEntity;
 
   @OneToMany(() => FavoriteEntity, (fav) => fav.user)
-  favorites: FavoriteEntity[]
+  favorites: FavoriteEntity[];
 }

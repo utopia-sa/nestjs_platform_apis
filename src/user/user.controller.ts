@@ -16,12 +16,24 @@ export class UserController {
   @Get('students')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'searchString', required: false, example: '' })
+  @ApiQuery({ name: 'nameSearchString', required: false, example: '' })
+  @ApiQuery({ name: 'emailSearchString', required: false, example: '' })
+  @ApiQuery({ name: 'phoneSearchString', required: false, example: '' })
+  // @ApiQuery({ name: 'nameString', required: false, example: '' })
   mostScoredStories(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    @Query('searchString') searchString?: string,
+    @Query('nameSearchString') nameSearchString?: string,
+    @Query('emailSearchString') emailSearchString?: string,
+    @Query('phoneSearchString') phoneSearchString?: string,
+    // @Query('searchString') searchString?: string,
   ) {
-    return this.userService.getStudents(limit, offset, searchString);
+    return this.userService.getStudents(
+      limit,
+      offset,
+      nameSearchString,
+      emailSearchString,
+      phoneSearchString,
+    );
   }
 }

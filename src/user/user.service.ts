@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FindOptionsWhere, Like, Repository } from 'typeorm';
+import { FindOptionsWhere, ILike, Like, Repository } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -156,22 +156,39 @@ export class UserService {
     await this.userRepository.update({ id: userId }, { password: password });
   }
 
-  async getStudents(limit: number, offset: number, searchString?: string) {
-    const whereClause:
-      | FindOptionsWhere<UserEntity>
-      | FindOptionsWhere<UserEntity>[]
-      | undefined = searchString
-      ? [
-          { role: RoleEnum.USER, profile: { name: Like(`%${searchString}%`) } },
-          {
-            role: RoleEnum.USER,
-            profile: { email: Like(`%${searchString}%`) },
-          },
-        ]
-      : { role: RoleEnum.USER };
+  async getStudents(
+    limit: number,
+    offset: number,
+    nameSearchString?: string,
+    emailSearchString?: string,
+    phoneSearchString?: string,
+  ) {
+    // const whereClause:
+    //   | FindOptionsWhere<UserEntity>
+    //   | FindOptionsWhere<UserEntity>[]
+    //   | undefined = searchString
+    //   ? [
+    //       { role: RoleEnum.USER, profile: { name: Like(`%${searchString}%`) } },
+    //       {
+    //         role: RoleEnum.USER,
+    //         profile: { email: Like(`%${searchString}%`) },
+    //       },
+    //     ]
+    //   : { role: RoleEnum.USER };
 
     const [items, total] = await this.userRepository.findAndCount({
-      where: whereClause,
+      where: {
+        role: RoleEnum.USER,
+        profile: {
+          name: nameSearchString ? ILike(`%${nameSearchString}%`) : undefined,
+          email: emailSearchString
+            ? ILike(`%${emailSearchString}%`)
+            : undefined,
+          phone: phoneSearchString
+            ? ILike(`%${phoneSearchString}%`)
+            : undefined,
+        },
+      },
       skip: (offset - 1) * limit,
       take: limit,
       relations: { profile: true },
