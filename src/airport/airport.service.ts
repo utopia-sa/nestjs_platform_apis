@@ -19,7 +19,7 @@ export class AirportService {
     private readonly airportRepo: Repository<AirportEntity>,
     @InjectRepository(CityEntity)
     private readonly cityRepo: Repository<CityEntity>,
-  ) {}
+  ) { }
   async create(dto: CreateAirportDto): Promise<AirportEntity> {
     // Find the referenced city
     const { cityId } = dto;
@@ -43,12 +43,12 @@ export class AirportService {
   ) {
     const where = searchString
       ? [
-          {
-            name: ILike(`%${searchString.toLowerCase().trim()}%`),
-            visibility: visibility,
-          },
-          { nameAr: ILike(`%${searchString.trim()}%`), visibility: visibility },
-        ]
+        {
+          name: ILike(`%${searchString.toLowerCase().trim()}%`),
+          visibility: visibility,
+        },
+        { nameAr: ILike(`%${searchString.trim()}%`), visibility: visibility },
+      ]
       : { visibility: visibility };
 
     const [items, total] = await this.airportRepo.findAndCount({
@@ -59,6 +59,7 @@ export class AirportService {
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
+
   }
 
   async update(id: string, dto: UpdateAirportDto): Promise<AirportEntity> {

@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
-import { In, Repository } from 'typeorm';
+import { ILike, In, Repository } from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
@@ -9,6 +9,7 @@ import { UploadVideoDto } from './dto/upload-videos.dto';
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -27,7 +28,7 @@ export class InstituteBranchesService {
     private readonly locationService: LocationService,
 
     private readonly uploadAssetsService: UploadAssetsService,
-  ) {}
+  ) { }
   createBranchesEntity(
     branchesInfo: CreateInstituteBranchDto[],
     institute?: InstituteEntity,
@@ -51,6 +52,16 @@ export class InstituteBranchesService {
     });
   }
 
+  async getAllBranches(branchId: string, limit: number, offset: number, searchString?: string, visibility?: boolean) {
+    const where = searchString ? { name: ILike(`%${searchString}%`), visibility: visibility } : { visibility: visibility };
+    const [items, total] = await this.instituteBranchRepo.findAndCount({
+      take: limit,
+      skip: (offset - 1) * limit,
+      order: { name: 'ASC' },
+      where: { institute: { id: branchId }, ...where },
+    });
+    return new PaginationResponseDto(items, total, items.length, offset);
+  }
   async addBranch(instituteId: string, branches: CreateInstituteBranchDto[]) {
     console.log(instituteId);
 
