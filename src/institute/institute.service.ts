@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { IsNull, Not, Repository } from 'typeorm';
+import { ILike, IsNull, Not, Repository } from 'typeorm';
 import { InstituteEntity } from './institute.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateInstituteDto } from './dto/create-institute.dto';
@@ -32,7 +32,7 @@ export class InstituteService {
     private readonly zohoService: ZohoService,
     private readonly branchesService: InstituteBranchesService,
     private readonly uploadAssetsService: UploadAssetsService,
-  ) { }
+  ) {}
 
   async getInstituteWithNameEvenIfDeleted(name: string) {
     return await this.instituteRepository.findOne({
@@ -156,7 +156,12 @@ export class InstituteService {
     return i;
   }
 
-  async getInstitutes(limit: number, offset: number, searchString?: string, visibility?: boolean) {
+  async getInstitutes(
+    limit: number,
+    offset: number,
+    searchString?: string,
+    visibility?: boolean,
+  ) {
     if (offset === 0) {
       throw new HttpException(
         `Offset must start with one`,
@@ -164,9 +169,12 @@ export class InstituteService {
       );
     }
     const [items, total] = await this.instituteRepository.findAndCount({
-      where: { visibility: true },
-      take: limit,
-      skip: (offset - 1) * limit,
+      where: {
+        visibility: visibility,
+        name: searchString ? ILike(`%${searchString}%`) : undefined,
+      },
+      take: limit, //10
+      skip: (offset - 1) * limit, // 2
       order: { createdDate: 'DESC' },
       relations: { branches: { city: { country: true, state: true } } },
     });
