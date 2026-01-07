@@ -122,8 +122,9 @@ export class PackageService {
   }
 
   async findAll(limit: number, offset: number, visibility?: boolean) {
-    // console.log(visibility)
+    // console.log(visibility);
     const [items, total] = await this.packageRepo.findAndCount({
+      where: { visibility: visibility },
       relations: {
         course: true,
         accommodation: {
@@ -139,7 +140,7 @@ export class PackageService {
           duration: true,
           courseFee: { currency: true },
         },
-      }, where: { visibility: visibility },
+      },
 
       order: { createdDate: 'ASC' },
       take: limit,
@@ -172,9 +173,14 @@ export class PackageService {
     return pkg;
   }
 
-  async findByInstitute(id: string, limit: number, offset: number) {
+  async findByInstitute(
+    id: string,
+    limit: number,
+    offset: number,
+    visibility?: boolean,
+  ) {
     const [items, total] = await this.packageRepo.findAndCount({
-      where: { course: { instituteBranch: { id } } },
+      where: { visibility: visibility, course: { instituteBranch: { id } } },
       relations: {
         course: true,
         accommodation: {
