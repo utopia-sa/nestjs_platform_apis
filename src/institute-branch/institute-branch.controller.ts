@@ -41,6 +41,7 @@ export class InstituteBranchesController {
   }
 
   @Post(':branchId/videos')
+  @ApiBody({ type: [UploadVideoDto] })
   uploadVideos(
     @Param('branchId') branchId: string, // Or number, as appropriate
     @Body() videosArray: UploadVideoDto[],

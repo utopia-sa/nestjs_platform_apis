@@ -43,7 +43,7 @@ export class AirportController {
     name: 'visibility',
     required: false,
     type: Boolean,
-    description: 'Filter accommodations by visibility. If not sent, fetch all.',
+    description: 'Filter airport by visibility. If not sent, fetch all.',
     example: true,
   })
   async getAll(
