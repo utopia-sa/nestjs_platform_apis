@@ -40,7 +40,7 @@ export class PackageService {
 
     @InjectRepository(TravelInsuranceFeeEntity)
     private readonly travelInsuranceFeeRepo: Repository<TravelInsuranceFeeEntity>,
-  ) {}
+  ) { }
 
   async createPackage(createPackageDto: CreatePackageDto) {
     const {
@@ -121,7 +121,8 @@ export class PackageService {
     return packageDurationMapEntity;
   }
 
-  async findAll(limit: number, offset: number) {
+  async findAll(limit: number, offset: number, visibility?: boolean) {
+    console.log(visibility)
     const [items, total] = await this.packageRepo.findAndCount({
       relations: {
         course: true,
@@ -138,7 +139,8 @@ export class PackageService {
           duration: true,
           courseFee: { currency: true },
         },
-      },
+      }, where: { visibility: visibility },
+
       order: { createdDate: 'ASC' },
       take: limit,
       skip: (offset - 1) * limit,
@@ -385,26 +387,26 @@ export class PackageService {
     // Only fetch if ID is provided; otherwise return undefined.
     const accommodation = accommodationId
       ? await this.checkEntityExists(
-          this.accommodationRepo,
-          accommodationId,
-          'accommodation not found',
-        )
+        this.accommodationRepo,
+        accommodationId,
+        'accommodation not found',
+      )
       : undefined;
 
     const travelInsurance = travelInsuranceId
       ? await this.checkEntityExists(
-          this.travelInsuranceFeeRepo,
-          travelInsuranceId,
-          'travel insurance not found',
-        )
+        this.travelInsuranceFeeRepo,
+        travelInsuranceId,
+        'travel insurance not found',
+      )
       : undefined;
 
     const airportTransfer = airportTransferId
       ? await this.checkEntityExists(
-          this.airportTransferFee,
-          airportTransferId,
-          'airport transfer not found',
-        )
+        this.airportTransferFee,
+        airportTransferId,
+        'airport transfer not found',
+      )
       : undefined;
 
     return {

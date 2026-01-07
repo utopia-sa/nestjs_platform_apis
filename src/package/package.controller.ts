@@ -28,7 +28,7 @@ import { Public } from 'src/auth/decorators/public.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
 export class PackageController {
-  constructor(private readonly packageService: PackageService) {}
+  constructor(private readonly packageService: PackageService) { }
 
   @Post()
   async createPackage(@Body() createPackageDto: CreatePackageDto) {
@@ -39,12 +39,16 @@ export class PackageController {
   @Public()
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  // @ApiQuery({ name: 'searchString', required: false, type: String })
+  @ApiQuery({ name: 'visibility', required: false, type: Boolean })
   async findAll(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     // @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    // @Query('searchString') searchString?: string,
+    @Query('visibility') visibility?: boolean,
   ) {
-    return await this.packageService.findAll(limit, offset);
+    return await this.packageService.findAll(limit, offset, visibility);
   }
 
   @Get('institute/:id')
