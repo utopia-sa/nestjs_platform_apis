@@ -40,7 +40,7 @@ export class PackageService {
 
     @InjectRepository(TravelInsuranceFeeEntity)
     private readonly travelInsuranceFeeRepo: Repository<TravelInsuranceFeeEntity>,
-  ) { }
+  ) {}
 
   async createPackage(createPackageDto: CreatePackageDto) {
     const {
@@ -122,8 +122,9 @@ export class PackageService {
   }
 
   async findAll(limit: number, offset: number, visibility?: boolean) {
-    console.log(visibility)
+    console.log(visibility);
     const [items, total] = await this.packageRepo.findAndCount({
+      where: { visibility: visibility },
       relations: {
         course: true,
         accommodation: {
@@ -139,7 +140,7 @@ export class PackageService {
           duration: true,
           courseFee: { currency: true },
         },
-      }, where: { visibility: visibility },
+      },
 
       order: { createdDate: 'ASC' },
       take: limit,
@@ -172,9 +173,14 @@ export class PackageService {
     return pkg;
   }
 
-  async findByInstitute(id: string, limit: number, offset: number) {
+  async findByInstitute(
+    id: string,
+    limit: number,
+    offset: number,
+    visibility?: boolean,
+  ) {
     const [items, total] = await this.packageRepo.findAndCount({
-      where: { course: { instituteBranch: { id } } },
+      where: { visibility: visibility, course: { instituteBranch: { id } } },
       relations: {
         course: true,
         accommodation: {
@@ -387,26 +393,26 @@ export class PackageService {
     // Only fetch if ID is provided; otherwise return undefined.
     const accommodation = accommodationId
       ? await this.checkEntityExists(
-        this.accommodationRepo,
-        accommodationId,
-        'accommodation not found',
-      )
+          this.accommodationRepo,
+          accommodationId,
+          'accommodation not found',
+        )
       : undefined;
 
     const travelInsurance = travelInsuranceId
       ? await this.checkEntityExists(
-        this.travelInsuranceFeeRepo,
-        travelInsuranceId,
-        'travel insurance not found',
-      )
+          this.travelInsuranceFeeRepo,
+          travelInsuranceId,
+          'travel insurance not found',
+        )
       : undefined;
 
     const airportTransfer = airportTransferId
       ? await this.checkEntityExists(
-        this.airportTransferFee,
-        airportTransferId,
-        'airport transfer not found',
-      )
+          this.airportTransferFee,
+          airportTransferId,
+          'airport transfer not found',
+        )
       : undefined;
 
     return {
