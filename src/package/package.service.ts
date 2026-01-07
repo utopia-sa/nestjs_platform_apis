@@ -6,7 +6,7 @@ import { PackageEntity } from './entities/package.entity';
 import { ObjectLiteral, Repository } from 'typeorm';
 import { CourseEntity } from 'src/course/course.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 // import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
 import { CreatePackageCourseFeeDto } from './dto/create-package-course-fee.dto';
 import { CourseFeeEntity } from 'src/course/course-fee.entity';

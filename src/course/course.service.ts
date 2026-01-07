@@ -8,7 +8,7 @@ import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 
 import { CurrencyEntity } from 'src/finance/currency.entity';
 
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { CourseEntity } from './course.entity';
 
 import { CreateCourseDto } from './dto/create-course.dto';
@@ -48,7 +48,7 @@ export class CourseService {
     private currencyRepo: Repository<CurrencyEntity>,
 
     private readonly intervalFeeManger: IntervalFeeMangerService,
-  ) { }
+  ) {}
 
   async createCourse(user: JwtPayload, createCourseDto: CreateCourseDto) {
     const { instituteBranchId, subCategoryId, fees } = createCourseDto;
@@ -368,7 +368,7 @@ export class CourseService {
     limit: number,
     offset: number,
     instituteBranchId: string,
-    visibility?: boolean
+    visibility?: boolean,
   ) {
     const institute = await this.instituteBranchRepo.existsBy({
       id: instituteBranchId,

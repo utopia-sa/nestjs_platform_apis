@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DiscountBranchEntity } from './discount-branch.entity';
 import { CreateDiscountBranchDto } from './dto/create-discount-branch.dto';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { UpdateDiscountBranchDto } from './dto/update-discount-branch.dto';
 
 @Injectable()

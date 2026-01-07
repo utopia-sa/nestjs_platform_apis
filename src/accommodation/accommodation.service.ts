@@ -14,7 +14,7 @@ import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
 
 import { AccommodationFeeEntity } from './accommodation-fee.entity';
 import { CreateAccommodationFeeDto } from './dto/create-accommodation-fee.dto';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { areIntervalWeekValid } from 'src/utils/check-interval-week.util';
 import { UpdateAccommodationFeeDto } from './dto/update-accommodation-fee.dto';
 import { plainToInstance } from 'class-transformer';

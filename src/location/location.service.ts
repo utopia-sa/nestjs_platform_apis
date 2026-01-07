@@ -14,7 +14,7 @@ import { StateEntity } from './state.entity';
 import { TimezoneEntity } from './timezone.entity';
 import { CityEntity } from './city.entity';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 
 @Injectable()
 export class LocationService {

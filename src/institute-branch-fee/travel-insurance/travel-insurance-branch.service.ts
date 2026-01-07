@@ -6,7 +6,7 @@ import { TravelInsuranceEntity } from './travel-insurance.entity';
 import { CreateTravelInsuranceDto } from './dto/create-travel-insurance.dto';
 
 import { TravelInsuranceFeeEntity } from './travel-insurance-fee.entity';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { UpdateTravelInsuranceDto } from './dto/update-travel-insurance.dto';
 import { CreateTravelInsuranceFeeDto } from './dto/create-travel-insurance-fee.dto';
 import { IntervalFeeMangerService } from 'src/interval-fee-manger/interval-fee-manger.service';

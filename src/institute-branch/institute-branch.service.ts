@@ -9,7 +9,7 @@ import { UploadVideoDto } from './dto/upload-videos.dto';
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -28,7 +28,7 @@ export class InstituteBranchesService {
     private readonly locationService: LocationService,
 
     private readonly uploadAssetsService: UploadAssetsService,
-  ) { }
+  ) {}
   createBranchesEntity(
     branchesInfo: CreateInstituteBranchDto[],
     institute?: InstituteEntity,
@@ -52,8 +52,16 @@ export class InstituteBranchesService {
     });
   }
 
-  async getAllBranches(branchId: string, limit: number, offset: number, searchString?: string, visibility?: boolean) {
-    const where = searchString ? { name: ILike(`%${searchString}%`), visibility: visibility } : { visibility: visibility };
+  async getAllBranches(
+    branchId: string,
+    limit: number,
+    offset: number,
+    searchString?: string,
+    visibility?: boolean,
+  ) {
+    const where = searchString
+      ? { name: ILike(`%${searchString}%`), visibility: visibility }
+      : { visibility: visibility };
     const [items, total] = await this.instituteBranchRepo.findAndCount({
       take: limit,
       skip: (offset - 1) * limit,

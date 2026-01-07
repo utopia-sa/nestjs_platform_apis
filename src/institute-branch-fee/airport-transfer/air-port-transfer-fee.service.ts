@@ -7,7 +7,7 @@ import { CreateAirPortFeeTypeDto } from './dto/create-airport-fee-type.dto';
 import { UpdateAirportFeeTypeDto } from './dto/update-airport-fee-type.dto';
 import { AirportTransferFeeEntity } from './air-port-fee.entity';
 import { AirportTransferFeeTypeEntity } from './air-port-transfer-fee-type.entity';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 // import { AirportTransferFeeItemDto } from './dto/create-airport-transfer-fee-item.dto';
 
 @Injectable()
@@ -17,7 +17,7 @@ export class AirportTransferFeeService {
     private airportTransferFeeRepo: Repository<AirportTransferFeeEntity>,
     @InjectRepository(AirportTransferFeeTypeEntity)
     private airportTransferFeeTypeRepo: Repository<AirportTransferFeeTypeEntity>,
-  ) { }
+  ) {}
 
   ////// airport fee Types methods //////
 

@@ -13,7 +13,7 @@ import { CreateZohoAccountDto } from '../zoho/dto/create-zoho-account.dto';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 import { InstituteTypeEnum } from './institute-type.enum';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { UpdateInstituteDto } from './dto/update-institute.dto';
 import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-institute-branch.dto';
 import { plainToInstance } from 'class-transformer';
@@ -32,7 +32,7 @@ export class InstituteService {
     private readonly zohoService: ZohoService,
     private readonly branchesService: InstituteBranchesService,
     private readonly uploadAssetsService: UploadAssetsService,
-  ) { }
+  ) {}
 
   async getInstituteWithNameEvenIfDeleted(name: string) {
     return await this.instituteRepository.findOne({
@@ -156,7 +156,12 @@ export class InstituteService {
     return i;
   }
 
-  async getInstitutes(limit: number, offset: number, searchString?: string, visibility?: boolean) {
+  async getInstitutes(
+    limit: number,
+    offset: number,
+    searchString?: string,
+    visibility?: boolean,
+  ) {
     if (offset === 0) {
       throw new HttpException(
         `Offset must start with one`,
