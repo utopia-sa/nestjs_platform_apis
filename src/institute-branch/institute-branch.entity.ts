@@ -61,6 +61,8 @@ export class InstituteBranchesEntity extends BaseEntity {
   )
   videos: InstituteBranchVideosEntity[];
 
-  @OneToMany(() => AssetEntity, (asset) => asset.instituteBranch)
+  @OneToMany(() => AssetEntity, (asset) => asset.instituteBranch, {
+    cascade: true,
+  })
   assets: AssetEntity[];
 }

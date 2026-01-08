@@ -12,6 +12,7 @@ import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
+import { AssetEntity } from 'src/upload-assets/assets.entity';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -162,7 +163,7 @@ export class InstituteBranchesService {
     }
     const instituteBranchRecord = await this.instituteBranchRepo.findOne({
       where: { id: instituteBranchId },
-      relations: { institute: true },
+      relations: { institute: true, assets: true },
     });
 
     if (!instituteBranchRecord) {
@@ -189,6 +190,14 @@ export class InstituteBranchesService {
 
     console.log(uploadedImages);
 
+    const updatedInstituteBranch = this.instituteBranchRepo.create({
+      id: instituteBranchRecord.id,
+      assets: [
+        ...(instituteBranchRecord.assets || []),
+        ...(uploadedImages || []),
+      ].filter((asset): asset is AssetEntity => !!asset), // filter out undefined
+    });
+
     // console.log(uploadedImages);
 
     // const imageEntities: InstituteBranchImagesEntity[] = [];
@@ -203,6 +212,6 @@ export class InstituteBranchesService {
     //   );
     // }
 
-    // return await this.instituteBranchImagesRepo.save(imageEntities);
+    return await this.instituteBranchRepo.save(updatedInstituteBranch);
   }
 }
