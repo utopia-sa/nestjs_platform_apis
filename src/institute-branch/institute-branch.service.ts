@@ -51,7 +51,7 @@ export class InstituteBranchesService {
 
   async getBranches(id: string) {
     return await this.instituteBranchRepo.find({
-      where: { institute: { id: id } },
+      where: { institute: { id: id }, assets: true, videos: true },
     });
   }
 
