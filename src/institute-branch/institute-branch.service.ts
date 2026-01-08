@@ -5,7 +5,7 @@ import { ILike, In, Repository } from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
-import { UploadVideoDto } from './dto/upload-video.dto';
+
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 // import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
