@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ConsultationEntity } from './consultation.entity';
 import { Repository, ILike } from 'typeorm';
+import { ConsultationEntity } from './consultation.entity';
 import { CreateConsultationDto } from './create-consultation.dto';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-resposne.dto';
+import { PaginationResponseDto } from '../utils/dto/pagination-response.dto';
 
 @Injectable()
 export class ConsultationService {
