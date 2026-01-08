@@ -31,7 +31,7 @@ export class InstituteBranchesService {
     private readonly locationService: LocationService,
 
     private readonly uploadAssetsService: UploadAssetsService,
-  ) {}
+  ) { }
   createBranchesEntity(
     branchesInfo: CreateInstituteBranchDto[],
     institute?: InstituteEntity,
@@ -51,7 +51,7 @@ export class InstituteBranchesService {
 
   async getBranches(id: string) {
     return await this.instituteBranchRepo.find({
-      where: { institute: { id: id }, assets: true, videos: true },
+      where: { id: id },
     });
   }
 

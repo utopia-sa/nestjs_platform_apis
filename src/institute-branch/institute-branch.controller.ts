@@ -30,7 +30,7 @@ import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 @Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
 export class InstituteBranchesController {
-  constructor(private branchService: InstituteBranchesService) {}
+  constructor(private branchService: InstituteBranchesService) { }
 
   @Get('countries')
   getCountriesOfInstitutes() {
@@ -51,7 +51,7 @@ export class InstituteBranchesController {
     return this.branchService.addBranch(instituteId, branches);
   }
 
-  @Get(':branchId')
+  @Get(':InstituteId')
   @Public()
   @ApiQuery({ name: 'limit', required: false, type: Number, description: '10' })
   @ApiQuery({ name: 'offset', required: false, type: Number, description: '1' })
