@@ -1,3 +1,4 @@
+import { ConsultationEntity } from 'src/consultation/consultation.entity';
 import { BaseEntity } from '../database/base-entity';
 import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 import { UserEntity } from '../user/user.entity';
@@ -36,4 +37,7 @@ export class CategoryEntity extends BaseEntity {
 
   @OneToMany(() => SubCategoryEntity, (subCategory) => subCategory.category)
   subCategories: SubCategoryEntity[];
+
+  @OneToMany(() => ConsultationEntity, (consultation) => consultation.category)
+  Consultations: ConsultationEntity[]
 }

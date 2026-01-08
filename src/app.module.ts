@@ -33,6 +33,7 @@ import { AirportModule } from './airport/airport.module';
 import { InstituteBrachFeeModule } from './institute-branch-fee/institute-branch-fee.module';
 import { IntervalFeeMangerModule } from './interval-fee-manger/interval-fee-manger.module';
 import { PackageBuilderModule } from './package-builder/package-builder.module';
+import { ConsultationModule } from './consultation/consultation.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { PackageBuilderModule } from './package-builder/package-builder.module';
     PackageModule,
     IntervalFeeMangerModule,
     PackageBuilderModule,
+    ConsultationModule
   ],
   providers: [
     // {
@@ -76,4 +78,4 @@ import { PackageBuilderModule } from './package-builder/package-builder.module';
   ],
   controllers: [],
 })
-export class AppModule {}
+export class AppModule { }
