@@ -40,6 +40,8 @@ export class AirportService {
     offset: number,
     searchString?: string,
     visibility?: boolean,
+    countryId?: string,
+    cityId?: string,
   ) {
     const [items, total] = await this.airportRepo.findAndCount({
       take: limit,
@@ -50,6 +52,7 @@ export class AirportService {
           ? ILike(`%${searchString.toLowerCase().trim()}%`)
           : undefined,
         visibility: visibility,
+        city: { id: cityId, country: { id: countryId } },
       },
     });
 
@@ -76,7 +79,7 @@ export class AirportService {
     const airPortExist = await this.airportRepo.findOne({
       where: { id: id },
       relations: {
-        city: true,
+        city: { country: true },
       },
     });
     if (!airPortExist)

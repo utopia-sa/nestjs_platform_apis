@@ -40,7 +40,7 @@ export class PackageService {
 
     @InjectRepository(TravelInsuranceFeeEntity)
     private readonly travelInsuranceFeeRepo: Repository<TravelInsuranceFeeEntity>,
-  ) { }
+  ) {}
 
   async createPackage(createPackageDto: CreatePackageDto) {
     const {
@@ -153,7 +153,7 @@ export class PackageService {
     const pkg = await this.packageRepo.findOne({
       where: { id: id },
       relations: {
-        course: true,
+        course: { instituteBranch: true },
         accommodation: {
           accommodationType: true,
           roomType: true,
@@ -393,26 +393,26 @@ export class PackageService {
     // Only fetch if ID is provided; otherwise return undefined.
     const accommodation = accommodationId
       ? await this.checkEntityExists(
-        this.accommodationRepo,
-        accommodationId,
-        'accommodation not found',
-      )
+          this.accommodationRepo,
+          accommodationId,
+          'accommodation not found',
+        )
       : undefined;
 
     const travelInsurance = travelInsuranceId
       ? await this.checkEntityExists(
-        this.travelInsuranceFeeRepo,
-        travelInsuranceId,
-        'travel insurance not found',
-      )
+          this.travelInsuranceFeeRepo,
+          travelInsuranceId,
+          'travel insurance not found',
+        )
       : undefined;
 
     const airportTransfer = airportTransferId
       ? await this.checkEntityExists(
-        this.airportTransferFee,
-        airportTransferId,
-        'airport transfer not found',
-      )
+          this.airportTransferFee,
+          airportTransferId,
+          'airport transfer not found',
+        )
       : undefined;
 
     return {

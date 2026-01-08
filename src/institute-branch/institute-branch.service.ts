@@ -13,6 +13,7 @@ import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 import { AssetEntity } from 'src/upload-assets/assets.entity';
+import { EditVideoDto } from './dto/edit-video.dto';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -31,7 +32,7 @@ export class InstituteBranchesService {
     private readonly locationService: LocationService,
 
     private readonly uploadAssetsService: UploadAssetsService,
-  ) { }
+  ) {}
   createBranchesEntity(
     branchesInfo: CreateInstituteBranchDto[],
     institute?: InstituteEntity,
@@ -156,6 +157,43 @@ export class InstituteBranchesService {
     return await this.instituteVideoRepo.save(videoEntities);
   }
 
+  async getVideo(branchId: string, videoId: string) {
+    return await this.instituteVideoRepo.findOne({
+      where: { id: videoId, instituteBranch: { id: branchId } },
+    });
+  }
+
+  // ... existing code ...
+
+  async editVideo(branchId: string, editVideoDto: EditVideoDto) {
+    const { id, ...updateData } = editVideoDto;
+    const video = await this.instituteVideoRepo.findOne({
+      where: { id, instituteBranch: { id: branchId } },
+    });
+
+    if (!video) {
+      throw new HttpException('Video not found', HttpStatus.NOT_FOUND);
+    }
+
+    Object.assign(video, updateData);
+
+    return this.instituteVideoRepo.save(video);
+  }
+
+  async softDeleteVideo(branchId: string, videoId: string) {
+    const video = await this.instituteVideoRepo.findOne({
+      where: { id: videoId, instituteBranch: { id: branchId } },
+    });
+
+    if (!video) {
+      throw new HttpException('Video not found', HttpStatus.NOT_FOUND);
+    }
+
+    await this.instituteVideoRepo.softDelete({ id: videoId });
+    return { message: 'Video soft deleted successfully' };
+  }
+  // ... rest of code ...
+
   async uploadImagesToImageKit(
     user: JwtPayload,
     instituteBranchId: string,
@@ -217,5 +255,31 @@ export class InstituteBranchesService {
     // }
 
     return await this.instituteBranchRepo.save(updatedInstituteBranch);
+  }
+
+  async softDeleteImage(branchId: string, imageId: string) {
+    const instituteBranchWithImage = await this.instituteBranchRepo.findOne({
+      where: { id: branchId, assets: { id: imageId } },
+      relations: { assets: true },
+    });
+
+    if (!instituteBranchWithImage) {
+      throw new HttpException('image not found', HttpStatus.NOT_FOUND);
+    }
+
+    // Remove the asset from the branch's assets array
+    instituteBranchWithImage.assets = instituteBranchWithImage.assets.filter(
+      (asset) => asset.id !== imageId,
+    );
+
+    await this.instituteBranchRepo.save(instituteBranchWithImage);
+    return { message: 'Image deleted successfully' };
+  }
+
+  async getImage(branchId: string, imageId: string) {
+    const institue = await this.instituteBranchRepo.findOne({
+      where: { id: branchId, assets: { id: imageId } },
+    });
+    return institue?.assets;
   }
 }

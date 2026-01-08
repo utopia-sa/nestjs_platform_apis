@@ -2,9 +2,11 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   UploadedFiles,
@@ -24,13 +26,14 @@ import { RolesGuard } from 'src/auth/guards/role.guard';
 import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
+import { EditVideoDto } from './dto/edit-video.dto';
 
 @Controller('i-branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
 export class InstituteBranchesController {
-  constructor(private branchService: InstituteBranchesService) { }
+  constructor(private branchService: InstituteBranchesService) {}
 
   @Get('countries')
   getCountriesOfInstitutes() {
@@ -72,7 +75,7 @@ export class InstituteBranchesController {
       visibility,
     );
   }
-
+  // get, edit , delete branch media => missing
   @Post(':branchId/videos')
   @ApiBody({ type: UploadVideoArrayDto })
   uploadVideos(
@@ -81,6 +84,40 @@ export class InstituteBranchesController {
   ) {
     return this.branchService.uploadVideos(branchId, videosArray);
   }
+
+  @Get(':branchId/videos/:videoId')
+  getVideoData(
+    @Param('branchId') branchId: string, // Or number, as appropriate
+    @Param('videoId') videoId: string, // Or number, as appropriate
+  ) {
+    return this.branchService.getVideo(branchId, videoId);
+  }
+
+  @Patch(':branchId/videos/:videoId')
+  @ApiBody({ type: EditVideoDto })
+  async editVideo(
+    @Param('branchId') branchId: string,
+    // @Param('videoId') videoId: string,
+    @Body() body: EditVideoDto,
+  ) {
+    return this.branchService.editVideo(branchId, body);
+  }
+
+  @Delete(':branchId/videos/:videoId')
+  async softDeleteVideo(
+    @Param('branchId') branchId: string,
+    @Param('videoId') videoId: string,
+  ) {
+    return this.branchService.softDeleteVideo(branchId, videoId);
+  }
+
+  // @Get(':branchId/videos/:videoId')
+  // getVideoData(
+  //   @Param('branchId') branchId: string, // Or number, as appropriate
+  //   @Param('videoId') videoId: string, // Or number, as appropriate
+  // ) {
+  //   return this.branchService.getVideo(branchId, videoId);
+  // }
 
   @Post(':branchId/images')
   @UseInterceptors(FilesInterceptor('images', 10)) // up to 10 images; adjust as needed
@@ -107,5 +144,13 @@ export class InstituteBranchesController {
   ) {
     // Your implementation, e.g.:
     return this.branchService.uploadImagesToImageKit(user, branchId, images);
+  }
+
+  @Delete(':branchId/images/:imageId')
+  async softDeleteImage(
+    @Param('branchId') branchId: string,
+    @Param('imageId') imageId: string,
+  ) {
+    return this.branchService.softDeleteVideo(branchId, imageId);
   }
 }
