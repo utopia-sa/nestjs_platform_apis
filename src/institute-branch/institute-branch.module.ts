@@ -7,7 +7,7 @@ import { LocationModule } from '../location/location.module';
 import { InstituteEntity } from '../institute/institute.entity';
 
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
-import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
+// import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
 import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
 
 @Module({
@@ -16,7 +16,8 @@ import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
       InstituteBranchesEntity,
       InstituteEntity,
       InstituteBranchVideosEntity,
-      InstituteBranchImagesEntity,
+
+      // InstituteBranchImagesEntity,
     ]),
     LocationModule,
     UploadAssetsModule,

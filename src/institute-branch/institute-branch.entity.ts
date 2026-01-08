@@ -6,7 +6,8 @@ import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { CityEntity } from '../location/city.entity';
 import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
-import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
+// import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
+import { AssetEntity } from 'src/upload-assets/assets.entity';
 
 // import { OneTimeFeeEntity } from 'src/institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
 // import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
@@ -60,10 +61,6 @@ export class InstituteBranchesEntity extends BaseEntity {
   )
   videos: InstituteBranchVideosEntity[];
 
-  @OneToMany(
-    () => InstituteBranchImagesEntity,
-    (media) => media.instituteBranch,
-    { cascade: true },
-  )
-  images: InstituteBranchImagesEntity[];
+  @OneToMany(() => AssetEntity, (asset) => asset.instituteBranch)
+  assets: AssetEntity[];
 }

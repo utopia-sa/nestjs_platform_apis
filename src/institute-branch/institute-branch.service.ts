@@ -5,11 +5,13 @@ import { ILike, In, Repository } from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
-import { UploadVideoDto } from './dto/upload-videos.dto';
+import { UploadVideoDto } from './dto/upload-video.dto';
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
-import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
+// import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -22,8 +24,8 @@ export class InstituteBranchesService {
     @InjectRepository(InstituteBranchVideosEntity)
     private instituteVideoRepo: Repository<InstituteBranchVideosEntity>,
 
-    @InjectRepository(InstituteBranchImagesEntity)
-    private instituteBranchImagesRepo: Repository<InstituteBranchImagesEntity>,
+    // @InjectRepository(InstituteBranchImagesEntity)
+    // private instituteBranchImagesRepo: Repository<InstituteBranchImagesEntity>,
 
     private readonly locationService: LocationService,
 
@@ -117,7 +119,7 @@ export class InstituteBranchesService {
     );
   }
 
-  async uploadVideos(branchId: string, videosArray: UploadVideoDto[]) {
+  async uploadVideos(branchId: string, videosArray: UploadVideoArrayDto) {
     const isBranchExist = await this.instituteBranchRepo.exists({
       where: { id: branchId },
     });
@@ -128,16 +130,17 @@ export class InstituteBranchesService {
         HttpStatus.NOT_FOUND,
       );
     }
-    if (!Array.isArray(videosArray)) {
-      throw new HttpException(
-        'videosArray must be an array',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    // if (!Array.isArray(videosArray)) {
+    //   throw new HttpException(
+    //     'videosArray must be an array',
+    //     HttpStatus.BAD_REQUEST,
+    //   );
+    // }
+    const { items } = videosArray;
 
     const videoEntities: InstituteBranchVideosEntity[] = [];
 
-    for (const video of videosArray) {
+    for (const video of items) {
       videoEntities.push(
         this.instituteVideoRepo.create({
           instituteBranch: { id: branchId },
@@ -149,9 +152,11 @@ export class InstituteBranchesService {
   }
 
   async uploadImagesToImageKit(
+    user: JwtPayload,
     instituteBranchId: string,
     images: Express.Multer.File[],
   ) {
+    const { id } = user;
     if (!images) {
       throw new HttpException(`images not exist`, HttpStatus.BAD_REQUEST);
     }
@@ -176,6 +181,7 @@ export class InstituteBranchesService {
     console.log(instituteBranchRecord.institute);
     const uploadedImages =
       await this.uploadAssetsService.uploadInstituteBranchImages(
+        id,
         images,
         instituteBranchRecord.institute.name,
         instituteBranchRecord.name,

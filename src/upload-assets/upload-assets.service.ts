@@ -85,6 +85,7 @@ export class UploadAssetsService {
   }
 
   async uploadInstituteBranchImages(
+    userId: string,
     files: Express.Multer.File[],
     instituteName: string,
     instituteBranchName: string,
@@ -101,7 +102,7 @@ export class UploadAssetsService {
 
     const paths = new Map<string, string>();
 
-    files.forEach((file, idx) => {
+    files.forEach((file) => {
       const fileNamePart = `${instituteName}/${instituteBranchName}`;
 
       const uniquePath = this.renderPathWithPlaceHolder(
@@ -123,8 +124,8 @@ export class UploadAssetsService {
     return await this.imageKitAssetProvider.mainMultiple(
       files,
       paths,
+      userId,
       assetTypeRecord.id,
-      instituteName,
     );
   }
   async getAssetTypeByName(type: AssetTypeEnum) {
