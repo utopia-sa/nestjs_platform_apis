@@ -68,7 +68,7 @@ import { ConsultationModule } from './consultation/consultation.module';
     PackageModule,
     IntervalFeeMangerModule,
     PackageBuilderModule,
-    ConsultationModule
+    ConsultationModule,
   ],
   providers: [
     // {
@@ -78,4 +78,4 @@ import { ConsultationModule } from './consultation/consultation.module';
   ],
   controllers: [],
 })
-export class AppModule { }
+export class AppModule {}
