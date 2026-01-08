@@ -71,7 +71,7 @@ export class AuthController {
   @Get('me')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard)
-  getMe(@User() user) {
-    return user;
+  getMe(@User() user: JwtPayload) {
+    return this.authService.getMe(user);
   }
 }

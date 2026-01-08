@@ -1,4 +1,9 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 
@@ -456,6 +461,16 @@ export class AuthService {
         HttpStatus.BAD_REQUEST,
       );
     }
+    return user;
+  }
+
+  async getMe(user: JwtPayload) {
+    const { id } = user;
+    const isUserExist = await this.userService.checkUserExist(id);
+    if (!isUserExist) {
+      throw new UnauthorizedException('You are not authenticated');
+    }
+
     return user;
   }
 }

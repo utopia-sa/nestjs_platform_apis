@@ -196,4 +196,8 @@ export class UserService {
 
     return new PaginationResponseDto(items, total, items.length, offset);
   }
+
+  async checkUserExist(userId: string) {
+    return await this.userRepository.exists({ where: { id: userId } });
+  }
 }
