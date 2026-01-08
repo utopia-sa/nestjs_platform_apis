@@ -13,7 +13,10 @@ export class ConsultationService {
   ) {}
 
   async addNewConsolation(dto: CreateConsultationDto) {
-    const consultation = this.consultationRep.create(dto);
+    const consultation = this.consultationRep.create({
+      ...dto,
+      category: { id: dto.AdmissionId },
+    });
     return await this.consultationRep.save(consultation);
   }
 
