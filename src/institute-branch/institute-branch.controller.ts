@@ -15,7 +15,7 @@ import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { InstituteBranchesService } from './institute-branch.service';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { ApiBody, ApiConsumes, ApiQuery } from '@nestjs/swagger';
-import { UploadVideoDto } from './dto/upload-video.dto';
+
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { Public } from 'src/auth/decorators/public.decorator';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
