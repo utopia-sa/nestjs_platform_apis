@@ -1,5 +1,6 @@
 export interface IAppConfig {
   appUrl: string;
+  frontendAppUrl: string;
   nodeEnv: string;
   port: number;
   jwtSecret: string;

@@ -16,6 +16,7 @@ import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 // import { RoleEnum } from 'src/user/role.enum';
 import { JwtPayload } from './payload/jwt.payload';
 import { OptionalAuthGuard } from './guards/optional.guard';
+import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -38,6 +39,16 @@ export class AuthController {
   @Post('register')
   registerPassword(@Body() createUserDto: RegisterInfoDto) {
     return this.authService.registerPassword(createUserDto);
+  }
+
+  @Post('invite-admin')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard)
+  inviteAdmin(
+    @Body() createAdminDto: RegisterAdminIdentifierDto,
+    @User() user: JwtPayload,
+  ) {
+    return this.authService.inviteAdmin(createAdminDto, user);
   }
 
   @Post('login')
