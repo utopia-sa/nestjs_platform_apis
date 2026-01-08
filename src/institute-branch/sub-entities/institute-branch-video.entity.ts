@@ -17,7 +17,7 @@ export class InstituteBranchVideosEntity extends BaseEntity {
   descriptionAr: string;
 
   @Column({ nullable: false })
-  mediaUrl: string;
+  videoUrl: string;
 
   @ManyToOne(() => InstituteBranchesEntity, (branch) => branch.videos, {
     nullable: false,
