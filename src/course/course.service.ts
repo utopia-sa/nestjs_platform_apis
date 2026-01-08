@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
@@ -368,6 +368,7 @@ export class CourseService {
     limit: number,
     offset: number,
     instituteBranchId: string,
+    searchString?: string,
     visibility?: boolean,
   ) {
     const institute = await this.instituteBranchRepo.existsBy({
@@ -381,7 +382,11 @@ export class CourseService {
     }
 
     const [items, total] = await this.courseRepo.findAndCount({
-      where: { instituteBranch: { id: instituteBranchId } },
+      where: {
+        instituteBranch: { id: instituteBranchId },
+        visibility: visibility,
+        name: searchString ? ILike(`%${searchString}%`) : undefined,
+      },
       relations: {
         instituteBranch: { oneTimeFees: { type: true } },
         fees: { currency: true },

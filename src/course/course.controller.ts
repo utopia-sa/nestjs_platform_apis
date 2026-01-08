@@ -30,7 +30,7 @@ import { Public } from 'src/auth/decorators/public.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
 export class CourseController {
-  constructor(private courseService: CourseService) { }
+  constructor(private courseService: CourseService) {}
   @Post()
   // @UseGuards(JwtAuthGuard, RolesGuard)
   // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
@@ -72,19 +72,21 @@ export class CourseController {
     required: false,
     type: Boolean,
     description: 'filter courses by visibility',
-    example: true
+    example: true,
   })
   getInstituteBranchCourses(
     @Param('instituteBranchId') instituteBranchId: string,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('visibility') visibility?: boolean,
+    @Query('searchString') searchString?: string,
   ) {
     return this.courseService.getInstituteBranchCourses(
       limit,
       offset,
       instituteBranchId,
-      visibility
+      searchString,
+      visibility,
     );
   }
 
