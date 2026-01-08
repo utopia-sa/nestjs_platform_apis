@@ -24,6 +24,7 @@ import { RolesGuard } from '../auth/guards/role.guard';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiExtraModels,
@@ -35,6 +36,7 @@ import { Public } from 'src/auth/decorators/public.decorator';
 @Controller('institute')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
+@ApiBearerAuth('Authorization')
 @ApiExtraModels(CreateInstituteDto)
 export class InstituteController {
   constructor(private instituteService: InstituteService) {}

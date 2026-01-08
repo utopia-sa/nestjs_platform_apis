@@ -14,7 +14,7 @@ import {
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { InstituteBranchesService } from './institute-branch.service';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
-import { ApiBody, ApiConsumes, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiQuery } from '@nestjs/swagger';
 
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { Public } from 'src/auth/decorators/public.decorator';
@@ -28,6 +28,7 @@ import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 @Controller('i-branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
+@ApiBearerAuth('Authorization')
 export class InstituteBranchesController {
   constructor(private branchService: InstituteBranchesService) {}
 
