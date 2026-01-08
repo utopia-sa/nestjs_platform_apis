@@ -128,6 +128,12 @@ export class InstituteBranchesService {
         HttpStatus.NOT_FOUND,
       );
     }
+    if (!Array.isArray(videosArray)) {
+      throw new HttpException(
+        'videosArray must be an array',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
 
     const videoEntities: InstituteBranchVideosEntity[] = [];
 
