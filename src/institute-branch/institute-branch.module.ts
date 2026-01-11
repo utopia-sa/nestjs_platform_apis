@@ -9,6 +9,7 @@ import { InstituteEntity } from '../institute/institute.entity';
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 // import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
 import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
+import { AssetEntity } from 'src/upload-assets/assets.entity';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
       InstituteBranchesEntity,
       InstituteEntity,
       InstituteBranchVideosEntity,
+      AssetEntity,
 
       // InstituteBranchImagesEntity,
     ]),

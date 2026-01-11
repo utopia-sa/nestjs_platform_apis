@@ -26,6 +26,9 @@ export class InstituteBranchesService {
     @InjectRepository(InstituteBranchVideosEntity)
     private instituteVideoRepo: Repository<InstituteBranchVideosEntity>,
 
+    @InjectRepository(AssetEntity)
+    private assetRepo: Repository<AssetEntity>,
+
     // @InjectRepository(InstituteBranchImagesEntity)
     // private instituteBranchImagesRepo: Repository<InstituteBranchImagesEntity>,
 
@@ -258,22 +261,20 @@ export class InstituteBranchesService {
   }
 
   async softDeleteImage(branchId: string, imageId: string) {
-    const instituteBranchWithImage = await this.instituteBranchRepo.findOne({
-      where: { id: branchId, assets: { id: imageId } },
-      relations: { assets: true },
+    const assetRecord = await this.assetRepo.findOne({
+      where: { id: imageId, instituteBranch: { id: branchId } },
     });
 
-    if (!instituteBranchWithImage) {
+    if (!assetRecord) {
       throw new HttpException('image not found', HttpStatus.NOT_FOUND);
     }
 
     // Remove the asset from the branch's assets array
-    instituteBranchWithImage.assets = instituteBranchWithImage.assets.filter(
-      (asset) => asset.id !== imageId,
-    );
+    // instituteBranchWithImage.assets = instituteBranchWithImage.assets.filter(
+    //   (asset) => asset.id !== imageId,
+    // );
 
-    await this.instituteBranchRepo.save(instituteBranchWithImage);
-    return { message: 'Image deleted successfully' };
+    return await this.assetRepo.softDelete({ id: assetRecord.id });
   }
 
   async getImage(branchId: string, imageId: string) {
