@@ -93,7 +93,7 @@ export class InstituteBranchesController {
     return this.branchService.getVideo(branchId, videoId);
   }
 
-  @Patch(':branchId/videos/:videoId')
+  @Patch(':branchId/videos')
   @ApiBody({ type: EditVideoDto })
   async editVideo(
     @Param('branchId') branchId: string,
