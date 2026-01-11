@@ -1,8 +1,9 @@
-import { Entity, Column, OneToMany } from 'typeorm';
+import { Entity, Column, OneToMany, OneToOne } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { UserIdentifierTypeEnum } from './user-identifier-type.enum';
 import { OtpEntity } from 'src/otp/otp.entity';
 import { RoleEnum } from './role.enum';
+import { InviteTokenEntity } from './invite-tokens.entity';
 
 @Entity('pending_users')
 export class PendingUserEntity extends BaseEntity {
@@ -21,6 +22,8 @@ export class PendingUserEntity extends BaseEntity {
   @Column({ default: false })
   isInvited: boolean;
 
-  @Column({ nullable: true })
-  inviteToken?: string;
+  @OneToOne(() => InviteTokenEntity, (inviteToken) => inviteToken.pendingUser, {
+    nullable: true,
+  })
+  inviteToken?: InviteTokenEntity;
 }

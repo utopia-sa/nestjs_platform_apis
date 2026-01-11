@@ -13,19 +13,19 @@ export class RegisterAdminIdentifierDto {
   @IsNotEmpty()
   identifier: string;
 
-  @ApiProperty({
-    enum: UserIdentifierTypeEnum,
-    example: UserIdentifierTypeEnum.Email,
-    description: 'Type of the identifier, either email or phone',
-  })
-  @IsNotEmpty()
-  type: UserIdentifierTypeEnum;
+  // @ApiProperty({
+  //   enum: UserIdentifierTypeEnum,
+  //   example: UserIdentifierTypeEnum.Email,
+  //   description: 'Type of the identifier, either email or phone',
+  // })
+  // @IsNotEmpty()
+  // type: UserIdentifierTypeEnum;
 
-  @ApiProperty({
-    enum: RoleEnum,
-    example: RoleEnum.USER,
-    description: 'Type of User',
-  })
-  @IsOptional()
-  role?: RoleEnum = RoleEnum.USER;
+  // @ApiProperty({
+  //   enum: RoleEnum,
+  //   example: RoleEnum.USER,
+  //   description: 'Type of User',
+  // })
+  // @IsOptional()
+  // role?: RoleEnum = RoleEnum.USER;
 }

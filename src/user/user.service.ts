@@ -54,6 +54,7 @@ export class UserService {
     console.log(pendingAdmin);
     const pendingUserEntity = this.pendingUserRepository.create({
       ...pendingAdmin,
+      inviteToken: { token: pendingAdmin.inviteToken },
     });
 
     return await this.pendingUserRepository.save(pendingUserEntity);

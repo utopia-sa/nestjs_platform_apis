@@ -37,6 +37,7 @@ import { RoleEnum } from 'src/user/role.enum';
 import { FrontendRouteEnum } from 'src/config/sections/app/front-end-routes.enum';
 import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
 import { PendingAdminDto } from 'src/user/dto/create-pending-admin.dto';
+import { plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class AuthService {
@@ -490,16 +491,16 @@ export class AuthService {
     }
 
     // Force role to ADMIN regardless of input
-    adminInviteDto.role = RoleEnum.ADMIN;
+    // adminInviteDto.role = RoleEnum.ADMIN;
     // The rest is like registerIdentifier but without allowing non-admins
-    const { identifier, type } = adminInviteDto;
+    const { identifier } = adminInviteDto;
 
-    if (type != UserIdentifierTypeEnum.Email) {
-      throw new HttpException(
-        `You have to send an email`,
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    // if (type != UserIdentifierTypeEnum.Email) {
+    //   throw new HttpException(
+    //     `You have to send an email`,
+    //     HttpStatus.BAD_REQUEST,
+    //   );
+    // }
 
     // Existing user check
     const isUserExist = await this.userService.findByEmailOrPhone(
@@ -516,20 +517,20 @@ export class AuthService {
     // Check pending user or create new
     let pendingUser = await this.userService.findPendingUser(identifier);
     if (!pendingUser) {
+      const adminInviteDtoWithDefaults = plainToInstance(
+        PendingAdminDto,
+        adminInviteDto,
+      );
+      const token = this.createInvitationToken(adminInviteDtoWithDefaults);
+      adminInviteDtoWithDefaults.inviteToken = token;
+      console.log(adminInviteDtoWithDefaults);
+
       pendingUser = await this.userService.createPendingAdmin(
-        adminInviteDto as PendingAdminDto,
+        adminInviteDtoWithDefaults,
       );
     }
-    // const otpCode = await this.generateAndSendOtp(type, pendingUser);
 
-    // await this.otpService.createOtpRecordForPendingUsers(
-    //   pendingUser,
-    //   otpCode,
-    //   OtpPurposeEnum.ACCOUNT_REGISTRATION,
-    // );
-
-    // You can also return an invite link here if desired
-    const inviteUrl: string = `${this.configService.app.frontendAppUrl}/${FrontendRouteEnum.ADMIN_INVITE}?identifier=${identifier}`;
+    const inviteUrl: string = `${this.configService.app.frontendAppUrl}/${FrontendRouteEnum.ADMIN_INVITE}?identifier=${pendingUser.inviteToken?.token}`;
     // this
     await this.mailService.sendMail(
       {
@@ -539,6 +540,13 @@ export class AuthService {
       },
       MailProviderTypeEnum.GMAIL,
     );
-    // return { message: 'Admin Invite Sent', otp: otpCode };
+    return pendingUser;
+  }
+
+  createInvitationToken(adminInfo: PendingAdminDto) {
+    const invitePayload = {
+      ...adminInfo, // the admin's email (or phone)
+    };
+    return this.jwtService.sign(invitePayload, { expiresIn: '24h' });
   }
 }
