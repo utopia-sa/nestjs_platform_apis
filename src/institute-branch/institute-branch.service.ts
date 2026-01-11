@@ -192,8 +192,7 @@ export class InstituteBranchesService {
       throw new HttpException('Video not found', HttpStatus.NOT_FOUND);
     }
 
-    await this.instituteVideoRepo.softDelete({ id: videoId });
-    return { message: 'Video soft deleted successfully' };
+    return await this.instituteVideoRepo.softDelete({ id: videoId });
   }
   // ... rest of code ...
 
@@ -268,11 +267,6 @@ export class InstituteBranchesService {
     if (!assetRecord) {
       throw new HttpException('image not found', HttpStatus.NOT_FOUND);
     }
-
-    // Remove the asset from the branch's assets array
-    // instituteBranchWithImage.assets = instituteBranchWithImage.assets.filter(
-    //   (asset) => asset.id !== imageId,
-    // );
 
     return await this.assetRepo.softDelete({ id: assetRecord.id });
   }
