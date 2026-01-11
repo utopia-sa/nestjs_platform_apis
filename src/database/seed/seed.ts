@@ -12,6 +12,7 @@ import { seedCountries } from './countries/contries.seed';
 import { loadCurrency } from './currency/currency.seed';
 import { loadOneTimeFeeTypes } from './one-time-fee/one-time-fee-type.seed';
 import { seedPackageDuration } from './package-duration/package-duration.seed';
+import { loadSessionalFeeTypes } from './sessional-fee/one-time-fee-type.seed';
 import { seedLanguageServices } from './sub-categories/sub-categories.seed';
 import { seedUsers } from './user/user.seed';
 async function runSeed() {
@@ -56,6 +57,8 @@ async function runSeed() {
   await seedAccommodationBathroomTypes(dataSource);
 
   await loadOneTimeFeeTypes(dataSource);
+
+  await loadSessionalFeeTypes(dataSource);
   // console.log('✅ Seeding complete');
 
   await dataSource.destroy();

@@ -6,7 +6,7 @@ import { SessionalFeeEntity } from './sessional-fee.entity';
   unique: true,
   where: '"deleted_date" IS NULL',
 })
-@Entity('ib_Sessional_Type_Entity')
+@Entity('ib_Sessional_Type')
 export class SessionalTypeEntity extends BaseEntity {
   @Column()
   name: string;
