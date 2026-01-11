@@ -675,4 +675,13 @@ export class LocationService {
 
     return new PaginationResponseDto(items, total, items.length, offset);
   }
+
+  async getInstituteCities(searchString?: string) {
+    return await this.cityRepository.find({
+      where: {
+        name: searchString ? ILike(`%${searchString}%`) : undefined,
+        branch: true,
+      },
+    });
+  }
 }

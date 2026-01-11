@@ -1,8 +1,9 @@
-import { Entity, Column, ManyToOne } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
 import { StateEntity } from './state.entity';
 import { CountryEntity } from './country.entity';
 import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from 'src/utils/decorator/ai.decorator';
+import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Entity('cities')
 @AIQueryable()
@@ -29,4 +30,7 @@ export class CityEntity extends BaseEntity {
 
   @ManyToOne(() => CountryEntity, (country) => country.id)
   country: CountryEntity;
+
+  @OneToMany(() => InstituteBranchesEntity, (branch) => branch.city)
+  branch: InstituteBranchesEntity[];
 }

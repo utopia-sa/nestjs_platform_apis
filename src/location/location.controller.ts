@@ -136,4 +136,15 @@ export class LocationController {
       offset,
     );
   }
+
+  @Get('institute/cities')
+  @ApiQuery({
+    name: 'searchString',
+    required: false,
+    type: String,
+    example: 'Manchester',
+  })
+  getInstitutesCities(@Query('searchString') searchString?: string) {
+    return this.locationService.getInstituteCities(searchString);
+  }
 }
