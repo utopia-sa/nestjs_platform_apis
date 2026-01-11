@@ -1,55 +1,35 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsUUID } from 'class-validator';
+import { ValidateNested } from 'class-validator';
+import { CustomPackageCourseInfoDto } from './custom-package/cp-course-info.dto';
+import { Type } from 'class-transformer';
+import { CustomPackageDurationInfoDto } from './custom-package/cp-duration-info.dto';
+import { CustomPackageAccommodationInfoDto } from './custom-package/cp-accommodation-info.dto';
+import { CustomPackageTravelInsuranceInfoDto } from './custom-package/cp-travel-insurance-info.dto';
+import { CustomPackageAirportInfoDto } from './custom-package/cp-travel-insurance-info.dto copy';
 
 export class CreateCustomPackageOrderDto {
-  @ApiProperty({ nullable: false })
-  @IsUUID()
-  @IsNotEmpty()
-  courseId: string;
+  @ApiProperty()
+  @ValidateNested()
+  @Type(() => CustomPackageCourseInfoDto)
+  course: CustomPackageCourseInfoDto;
 
-  @ApiProperty({ nullable: false })
-  @IsUUID()
-  @IsNotEmpty()
-  courseFeeId: string;
+  @ApiProperty()
+  @ValidateNested()
+  @Type(() => CustomPackageDurationInfoDto)
+  duration: CustomPackageDurationInfoDto;
 
-  @ApiProperty({ nullable: false })
-  @IsNumber()
-  @IsNotEmpty()
-  courseFeeAmount: number;
-  //
+  @ApiProperty({ required: false })
+  @ValidateNested()
+  @Type(() => CustomPackageAccommodationInfoDto)
+  accommodation?: CustomPackageAccommodationInfoDto;
 
-  @ApiProperty({ nullable: false })
-  @IsUUID()
-  @IsNotEmpty()
-  durationId: string;
+  @ApiProperty({ required: false })
+  @ValidateNested()
+  @Type(() => CustomPackageTravelInsuranceInfoDto)
+  travelInsurance?: CustomPackageTravelInsuranceInfoDto;
 
-  @ApiProperty({ nullable: false })
-  @IsNumber()
-  @IsNotEmpty()
-  durationNumberOfWeeks: number;
-
-  //
-  @ApiProperty({ nullable: true })
-  @IsUUID()
-  accommodationId?: string; // Optional, AccommodationEntity
-
-  @ApiProperty({ nullable: true })
-  @IsNumber()
-  accommodationFeeAmount?: number;
-
-  @ApiProperty({ nullable: true })
-  @IsUUID()
-  travelInsuranceFeeId?: string;
-
-  @ApiProperty({ nullable: true })
-  @IsNumber()
-  travelInsuranceFeeAmount?: number; // Optional
-
-  @ApiProperty({ nullable: true })
-  @IsUUID()
-  airportFeeId?: string;
-
-  @ApiProperty({ nullable: true })
-  @IsNumber()
-  airportFeeAmount?: number;
+  @ApiProperty({ required: false })
+  @ValidateNested()
+  @Type(() => CustomPackageAirportInfoDto)
+  airport?: CustomPackageAirportInfoDto;
 }

@@ -1,0 +1,12 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsUUID, IsNumber } from 'class-validator';
+
+export class CustomPackageTravelInsuranceInfoDto {
+  @ApiProperty({ nullable: true })
+  @IsUUID()
+  travelInsuranceFeeId?: string;
+
+  @ApiProperty({ nullable: true })
+  @IsNumber()
+  travelInsuranceFeeAmount?: number; // Optional
+}

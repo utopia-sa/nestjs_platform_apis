@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsUUID, IsNumber } from 'class-validator';
 
-export class DurationInfoDto {
+export class CustomPackageDurationInfoDto {
   @ApiProperty({ nullable: false })
   @IsUUID()
   @IsNotEmpty()
