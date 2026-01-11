@@ -151,6 +151,6 @@ export class InstituteBranchesController {
     @Param('branchId') branchId: string,
     @Param('imageId') imageId: string,
   ) {
-    return this.branchService.softDeleteVideo(branchId, imageId);
+    return this.branchService.softDeleteImage(branchId, imageId);
   }
 }

@@ -17,4 +17,10 @@ export class PendingUserEntity extends BaseEntity {
 
   @OneToMany(() => OtpEntity, (otp) => otp.pendingUser)
   otps: OtpEntity[];
+
+  @Column({ default: false })
+  isInvited: boolean;
+
+  @Column({ nullable: true })
+  inviteToken?: string;
 }

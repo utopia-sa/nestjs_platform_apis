@@ -36,6 +36,7 @@ import { AuthErrorLocale } from './errors/auth-errors.locale';
 import { RoleEnum } from 'src/user/role.enum';
 import { FrontendRouteEnum } from 'src/config/sections/app/front-end-routes.enum';
 import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
+import { PendingAdminDto } from 'src/user/dto/create-pending-admin.dto';
 
 @Injectable()
 export class AuthService {
@@ -515,8 +516,8 @@ export class AuthService {
     // Check pending user or create new
     let pendingUser = await this.userService.findPendingUser(identifier);
     if (!pendingUser) {
-      pendingUser = await this.userService.createPendingUser(
-        adminInviteDto as PendingUserDto,
+      pendingUser = await this.userService.createPendingAdmin(
+        adminInviteDto as PendingAdminDto,
       );
     }
     // const otpCode = await this.generateAndSendOtp(type, pendingUser);

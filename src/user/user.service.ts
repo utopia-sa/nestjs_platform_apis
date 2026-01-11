@@ -10,6 +10,7 @@ import { PendingUserEntity } from './pending-user.entity';
 import { PendingUserDto } from './dto/create-pending-user.dto';
 import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { PendingAdminDto } from './dto/create-pending-admin.dto';
 
 @Injectable()
 export class UserService {
@@ -44,6 +45,15 @@ export class UserService {
   async createPendingUser(pendingUser: PendingUserDto) {
     const pendingUserEntity = this.pendingUserRepository.create({
       ...pendingUser,
+    });
+
+    return await this.pendingUserRepository.save(pendingUserEntity);
+  }
+
+  async createPendingAdmin(pendingAdmin: PendingAdminDto) {
+    console.log(pendingAdmin);
+    const pendingUserEntity = this.pendingUserRepository.create({
+      ...pendingAdmin,
     });
 
     return await this.pendingUserRepository.save(pendingUserEntity);
