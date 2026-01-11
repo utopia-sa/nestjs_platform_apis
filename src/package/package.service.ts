@@ -126,7 +126,7 @@ export class PackageService {
     const [items, total] = await this.packageRepo.findAndCount({
       where: { visibility: visibility },
       relations: {
-        course: true,
+        course: { instituteBranch: { assets: true, videos: true } },
         accommodation: {
           accommodationType: true,
           roomType: true,
@@ -153,7 +153,7 @@ export class PackageService {
     const pkg = await this.packageRepo.findOne({
       where: { id: id },
       relations: {
-        course: { instituteBranch: true },
+        course: { instituteBranch: { assets: true, videos: true } },
         accommodation: {
           accommodationType: true,
           roomType: true,

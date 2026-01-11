@@ -34,6 +34,7 @@ import { InstituteBrachFeeModule } from './institute-branch-fee/institute-branch
 import { IntervalFeeMangerModule } from './interval-fee-manger/interval-fee-manger.module';
 import { PackageBuilderModule } from './package-builder/package-builder.module';
 import { ConsultationModule } from './consultation/consultation.module';
+import { OrdersModule } from './orders/orders.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { ConsultationModule } from './consultation/consultation.module';
     IntervalFeeMangerModule,
     PackageBuilderModule,
     ConsultationModule,
+    OrdersModule,
   ],
   providers: [
     // {

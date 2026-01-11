@@ -6,6 +6,7 @@ import { ProfileEntity } from '../profile/profile.entity';
 import { UserIdentifierTypeEnum } from './user-identifier-type.enum';
 import { OtpEntity } from 'src/otp/otp.entity';
 import { FavoriteEntity } from 'src/favorite/favorite.entity';
+import { OrderEntity } from 'src/orders/orders.entity';
 
 @Entity('users')
 export class UserEntity extends BaseEntity {
@@ -36,4 +37,7 @@ export class UserEntity extends BaseEntity {
 
   @OneToMany(() => FavoriteEntity, (fav) => fav.user)
   favorites: FavoriteEntity[];
+
+  @OneToMany(() => OrderEntity, (order) => order.user)
+  orders: OrderEntity[];
 }
