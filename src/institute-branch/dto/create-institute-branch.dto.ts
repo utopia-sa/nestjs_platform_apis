@@ -35,6 +35,14 @@ export class CreateInstituteBranchDto {
   })
   brief: string;
 
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    example: 'Tech University brief',
+    description: 'brief of the institute',
+  })
+  briefAr: string;
+
   @IsUrl()
   @IsOptional()
   @ApiProperty({
