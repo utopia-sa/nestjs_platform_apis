@@ -3,6 +3,7 @@ import {
   Controller,
   DefaultValuePipe,
   Get,
+  Param,
   ParseIntPipe,
   Post,
   Query,
@@ -53,6 +54,12 @@ export class ConsultationController {
       searchString,
       visibility,
     );
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get consultation by ID' })
+  async getConsultationById(@Param('id') id: string) {
+    return await this.consultationService.getById(id);
   }
 
   // @Delete(':id')

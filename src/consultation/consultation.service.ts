@@ -38,6 +38,10 @@ export class ConsultationService {
 
     return new PaginationResponseDto(items, total, items.length, offset);
   }
+
+  async getById(id: string) {
+    return await this.consultationRep.findOne({ where: { id } });
+  }
 }
 
 // async removeConsultation(id: string){
