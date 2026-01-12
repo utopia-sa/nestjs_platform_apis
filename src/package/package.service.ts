@@ -15,6 +15,7 @@ import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insura
 import { PackageDurationEntity } from './entities/package-duration.entity';
 import { PackageDurationMapEntity } from './entities/package-duration-map.entity';
 import { UpdatePackageCourseFeeDto } from './dto/update-package-course-fee.dto';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
 // import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
@@ -129,6 +130,45 @@ export class PackageService {
         course: {
           instituteBranch: {
             // city: true,
+            assets: true,
+            videos: true,
+          },
+        },
+        accommodation: {
+          accommodationType: true,
+          roomType: true,
+          bathroomType: true,
+          dietType: true,
+          underAgeSupplementFee: { currency: true },
+        },
+        travelInsuranceFee: { currency: true },
+        airportFee: { currency: true, airport: true, type: true },
+        durationMaps: {
+          duration: true,
+          courseFee: { currency: true },
+        },
+      },
+
+      order: { createdDate: 'ASC' },
+      take: limit,
+      skip: (offset - 1) * limit,
+    });
+    return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
+  async findFavoritePackages(
+    user: JwtPayload,
+    limit: number,
+    offset: number,
+    visibility?: boolean,
+  ) {
+    // console.log(visibility);
+    const userId = user.id;
+    const [items, total] = await this.packageRepo.findAndCount({
+      where: { visibility: visibility, favoritedBy: { user: { id: userId } } },
+      relations: {
+        course: {
+          instituteBranch: {
             assets: true,
             videos: true,
           },

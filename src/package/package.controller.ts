@@ -22,6 +22,8 @@ import { RoleEnum } from 'src/user/role.enum';
 import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdatePackageDto } from './dto/update-package.dto';
 import { Public } from 'src/auth/decorators/public.decorator';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { User } from 'src/auth/decorators/user.decorator';
 
 @Controller('packages')
 @ApiBearerAuth('Authorization')
@@ -39,16 +41,31 @@ export class PackageController {
   @Public()
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  // @ApiQuery({ name: 'searchString', required: false, type: String })
   @ApiQuery({ name: 'visibility', required: false, type: Boolean })
   async findAll(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    // @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    // @Query('searchString') searchString?: string,
     @Query('visibility') visibility?: boolean,
   ) {
     return await this.packageService.findAll(limit, offset, visibility);
+  }
+
+  @Get('favorite')
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'visibility', required: false, type: Boolean })
+  async findFavoritePackages(
+    @User() user: JwtPayload,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('visibility') visibility?: boolean,
+  ) {
+    return await this.packageService.findFavoritePackages(
+      user,
+      limit,
+      offset,
+      visibility,
+    );
   }
 
   @Get('institute/:id')
@@ -76,35 +93,13 @@ export class PackageController {
     );
   }
 
-  // @Get('course/:id')
-  // @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  // @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  // @ApiParam({
-  //   name: 'id',
-  //   required: true,
-  //   type: String,
-  //   example: '',
-  //   description: 'id of the course',
-  // })
-  // async findByCourse(
-  //   @Param('id') courseId: string,
-  //   @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-  //   @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-  // ) {
-  //   return await this.packageService.findByCourse(courseId, limit, offset);
-  // }
-
   @Get(':id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   @Public()
   async findOne(@Param('id') id: string) {
     return await this.packageService.findOne(id);
   }
 
   @Patch(':id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   async update(
     @Param('id') id: string,
     @Body() updatePackageDto: UpdatePackageDto,
@@ -125,8 +120,6 @@ export class PackageController {
   }
 
   @Post(':id/toggle-visibility')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,

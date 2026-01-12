@@ -7,9 +7,11 @@ import { PackageEntity } from 'src/package/entities/package.entity';
 import { UserEntity } from 'src/user/user.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([FavoriteEntity, PackageEntity, UserEntity])],
-    controllers: [FavoriteController],
-    providers: [FavoriteService],
-    exports: []
+  imports: [
+    TypeOrmModule.forFeature([FavoriteEntity, PackageEntity, UserEntity]),
+  ],
+  controllers: [FavoriteController],
+  providers: [FavoriteService],
+  exports: [],
 })
-export class FavoriteModule { }
+export class FavoriteModule {}
