@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { InjectEntityManager, InjectRepository } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
-import { ILike, In, Repository } from 'typeorm';
+import { EntityManager, ILike, In, Repository } from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
@@ -14,9 +14,13 @@ import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 import { AssetEntity } from 'src/upload-assets/assets.entity';
 import { EditVideoDto } from './dto/edit-video.dto';
+import { cascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.util';
+import { buildCascadeRelationsObjectFromManager } from 'src/utils/typeorm/nested-relations.utils';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
+    @InjectEntityManager()
+    private readonly entityManager: EntityManager,
     @InjectRepository(InstituteBranchesEntity)
     private instituteBranchRepo: Repository<InstituteBranchesEntity>,
 
@@ -293,20 +297,25 @@ export class InstituteBranchesService {
   }
 
   async deleteBranch(id: string) {
+    // const relationPaths = buildNestedRelations(
+    //   dataSource,
+    //   InstituteBranchesEntity,
+    // );
+    const relations = buildCascadeRelationsObjectFromManager(
+      this.entityManager,
+      InstituteBranchesEntity,
+    );
+    console.log(relations);
+
     const branch = await this.instituteBranchRepo.findOne({
-      where: { id },
-      relations: { courses: true },
+      where: { id: id },
+      relations: relations,
     });
     if (!branch) {
-      throw new HttpException('Branch not found', HttpStatus.NOT_FOUND);
+      throw new HttpException(`Branch Not Founded`, HttpStatus.BAD_REQUEST);
     }
-    const courses = branch.courses;
-    if (courses.length > 0) {
-      for (const course of courses) {
-        course.deletedDate = new Date();
-      }
-    }
-    branch.deletedDate = new Date();
-    return await this.instituteBranchRepo.save(branch);
+    await cascadeSoftDelete(this.entityManager, branch);
+
+    return { message: 'Branch Has been Deleted With All Its items' };
   }
 }

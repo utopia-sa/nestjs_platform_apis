@@ -9,12 +9,14 @@ import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-vid
 // import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
 import { AssetEntity } from 'src/upload-assets/assets.entity';
 import { CourseEntity } from 'src/course/course.entity';
+import { CascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.decorator';
 
 // import { OneTimeFeeEntity } from 'src/institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
 // import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
 
 @Entity('institute_branches')
 @AIQueryable()
+@CascadeSoftDelete('courses', 'oneTimeFees', 'sessionalFee', 'videos', 'assets')
 export class InstituteBranchesEntity extends BaseEntity {
   @Column()
   name: string;

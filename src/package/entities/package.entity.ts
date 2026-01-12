@@ -6,12 +6,14 @@ import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
 import { PackageDurationMapEntity } from './package-duration-map.entity';
+import { CascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.decorator';
 
 @Entity('packages')
 // @Index('IDX_UNIQUE_PACKAGE', ['course', 'accommodation'], {
 //   unique: true,
 //   where: '"deleted_date" IS NULL',
 // })
+@CascadeSoftDelete('durationMaps', 'favoritedBy')
 export class PackageEntity extends BaseEntity {
   // @Column({ nullable: false })
   // name: string;

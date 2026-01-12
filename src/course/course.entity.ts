@@ -9,9 +9,11 @@ import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 
 import { PackageEntity } from '../package/entities/package.entity';
 import { CourseFeeEntity } from './course-fee.entity';
+import { CascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.decorator';
 
 @Entity('courses')
 @AIQueryable()
+@CascadeSoftDelete('packages', 'fees')
 export class CourseEntity extends BaseEntity {
   @Column()
   name: string;
