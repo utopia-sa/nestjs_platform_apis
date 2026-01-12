@@ -10,17 +10,26 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ConsultationService } from './consultation.service';
-import { CreateConsultationDto } from './create-consultation.dto';
+import { CreateConsultationDto } from './dto/create-consultation.dto';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
-import { ApiOperation, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { Public } from 'src/auth/decorators/public.decorator';
+import { CreateConsultationReplyDto } from './dto/create-consultation-reply.dto';
+import { User } from 'src/auth/decorators/user.decorator';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
 
 @Controller('Consultation')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+@ApiBearerAuth('Authorization')
 export class ConsultationController {
   constructor(private readonly consultationService: ConsultationService) {}
 
@@ -62,8 +71,23 @@ export class ConsultationController {
     return await this.consultationService.getById(id);
   }
 
+  @Post('reply/:consultationId')
+  @ApiBody({ type: CreateConsultationReplyDto })
+  @ApiOperation({ summary: 'add new consultation' })
+  async AddConsultationReply(
+    @User() user: JwtPayload,
+    @Param('consultationId') consultationId: string,
+    @Body() dto: CreateConsultationReplyDto,
+  ) {
+    return await this.consultationService.addConsolationReply(
+      user,
+      consultationId,
+      dto,
+    );
+  }
+
   // @Delete(':id')
   // async removeConsultationById(@Param('id') id: string) {
-  //     return await this.consultationService.removeConsultation(id)
+  //   return await this.consultationService.removeConsultation(id);
   // }
 }

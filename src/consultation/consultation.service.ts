@@ -1,15 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike } from 'typeorm';
 import { ConsultationEntity } from './consultation.entity';
-import { CreateConsultationDto } from './create-consultation.dto';
+import { CreateConsultationDto } from './dto/create-consultation.dto';
 import { PaginationResponseDto } from '../utils/dto/pagination-response.dto';
+import { CreateConsultationReplyDto } from './dto/create-consultation-reply.dto';
+import { ConsultationReplyEntity } from './sub-entitites/reply.entity';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
 
 @Injectable()
 export class ConsultationService {
   constructor(
     @InjectRepository(ConsultationEntity)
     private consultationRep: Repository<ConsultationEntity>,
+
+    @InjectRepository(ConsultationReplyEntity)
+    private consultationReplyRep: Repository<ConsultationReplyEntity>,
   ) {}
 
   async addNewConsolation(dto: CreateConsultationDto) {
@@ -18,6 +24,30 @@ export class ConsultationService {
       category: { id: dto.AdmissionId },
     });
     return await this.consultationRep.save(consultation);
+  }
+
+  async addConsolationReply(
+    user: JwtPayload,
+    consultationId: string,
+    dto: CreateConsultationReplyDto,
+  ) {
+    const userId = user.id;
+    const consultationRecord = await this.consultationRep.findOne({
+      where: { id: consultationId },
+      relations: { replies: true },
+    });
+    if (!consultationRecord) {
+      throw new HttpException(`Consultation Not Exist`, HttpStatus.NOT_FOUND);
+    }
+
+    const consultationReply = this.consultationReplyRep.create({
+      ...dto,
+      consultation: { id: consultationId },
+      repliedBy: { id: userId },
+    });
+    consultationRecord.replies.push(consultationReply);
+    consultationRecord.replied = true;
+    return await this.consultationRep.save(consultationRecord);
   }
 
   async getAll(
@@ -40,7 +70,10 @@ export class ConsultationService {
   }
 
   async getById(id: string) {
-    return await this.consultationRep.findOne({ where: { id } });
+    return await this.consultationRep.findOne({
+      where: { id },
+      relations: { replies: { repliedBy: { profile: true } } },
+    });
   }
 }
 

@@ -1,6 +1,7 @@
-import { Column, Entity, ManyToOne } from 'typeorm';
+import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
 import { CategoryEntity } from 'src/category/category.entity';
 import { BaseEntity } from 'src/database/base-entity';
+import { ConsultationReplyEntity } from './sub-entitites/reply.entity';
 
 @Entity('consultation')
 export class ConsultationEntity extends BaseEntity {
@@ -15,4 +16,12 @@ export class ConsultationEntity extends BaseEntity {
 
   @Column({ default: true })
   visibility: boolean;
+
+  @Column({ default: false })
+  replied: boolean;
+
+  @OneToMany(() => ConsultationReplyEntity, (reply) => reply.consultation, {
+    cascade: true,
+  })
+  replies: ConsultationReplyEntity[];
 }
