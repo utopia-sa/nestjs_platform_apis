@@ -4,7 +4,7 @@ export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>
   [
     {
       name: 'None',
-      name_ar: 'None',
+      name_ar: '⁠بدون وجبات',
       description: 'None',
       description_ar: 'None',
       isDefault: true,
@@ -14,7 +14,7 @@ export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>
     },
     {
       name: 'Half Board',
-      name_ar: 'هاف بورد',
+      name_ar: '⁠شامل وجبة الافطار والعشاء',
       description: 'breakfast and dinner',
       description_ar: 'هاف بورد شامل وجبتين فطار و عشاء',
       isDefault: false,
@@ -24,7 +24,7 @@ export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>
     },
     {
       name: 'Breakfast Only',
-      name_ar: 'وجبه فطار فقط',
+      name_ar: '⁠شامل وجبة الافطار فقط',
       description: 'breakfast only meal',
       description_ar: 'وجبه فطار فقط',
       isDefault: false,
@@ -34,7 +34,7 @@ export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>
     },
     {
       name: 'Full Board (All Meals)',
-      name_ar: 'جميع الوجبات',
+      name_ar: '⁠شامل جميع الوجبات',
       description: 'full board all meals',
       description_ar: 'جميع الوجبات',
       isDefault: false,

@@ -13,7 +13,7 @@ export const accommodationRoomTypeDataSeed: Partial<AccommodationRoomTypeEntity>
     },
     {
       name: 'Shared Room',
-      name_ar: 'غرفه مشتركه',
+      name_ar: '⁠غرفة مشتركة',
       description: 'A room for multiple persons',
       description_ar: 'غرفه لعده اشخاص',
       isDefault: false,
@@ -23,7 +23,7 @@ export const accommodationRoomTypeDataSeed: Partial<AccommodationRoomTypeEntity>
     },
     {
       name: 'Single Room',
-      name_ar: 'فردي',
+      name_ar: '⁠غرفة خاصة',
       description: 'A room for one person.',
       description_ar: 'غرفة لشخص واحد.',
       isDefault: false,

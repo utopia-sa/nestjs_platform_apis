@@ -4,7 +4,7 @@ export const accommodationBathroomTypeDataSeed: Partial<AccommodationBathroomTyp
   [
     {
       name: 'None',
-      name_ar: 'None',
+      name_ar: '⁠بدون حمام',
       description: 'None',
       description_ar: 'None',
       isDefault: true,

@@ -1,7 +1,7 @@
 export const subCategoriesSeedData = [
   {
     name: 'Standard General English',
-    nameAr: 'اللغة الإنجليزية العامة القياسية',
+    nameAr: 'الدورة الرئيسية',
     description:
       'A general English language course designed to improve essential language skills at a regular pace and intensity.',
     descriptionAr:
@@ -12,7 +12,7 @@ export const subCategoriesSeedData = [
   },
   {
     name: 'Semi Intensive General English',
-    nameAr: 'اللغة الإنجليزية العامة شبه المكثفة',
+    nameAr: '⁠دورة اللغة الأنجليزية شبه مكثفة',
     description:
       'An English language course that covers general English skills, taught with greater intensity than a standard course but less than a fully intensive program',
     descriptionAr:
@@ -23,7 +23,7 @@ export const subCategoriesSeedData = [
   },
   {
     name: 'Intensive General English',
-    nameAr: 'اللغة الإنجليزية العامة المكثفة',
+    nameAr: '⁠دورة اللغة الإنجليزية المكثفة',
     description:
       'A comprehensive English language course focused on rapid learning and immersion to significantly improve general English skills in a short time.',
     descriptionAr:
@@ -34,7 +34,7 @@ export const subCategoriesSeedData = [
   },
   {
     name: 'Super-Intensive General English',
-    nameAr: 'اللغة الإنجليزية العامة المكثفة جدًا',
+    nameAr: '⁠دورة اللغة الإنجليزية المكثفة للغاية',
     description:
       'An English language course with the highest number of study hours and activities, designed for maximum language improvement in the shortest possible time.',
     descriptionAr:
@@ -45,7 +45,7 @@ export const subCategoriesSeedData = [
   },
   {
     name: 'ILETS Preparation Course',
-    nameAr: 'دورة تحضير لاختبار الآيلتس',
+    nameAr: '⁠الدورة التحضيرية لاختبار الايلتس',
     description:
       'A specialized English course aimed at preparing students for the IELTS exam, focusing on the skills and strategies needed for exam success.',
     descriptionAr:
@@ -56,7 +56,7 @@ export const subCategoriesSeedData = [
   },
   {
     name: 'Business English Course',
-    nameAr: 'دورة اللغة الإنجليزية للأعمال',
+    nameAr: '⁠دورة اللغه الانجليزيه فى مجال الاعمال',
     description:
       'An English course tailored for business professionals, emphasizing communication skills, presentations, meetings, and other workplace-related language functions.',
     descriptionAr:

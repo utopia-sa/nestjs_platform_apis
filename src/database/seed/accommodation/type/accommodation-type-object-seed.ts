@@ -13,7 +13,7 @@ export const accommodationTypeDataSeed: Partial<AccommodationTypeEntity>[] = [
   },
   {
     name: 'Student Residence',
-    name_ar: 'سكن المعهد',
+    name_ar: '⁠سكن الطلاب',
     description: 'Independent accommodation (18+)',
     description_ar: 'سكن منفصل',
     isDefault: false,
@@ -24,7 +24,7 @@ export const accommodationTypeDataSeed: Partial<AccommodationTypeEntity>[] = [
   },
   {
     name: 'HomeStay',
-    name_ar: 'المنزل',
+    name_ar: 'السكن العائلي',
     description: 'A family-based stay option',
     description_ar: 'خيار إقامة قائم على الأسرة',
     isDefault: false,
