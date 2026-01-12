@@ -1,5 +1,5 @@
 import { SessionalFeeEntity } from './../institute-branch-fee/sessional/entity/sessional-fee.entity';
-import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { InstituteEntity } from '../institute/institute.entity';
 import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
@@ -8,6 +8,7 @@ import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-ti
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 // import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
 import { AssetEntity } from 'src/upload-assets/assets.entity';
+import { CourseEntity } from 'src/course/course.entity';
 
 // import { OneTimeFeeEntity } from 'src/institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
 // import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
@@ -50,6 +51,11 @@ export class InstituteBranchesEntity extends BaseEntity {
     // cascade: true,
   })
   institute: InstituteEntity;
+
+  @OneToMany(() => CourseEntity, (course) => course.instituteBranch, {
+    cascade: true,
+  })
+  courses: CourseEntity[];
 
   @OneToMany(() => OneTimeFeeEntity, (oneTimeFee) => oneTimeFee.instituteBranch)
   oneTimeFees: OneTimeFeeEntity[];

@@ -293,11 +293,20 @@ export class InstituteBranchesService {
   }
 
   async deleteBranch(id: string) {
-    const branch = await this.instituteBranchRepo.findOne({ where: { id } });
+    const branch = await this.instituteBranchRepo.findOne({
+      where: { id },
+      relations: { courses: true },
+    });
     if (!branch) {
       throw new HttpException('Branch not found', HttpStatus.NOT_FOUND);
     }
-    return await this.instituteBranchRepo.softDelete({ id });
-    // return { message: 'Branch deleted successfully.' };
+    const courses = branch.courses;
+    if (courses.length > 0) {
+      for (const course of courses) {
+        course.deletedDate = new Date();
+      }
+    }
+    branch.deletedDate = new Date();
+    return await this.instituteBranchRepo.save(branch);
   }
 }

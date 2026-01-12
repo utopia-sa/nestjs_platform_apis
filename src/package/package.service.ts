@@ -128,7 +128,7 @@ export class PackageService {
       relations: {
         course: {
           instituteBranch: {
-            city: { country: true },
+            // city: true,
             assets: true,
             videos: true,
           },
