@@ -22,6 +22,9 @@ export class InstituteBranchesEntity extends BaseEntity {
   nameAr: string;
 
   @Column({ nullable: true })
+  brief: string;
+
+  @Column({ nullable: true })
   website: string;
 
   @Column('text', { array: true, nullable: true })
