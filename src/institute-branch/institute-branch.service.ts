@@ -277,4 +277,27 @@ export class InstituteBranchesService {
     });
     return institue?.assets;
   }
+
+  async visibilityToggle(instituteBranchId: string) {
+    const instituteBranch = await this.instituteBranchRepo.findOne({
+      where: { id: instituteBranchId },
+    });
+    if (!instituteBranch)
+      throw new HttpException(
+        'institute Branch not found',
+        HttpStatus.NOT_FOUND,
+      );
+
+    instituteBranch.visibility = !instituteBranch.visibility;
+    return this.instituteBranchRepo.save(instituteBranch);
+  }
+
+  async deleteBranch(id: string) {
+    const branch = await this.instituteBranchRepo.findOne({ where: { id } });
+    if (!branch) {
+      throw new HttpException('Branch not found', HttpStatus.NOT_FOUND);
+    }
+    return await this.instituteBranchRepo.softDelete({ id });
+    // return { message: 'Branch deleted successfully.' };
+  }
 }
