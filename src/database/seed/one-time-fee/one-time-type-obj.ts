@@ -16,6 +16,13 @@ export const oneTimeFeeTypeSeed: Partial<OneTimeFeeTypeEntity>[] = [
     description: 'test',
     descriptionAr: '',
   },
+  {
+    name: 'Placement Fee',
+    code: OneTimeFeeTypeEnum.ACCOMMODATION_PLACEMENT,
+    nameAr: 'رسوم التسكين',
+    description: 'test',
+    descriptionAr: '',
+  },
 ];
 
 // -- https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/airport-fee/arrival.svg?updatedAt=1767615953017
