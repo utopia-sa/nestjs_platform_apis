@@ -156,7 +156,7 @@ export class PackageService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  async findFavoritePackages(
+  async getPackagesOfUser(
     user: JwtPayload,
     limit: number,
     offset: number,
@@ -164,34 +164,52 @@ export class PackageService {
   ) {
     // console.log(visibility);
     const userId = user.id;
-    const [items, total] = await this.packageRepo.findAndCount({
-      where: { visibility: visibility, favoritedBy: { user: { id: userId } } },
-      relations: {
-        course: {
-          instituteBranch: {
-            assets: true,
-            videos: true,
-          },
-        },
-        accommodation: {
-          accommodationType: true,
-          roomType: true,
-          bathroomType: true,
-          dietType: true,
-          underAgeSupplementFee: { currency: true },
-        },
-        travelInsuranceFee: { currency: true },
-        airportFee: { currency: true, airport: true, type: true },
-        durationMaps: {
-          duration: true,
-          courseFee: { currency: true },
-        },
-      },
+    const query = this.packageRepo
+      .createQueryBuilder('package')
+      .leftJoinAndSelect('package.course', 'course')
+      .leftJoinAndSelect('course.instituteBranch', 'instituteBranch')
+      .leftJoinAndSelect('instituteBranch.assets', 'assets')
+      .leftJoinAndSelect('instituteBranch.videos', 'videos')
+      .leftJoinAndSelect('package.accommodation', 'accommodation')
+      .leftJoinAndSelect('accommodation.accommodationType', 'accommodationType')
+      .leftJoinAndSelect('accommodation.roomType', 'roomType')
+      .leftJoinAndSelect('accommodation.bathroomType', 'bathroomType')
+      .leftJoinAndSelect('accommodation.dietType', 'dietType')
+      .leftJoinAndSelect(
+        'accommodation.underAgeSupplementFee',
+        'underAgeSupplementFee',
+      )
+      .leftJoinAndSelect(
+        'underAgeSupplementFee.currency',
+        'underAgeSupplementFeeCurrency',
+      )
+      .leftJoinAndSelect('package.travelInsuranceFee', 'travelInsuranceFee')
+      .leftJoinAndSelect(
+        'travelInsuranceFee.currency',
+        'travelInsuranceFeeCurrency',
+      )
+      .leftJoinAndSelect('package.airportFee', 'airportFee')
+      .leftJoinAndSelect('airportFee.currency', 'airportFeeCurrency')
+      .leftJoinAndSelect('airportFee.airport', 'airport')
+      .leftJoinAndSelect('airportFee.type', 'airportFeeType')
+      .leftJoinAndSelect('package.durationMaps', 'durationMaps')
+      .leftJoinAndSelect('durationMaps.duration', 'duration')
+      .leftJoinAndSelect('durationMaps.courseFee', 'courseFee')
+      .leftJoinAndSelect('courseFee.currency', 'courseFeeCurrency')
+      // Only join favorites for the specific user
+      .leftJoinAndSelect(
+        'package.favoritedBy',
+        'favoritedBy',
+        'favoritedBy.userId = :userId',
+        { userId },
+      )
+      .where('package.visibility = :visibility', { visibility })
+      .orderBy('CASE WHEN favoritedBy.id IS NOT NULL THEN 0 ELSE 1 END', 'ASC') // Favorites first!
+      .addOrderBy('package.createdDate', 'ASC')
+      .skip((offset - 1) * limit)
+      .take(limit);
 
-      order: { createdDate: 'ASC' },
-      take: limit,
-      skip: (offset - 1) * limit,
-    });
+    const [items, total] = await query.getManyAndCount();
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
