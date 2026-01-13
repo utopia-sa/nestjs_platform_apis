@@ -1,7 +1,16 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectEntityManager, InjectRepository } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
-import { EntityManager, ILike, In, Repository } from 'typeorm';
+import {
+  EntityManager,
+  ILike,
+  In,
+  LessThan,
+  LessThanOrEqual,
+  MoreThan,
+  MoreThanOrEqual,
+  Repository,
+} from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
@@ -317,5 +326,45 @@ export class InstituteBranchesService {
     await cascadeSoftDelete(this.entityManager, branch);
 
     return { message: 'Branch Has been Deleted With All Its items' };
+  }
+
+  async searchPublicInstitute(
+    limit: number,
+    offset: number,
+    destinationId: string,
+    durationPeriod: number,
+    startingDateAsString?: string,
+  ) {
+    // if (!startingDateAsString) {
+    //   throw new HttpException(
+    //     `Starting Date Not Exist`,
+    //     HttpStatus.BAD_REQUEST,
+    //   );
+    // }
+    // const startingDateAsDate = new Date(startingDateAsString);
+
+    const [items, total] = await this.instituteBranchRepo.findAndCount({
+      where: {
+        city: { id: destinationId },
+        courses: {
+          startingDate: startingDateAsString
+            ? LessThanOrEqual(new Date(startingDateAsString + 'T23:59:59.999Z'))
+            : undefined,
+          endingDate: startingDateAsString
+            ? MoreThanOrEqual(new Date(startingDateAsString + 'T00:00:00.000Z'))
+            : undefined,
+          fees: {
+            fromWeeks: durationPeriod
+              ? LessThanOrEqual(durationPeriod)
+              : undefined, //1
+            toWeeks: durationPeriod
+              ? MoreThanOrEqual(durationPeriod)
+              : undefined, // 4
+          },
+        },
+      },
+      relations: { courses: { fees: true } },
+    });
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 }

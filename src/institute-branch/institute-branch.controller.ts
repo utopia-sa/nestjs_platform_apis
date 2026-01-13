@@ -45,6 +45,43 @@ export class InstituteBranchesController {
   getCountriesOfInstitutes() {
     return this.branchService.getCountriesOfInstitutes();
   }
+  @Get('search')
+  @Public()
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Default 10',
+  })
+  @ApiQuery({
+    name: 'offset',
+    required: false,
+    type: Number,
+    description: 'Default 1',
+  })
+  @ApiQuery({ name: 'destinationId', required: true, type: String })
+  @ApiQuery({ name: 'durationPeriod', required: false, type: Number })
+  @ApiQuery({
+    name: 'startingDate',
+    required: false,
+    type: String,
+    description: 'YYYY-MM-DD',
+  })
+  searchInstituteBranches(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query('destinationId') destinationId: string,
+    @Query('durationPeriod') durationPeriod: number,
+    @Query('startingDate') startingDate?: string,
+  ) {
+    return this.branchService.searchPublicInstitute(
+      limit,
+      offset,
+      destinationId,
+      durationPeriod,
+      startingDate,
+    );
+  }
 
   @Get(':id')
   getInstituteBranchesById(@Param('id') id: string) {
