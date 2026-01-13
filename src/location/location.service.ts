@@ -682,6 +682,7 @@ export class LocationService {
         name: searchString ? ILike(`%${searchString}%`) : undefined,
         branch: true,
       },
+      relations: { country: true },
     });
   }
 }
