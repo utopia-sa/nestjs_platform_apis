@@ -1,8 +1,9 @@
-import { Entity, Column, ManyToOne } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
 
 import { BaseEntity } from '../database/base-entity';
 import { CurrencyEntity } from '../finance/currency.entity';
 import { CourseEntity } from './course.entity';
+import { OrderEntity } from 'src/orders/orders.entity';
 
 @Entity('course_fees')
 export class CourseFeeEntity extends BaseEntity {
@@ -26,6 +27,8 @@ export class CourseFeeEntity extends BaseEntity {
 
   // @Column()
   // isCalcPerWeek: boolean;
+  @OneToMany(() => OrderEntity, (order) => order.courseFee)
+  orders: OrderEntity[];
 
   @ManyToOne(() => CourseEntity, {
     nullable: false,

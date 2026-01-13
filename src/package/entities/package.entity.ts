@@ -9,27 +9,8 @@ import { PackageDurationMapEntity } from './package-duration-map.entity';
 import { CascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.decorator';
 
 @Entity('packages')
-// @Index('IDX_UNIQUE_PACKAGE', ['course', 'accommodation'], {
-//   unique: true,
-//   where: '"deleted_date" IS NULL',
-// })
 @CascadeSoftDelete('durationMaps', 'favoritedBy')
 export class PackageEntity extends BaseEntity {
-  // @Column({ nullable: false })
-  // name: string;
-
-  // @Column({ nullable: true })
-  // nameAr?: string;
-
-  // @Column({ nullable: true })
-  // description?: string;
-
-  // @Column({ nullable: true })
-  // descriptionAr?: string;
-
-  // @Column({ nullable: true })
-  // imageUrl: string;
-
   @ManyToOne(() => CourseEntity, (course) => course.packages, {
     nullable: false,
   })

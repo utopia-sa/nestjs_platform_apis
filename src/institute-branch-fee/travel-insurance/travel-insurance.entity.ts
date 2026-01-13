@@ -3,6 +3,7 @@ import { Entity, Column, ManyToOne, OneToMany, Index } from 'typeorm';
 import { BaseEntity } from '../../database/base-entity';
 import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
 import { TravelInsuranceFeeEntity } from './travel-insurance-fee.entity';
+import { OrderEntity } from 'src/orders/orders.entity';
 
 @Entity('ib_travel_insurance')
 @Index('IDX_UNIQUE_TRAVEL_INSURANCE', ['instituteBranch'], {
@@ -28,4 +29,7 @@ export class TravelInsuranceEntity extends BaseEntity {
     nullable: false,
   })
   instituteBranch: InstituteBranchesEntity;
+
+  @OneToMany(() => OrderEntity, (order) => order.course)
+  orders: OrderEntity[];
 }

@@ -1,6 +1,7 @@
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
 
 import { BaseEntity } from '../../database/base-entity';
+import { OrderEntity } from 'src/orders/orders.entity';
 
 @Entity('package_duration')
 export class PackageDurationEntity extends BaseEntity {
@@ -15,4 +16,7 @@ export class PackageDurationEntity extends BaseEntity {
 
   @Column({ default: true })
   visibility: boolean;
+
+  @OneToMany(() => OrderEntity, (order) => order.course)
+  orders: OrderEntity[];
 }

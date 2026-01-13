@@ -1,9 +1,10 @@
 import { BaseEntity } from 'src/database/base-entity';
-import { Column, Entity, Index, ManyToOne } from 'typeorm';
+import { Column, Entity, Index, ManyToOne, OneToMany } from 'typeorm';
 import { AirportTransferFeeTypeEntity } from './air-port-transfer-fee-type.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { AirportEntity } from 'src/airport/airport.entity';
+import { OrderEntity } from 'src/orders/orders.entity';
 
 @Entity('ib_airport_transfer_fee')
 // @Unique(['type', 'airport', 'instituteBranch'])
@@ -31,4 +32,7 @@ export class AirportTransferFeeEntity extends BaseEntity {
     nullable: false,
   })
   instituteBranch: InstituteBranchesEntity;
+
+  @OneToMany(() => OrderEntity, (order) => order.course)
+  orders: OrderEntity[];
 }

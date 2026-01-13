@@ -1,23 +1,83 @@
-import { Column, Entity, ManyToOne } from 'typeorm';
+import { Column, Entity, ManyToMany, ManyToOne } from 'typeorm';
 import { PackageEntity } from '../package/entities/package.entity';
-import { PackageBuilderEntity } from '../package-builder/package-builder.entity';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from 'src/user/user.entity';
+import { CourseEntity } from 'src/course/course.entity';
+import { CourseFeeEntity } from 'src/course/course-fee.entity';
+import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
+import { PackageDurationEntity } from 'src/package/entities/package-duration.entity';
+import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
+import { SessionalFeeEntity } from 'src/institute-branch-fee/sessional/entity/sessional-fee.entity';
+import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
   @ManyToOne(() => PackageEntity, { nullable: true })
   package?: PackageEntity;
 
-  @ManyToOne(() => PackageBuilderEntity, {
-    nullable: true,
-    cascade: true,
-  })
-  packageBuilder?: PackageBuilderEntity;
+  //START COURSE
+  @ManyToOne(() => CourseEntity, { nullable: false })
+  course: CourseEntity;
+
+  @ManyToOne(() => CourseFeeEntity, { nullable: false })
+  courseFee: CourseFeeEntity;
+
+  @Column({ nullable: false })
+  courseFeeAmount: number;
+  //END COURSE
+
+  // //START duration
+  // @ManyToOne(() => PackageDurationEntity, { nullable: false })
+  // packageDuration: PackageDurationEntity;
+
+  @Column({ nullable: false })
+  durationNumberOfWeeks: number;
+  //END duration
+
+  //START ACCOMMODATION
+  @ManyToOne(() => AccommodationEntity, { nullable: false })
+  accommodation?: AccommodationEntity;
+
+  @Column({ default: 0 })
+  accommodationFeeAmount?: number;
+  //END ACCOMMODATION
+
+  //START airportFee
+  @ManyToOne(() => AirportTransferFeeEntity, { nullable: false })
+  airportFee?: AirportTransferFeeEntity;
+
+  @Column({ default: 0 })
+  airportFeeAmount?: number;
+  //END airportFee
+
+  //START travelInsuranceFee
+  @ManyToOne(() => TravelInsuranceEntity, { nullable: false })
+  travelInsuranceFee?: TravelInsuranceEntity;
+
+  @Column({ default: 0 })
+  travelInsuranceFeeAmount?: number;
+  //END travelInsuranceFee
+
+  //START sessionalFee
+  @ManyToOne(() => SessionalFeeEntity, { nullable: false })
+  sessionalFee?: SessionalFeeEntity;
+
+  @Column({ default: 0 })
+  sessionalFeeAmount?: number;
+  //END sessionalFee
+
+  //START one time fee
+  @ManyToMany(() => OneTimeFeeEntity, (onetimeFee) => onetimeFee.orders)
+  oneTimeFees?: OneTimeFeeEntity[];
+
+  @Column({ default: 0 })
+  oneTimeFeesTotalAmount?: number;
+  //END one time fee
 
   @ManyToOne(() => UserEntity, { nullable: false })
   user: UserEntity;
 
-  @Column()
+  @Column({ nullable: false })
   totalPrice: number;
 }
