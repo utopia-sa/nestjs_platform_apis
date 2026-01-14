@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ValidateNested } from 'class-validator';
+import { IsNotEmpty, IsNumber, ValidateNested } from 'class-validator';
 import { CustomPackageCourseInfoDto } from './custom-package/cp-course-info.dto';
 import { Type } from 'class-transformer';
 import { CustomPackageDurationInfoDto } from './custom-package/cp-duration-info.dto';
@@ -57,5 +57,15 @@ export class CreatePackageOrderDto {
   oneTime?: CustomPackageOneTimeFeeInfoDto;
 
   @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
+  age: number;
+
+  @ApiProperty()
+  startingDate: Date;
+
+  @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
   totalPrice: number;
 }

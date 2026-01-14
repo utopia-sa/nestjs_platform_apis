@@ -78,5 +78,11 @@ export class OrderEntity extends BaseEntity {
   user: UserEntity;
 
   @Column({ nullable: false })
+  age: number;
+
+  @Column({ type: 'date', nullable: false })
+  startingDate: Date;
+
+  @Column({ nullable: false })
   totalPrice: number;
 }
