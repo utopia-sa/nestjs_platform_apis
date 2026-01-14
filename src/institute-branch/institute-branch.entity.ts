@@ -10,6 +10,7 @@ import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-vid
 import { AssetEntity } from 'src/upload-assets/assets.entity';
 import { CourseEntity } from 'src/course/course.entity';
 import { CascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.decorator';
+import { DiscountBranchEntity } from 'src/institute-branch-fee/discount/discount-branch.entity';
 
 // import { OneTimeFeeEntity } from 'src/institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
 // import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
@@ -79,4 +80,7 @@ export class InstituteBranchesEntity extends BaseEntity {
     cascade: true,
   })
   assets: AssetEntity[];
+
+  @OneToMany(() => DiscountBranchEntity, (discount) => discount.instituteBranch)
+  discounts: DiscountBranchEntity[];
 }

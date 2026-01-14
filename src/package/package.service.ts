@@ -217,7 +217,16 @@ export class PackageService {
     const pkg = await this.packageRepo.findOne({
       where: { id: id },
       relations: {
-        course: { instituteBranch: { assets: true, videos: true } },
+        course: {
+          fees: { currency: true },
+          instituteBranch: {
+            oneTimeFees: { currency: true },
+            sessionalFee: { currency: true },
+            discounts: true,
+            assets: true,
+            videos: true,
+          },
+        },
         accommodation: {
           accommodationType: true,
           roomType: true,
