@@ -46,6 +46,7 @@ export class InstituteBranchesController {
   getCountriesOfInstitutes() {
     return this.branchService.getCountriesOfInstitutes();
   }
+
   @Get('search')
   @Public()
   @ApiQuery({
@@ -198,6 +199,7 @@ export class InstituteBranchesController {
   ) {
     return this.branchService.softDeleteImage(branchId, imageId);
   }
+
   @Patch(':branchId/images/move')
   @ApiBody({ type: MoveImageDto })
   async moveImage(
