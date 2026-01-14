@@ -202,7 +202,7 @@ export class InstituteBranchesController {
 
   @Patch(':branchId/images/move')
   @ApiBody({ type: MoveImageDto })
-  @Public()
+  // @Public()
   async moveImage(
     @Param('branchId') branchId: string,
     @Body() body: MoveImageDto,
