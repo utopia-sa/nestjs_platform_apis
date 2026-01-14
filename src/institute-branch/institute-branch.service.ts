@@ -481,7 +481,11 @@ export class InstituteBranchesService {
         },
       },
       order: { assets: { sortableKey: 'ASC' } },
-      relations: { assets: true, courses: { fees: true } },
+      relations: {
+        city: { country: true },
+        assets: true,
+        courses: { fees: true },
+      },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
