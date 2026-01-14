@@ -5,7 +5,6 @@ import { UserEntity } from 'src/user/user.entity';
 import { CourseEntity } from 'src/course/course.entity';
 import { CourseFeeEntity } from 'src/course/course-fee.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
-import { PackageDurationEntity } from 'src/package/entities/package-duration.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
 import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
 import { SessionalFeeEntity } from 'src/institute-branch-fee/sessional/entity/sessional-fee.entity';
