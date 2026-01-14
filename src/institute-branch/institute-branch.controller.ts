@@ -33,6 +33,7 @@ import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 import { EditVideoDto } from './dto/edit-video.dto';
+import { MoveImageDto } from './dto/arrange-image.dto';
 
 @Controller('i-branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -196,6 +197,14 @@ export class InstituteBranchesController {
     @Param('imageId') imageId: string,
   ) {
     return this.branchService.softDeleteImage(branchId, imageId);
+  }
+  @Patch(':branchId/images/move')
+  @ApiBody({ type: MoveImageDto })
+  async moveImage(
+    @Param('branchId') branchId: string,
+    @Body() body: MoveImageDto,
+  ) {
+    return this.branchService.moveImageLexorank(branchId, body);
   }
 
   @Post(':id/toggle-visibility')

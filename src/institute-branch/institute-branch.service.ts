@@ -24,6 +24,7 @@ import { AssetEntity } from 'src/upload-assets/assets.entity';
 import { EditVideoDto } from './dto/edit-video.dto';
 import { cascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.util';
 import { buildCascadeRelationsObjectFromManager } from 'src/utils/typeorm/nested-relations.utils';
+import { MoveImageDto } from './dto/arrange-image.dto';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -296,6 +297,66 @@ export class InstituteBranchesService {
     }
 
     return await this.assetRepo.softDelete({ id: assetRecord.id });
+  }
+
+  async moveImageLexorank(branchId: string, body: MoveImageDto) {
+    const branch = await this.instituteBranchRepo.findOne({
+      where: { id: branchId },
+      relations: { assets: true },
+    });
+
+    if (!branch) {
+      throw new HttpException(`Branch Not Exist`, HttpStatus.BAD_REQUEST);
+    }
+    const assetsIds: string[] = [
+      body.imageId,
+      body.afterId,
+      body.beforeId,
+    ].filter((id): id is string => !!id);
+
+    const assets = branch.assets.filter((asset) =>
+      assetsIds.includes(asset.id),
+    );
+
+    // Sort by current order:
+    assets.sort((a, b) => a.sortableKey.localeCompare(b.sortableKey));
+
+    // Find the indices of target, before, and after
+    const movedAssetIndex = assets.findIndex((a) => a.id === body.imageId);
+    const beforeIndex = assets.findIndex((a) => a.id === body.beforeId);
+    const afterIndex = assets.findIndex((a) => a.id === body.afterId);
+
+    // Determine new rank
+    const lexorankBefore =
+      beforeIndex !== -1 ? assets[beforeIndex].sortableKey : null;
+    const lexorankAfter =
+      afterIndex !== -1 ? assets[afterIndex].sortableKey : null;
+
+    const newRank = this.generateLexorank(lexorankBefore, lexorankAfter);
+
+    // Update the moved asset's lexorank
+    if (movedAssetIndex !== -1) {
+      assets[movedAssetIndex].sortableKey = newRank;
+      // Save changes to DB
+      await this.assetRepo.save(assets[movedAssetIndex]);
+    }
+
+    return assets;
+  }
+
+  generateLexorank(before: string | null, after: string | null): string {
+    // This is a simple lexorank generator. For production, use a proven library!
+    // Simplest: if both before and after exist, take their average as string.
+    if (before && after) {
+      // Midpoint between two strings (simple ASCII average, for short strings)
+      const mid = (
+        (BigInt('0x' + Buffer.from(before).toString('hex')) +
+          BigInt('0x' + Buffer.from(after).toString('hex'))) /
+        BigInt(2)
+      ).toString(16);
+      return Buffer.from(mid, 'hex').toString();
+    }
+    return before ? before + 'a' : after ? 'a' + after : 'a';
   }
 
   async getImage(branchId: string, imageId: string) {
