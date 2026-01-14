@@ -84,6 +84,7 @@ export class InstituteBranchesController {
   }
 
   @Get(':id')
+  @Public()
   getInstituteBranchesById(@Param('id') id: string) {
     return this.branchService.getBranches(id);
   }

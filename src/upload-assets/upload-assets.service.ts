@@ -11,6 +11,7 @@ import {
   placeHolderEnum,
 } from './assets-path.enum';
 import { AssetTypeEnum } from './asset-type.enum';
+import { LexoRank } from '@dalet-oss/lexorank';
 
 @Injectable()
 export class UploadAssetsService {
@@ -51,11 +52,18 @@ export class UploadAssetsService {
       userId,
     );
 
+    const lastAsset = await this.assetRepo.findOne({
+      order: { sortableKey: 'DESC' },
+    });
+    const lastSortableKey =
+      lastAsset?.sortableKey ?? LexoRank.middle().toString();
+
     return await this.imageKitAssetProvider.main(
       file,
       path,
       assetTypeRecord.id,
       userId,
+      lastSortableKey,
     );
   }
 
@@ -76,11 +84,18 @@ export class UploadAssetsService {
       instituteName,
     );
     // console.log(`Institute Logo Path`, path);
+    const lastAsset = await this.assetRepo.findOne({
+      order: { sortableKey: 'DESC' },
+    });
+    const lastSortableKey =
+      lastAsset?.sortableKey ?? LexoRank.middle().toString(); // This is the highest LexoRank key or undefined
+
     return await this.imageKitAssetProvider.main(
       file,
       path,
       assetTypeRecord.id,
       instituteName,
+      lastSortableKey,
     );
   }
 
@@ -89,6 +104,7 @@ export class UploadAssetsService {
     files: Express.Multer.File[],
     instituteName: string,
     instituteBranchName: string,
+    lastSortableKey: string,
   ) {
     // console.log(`Uploading Avatar`);
     const assetTypeRecord = await this.getAssetTypeByName(
@@ -126,6 +142,7 @@ export class UploadAssetsService {
       paths,
       userId,
       assetTypeRecord.id,
+      lastSortableKey,
     );
   }
   async getAssetTypeByName(type: AssetTypeEnum) {

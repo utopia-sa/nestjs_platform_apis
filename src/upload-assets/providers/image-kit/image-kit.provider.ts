@@ -8,6 +8,7 @@ import { AssetEntity } from 'src/upload-assets/assets.entity';
 import { ConfigService } from 'src/config/config.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { LexoRank } from '@dalet-oss/lexorank';
 
 @Injectable()
 export class ImageKitAssetProvider implements IAssetProvider {
@@ -30,12 +31,14 @@ export class ImageKitAssetProvider implements IAssetProvider {
     folderPath: string,
     userId: string,
     typeId: string,
+    lastSortableKey: string,
   ) {
     const uploadedFile = await this.upload(file, folderPath);
     const assetEntity = this.mapResponseToAssetEntity(
       uploadedFile,
       userId,
       typeId,
+      lastSortableKey,
     );
     return assetEntity;
   }
@@ -45,6 +48,7 @@ export class ImageKitAssetProvider implements IAssetProvider {
     paths: Map<string, string>,
     userId: string,
     typeId: string,
+    lastSortableKey: string,
   ) {
     // const uploadResult: IKResponse<UploadResponse>[] = [];
     // for (const file of files) {
@@ -63,7 +67,12 @@ export class ImageKitAssetProvider implements IAssetProvider {
         if (folderPath) {
           const uploadedFile = await this.upload(file, folderPath);
           console.log(uploadedFile);
-          return this.mapResponseToAssetEntity(uploadedFile, userId, typeId);
+          return this.mapResponseToAssetEntity(
+            uploadedFile,
+            userId,
+            typeId,
+            lastSortableKey,
+          );
         } else {
           return;
         }
@@ -108,7 +117,18 @@ export class ImageKitAssetProvider implements IAssetProvider {
     imageKitResponse: IKResponse<UploadResponse>,
     userId: string,
     typeId: string,
+    lastSortableKey: string,
   ): AssetEntity {
+    //     const sortedImages: AssetEntity[] = [];
+    // for (const uploadedImage of uploadedImages) {
+    //   lastSortableKey = LexoRank.parse(lastSortableKey).genNext().toString();
+    //   if (uploadedImage) {
+    //     sortedImages.push({ ...uploadedImage, sortableKey: lastSortableKey });
+    //   }
+    // }
+    const nextSortableKey = LexoRank.parse(lastSortableKey)
+      .genNext()
+      .toString();
     return this.assetRepo.create({
       providerIdentifier: imageKitResponse.fileId,
       name: imageKitResponse.name,
@@ -118,6 +138,7 @@ export class ImageKitAssetProvider implements IAssetProvider {
       fileType: imageKitResponse.fileType,
       user: { id: userId },
       type: { id: typeId },
+      sortableKey: nextSortableKey,
     });
   }
 }

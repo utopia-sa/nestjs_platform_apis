@@ -28,6 +28,9 @@ export class AssetEntity extends BaseEntity {
   @JoinColumn()
   type: AssetTypeEntity;
 
+  @Column({ type: 'varchar', length: 255 })
+  sortableKey: string;
+
   @ManyToOne(() => UserEntity, { nullable: true })
   @JoinColumn()
   user: UserEntity;

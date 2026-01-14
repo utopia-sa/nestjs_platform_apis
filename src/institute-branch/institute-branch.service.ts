@@ -5,12 +5,11 @@ import {
   EntityManager,
   ILike,
   In,
-  LessThan,
   LessThanOrEqual,
-  MoreThan,
   MoreThanOrEqual,
   Repository,
 } from 'typeorm';
+import { LexoRank } from '@dalet-oss/lexorank';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
@@ -221,6 +220,7 @@ export class InstituteBranchesService {
     const instituteBranchRecord = await this.instituteBranchRepo.findOne({
       where: { id: instituteBranchId },
       relations: { institute: true, assets: true },
+      order: { assets: { sortableKey: 'ASC' } },
     });
 
     if (!instituteBranchRecord) {
@@ -237,21 +237,35 @@ export class InstituteBranchesService {
     //   )
     // ).url;
     console.log(instituteBranchRecord.institute);
+
+    let lastSortableKey =
+      instituteBranchRecord.assets?.at(-1)?.sortableKey ||
+      LexoRank.middle().toString();
+
     const uploadedImages =
       await this.uploadAssetsService.uploadInstituteBranchImages(
         id,
         images,
         instituteBranchRecord.institute.name,
         instituteBranchRecord.name,
+        lastSortableKey,
       );
 
     console.log(uploadedImages);
+
+    const sortedImages: AssetEntity[] = [];
+    for (const uploadedImage of uploadedImages) {
+      lastSortableKey = LexoRank.parse(lastSortableKey).genNext().toString();
+      if (uploadedImage) {
+        sortedImages.push({ ...uploadedImage, sortableKey: lastSortableKey });
+      }
+    }
 
     const updatedInstituteBranch = this.instituteBranchRepo.create({
       id: instituteBranchRecord.id,
       assets: [
         ...(instituteBranchRecord.assets || []),
-        ...(uploadedImages || []),
+        ...(sortedImages || []),
       ].filter((asset): asset is AssetEntity => !!asset), // filter out undefined
     });
 

@@ -7,6 +7,7 @@ export interface IAssetProvider {
     uploadResponse: unknown,
     userId: string,
     typeId: string,
+    sortableKey: string,
   ): AssetEntity;
 
   main(
@@ -14,6 +15,7 @@ export interface IAssetProvider {
     folderPath: string,
     userId: string,
     typeId: string,
+    sortableKey: string,
   );
   // fetchAssets(options?: any): Promise<any>;
 }
