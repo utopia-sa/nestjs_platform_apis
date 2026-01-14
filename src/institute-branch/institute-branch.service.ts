@@ -240,7 +240,7 @@ export class InstituteBranchesService {
     // ).url;
     console.log(instituteBranchRecord.institute);
 
-    let lastSortableKey =
+    const lastSortableKey =
       instituteBranchRecord.assets?.at(-1)?.sortableKey ||
       LexoRank.middle().toString();
 
@@ -255,19 +255,19 @@ export class InstituteBranchesService {
 
     console.log(uploadedImages);
 
-    const sortedImages: AssetEntity[] = [];
-    for (const uploadedImage of uploadedImages) {
-      lastSortableKey = LexoRank.parse(lastSortableKey).genNext().toString();
-      if (uploadedImage) {
-        sortedImages.push({ ...uploadedImage, sortableKey: lastSortableKey });
-      }
-    }
+    // const sortedImages: AssetEntity[] = [];
+    // for (const uploadedImage of uploadedImages) {
+    //   lastSortableKey = LexoRank.parse(lastSortableKey).genNext().toString();
+    //   if (uploadedImage) {
+    //     sortedImages.push({ ...uploadedImage, sortableKey: lastSortableKey });
+    //   }
+    // }
 
     const updatedInstituteBranch = this.instituteBranchRepo.create({
       id: instituteBranchRecord.id,
       assets: [
         ...(instituteBranchRecord.assets || []),
-        ...(sortedImages || []),
+        ...(uploadedImages || []),
       ].filter((asset): asset is AssetEntity => !!asset), // filter out undefined
     });
 
@@ -324,16 +324,24 @@ export class InstituteBranchesService {
 
     // Find the indices of target, before, and after
     const movedAssetIndex = assets.findIndex((a) => a.id === body.imageId);
-    const beforeIndex = assets.findIndex((a) => a.id === body.beforeId);
-    const afterIndex = assets.findIndex((a) => a.id === body.afterId);
+    // const beforeIndex = assets.findIndex((a) => a.id === body.beforeId);
+    // const afterIndex = assets.findIndex((a) => a.id === body.afterId);
 
-    // Determine new rank
+    // // Determine new rank
+    // const lexorankBefore =
+    //   beforeIndex !== -1 ? assets[beforeIndex].sortableKey : null;
+    // const lexorankAfter =
+    //   afterIndex !== -1 ? assets[afterIndex].sortableKey : null;
+
+    // const newRank = this.generateLexorank(lexorankBefore, lexorankAfter);
+    const beforeIndex = assets.findIndex((a) => a.id === body.beforeId);
+    const prevIndex = beforeIndex > 0 ? beforeIndex - 1 : -1;
+    // For inserting at the start: prevIndex == -1
+    const lexorankPrev =
+      prevIndex !== -1 ? assets[prevIndex].sortableKey : null;
     const lexorankBefore =
       beforeIndex !== -1 ? assets[beforeIndex].sortableKey : null;
-    const lexorankAfter =
-      afterIndex !== -1 ? assets[afterIndex].sortableKey : null;
-
-    const newRank = this.generateLexorank(lexorankBefore, lexorankAfter);
+    const newRank = this.generateLexorank(lexorankPrev, lexorankBefore);
 
     // Update the moved asset's lexorank
     if (movedAssetIndex !== -1) {
@@ -345,19 +353,52 @@ export class InstituteBranchesService {
     return assets;
   }
 
+  // generateLexorank(before: string | null, after: string | null): string {
+  //   // If both before and after exist, generate midpoint (unchanged logic)
+  //   if (before && after) {
+  //     const mid = LexoRank.parse(before)
+  //       .between(LexoRank.parse(after))
+  //       .toString();
+  //     console.log(mid);
+  //     return mid;
+
+  //     // const mid = (
+  //     //   (BigInt('0x' + Buffer.from(before).toString('hex')) +
+  //     //     BigInt('0x' + Buffer.from(after).toString('hex'))) /
+  //     //   BigInt(2)
+  //     // ).toString(16);
+  //     // return Buffer.from(between, 'hex').toString();
+  //   }
+  //   // If inserting after an item
+  //   if (before) {
+  //     return before + 'a';
+  //   }
+  //   // If inserting before all items (move to first)
+  //   if (after) {
+  //     // Make sure the new key sorts before 'after'
+  //     // Option 1: Prepend zero-width (if sequence is numbers, can use lower).
+  //     // Option 2: Use a prefix that sorts before after's prefix (eg, '' or '!' or even '0' if your keys start with higher ascii).
+  //     // We'll prepend '!' (ascii 33 is before '0')
+  //     return '!' + after;
+  //   }
+  //   // If list is empty
+  //   return 'a';
+  // }
   generateLexorank(before: string | null, after: string | null): string {
-    // This is a simple lexorank generator. For production, use a proven library!
-    // Simplest: if both before and after exist, take their average as string.
+    // If both before and after exist, insert between them
     if (before && after) {
-      // Midpoint between two strings (simple ASCII average, for short strings)
-      const mid = (
-        (BigInt('0x' + Buffer.from(before).toString('hex')) +
-          BigInt('0x' + Buffer.from(after).toString('hex'))) /
-        BigInt(2)
-      ).toString(16);
-      return Buffer.from(mid, 'hex').toString();
+      return LexoRank.parse(before).between(LexoRank.parse(after)).toString();
     }
-    return before ? before + 'a' : after ? 'a' + after : 'a';
+    // If only before is set, insert after it (to the end)
+    if (before) {
+      return LexoRank.parse(before).between(LexoRank.max()).toString();
+    }
+    // If only after is set, insert before it (to the start)
+    if (after) {
+      return LexoRank.min().between(LexoRank.parse(after)).toString();
+    }
+    // If the list is empty, use the middle
+    return LexoRank.middle().toString();
   }
 
   async getImage(branchId: string, imageId: string) {

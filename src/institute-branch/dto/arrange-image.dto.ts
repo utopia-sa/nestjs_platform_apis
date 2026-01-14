@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsUUID } from 'class-validator';
+import { IsOptional, IsUUID } from 'class-validator';
 
 export class MoveImageDto {
   @IsUUID()
@@ -8,13 +8,17 @@ export class MoveImageDto {
     description: 'branch uuid',
   })
   imageId: string;
+
   @IsUUID()
+  @IsOptional()
   @ApiProperty({
     example: '529693fb-2d5f-456c-b47c-7499af72812b',
     description: 'branch uuid',
   })
   beforeId?: string; // ID of the image BEFORE the move, can be null
+
   @IsUUID()
+  @IsOptional()
   @ApiProperty({
     example: '529693fb-2d5f-456c-b47c-7499af72812b',
     description: 'branch uuid',
