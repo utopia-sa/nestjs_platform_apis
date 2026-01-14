@@ -480,7 +480,8 @@ export class InstituteBranchesService {
           },
         },
       },
-      relations: { courses: { fees: true } },
+      order: { assets: { sortableKey: 'ASC' } },
+      relations: { assets: true, courses: { fees: true } },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
