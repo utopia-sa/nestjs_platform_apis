@@ -19,6 +19,7 @@ import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-instit
 import { plainToInstance } from 'class-transformer';
 import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
 import { validateSync } from 'class-validator';
+import { CityEntity } from 'src/location/city.entity';
 
 @Injectable()
 export class InstituteService {
@@ -243,7 +244,7 @@ export class InstituteService {
 
     const institute = await this.instituteRepository.findOne({
       where: { id },
-      relations: { branches: true },
+      relations: { branches: { city: true } },
     });
 
     if (!institute) {
@@ -303,6 +304,7 @@ export class InstituteService {
 
   handleUpdatingBranches(
     updateBranches: UpdateInstituteBranchDto[],
+
     existingBranches: InstituteBranchesEntity[],
   ) {
     const updatedRecords: InstituteBranchesEntity[] = [];
@@ -311,16 +313,27 @@ export class InstituteService {
       existingBranches.map((branch) => [branch.id, branch]),
     );
 
-    for (const updateBranch of updateBranches) {
-      if (updateBranch.id) {
-        const updatedBranch = existingBranchesMap.get(updateBranch.id);
-        if (updatedBranch) {
-          Object.assign(updatedBranch, updateBranch);
+    for (const branchInfoToBeUpdated of updateBranches) {
+      if (branchInfoToBeUpdated.id) {
+        const existingBranch = existingBranchesMap.get(
+          branchInfoToBeUpdated.id,
+        );
+
+        if (existingBranch) {
+          Object.assign(existingBranch, branchInfoToBeUpdated);
+          if (branchInfoToBeUpdated.cityId) {
+            existingBranch.city.id = branchInfoToBeUpdated.cityId;
+          }
           updatedRecords.push({
-            ...updatedBranch,
-            ...(updatedBranch.city ? { cityId: updatedBranch.city.id } : {}),
+            ...existingBranch,
+            city: branchInfoToBeUpdated.cityId
+              ? ({ id: branchInfoToBeUpdated.cityId } as CityEntity)
+              : existingBranch.city,
+            // ...(branchInfoToBeUpdated.cityId
+            //   ? { cityId: existingBranch.city.id }
+            //   : undefined),
           });
-          existingBranchesMap.delete(updateBranch.id);
+          existingBranchesMap.delete(branchInfoToBeUpdated.id);
         }
       }
     }
