@@ -9,6 +9,7 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
 import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
+import { Public } from 'src/auth/decorators/public.decorator';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -19,6 +20,7 @@ export class OrdersController {
 
   @Post('package')
   @ApiBody({ type: CreatePackageOrderDto })
+  // @Public()
   createPackageOrder(
     @User() userInfo: JwtPayload,
     @Body() packageOrderDto: CreatePackageOrderDto,

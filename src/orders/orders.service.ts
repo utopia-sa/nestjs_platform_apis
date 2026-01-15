@@ -78,8 +78,8 @@ export class OrdersService {
         : undefined,
       // END Travel Insurance
 
-      sessionalFee: sessional ? { id: sessional.SessionalFeeId } : undefined,
-      sessionalFeeAmount: sessional ? sessional.SessionalFeeAmount : undefined,
+      sessionalFees: sessional?.sessionalFeeIds?.map((o) => ({ id: o })),
+      sessionalFeeAmount: sessional ? sessional.sessionalFeeAmount : undefined,
 
       oneTimeFees: oneTime?.oneTimeFeeIds?.map((o) => ({ id: o })),
       oneTimeFeesTotalAmount: oneTime ? oneTime.oneTimeFeeAmount : undefined,

@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, ValidateNested } from 'class-validator';
+import {
+  IsDate,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  ValidateNested,
+} from 'class-validator';
 import { CustomPackageCourseInfoDto } from './custom-package/cp-course-info.dto';
 import { Type } from 'class-transformer';
 import { CustomPackageDurationInfoDto } from './custom-package/cp-duration-info.dto';
@@ -13,11 +19,6 @@ import { CustomPackageOneTimeFeeInfoDto } from './custom-package/cp-one-time-fee
 export class CreatePackageOrderDto {
   @ApiProperty()
   @ValidateNested()
-  @Type(() => CustomPackageInfoDto)
-  packageContainer?: CustomPackageInfoDto;
-
-  @ApiProperty()
-  @ValidateNested()
   @Type(() => CustomPackageCourseInfoDto)
   course: CustomPackageCourseInfoDto;
 
@@ -26,25 +27,45 @@ export class CreatePackageOrderDto {
   @Type(() => CustomPackageDurationInfoDto)
   duration: CustomPackageDurationInfoDto;
 
+  @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
+  age: number;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsDate()
+  @Type(() => Date)
+  startingDate: Date;
+
+  @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
+  totalPrice: number;
+
+  @ApiProperty()
+  @ValidateNested()
+  @Type(() => CustomPackageInfoDto)
+  @IsOptional()
+  packageContainer?: CustomPackageInfoDto;
+
   @ApiProperty({ required: false })
   @ValidateNested()
   @Type(() => CustomPackageAccommodationInfoDto)
+  @IsOptional()
   accommodation?: CustomPackageAccommodationInfoDto;
 
   @ApiProperty({ required: false })
   @ValidateNested()
   @Type(() => CustomPackageTravelInsuranceInfoDto)
+  @IsOptional()
   travelInsurance?: CustomPackageTravelInsuranceInfoDto;
 
   @ApiProperty({ required: false })
   @ValidateNested()
   @Type(() => CustomPackageAirportInfoDto)
+  @IsOptional()
   airport?: CustomPackageAirportInfoDto;
-
-  @ApiProperty({ required: false })
-  @ValidateNested()
-  @Type(() => CustomPackageSessionalFeeInfoDto)
-  sessional?: CustomPackageSessionalFeeInfoDto;
 
   // @ApiProperty({ required: false })
   // @ValidateNested()
@@ -52,20 +73,12 @@ export class CreatePackageOrderDto {
   // oneTime?: CustomPackageOneTimeFeeInfoDto;
 
   @ApiProperty({ required: false, type: CustomPackageOneTimeFeeInfoDto })
-  // @ValidateNested({ each: true })
-  // @Type(() => CustomPackageOneTimeFeeInfoDto)
+  @IsOptional()
   oneTime?: CustomPackageOneTimeFeeInfoDto;
 
-  @ApiProperty()
-  @IsNumber()
-  @IsNotEmpty()
-  age: number;
-
-  @ApiProperty()
-  startingDate: Date;
-
-  @ApiProperty()
-  @IsNumber()
-  @IsNotEmpty()
-  totalPrice: number;
+  @ApiProperty({ required: false })
+  @ValidateNested()
+  @Type(() => CustomPackageSessionalFeeInfoDto)
+  @IsOptional()
+  sessional?: CustomPackageSessionalFeeInfoDto;
 }

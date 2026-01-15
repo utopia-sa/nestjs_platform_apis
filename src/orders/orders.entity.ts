@@ -59,8 +59,9 @@ export class OrderEntity extends BaseEntity {
   //END travelInsuranceFee
 
   //START sessionalFee
-  @ManyToOne(() => SessionalFeeEntity, { nullable: false })
-  sessionalFee?: SessionalFeeEntity;
+  // @ManyToOne(() => SessionalFeeEntity, { nullable: false })
+  @ManyToMany(() => SessionalFeeEntity, (sessionalFee) => sessionalFee.orders)
+  sessionalFees?: SessionalFeeEntity[];
 
   @Column({ default: 0 })
   sessionalFeeAmount?: number;

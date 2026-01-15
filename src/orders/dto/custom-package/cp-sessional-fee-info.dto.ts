@@ -2,11 +2,11 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID, IsNumber } from 'class-validator';
 
 export class CustomPackageSessionalFeeInfoDto {
-  @ApiProperty({ nullable: true })
-  @IsUUID()
-  SessionalFeeId?: string;
+  @ApiProperty({ type: [String], nullable: true })
+  @IsUUID('all', { each: true })
+  sessionalFeeIds?: string[];
 
   @ApiProperty({ nullable: true })
   @IsNumber()
-  SessionalFeeAmount?: number; // Optional
+  sessionalFeeAmount?: number; // Optional
 }
