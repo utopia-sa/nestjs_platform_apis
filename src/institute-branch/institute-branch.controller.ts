@@ -6,6 +6,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -34,6 +35,8 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 import { EditVideoDto } from './dto/edit-video.dto';
 import { MoveImageDto } from './dto/arrange-image.dto';
+import { searchQueryParamDto } from './dto/search-query.dto';
+import { PaginationSearchVisibilityDto } from 'src/utils/dto/common-dtos/pagination-search-visability.dto';
 
 @Controller('i-branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -49,46 +52,8 @@ export class InstituteBranchesController {
 
   @Get('search')
   @Public()
-  @ApiQuery({
-    name: 'limit',
-    required: false,
-    type: Number,
-    description: 'Default 10',
-  })
-  @ApiQuery({
-    name: 'offset',
-    required: false,
-    type: Number,
-    description: 'Default 1',
-  })
-  @ApiQuery({ name: 'destinationId', required: true, type: String })
-  @ApiQuery({ name: 'durationPeriod', required: false, type: Number })
-  @ApiQuery({
-    name: 'startingDate',
-    required: false,
-    type: String,
-    description: 'YYYY-MM-DD',
-  })
-  searchInstituteBranches(
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    @Query('destinationId') destinationId: string,
-    @Query('durationPeriod') durationPeriod: number,
-    @Query('startingDate') startingDate?: string,
-  ) {
-    return this.branchService.searchPublicInstitute(
-      limit,
-      offset,
-      destinationId,
-      durationPeriod,
-      startingDate,
-    );
-  }
-
-  @Get(':id')
-  @Public()
-  getInstituteBranchesById(@Param('id') id: string) {
-    return this.branchService.getBranches(id);
+  searchInstituteBranches(@Query() query: searchQueryParamDto) {
+    return this.branchService.searchPublicInstitute(query);
   }
 
   @Post(':instituteId')
@@ -100,25 +65,24 @@ export class InstituteBranchesController {
     return this.branchService.addBranch(instituteId, branches);
   }
 
-  @Get(':InstituteId')
+  @Get(':id')
   @Public()
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: '10' })
-  @ApiQuery({ name: 'offset', required: false, type: Number, description: '1' })
-  @ApiQuery({ name: 'searchString', required: false, type: String })
-  @ApiQuery({ name: 'visibility', required: false, type: Boolean })
-  async getInstitueteBranches(
-    @Param('branchId') branchId: string,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    @Query('searchString') searchString?: string,
-    @Query('visibility') visibility?: boolean,
+  getInstituteBranchesById(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.branchService.getBranches(id);
+  }
+
+  @Get('institute/:InstituteId')
+  @Public()
+  async getInstituteBranches(
+    @Param('InstituteId', new ParseUUIDPipe()) branchId: string,
+    @Query() query: PaginationSearchVisibilityDto,
   ) {
     return await this.branchService.getAllBranches(
       branchId,
-      limit,
-      offset,
-      searchString,
-      visibility,
+      query.limit,
+      query.offset,
+      query.searchString,
+      query.visibility,
     );
   }
   // get, edit , delete branch media => missing
@@ -156,14 +120,6 @@ export class InstituteBranchesController {
   ) {
     return this.branchService.softDeleteVideo(branchId, videoId);
   }
-
-  // @Get(':branchId/videos/:videoId')
-  // getVideoData(
-  //   @Param('branchId') branchId: string, // Or number, as appropriate
-  //   @Param('videoId') videoId: string, // Or number, as appropriate
-  // ) {
-  //   return this.branchService.getVideo(branchId, videoId);
-  // }
 
   @Post(':branchId/images')
   @UseInterceptors(FilesInterceptor('images', 10)) // up to 10 images; adjust as needed

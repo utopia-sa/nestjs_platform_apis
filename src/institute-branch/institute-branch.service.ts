@@ -25,6 +25,7 @@ import { EditVideoDto } from './dto/edit-video.dto';
 import { cascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.util';
 import { buildCascadeRelationsObjectFromManager } from 'src/utils/typeorm/nested-relations.utils';
 import { MoveImageDto } from './dto/arrange-image.dto';
+import { searchQueryParamDto } from './dto/search-query.dto';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -445,30 +446,19 @@ export class InstituteBranchesService {
     return { message: 'Branch Has been Deleted With All Its items' };
   }
 
-  async searchPublicInstitute(
-    limit: number,
-    offset: number,
-    destinationId: string,
-    durationPeriod: number,
-    startingDateAsString?: string,
-  ) {
-    // if (!startingDateAsString) {
-    //   throw new HttpException(
-    //     `Starting Date Not Exist`,
-    //     HttpStatus.BAD_REQUEST,
-    //   );
-    // }
-    // const startingDateAsDate = new Date(startingDateAsString);
+  async searchPublicInstitute(query: searchQueryParamDto) {
+    const { destinationId, startingDate, durationPeriod, limit, offset } =
+      query;
 
     const [items, total] = await this.instituteBranchRepo.findAndCount({
       where: {
         city: { id: destinationId },
         courses: {
-          startingDate: startingDateAsString
-            ? LessThanOrEqual(new Date(startingDateAsString + 'T23:59:59.999Z'))
+          startingDate: startingDate
+            ? LessThanOrEqual(new Date(startingDate + 'T23:59:59.999Z'))
             : undefined,
-          endingDate: startingDateAsString
-            ? MoreThanOrEqual(new Date(startingDateAsString + 'T00:00:00.000Z'))
+          endingDate: startingDate
+            ? MoreThanOrEqual(new Date(startingDate + 'T00:00:00.000Z'))
             : undefined,
           fees: {
             fromWeeks: durationPeriod
@@ -486,6 +476,8 @@ export class InstituteBranchesService {
         assets: true,
         courses: { fees: true },
       },
+      take: limit,
+      skip: (offset - 1) * limit,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
