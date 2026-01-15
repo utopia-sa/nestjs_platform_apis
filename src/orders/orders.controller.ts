@@ -9,7 +9,6 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
 import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
-import { Public } from 'src/auth/decorators/public.decorator';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -18,24 +17,14 @@ import { Public } from 'src/auth/decorators/public.decorator';
 export class OrdersController {
   constructor(private orderService: OrdersService) {}
 
-  @Post('package')
+  @Post()
   @ApiBody({ type: CreatePackageOrderDto })
-  // @Public()
   createPackageOrder(
     @User() userInfo: JwtPayload,
     @Body() packageOrderDto: CreatePackageOrderDto,
   ) {
     return this.orderService.createPackageOrderDto(userInfo, packageOrderDto);
   }
-
-  // @Post('custom-package')
-  // @ApiBody({ type: CreatePackageOrderDto })
-  // createCustomPackageOrder(
-  //   @User() userInfo: JwtPayload,
-  //   @Body() packageOrderDto: CreatePackageOrderDto,
-  // ) {
-  //   return this.orderService.createPackageOrderDto(userInfo, packageOrderDto);
-  // }
 
   //
 }
