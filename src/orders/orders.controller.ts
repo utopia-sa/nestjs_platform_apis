@@ -37,7 +37,7 @@ export class OrdersController {
 
   @Get('all')
   getOrdersOfInstituteBranch(@Query() query: PaginationSearchDto) {
-    return this.orderService.getOrders(query);
+    return this.orderService.getAllOrders(query);
   }
 
   @Get('instituteBranch/:id')
