@@ -124,4 +124,7 @@ export class AirportController {
   visibilityToggle(@Param('id', ParseUUIDPipe) id: string) {
     return this.airportService.visibilityToggle(id);
   }
+
+  // @Get('')
+  // getAirportOfBranch(id: string) {}
 }

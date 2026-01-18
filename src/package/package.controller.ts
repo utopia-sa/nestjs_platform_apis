@@ -95,6 +95,7 @@ export class PackageController {
   @Get(':id')
   @Public()
   async findOne(@Param('id') id: string) {
+    console.log('Hi In Find By One Package Id');
     return await this.packageService.findOne(id);
   }
 

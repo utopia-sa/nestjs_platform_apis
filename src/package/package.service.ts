@@ -180,6 +180,7 @@ export class PackageService {
   }
 
   async findOne(id: string) {
+    console.log(`Find one package`);
     const pkg = await this.packageRepo.findOne({
       where: { id: id },
       relations: {
@@ -404,6 +405,7 @@ export class PackageService {
       return {
         durationId: duration.id,
         name: duration.name,
+        nameAr: duration.nameAr,
         price: matchingFee ? Number(matchingFee.amount) : null,
         currency: matchingFee ? matchingFee.currency : null,
         feeId: matchingFee ? matchingFee.id : null,

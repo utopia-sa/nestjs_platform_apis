@@ -103,5 +103,5 @@ export class InstituteBranchesEntity extends BaseEntity {
     () => AirportTransferFeeEntity,
     (airport) => airport.instituteBranch,
   )
-  airports: AirportTransferFeeEntity[];
+  airportFees: AirportTransferFeeEntity[];
 }
