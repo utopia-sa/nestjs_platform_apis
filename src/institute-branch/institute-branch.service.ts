@@ -73,6 +73,7 @@ export class InstituteBranchesService {
       relations: {
         assets: true,
         videos: true,
+        city: { country: true },
       },
       order: { assets: { sortableKey: 'ASC' }, videos: { createdDate: 'ASC' } },
     });
