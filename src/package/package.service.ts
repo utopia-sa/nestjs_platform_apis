@@ -186,7 +186,7 @@ export class PackageService {
         course: {
           fees: { currency: true },
           instituteBranch: {
-            oneTimeFees: { currency: true },
+            oneTimeFees: { type: true, currency: true },
             sessionalFee: { type: true, currency: true },
             discounts: true,
             assets: true,
