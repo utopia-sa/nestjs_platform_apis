@@ -1,4 +1,4 @@
-import { Column, Entity, ManyToMany, ManyToOne } from 'typeorm';
+import { Column, Entity, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
 import { PackageEntity } from '../package/entities/package.entity';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from 'src/user/user.entity';
@@ -6,9 +6,9 @@ import { CourseEntity } from 'src/course/course.entity';
 import { CourseFeeEntity } from 'src/course/course-fee.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
 import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
-import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
 import { SessionalFeeEntity } from 'src/institute-branch-fee/sessional/entity/sessional-fee.entity';
 import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
+import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
@@ -51,8 +51,8 @@ export class OrderEntity extends BaseEntity {
   //END airportFee
 
   //START travelInsuranceFee
-  @ManyToOne(() => TravelInsuranceEntity, { nullable: false })
-  travelInsuranceFee?: TravelInsuranceEntity;
+  @ManyToOne(() => TravelInsuranceFeeEntity, { nullable: false })
+  travelInsuranceFee?: TravelInsuranceFeeEntity;
 
   @Column({ default: 0 })
   travelInsuranceFeeAmount?: number;
@@ -61,6 +61,7 @@ export class OrderEntity extends BaseEntity {
   //START sessionalFee
   // @ManyToOne(() => SessionalFeeEntity, { nullable: false })
   @ManyToMany(() => SessionalFeeEntity, (sessionalFee) => sessionalFee.orders)
+  @JoinTable()
   sessionalFees?: SessionalFeeEntity[];
 
   @Column({ default: 0 })
@@ -69,6 +70,7 @@ export class OrderEntity extends BaseEntity {
 
   //START one time fee
   @ManyToMany(() => OneTimeFeeEntity, (onetimeFee) => onetimeFee.orders)
+  @JoinTable()
   oneTimeFees?: OneTimeFeeEntity[];
 
   @Column({ default: 0 })

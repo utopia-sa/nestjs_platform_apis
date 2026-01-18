@@ -85,6 +85,8 @@ export class OrdersService {
       oneTimeFeesTotalAmount: oneTime ? oneTime.oneTimeFeeAmount : undefined,
     });
 
+    console.log(orderEntity);
+
     return await this.orderRepo.save(orderEntity);
   }
 }
