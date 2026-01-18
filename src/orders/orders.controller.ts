@@ -15,7 +15,7 @@ import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
-import { ApiBearerAuth, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
 import { PaginationSearchDto } from '../utils/dto/common-dtos/query/compination/pagination-search.dto';
 
@@ -35,14 +35,17 @@ export class OrdersController {
     return this.orderService.createPackageOrderDto(userInfo, packageOrderDto);
   }
 
-  @Get('multiple')
-  getCourses(@Query() query: PaginationSearchDto) {
+  @Get('all')
+  getOrdersOfInstituteBranch(@Query() query: PaginationSearchDto) {
     return this.orderService.getOrders(query);
   }
 
+  @Get('instituteBranch/:id')
+  getOrders(@Param('id') id: string, @Query() query: PaginationSearchDto) {
+    return this.orderService.getOrdersByInstituteBranch(id, query);
+  }
+
   @Get(':id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,

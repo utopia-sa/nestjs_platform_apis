@@ -98,7 +98,7 @@ export class OrdersService {
     });
   }
 
-  async getOrders(query: PaginationSearchDto) {
+  async getAllOrders(query: PaginationSearchDto) {
     const { limit, offset, searchString } = query;
     const [items, total] = await this.orderRepo.findAndCount({
       take: limit,
@@ -106,6 +106,31 @@ export class OrdersService {
       where: {
         course: {
           instituteBranch: {
+            name: searchString
+              ? ILike(`%${searchString.toLowerCase().trim()}%`)
+              : undefined,
+          },
+          name: searchString
+            ? ILike(`%${searchString.toLowerCase().trim()}%`)
+            : undefined,
+        },
+      },
+    });
+    return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
+  async getOrdersByInstituteBranch(
+    instituteBranchId: string,
+    query: PaginationSearchDto,
+  ) {
+    const { limit, offset, searchString } = query;
+    const [items, total] = await this.orderRepo.findAndCount({
+      take: limit,
+      skip: (offset - 1) * limit,
+      where: {
+        course: {
+          instituteBranch: {
+            id: instituteBranchId,
             name: searchString
               ? ILike(`%${searchString.toLowerCase().trim()}%`)
               : undefined,
