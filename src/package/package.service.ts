@@ -225,6 +225,7 @@ export class PackageService {
             discounts: true,
             assets: true,
             videos: true,
+            city: { country: true },
           },
         },
         accommodation: {
