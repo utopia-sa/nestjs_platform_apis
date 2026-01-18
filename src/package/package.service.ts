@@ -129,10 +129,11 @@ export class PackageService {
       relations: {
         course: {
           instituteBranch: {
-            // city: true,
+            city: { country: true },
             assets: true,
             videos: true,
           },
+          fees: true,
         },
         accommodation: {
           accommodationType: true,
