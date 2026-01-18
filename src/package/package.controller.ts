@@ -50,7 +50,7 @@ export class PackageController {
     return await this.packageService.findAll(limit, offset, visibility);
   }
 
-  @Get('/user')
+  @Get('/user/favorite')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'visibility', required: false, type: Boolean })
@@ -60,7 +60,7 @@ export class PackageController {
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('visibility') visibility?: boolean,
   ) {
-    return await this.packageService.getPackagesOfUser(
+    return await this.packageService.getFavoritePackagesOfUser(
       user,
       limit,
       offset,

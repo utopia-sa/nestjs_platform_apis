@@ -74,6 +74,9 @@ export class InstituteBranchesService {
         assets: true,
         videos: true,
         city: { country: true },
+        courses: { fees: true },
+        accommodations: { fees: true },
+        oneTimeFees: true,
       },
       order: { assets: { sortableKey: 'ASC' }, videos: { createdDate: 'ASC' } },
     });
