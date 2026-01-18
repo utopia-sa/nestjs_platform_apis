@@ -8,6 +8,9 @@ export class PackageDurationEntity extends BaseEntity {
   @Column({ nullable: false })
   name: string;
 
+  @Column({ nullable: true })
+  nameAr: string;
+
   @Column({ nullable: false })
   fromWeek: number;
 
