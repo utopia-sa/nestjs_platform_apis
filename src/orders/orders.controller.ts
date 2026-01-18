@@ -1,4 +1,12 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { User } from 'src/auth/decorators/user.decorator';
 
@@ -7,8 +15,9 @@ import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
-import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
+import { PaginationSearchDto } from '../utils/dto/common-dtos/query/compination/pagination-search.dto';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -24,6 +33,24 @@ export class OrdersController {
     @Body() packageOrderDto: CreatePackageOrderDto,
   ) {
     return this.orderService.createPackageOrderDto(userInfo, packageOrderDto);
+  }
+
+  @Get('multiple')
+  getCourses(@Query() query: PaginationSearchDto) {
+    return this.orderService.getOrders(query);
+  }
+
+  @Get(':id')
+  // @UseGuards(JwtAuthGuard, RolesGuard)
+  // @Roles(RoleEnum.ADMIN)
+  @ApiParam({
+    name: 'id',
+    required: true,
+    type: String,
+    example: 'd55518f3-d9f8-4324-b139-bce6679ca2cb?offset',
+  })
+  getOrder(@Param('id') id: string) {
+    return this.orderService.getOrder(id);
   }
 
   //

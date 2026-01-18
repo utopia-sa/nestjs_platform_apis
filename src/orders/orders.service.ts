@@ -2,9 +2,11 @@ import { Injectable } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { OrderEntity } from './orders.entity';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
+import { PaginationSearchDto } from 'src/utils/dto/common-dtos/query/compination/pagination-search.dto';
+import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 
 @Injectable()
 export class OrdersService {
@@ -88,5 +90,32 @@ export class OrdersService {
     console.log(orderEntity);
 
     return await this.orderRepo.save(orderEntity);
+  }
+
+  async getOrder(id: string) {
+    return await this.orderRepo.findOne({
+      where: { id: id },
+    });
+  }
+
+  async getOrders(query: PaginationSearchDto) {
+    const { limit, offset, searchString } = query;
+    const [items, total] = await this.orderRepo.findAndCount({
+      take: limit,
+      skip: (offset - 1) * limit,
+      where: {
+        course: {
+          instituteBranch: {
+            name: searchString
+              ? ILike(`%${searchString.toLowerCase().trim()}%`)
+              : undefined,
+          },
+          name: searchString
+            ? ILike(`%${searchString.toLowerCase().trim()}%`)
+            : undefined,
+        },
+      },
+    });
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 }

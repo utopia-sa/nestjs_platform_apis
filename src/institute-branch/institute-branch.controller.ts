@@ -28,7 +28,7 @@ import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 import { EditVideoDto } from './dto/edit-video.dto';
 import { MoveImageDto } from './dto/arrange-image.dto';
 import { searchQueryParamDto } from './dto/search-query.dto';
-import { PaginationSearchVisibilityDto } from 'src/utils/dto/common-dtos/pagination-search-visability.dto';
+import { PaginationSearchVisibilityDto } from 'src/utils/dto/common-dtos/query/compination/pagination-search-visability.dto';
 
 @Controller('i-branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
