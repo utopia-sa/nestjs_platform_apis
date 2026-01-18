@@ -12,6 +12,8 @@ import { CourseEntity } from 'src/course/course.entity';
 import { CascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.decorator';
 import { DiscountBranchEntity } from 'src/institute-branch-fee/discount/discount-branch.entity';
 import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
+import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
+import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
 
 // import { OneTimeFeeEntity } from 'src/institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
 // import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
@@ -90,4 +92,16 @@ export class InstituteBranchesEntity extends BaseEntity {
 
   @OneToMany(() => DiscountBranchEntity, (discount) => discount.instituteBranch)
   discounts: DiscountBranchEntity[];
+
+  @OneToMany(
+    () => TravelInsuranceEntity,
+    (travelInsurance) => travelInsurance.instituteBranch,
+  )
+  travelInsurances: TravelInsuranceEntity[];
+
+  @OneToMany(
+    () => AirportTransferFeeEntity,
+    (airport) => airport.instituteBranch,
+  )
+  airports: AirportTransferFeeEntity[];
 }

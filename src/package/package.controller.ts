@@ -53,18 +53,17 @@ export class PackageController {
   @Get('/user/favorite')
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'visibility', required: false, type: Boolean })
+  // @ApiQuery({ name: 'visibility', required: false, type: Boolean })
   async getPackagesOfUser(
     @User() user: JwtPayload,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
-    @Query('visibility') visibility?: boolean,
+    // @Query('visibility') visibility?: boolean,
   ) {
     return await this.packageService.getFavoritePackagesOfUser(
       user,
       limit,
       offset,
-      visibility,
     );
   }
 
