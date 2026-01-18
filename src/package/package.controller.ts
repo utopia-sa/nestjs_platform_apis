@@ -113,6 +113,7 @@ export class PackageController {
   }
 
   @Get('duration/:courseId')
+  @Public()
   async getPackageDurationForCourse(
     @Param('courseId', new ParseUUIDPipe()) courseId: string,
   ) {
