@@ -1,12 +1,5 @@
 import { SessionalFeeEntity } from './../institute-branch-fee/sessional/entity/sessional-fee.entity';
-import {
-  Entity,
-  Column,
-  ManyToOne,
-  OneToMany,
-  JoinColumn,
-  OneToOne,
-} from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, OneToOne } from 'typeorm';
 import { InstituteEntity } from '../institute/institute.entity';
 import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
