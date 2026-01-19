@@ -1,5 +1,12 @@
 import { SessionalFeeEntity } from './../institute-branch-fee/sessional/entity/sessional-fee.entity';
-import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  OneToOne,
+} from 'typeorm';
 import { InstituteEntity } from '../institute/institute.entity';
 import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
@@ -93,11 +100,19 @@ export class InstituteBranchesEntity extends BaseEntity {
   @OneToMany(() => DiscountBranchEntity, (discount) => discount.instituteBranch)
   discounts: DiscountBranchEntity[];
 
-  @OneToMany(
+  // @OneToMany(
+  //   () => TravelInsuranceEntity,
+  //   (travelInsurance) => travelInsurance.instituteBranch,
+  // )
+  // travelInsurances: TravelInsuranceEntity[];
+
+  @OneToOne(
     () => TravelInsuranceEntity,
     (travelInsurance) => travelInsurance.instituteBranch,
+    { cascade: true },
   )
-  travelInsurances: TravelInsuranceEntity[];
+  @JoinColumn()
+  travelInsurance: TravelInsuranceEntity;
 
   @OneToMany(
     () => AirportTransferFeeEntity,

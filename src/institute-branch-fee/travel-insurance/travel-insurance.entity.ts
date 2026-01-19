@@ -1,4 +1,12 @@
-import { Entity, Column, ManyToOne, OneToMany, Index } from 'typeorm';
+import {
+  Entity,
+  Column,
+  // ManyToOne,
+  OneToMany,
+  Index,
+  JoinColumn,
+  OneToOne,
+} from 'typeorm';
 
 import { BaseEntity } from '../../database/base-entity';
 import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
@@ -25,9 +33,16 @@ export class TravelInsuranceEntity extends BaseEntity {
   })
   fees: TravelInsuranceFeeEntity[];
 
-  @ManyToOne(() => InstituteBranchesEntity, {
-    nullable: false,
-  })
+  // @ManyToOne(() => InstituteBranchesEntity, {
+  //   nullable: false,
+  // })
+  // instituteBranch: InstituteBranchesEntity;
+
+  @OneToOne(
+    () => InstituteBranchesEntity,
+    (instituteBranch) => instituteBranch.travelInsurance,
+  )
+  @JoinColumn()
   instituteBranch: InstituteBranchesEntity;
 
   @OneToMany(() => OrderEntity, (order) => order.course)

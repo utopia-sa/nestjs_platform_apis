@@ -84,7 +84,7 @@ export class InstituteBranchesService {
           fees: { currency: true },
         },
         oneTimeFees: true,
-        travelInsurances: { fees: true },
+        travelInsurance: { fees: true },
         airportFees: { airport: true, type: true },
       },
       order: { assets: { sortableKey: 'ASC' }, videos: { createdDate: 'ASC' } },
