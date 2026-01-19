@@ -111,7 +111,7 @@ export class InstituteBranchesEntity extends BaseEntity {
     (travelInsurance) => travelInsurance.instituteBranch,
     { cascade: true },
   )
-  @JoinColumn()
+  // @JoinColumn()
   travelInsurance: TravelInsuranceEntity;
 
   @OneToMany(
