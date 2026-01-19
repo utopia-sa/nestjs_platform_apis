@@ -22,10 +22,20 @@ import { OrderEntity } from 'src/orders/orders.entity';
 
 @Entity('accommodations')
 // @Unique(['accommodationType', 'instituteBranch'])
-@Index('IDX_UNIQUE_ACCOMMODATION', ['accommodationType', 'instituteBranch'], {
-  unique: true,
-  where: '"deleted_date" IS NULL',
-})
+@Index(
+  'IDX_UNIQUE_ACCOMMODATION',
+  [
+    'accommodationType',
+    'roomType',
+    'bathroomType',
+    'dietType',
+    'instituteBranch',
+  ],
+  {
+    unique: true,
+    where: '"deleted_date" IS NULL',
+  },
+)
 export class AccommodationEntity extends BaseEntity {
   // @Column({ nullable: true, default: null })
   // underAgeSupplement: number;

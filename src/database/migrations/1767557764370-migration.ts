@@ -4,6 +4,9 @@ export class Migration1767557764370 implements MigrationInterface {
   name = 'Migration1767557764370';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    // await queryRunner.query(
+    //   `DROP TYPE "utopia_platform"."asset-type_name_enum"`,
+    // );
     await queryRunner.query(
       `CREATE TYPE "utopia_platform"."asset-type_name_enum" AS ENUM('avatar', 'institute', 'package')`,
     );
