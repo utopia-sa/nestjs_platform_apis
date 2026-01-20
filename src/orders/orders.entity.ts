@@ -12,6 +12,15 @@ import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insura
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
+  @Column()
+  clientFullName: string;
+
+  @Column({ nullable: true })
+  clientEmail?: string;
+
+  @Column()
+  clientPhone: string;
+
   @ManyToOne(() => PackageEntity, { nullable: true })
   package?: PackageEntity;
 
@@ -43,7 +52,7 @@ export class OrderEntity extends BaseEntity {
   //END ACCOMMODATION
 
   //START airportFee
-  @ManyToOne(() => AirportTransferFeeEntity, { nullable: false })
+  @ManyToOne(() => AirportTransferFeeEntity, { nullable: true })
   airportFee?: AirportTransferFeeEntity;
 
   @Column({ default: 0 })
@@ -51,7 +60,7 @@ export class OrderEntity extends BaseEntity {
   //END airportFee
 
   //START travelInsuranceFee
-  @ManyToOne(() => TravelInsuranceFeeEntity, { nullable: false })
+  @ManyToOne(() => TravelInsuranceFeeEntity, { nullable: true })
   travelInsuranceFee?: TravelInsuranceFeeEntity;
 
   @Column({ default: 0 })
@@ -77,7 +86,7 @@ export class OrderEntity extends BaseEntity {
   oneTimeFeesTotalAmount?: number;
   //END one time fee
 
-  @ManyToOne(() => UserEntity, { nullable: false })
+  @ManyToOne(() => UserEntity, { nullable: true })
   user: UserEntity;
 
   @Column({ nullable: false })

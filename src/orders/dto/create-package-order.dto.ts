@@ -17,6 +17,21 @@ import { CustomPackageSessionalFeeInfoDto } from './custom-package/cp-sessional-
 import { CustomPackageOneTimeFeeInfoDto } from './custom-package/cp-one-time-fee-info.dto';
 
 export class CreatePackageOrderDto {
+  // @Column()
+  @IsOptional()
+  @ApiProperty()
+  clientFullName?: string;
+
+  // @Column({ nullable: true })
+  @IsOptional()
+  @ApiProperty()
+  clientEmail?: string;
+
+  // @Column()
+  @IsOptional()
+  @ApiProperty()
+  clientPhone?: string;
+
   @ApiProperty()
   @ValidateNested()
   @Type(() => CustomPackageCourseInfoDto)

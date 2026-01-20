@@ -18,6 +18,8 @@ import { RoleEnum } from 'src/user/role.enum';
 import { ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
 import { PaginationSearchDto } from '../utils/dto/common-dtos/query/compination/pagination-search.dto';
+import { OptionalAuthGuard } from 'src/auth/guards/optional.guard';
+import { Public } from 'src/auth/decorators/public.decorator';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -28,6 +30,8 @@ export class OrdersController {
 
   @Post()
   @ApiBody({ type: CreatePackageOrderDto })
+  @Public()
+  @UseGuards(OptionalAuthGuard)
   createPackageOrder(
     @User() userInfo: JwtPayload,
     @Body() packageOrderDto: CreatePackageOrderDto,

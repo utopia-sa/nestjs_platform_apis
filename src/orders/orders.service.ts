@@ -21,6 +21,14 @@ export class OrdersService {
   ) {
     // console.log(createPackageOrderDto);
     // const { id } = userInfo;
+    console.log(userInfo);
+
+    if (userInfo) {
+      createPackageOrderDto.clientFullName = userInfo.name;
+      createPackageOrderDto.clientEmail = userInfo.email;
+      createPackageOrderDto.clientPhone = userInfo.phone;
+    }
+
     const {
       packageContainer,
       course,
@@ -40,7 +48,7 @@ export class OrdersService {
 
     const orderEntity = this.orderRepo.create({
       ...directInfo,
-      user: { id: userInfo.id },
+      user: userInfo ? { id: userInfo.id } : undefined,
       package: packageContainer?.packageId
         ? { id: packageContainer?.packageId }
         : undefined,
