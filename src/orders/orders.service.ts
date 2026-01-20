@@ -19,10 +19,6 @@ export class OrdersService {
     userInfo: JwtPayload,
     createPackageOrderDto: CreatePackageOrderDto,
   ) {
-    // console.log(createPackageOrderDto);
-    // const { id } = userInfo;
-    console.log(userInfo);
-
     if (userInfo) {
       createPackageOrderDto.clientFullName = userInfo.name;
       createPackageOrderDto.clientEmail = userInfo.email;
