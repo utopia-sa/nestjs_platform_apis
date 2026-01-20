@@ -15,6 +15,7 @@ import { TimezoneEntity } from './timezone.entity';
 import { CityEntity } from './city.entity';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
 
 @Injectable()
 export class LocationService {
@@ -684,5 +685,16 @@ export class LocationService {
       },
       relations: { country: true },
     });
+  }
+
+  async updateCityArabicName(payload: UpdateCityArabicNameDto) {
+    const { cityId, nameAr } = payload;
+    const city = await this.cityRepository.findOne({ where: { id: cityId } });
+    if (!city) {
+      throw new HttpException('City not found', HttpStatus.NOT_FOUND);
+    }
+    city.nameAr = nameAr;
+    await this.cityRepository.save(city);
+    return city;
   }
 }

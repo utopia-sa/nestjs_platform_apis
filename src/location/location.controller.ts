@@ -7,12 +7,14 @@ import {
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
 import { LocationService } from './location.service';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
 
 @Controller('location')
 export class LocationController {
@@ -146,5 +148,11 @@ export class LocationController {
   })
   getInstitutesCities(@Query('searchString') searchString?: string) {
     return this.locationService.getInstituteCities(searchString);
+  }
+
+  @Patch('city-arabic-name')
+  @ApiBody({ type: UpdateCityArabicNameDto })
+  async updateCityArabicName(@Body() payload: UpdateCityArabicNameDto) {
+    return this.locationService.updateCityArabicName(payload);
   }
 }
