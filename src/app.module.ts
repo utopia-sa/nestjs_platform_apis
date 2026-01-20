@@ -35,6 +35,7 @@ import { IntervalFeeMangerModule } from './interval-fee-manger/interval-fee-mang
 import { PackageBuilderModule } from './package-builder/package-builder.module';
 import { ConsultationModule } from './consultation/consultation.module';
 import { OrdersModule } from './orders/orders.module';
+import { PartnerApplicationModule } from './partner-application/partner-application.module';
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { OrdersModule } from './orders/orders.module';
     PackageBuilderModule,
     ConsultationModule,
     OrdersModule,
+    PartnerApplicationModule,
   ],
   providers: [
     // {
