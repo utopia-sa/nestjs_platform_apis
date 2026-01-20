@@ -681,14 +681,15 @@ export class LocationService {
     return await this.cityRepository.find({
       where: {
         name: searchString ? ILike(`%${searchString}%`) : undefined,
-        branch: searchString
-          ? {
-              name: searchString ? ILike(`%${searchString}%`) : undefined,
-              institute: {
-                name: searchString ? ILike(`%${searchString}%`) : undefined,
-              },
-            }
-          : true,
+        branch: true,
+        // branch: searchString
+        //   ? {
+        //       name: searchString ? ILike(`%${searchString}%`) : undefined,
+        //       institute: {
+        //         name: searchString ? ILike(`%${searchString}%`) : undefined,
+        //       },
+        //     }
+        //   : true,
       },
       relations: { country: true },
     });
