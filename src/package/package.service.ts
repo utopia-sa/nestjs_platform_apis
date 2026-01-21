@@ -164,17 +164,38 @@ export class PackageService {
     offset: number,
   ) {
     // console.log(visibility);
-    const userId = user.id;
     const [items, total] = await this.packageRepo.findAndCount({
-      where: {
-        visibility: true,
-        favoritedBy: { user: { id: userId } },
+      where: { favoritedBy: { user: { id: user.id } } },
+      relations: {
+        course: {
+          instituteBranch: {
+            city: { country: true },
+            assets: true,
+            videos: true,
+          },
+          fees: true,
+        },
+        accommodation: {
+          accommodationType: true,
+          roomType: true,
+          bathroomType: true,
+          dietType: true,
+          underAgeSupplementFee: { currency: true },
+        },
+        travelInsuranceFee: { currency: true },
+        airportFee: { currency: true, airport: true, type: true },
+        durationMaps: {
+          duration: true,
+          courseFee: { currency: true },
+        },
+        favoritedBy: { user: true },
       },
-      skip: (offset - 1) * limit,
+
+      order: { createdDate: 'ASC' },
       take: limit,
+      skip: (offset - 1) * limit,
     });
-    // .skip((offset - 1) * limit)
-    // .take(limit);
+    // return new PaginationResponseDto(items, total, items.length, offset);
 
     // const [items, total] = await query.getManyAndCount();
     return new PaginationResponseDto(items, total, items.length, offset);
