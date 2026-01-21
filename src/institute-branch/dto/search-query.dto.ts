@@ -15,6 +15,10 @@ export class searchQueryParamDto extends PaginationQueryDto {
   @ApiProperty()
   durationPeriod: number;
 
+  @IsString()
+  @ApiProperty()
+  age: string;
+
   @IsOptional()
   @IsString()
   @ApiPropertyOptional({

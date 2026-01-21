@@ -24,4 +24,10 @@ export class AccommodationRoomTypeEntity extends BaseEntity {
 
   @Column({ nullable: true })
   iconUrl: string;
+
+  @Column({ nullable: true })
+  inPackageDescription: string;
+
+  @Column({ nullable: true })
+  inPackageIcon: string;
 }

@@ -86,6 +86,7 @@ export class InstituteBranchesService {
         oneTimeFees: true,
         travelInsurance: { fees: true },
         airportFees: { airport: true, type: true },
+        discounts: true,
       },
       order: { assets: { sortableKey: 'ASC' }, videos: { createdDate: 'ASC' } },
     });
@@ -460,7 +461,7 @@ export class InstituteBranchesService {
   }
 
   async searchPublicInstitute(query: searchQueryParamDto) {
-    const { destinationId, startingDate, durationPeriod, limit, offset } =
+    const { destinationId, startingDate, age, durationPeriod, limit, offset } =
       query;
 
     const [items, total] = await this.instituteBranchRepo.findAndCount({
@@ -481,6 +482,7 @@ export class InstituteBranchesService {
               ? MoreThanOrEqual(durationPeriod)
               : undefined, // 4
           },
+          // instituteBranch:{accommodations:}
         },
       },
       order: { assets: { sortableKey: 'ASC' } },

@@ -29,6 +29,12 @@ export class OneTimeFeeTypeEntity extends BaseEntity {
   @Column()
   descriptionAr: string;
 
+  @Column({ nullable: true })
+  inPackageDescription: string;
+
+  @Column({ nullable: true })
+  inPackageIcon: string;
+
   // @OneToMany(() => OneTimeFeeEntity, (oneTimeFee) => oneTimeFee.type)
   // oneTimeFee: OneTimeFeeEntity[];
 }
