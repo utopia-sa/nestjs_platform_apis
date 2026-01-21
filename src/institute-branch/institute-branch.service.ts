@@ -488,6 +488,7 @@ export class InstituteBranchesService {
         city: { country: true },
         assets: true,
         courses: { fees: true },
+        discounts: true,
       },
       take: limit,
       skip: (offset - 1) * limit,
