@@ -80,7 +80,31 @@ export class FavoriteService {
       throw new HttpException('user not found', HttpStatus.NOT_FOUND);
     return await this.favoriteRepo.find({
       where: { user: { id: userId } },
-      relations: ['package'],
+      relations: {
+        package: {
+          course: {
+            instituteBranch: {
+              city: { country: true },
+              assets: true,
+              videos: true,
+            },
+            fees: true,
+          },
+          accommodation: {
+            accommodationType: true,
+            roomType: true,
+            bathroomType: true,
+            dietType: true,
+            underAgeSupplementFee: { currency: true },
+          },
+          travelInsuranceFee: { currency: true },
+          airportFee: { currency: true, airport: true, type: true },
+          durationMaps: {
+            duration: true,
+            courseFee: { currency: true },
+          },
+        },
+      },
       order: { createdDate: 'DESC' },
     });
   }
