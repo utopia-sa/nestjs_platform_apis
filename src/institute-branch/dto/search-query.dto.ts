@@ -1,4 +1,10 @@
-import { IsString, IsInt, IsNotEmpty, IsOptional } from 'class-validator';
+import {
+  IsString,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsNumber,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '../../utils/dto/common-dtos/query/pagination-query.dto';
@@ -15,9 +21,9 @@ export class searchQueryParamDto extends PaginationQueryDto {
   @ApiProperty()
   durationPeriod: number;
 
-  @IsString()
+  @IsNumber()
   @ApiProperty()
-  age: string;
+  age: number;
 
   @IsOptional()
   @IsString()

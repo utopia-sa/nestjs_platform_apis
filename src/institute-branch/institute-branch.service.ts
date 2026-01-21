@@ -482,8 +482,14 @@ export class InstituteBranchesService {
               ? MoreThanOrEqual(durationPeriod)
               : undefined, // 4
           },
-          // instituteBranch:{accommodations:}
+          minimumAge: age ? MoreThanOrEqual(age) : undefined,
+
+          // instituteBranch:age<18?{accommodations:}:undefined
         },
+        accommodations:
+          age < 18
+            ? { accommodationType: { uniqueKey: 'home_stay' } }
+            : undefined,
       },
       order: { assets: { sortableKey: 'ASC' } },
       relations: {
