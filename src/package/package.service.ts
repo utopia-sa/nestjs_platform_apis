@@ -148,6 +148,7 @@ export class PackageService {
           duration: true,
           courseFee: { currency: true },
         },
+        favoritedBy: true,
       },
 
       order: { createdDate: 'ASC' },
