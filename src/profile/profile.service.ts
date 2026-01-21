@@ -107,6 +107,7 @@ export class ProfileService {
     const userResponse = new UserResponseDto();
     userResponse.id = profile.user.id;
     userResponse.email = profile.email;
+    userResponse.phone = profile.phone;
 
     userResponse.name = profile.name;
     userResponse.role = profile.user.role;

@@ -86,6 +86,9 @@ export class OrderEntity extends BaseEntity {
   oneTimeFeesTotalAmount?: number;
   //END one time fee
 
+  @Column({ default: false })
+  isUser: boolean;
+
   @ManyToOne(() => UserEntity, { nullable: true })
   user: UserEntity;
 

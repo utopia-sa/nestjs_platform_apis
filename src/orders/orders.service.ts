@@ -19,6 +19,7 @@ export class OrdersService {
     userInfo: JwtPayload,
     createPackageOrderDto: CreatePackageOrderDto,
   ) {
+    console.log(userInfo);
     if (userInfo) {
       createPackageOrderDto.clientFullName = userInfo.name;
       createPackageOrderDto.clientEmail = userInfo.email;
@@ -89,6 +90,7 @@ export class OrdersService {
 
       oneTimeFees: oneTime?.oneTimeFeeIds?.map((o) => ({ id: o })),
       oneTimeFeesTotalAmount: oneTime ? oneTime.oneTimeFeeAmount : undefined,
+      isUser: userInfo ? true : false,
     });
 
     console.log(orderEntity);
