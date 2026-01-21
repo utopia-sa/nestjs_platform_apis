@@ -44,7 +44,7 @@ export class OrderEntity extends BaseEntity {
   //END duration
 
   //START ACCOMMODATION
-  @ManyToOne(() => AccommodationEntity, { nullable: false })
+  @ManyToOne(() => AccommodationEntity, { nullable: true })
   accommodation?: AccommodationEntity;
 
   @Column({ default: 0 })
