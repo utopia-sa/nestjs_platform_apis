@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { CreateApplicationDto } from './dto/create-application.dto';
-import { JwtPayload } from '../auth/payload/jwt.payload';
 import { ApplicationEntity } from './application.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -38,10 +37,7 @@ export class ApplicationService {
     return applicationEntity;
   }
 
-  async createApplication(
-    applicationInfo: CreateApplicationDto,
-    user: JwtPayload,
-  ) {
+  async createApplication(applicationInfo: CreateApplicationDto) {
     const additionalInfo = applicationInfo.additionalInfo;
     const personalInfo = applicationInfo.personalInfo;
 
