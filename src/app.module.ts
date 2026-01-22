@@ -36,9 +36,14 @@ import { PackageBuilderModule } from './package-builder/package-builder.module';
 import { ConsultationModule } from './consultation/consultation.module';
 import { OrdersModule } from './orders/orders.module';
 import { PartnerApplicationModule } from './partner-application/partner-application.module';
+import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
+import { SentryTestModule } from './sentry-test/sentry-test.module';
+import { APP_FILTER } from '@nestjs/core';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
+
     ConfigModule,
     DatabaseModule,
     AuthModule,
@@ -73,12 +78,13 @@ import { PartnerApplicationModule } from './partner-application/partner-applicat
     ConsultationModule,
     OrdersModule,
     PartnerApplicationModule,
+    SentryTestModule,
   ],
   providers: [
-    // {
-    //   provide: APP_GUARD,
-    //   useClass: RolesGuard,
-    // },
+    {
+      provide: APP_FILTER,
+      useClass: SentryGlobalFilter,
+    },
   ],
   controllers: [],
 })

@@ -1,3 +1,5 @@
+import './instrument';
+
 import { NestFactory } from '@nestjs/core';
 import {
   SwaggerModule,
@@ -9,6 +11,7 @@ import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { SwaggerUiOptions } from '@nestjs/swagger/dist/interfaces/swagger-ui-options.interface';
 // import { AuthMiddleware } from './auth/auth.middleware';
+// import './instrument.ts';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
