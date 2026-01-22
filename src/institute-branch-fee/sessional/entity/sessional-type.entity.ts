@@ -23,6 +23,9 @@ export class SessionalTypeEntity extends BaseEntity {
   inPackageDescription: string;
 
   @Column({ nullable: true })
+  inPackageDescriptionAr: string;
+
+  @Column({ nullable: true })
   inPackageIcon: string;
 
   @OneToMany(() => SessionalFeeEntity, (fee) => fee.type)

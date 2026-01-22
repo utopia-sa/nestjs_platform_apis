@@ -30,6 +30,9 @@ export class AirportTransferFeeTypeEntity extends BaseEntity {
   inPackageDescription: string;
 
   @Column({ nullable: true })
+  inPackageDescriptionAr: string;
+
+  @Column({ nullable: true })
   inPackageIcon: string;
 
   @Column({ nullable: true, default: 1 })

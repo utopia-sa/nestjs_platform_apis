@@ -29,5 +29,8 @@ export class AccommodationBathroomTypeEntity extends BaseEntity {
   inPackageDescription: string;
 
   @Column({ nullable: true })
+  inPackageDescriptionAr: string;
+
+  @Column({ nullable: true })
   inPackageIcon: string;
 }
