@@ -74,7 +74,7 @@ export class InstituteBranchesService {
         assets: true,
         videos: true,
         city: { country: true },
-        courses: { fees: true },
+        courses: { fees: { currency: true } },
         accommodations: {
           accommodationType: true,
           roomType: true,
