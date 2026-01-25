@@ -151,7 +151,10 @@ export class PackageService {
         favoritedBy: { user: true },
       },
 
-      order: { createdDate: 'ASC' },
+      order: {
+        createdDate: 'ASC',
+        course: { instituteBranch: { assets: 'ASC' } },
+      },
       take: limit,
       skip: (offset - 1) * limit,
     });
@@ -229,6 +232,7 @@ export class PackageService {
         airportFee: { currency: true, airport: true, type: true },
         durationMaps: { courseFee: { currency: true }, duration: true },
       },
+      order: { course: { instituteBranch: { assets: 'ASC' } } },
     });
 
     if (!pkg)
