@@ -121,14 +121,20 @@ export class AuthService {
     // console.log(type);
     if (type === UserIdentifierTypeEnum.Email) {
       // console.log(`i will send the mail`);
-      await this.mailService.sendMail(
-        {
-          to: identifier,
-          subject: 'Otp Verification',
-          text: otpCode,
-        },
+      await this.mailService.sendOtpMail(
+        identifier,
+        otpCode,
+        this.configService.app.registerExpandation,
         MailProviderTypeEnum.GMAIL,
       );
+      // await this.mailService.sendMail(
+      //   {
+      //     to: identifier,
+      //     subject: 'Otp Verification',
+      //     text: otpCode,
+      //   },
+      //   MailProviderTypeEnum.GMAIL,
+      // );
       // console.log(`mail suppose to be sent`);
     } else if (type === UserIdentifierTypeEnum.Phone) {
       // console.log(`Suppose to have sms otp provider`);

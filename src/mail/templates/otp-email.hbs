@@ -1,4 +1,4 @@
-<div style="background-color: #fff; font-family: Arial, sans-serif; color:#333">
+{{!-- <div style="background-color: #fff; font-family: Arial, sans-serif; color:#333">
   <div style="padding-top:10px; padding-bottom:12px;">
     <img src="https://ik.imagekit.io/utopiallc/system/front-end/utopia-assets/logo/utopia_color.png" alt="Utopia Logo" style="height:48px; display:block;" />
   </div>
@@ -11,4 +11,149 @@
   <br>
   <p>Best regards,<br>
   <b>Utopia Company Team</b></p>
-</div>
+</div> --}}
+
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{#if isRTL}}rtl{{else}}ltr{{/if}}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verification Code</title>
+</head>
+
+<body style="margin:0;padding:0;background-color:#f7f3ff;font-family:Arial,Helvetica,sans-serif;">
+
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+<tr>
+<td align="center" style="padding:24px;">
+
+<!-- Card -->
+<table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:24px;overflow:hidden;">
+
+<!-- Header -->
+<tr>
+<td align="center" style="background:#9b87f5;padding:32px 24px;color:#ffffff;">
+  <div style="font-size:40px;margin-bottom:12px;">🔒</div>
+  <h1 style="margin:0;font-size:28px;font-weight:700;">
+    {{#if isRTL}}رمز التحقق{{else}}Verification Code{{/if}}
+  </h1>
+  <p style="margin:8px 0 0;font-size:14px;opacity:0.9;">
+    {{#if isRTL}}
+      أكمل إجراءك بأمان باستخدام رمز التحقق
+    {{else}}
+      Complete your action securely
+    {{/if}}
+  </p>
+</td>
+</tr>
+
+<!-- Body -->
+<tr>
+<td style="padding:32px 24px;color:#1f2937;">
+
+<p style="margin:0 0 12px;font-size:15px;">
+  {{#if isRTL}}
+    مرحباً <strong>{{clientName}}</strong>،
+  {{else}}
+    Hello <strong>{{clientName}}</strong>,
+  {{/if}}
+</p>
+
+<p style="margin:0 0 24px;font-size:14px;line-height:1.6;">
+  {{#if isRTL}}
+    لقد طلبت رمز تحقق للوصول إلى حسابك في UtoPia. يرجى استخدام الرمز أدناه للمتابعة:
+  {{else}}
+    You requested a verification code to access your UtoPia account. Please use the code below to continue:
+  {{/if}}
+</p>
+
+<!-- Code Box -->
+<table width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;">
+<tr>
+<td align="center">
+
+<table cellpadding="0" cellspacing="0" style="border:2px solid #9b87f5;border-radius:20px;padding:24px;background:#faf8ff;">
+<tr>
+<td align="center">
+
+<p style="margin:0 0 12px;font-size:12px;font-weight:700;color:#6b7280;letter-spacing:1px;">
+  {{#if isRTL}}رمز التحقق الخاص بك{{else}}YOUR VERIFICATION CODE{{/if}}
+</p>
+
+<p style="margin:0;font-size:36px;font-weight:800;letter-spacing:8px;color:#9b87f5;">
+  {{code}}
+</p>
+
+<p style="margin:16px 0 0;font-size:13px;background:#fff7ed;color:#92400e;padding:8px 16px;border-radius:999px;display:inline-block;">
+  ⏰
+  {{#if isRTL}}
+    ينتهي خلال {{expiresInMinutes}} دقائق
+  {{else}}
+    Expires in {{expiresInMinutes}} minutes
+  {{/if}}
+</p>
+
+</td>
+</tr>
+</table>
+
+</td>
+</tr>
+</table>
+
+<!-- Warning -->
+<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;">
+<tr>
+<td style="background:#fff1f2;border:1px solid #fecaca;color:#991b1b;padding:16px;border-radius:16px;font-size:13px;line-height:1.6;">
+  {{#if isRTL}}
+    ملاحظة هامة: لا تشارك هذا الرمز مع أي شخص. لن يطلب منك موظفو UtoPia هذا الرمز أبداً. إذا لم تطلب هذا الرمز، يرجى التواصل معنا فوراً.
+  {{else}}
+    Please note: Never share this code with anyone. UtoPia staff will never ask you for this code. If you didn't request this code, please contact us immediately.
+  {{/if}}
+</td>
+</tr>
+</table>
+
+<!-- Support -->
+<p style="margin:32px 0 0;font-size:13px;color:#6b7280;text-align:center;">
+  {{#if isRTL}}
+    هل تواجه مشكلة؟ تواصل معنا:
+  {{else}}
+    Having trouble? Contact us:
+  {{/if}}
+  <br/>
+  📧 <a href="mailto:{{supportEmail}}" style="color:#9b87f5;text-decoration:none;">{{supportEmail}}</a>
+  &nbsp; | &nbsp;
+  📞 <a href="tel:{{supportPhone}}" style="color:#9b87f5;text-decoration:none;">{{supportPhone}}</a>
+</p>
+
+</td>
+</tr>
+
+<!-- Footer -->
+<tr>
+<td align="center" style="background:#9b87f5;padding:32px;color:#ffffff;">
+  <strong style="font-size:22px;">UtoPia</strong>
+  <p style="margin:8px 0;font-size:13px;opacity:0.9;">
+    {{#if isRTL}}
+      بوابتك للفرص التعليمية العالمية<br/>الرياض، المملكة العربية السعودية
+    {{else}}
+      Your gateway to global educational opportunities<br/>Riyadh, Saudi Arabia
+    {{/if}}
+  </p>
+
+  <p style="margin:16px 0 0;font-size:12px;opacity:0.8;">
+    © {{year}} UtoPia. {{#if isRTL}}جميع الحقوق محفوظة{{else}}All Rights Reserved{{/if}}.
+  </p>
+</td>
+</tr>
+
+</table>
+<!-- /Card -->
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>

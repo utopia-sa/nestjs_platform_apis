@@ -45,9 +45,19 @@ export class MailService {
     expiry: number,
     providerType: MailProviderTypeEnum,
   ) {
+    // const html = await this.templateService.render(__dirname, 'otp-email.hbs', {
+    //   otp,
+    //   expiry,
+    // });
     const html = await this.templateService.render(__dirname, 'otp-email.hbs', {
-      otp,
-      expiry,
+      lang: 'ar',
+      isRTL: true,
+      clientName: 'John Doe',
+      code: otp,
+      expiresInMinutes: expiry,
+      supportEmail: 'support@utopia.com',
+      supportPhone: '+966123456789',
+      year: new Date().getFullYear(),
     });
     // const text = await this.templateService.render('/otp-email.txt.hbs', {
     //   otp,
