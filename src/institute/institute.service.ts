@@ -96,12 +96,15 @@ export class InstituteService {
     const instituteRecord = await this.instituteRepository.findOne({
       where: { id: instituteId },
     });
+
     if (!instituteRecord) {
       throw new HttpException(
         `the institute is not exist`,
         HttpStatus.BAD_REQUEST,
       );
     }
+
+    console.log(instituteRecord);
 
     const logoUrl = (
       await this.uploadAssetsService.uploadInstituteLogo(

@@ -25,7 +25,10 @@
     "migration:seed": "ts-node -r tsconfig-paths/register src/database/seed/seed.ts",
     "env:pull:development":"npx dotenv-vault@latest pull development .env",
     "env:pull:staging":"npx dotenv-vault@latest pull staging .env",
-    "env:pull:production":"npx dotenv-vault@latest pull production .env"
+    "env:pull:production":"npx dotenv-vault@latest pull production .env",
+    "env:push:development":"npx dotenv-vault@latest push development .env",
+    "env:push:staging":"npx dotenv-vault@latest push staging .env",
+    "env:push:production":"npx dotenv-vault@latest push production .env"
   },
   "dependencies": {
     "@countrystatecity/countries": "^1.0.3",

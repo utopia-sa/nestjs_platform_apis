@@ -85,6 +85,7 @@ export class UploadAssetsService {
     );
     // console.log(`Institute Logo Path`, path);
     const lastAsset = await this.assetRepo.findOne({
+      where: {},
       order: { sortableKey: 'DESC' },
     });
     const lastSortableKey =
