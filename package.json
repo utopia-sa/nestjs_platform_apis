@@ -22,7 +22,10 @@
     "migration:create": "npx ts-node -P ./tsconfig.json -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:create -d src/database/typeorm.config.ts ./src/database/migrations/migration",
     "migration:run": "npx ts-node -P ./tsconfig.json -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:run -d src/database/typeorm.config.ts",
     "migration:revert": "npx ts-node -P ./tsconfig.json -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/database/typeorm.config.ts",
-    "migration:seed": "ts-node -r tsconfig-paths/register src/database/seed/seed.ts"
+    "migration:seed": "ts-node -r tsconfig-paths/register src/database/seed/seed.ts",
+    "env:pull:development":"npx dotenv-vault@latest pull development .env",
+    "env:pull:staging":"npx dotenv-vault@latest pull staging .env",
+    "env:pull:production":"npx dotenv-vault@latest pull production .env"
   },
   "dependencies": {
     "@countrystatecity/countries": "^1.0.3",
