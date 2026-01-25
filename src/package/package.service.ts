@@ -153,10 +153,16 @@ export class PackageService {
 
       order: {
         createdDate: 'ASC',
-        course: { instituteBranch: { assets: 'ASC' } },
       },
       take: limit,
       skip: (offset - 1) * limit,
+    });
+    items.forEach((pkg) => {
+      if (pkg.course?.instituteBranch?.assets) {
+        pkg.course.instituteBranch.assets.sort((a, b) =>
+          a.id.localeCompare(b.id),
+        );
+      }
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -232,11 +238,13 @@ export class PackageService {
         airportFee: { currency: true, airport: true, type: true },
         durationMaps: { courseFee: { currency: true }, duration: true },
       },
-      order: { course: { instituteBranch: { assets: 'ASC' } } },
+      // order: { course: { instituteBranch: { assets: 'ASC' } } },
     });
 
     if (!pkg)
       throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
+
+    pkg.course.instituteBranch.assets.sort((a, b) => a.id.localeCompare(b.id));
     return pkg;
   }
 
