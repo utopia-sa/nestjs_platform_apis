@@ -5,6 +5,9 @@ import { ConsultationReplyEntity } from './sub-entitites/reply.entity';
 
 @Entity('consultation')
 export class ConsultationEntity extends BaseEntity {
+  @Column({ type: 'int', unique: true, generated: 'increment' })
+  requestNumber: number;
+
   @Column({ nullable: false })
   fullName: string;
 
