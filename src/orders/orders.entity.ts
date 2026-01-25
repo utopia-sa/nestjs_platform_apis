@@ -12,6 +12,9 @@ import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insura
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
+  @Column({ type: 'int', unique: true, generated: 'increment' })
+  orderNumber: number;
+
   @Column()
   clientFullName: string;
 
