@@ -160,7 +160,7 @@ export class PackageService {
     items.forEach((pkg) => {
       if (pkg.course?.instituteBranch?.assets) {
         pkg.course.instituteBranch.assets.sort((a, b) =>
-          a.id.localeCompare(b.id),
+          a.sortableKey.localeCompare(b.sortableKey),
         );
       }
     });
@@ -244,7 +244,9 @@ export class PackageService {
     if (!pkg)
       throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
 
-    pkg.course.instituteBranch.assets.sort((a, b) => a.id.localeCompare(b.id));
+    pkg.course.instituteBranch.assets.sort((a, b) =>
+      a.sortableKey.localeCompare(b.sortableKey),
+    );
     return pkg;
   }
 
