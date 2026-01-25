@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { OrderEntity } from './orders.entity';
@@ -24,6 +24,17 @@ export class OrdersService {
       createPackageOrderDto.clientFullName = userInfo.name;
       createPackageOrderDto.clientEmail = userInfo.email;
       createPackageOrderDto.clientPhone = userInfo.phone;
+    } else {
+      if (
+        !createPackageOrderDto.clientFullName ||
+        !createPackageOrderDto.clientEmail ||
+        !createPackageOrderDto.clientPhone
+      ) {
+        throw new HttpException(
+          `Invalid Client Information`,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
     }
 
     const {
