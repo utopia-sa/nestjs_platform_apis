@@ -112,7 +112,7 @@ export class IntervalFeeMangerService {
         ...e,
         id: e.id,
         deletedDate: new Date(),
-        currency: { id: e.currency?.id },
+        // currency: { id: e.currency?.id },
       })) as Array<Partial<TDto> & { id?: TId; deletedDate?: Date | null }>;
   }
 

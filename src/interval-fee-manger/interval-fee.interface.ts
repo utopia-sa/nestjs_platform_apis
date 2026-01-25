@@ -6,5 +6,5 @@ export interface IntervalFeeBase {
   amount?: number;
   currency?: { id: string };
   deletedDate?: Date;
-  // Add additional fields as needed
+  currencyId?: string;
 }

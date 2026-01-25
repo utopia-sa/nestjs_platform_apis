@@ -277,7 +277,7 @@ export class AccommodationService {
     id: string,
     updateAccommodationDto: UpdateAccommodationDto,
   ) {
-    const { fees } = updateAccommodationDto;
+    const { fees: updatedAccommodationFeesDto } = updateAccommodationDto;
     const accommodationRecord = await this.accommodationRepo.findOne({
       where: { id: id },
       relations: { fees: true },
@@ -286,32 +286,33 @@ export class AccommodationService {
     if (!accommodationRecord) {
       throw new HttpException('accommodation not found', HttpStatus.NOT_FOUND);
     }
+    // console.log(accommodationRecord.fees);
 
-    console.log(accommodationRecord.fees);
-
-    // const updatedInstitute = this._prepareAccommodationEntityData(
-    //   updateAccommodationDto,
-    //   accommodationRecord,
-    // );
-    // console.log(updatedInstitute);
     const updatedAccommodationMeta = this._prepareAccommodationEntityData(
       updateAccommodationDto,
       accommodationRecord,
     );
 
-    const accommodationFeesAsDto = accommodationRecord.fees.map((fee) => ({
-      ...fee,
-      currencyId: fee.currency?.id,
-    }));
+    const accommodationFeesAsDto: UpdateAccommodationFeeDto[] =
+      accommodationRecord.fees.map((fee) => ({
+        ...fee,
+        currencyId: fee.currency?.id,
+      }));
 
     const feeDtoArray = this.intervalFeeManger.prepareIntervalFees(
-      fees,
+      updatedAccommodationFeesDto,
       accommodationFeesAsDto,
     );
+
+    // console.log(accommodationRecord.fees);
 
     // console.log(feeDtoArray);
 
     for (const dto of feeDtoArray) {
+      if (dto.deletedDate) {
+        continue;
+      }
+      dto.currencyId = dto.currency?.id;
       const errors = validateSync(
         plainToInstance(UpdateAccommodationFeeDto, dto),
       );
