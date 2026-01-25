@@ -442,7 +442,11 @@ export class PackageService {
         durationId: duration.id,
         name: duration.name,
         nameAr: duration.nameAr,
-        price: matchingFee ? Number(matchingFee.amount) : null,
+        price: matchingFee
+          ? Number(
+              matchingFee.amount * (duration.toWeek - duration.fromWeek + 1),
+            )
+          : null,
         currency: matchingFee ? matchingFee.currency : null,
         feeId: matchingFee ? matchingFee.id : null,
       };
