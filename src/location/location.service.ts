@@ -687,8 +687,14 @@ export class LocationService {
 
     const [items, total] = await this.cityRepository.findAndCount({
       where: [
-        { country: { id: countryId }, name: ILike(`%${searchString}%`) },
-        { country: { id: countryId }, nameAr: ILike(`%${searchString}%`) },
+        {
+          country: { id: countryId },
+          name: searchString ? ILike(`%${searchString}%`) : undefined,
+        },
+        {
+          country: { id: countryId },
+          nameAr: searchString ? ILike(`%${searchString}%`) : undefined,
+        },
       ],
       relations: { country: true, state: true },
       take: limit,
