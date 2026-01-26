@@ -133,7 +133,7 @@ export class PackageService {
             assets: true,
             videos: true,
           },
-          fees: true,
+          fees: { currency: true },
         },
         accommodation: {
           accommodationType: true,
