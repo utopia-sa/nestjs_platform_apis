@@ -110,7 +110,7 @@ export class LocationController {
     type: String,
     example: 'Manchester',
   })
-  getInstitutesCities(@Query queryParam: SearchQueryDto) {
+  getInstitutesCities(@Query() queryParam: SearchQueryDto) {
     return this.locationService.getInstituteCities(queryParam);
   }
 
