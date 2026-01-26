@@ -17,8 +17,8 @@ export class ConsultationEntity extends BaseEntity {
   @ManyToOne(() => CategoryEntity, (cat) => cat.Consultations)
   category: CategoryEntity;
 
-  @Column({ default: true })
-  visibility: boolean;
+  // @Column({ default: true })
+  // visibility: boolean;
 
   @Column({ default: false })
   replied: boolean;

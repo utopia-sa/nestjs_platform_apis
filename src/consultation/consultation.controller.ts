@@ -55,14 +55,8 @@ export class ConsultationController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('searchString') searchString?: string,
-    @Query('visibility') visibility?: boolean,
   ) {
-    return await this.consultationService.getAll(
-      limit,
-      offset,
-      searchString,
-      visibility,
-    );
+    return await this.consultationService.getAll(limit, offset, searchString);
   }
 
   @Get(':id')

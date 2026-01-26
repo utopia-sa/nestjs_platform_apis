@@ -50,16 +50,11 @@ export class ConsultationService {
     return await this.consultationRep.save(consultationRecord);
   }
 
-  async getAll(
-    limit: number,
-    offset: number,
-    searchString?: string,
-    visibility?: boolean,
-  ) {
+  async getAll(limit: number, offset: number, searchString?: string) {
     const [items, total] = await this.consultationRep.findAndCount({
       where: {
         fullName: searchString ? ILike(`% ${searchString} %`) : undefined,
-        visibility: visibility,
+        // visibility: visibility,
       },
       take: limit, //10
       skip: (offset - 1) * limit, // 2
