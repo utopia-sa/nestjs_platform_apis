@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #fef2f2;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+        .header {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 16px 16px 0 0;
+        }
+        .checkmark {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .checkmark-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #10b981;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .header h1 {
+            color: white;
+            font-size: 32px;
+            margin: 0 0 10px 0;
+            font-weight: 600;
+        }
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            margin: 0;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        .message {
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .booking-number {
+            text-align: center;
+            margin: 30px 0;
+            padding: 30px;
+            border: 2px solid #a78bfa;
+            border-radius: 12px;
+        }
+        .booking-number-label {
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        .booking-number-value {
+            color: #8b5cf6;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 4px;
+        }
+        .summary-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 30px 0 20px 0;
+            color: #1f2937;
+        }
+        .summary-item {
+            display: table;
+            width: 100%;
+            padding: 15px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .summary-item-content {
+            display: table-row;
+        }
+        .summary-item-icon {
+            display: table-cell;
+            width: 40px;
+            vertical-align: top;
+            padding-right: 15px;
+        }
+        .summary-item-details {
+            display: table-cell;
+            vertical-align: top;
+        }
+        .summary-item-price {
+            display: table-cell;
+            vertical-align: top;
+            text-align: right;
+            white-space: nowrap;
+        }
+        .item-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        .item-description {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        .price {
+            color: #8b5cf6;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .price.discount {
+            color: #ef4444;
+        }
+        .total {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 30px;
+        }
+        .contact {
+            text-align: center;
+            padding: 30px 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .contact-links {
+            margin-top: 10px;
+        }
+        .contact-link {
+            color: #8b5cf6;
+            text-decoration: none;
+            margin: 0 5px;
+        }
+        .footer {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+            padding: 40px 20px;
+            text-align: center;
+            color: white;
+            border-radius: 0 0 16px 16px;
+        }
+        .footer-logo {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .footer-tagline {
+            font-size: 14px;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+        .footer-location {
+            font-size: 13px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        .social-icons {
+            margin: 20px 0;
+        }
+        .social-icon {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            margin: 0 8px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            text-decoration: none;
+            color: white;
+            line-height: 36px;
+            font-size: 18px;
+        }
+        .copyright {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="checkmark">
+                <div class="checkmark-icon">✓</div>
+            </div>
+            <h1>Booking Confirmation</h1>
+            <p>Your booking has been successfully completed</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <div class="greeting">Hello "{{clientName}}",</div>
+            
+            <p class="message">Your booking at Utopia has been confirmed.</p>
+            <p class="message">Please use your booking number below to proceed.</p>
+
+            <!-- Booking Number -->
+            <div class="booking-number">
+                <div class="booking-number-label">YOUR BOOKING NUMBER</div>
+                <div class="booking-number-value">{{bookingNumber}}</div>
+            </div>
+
+            <!-- Booking Summary -->
+            <h2 class="summary-title">Booking Summary</h2>
+
+            <div class="summary-item">
+                <div class="summary-item-content">
+                    <div class="summary-item-icon">📚</div>
+                    <div class="summary-item-details">
+                        <div class="item-title">{{course.name}}</div>
+                        <div class="item-description">{{course.description}}</div>
+                    </div>
+                    <div class="summary-item-price">
+                        <span class="price">{{course.price}} SAR</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-item-content">
+                    <div class="summary-item-icon">🏠</div>
+                    <div class="summary-item-details">
+                        <div class="item-title">{{accommodation.name}}</div>
+                        <div class="item-description">{{accommodation.description}}</div>
+                    </div>
+                    <div class="summary-item-price">
+                        <span class="price">{{accommodation.price}} SAR</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-item-content">
+                    <div class="summary-item-icon">✈️</div>
+                    <div class="summary-item-details">
+                        <div class="item-title">{{airportTransfer.name}}</div>
+                        <div class="item-description">{{airportTransfer.description}}</div>
+                    </div>
+                    <div class="summary-item-price">
+                        <span class="price">{{airportTransfer.price}} SAR</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-item-content">
+                    <div class="summary-item-icon">🛡️</div>
+                    <div class="summary-item-details">
+                        <div class="item-title">{{insurance.name}}</div>
+                        <div class="item-description">{{insurance.description}}</div>
+                    </div>
+                    <div class="summary-item-price">
+                        <span class="price">{{insurance.price}} SAR</span>
+                    </div>
+                </div>
+            </div>
+
+            {{#if discount}}
+            <div class="summary-item">
+                <div class="summary-item-content">
+                    <div class="summary-item-icon">🎟️</div>
+                    <div class="summary-item-details">
+                        <div class="item-title">Special Discount</div>
+                    </div>
+                    <div class="summary-item-price">
+                        <span class="price discount">-{{discount.amount}} SAR</span>
+                    </div>
+                </div>
+            </div>
+            {{/if}}
+
+            <!-- Total -->
+            <div class="total">
+                Total: {{totalAmount}} SAR
+            </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="contact">
+            <p>Having trouble? Contact us:</p>
+            <div class="contact-links">
+                <a href="mailto:info@utopia.sa" class="contact-link">📧 info@utopia.sa</a>
+                <span>|</span>
+                <a href="tel:920022618" class="contact-link">📞 920022618</a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-logo">✱ UtoPia</div>
+            <div class="footer-tagline">Your gateway to global educational opportunities</div>
+            <div class="footer-location">Riyadh, Saudi Arabia</div>
+            
+            <div class="social-icons">
+                <a href="#" class="social-icon">📷</a>
+                <a href="#" class="social-icon">🎵</a>
+                <a href="#" class="social-icon">💼</a>
+                <a href="#" class="social-icon">💬</a>
+            </div>
+            
+            <div class="copyright">© 2025 UtoPia. All Rights Reserved.</div>
+        </div>
+    </div>
+</body>
+</html>

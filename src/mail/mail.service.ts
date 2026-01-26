@@ -47,10 +47,6 @@ export class MailService {
     providerType: MailProviderTypeEnum,
     lang: platformLanguageEnum,
   ) {
-    // const html = await this.templateService.render(__dirname, 'otp-email.hbs', {
-    //   otp,
-    //   expiry,
-    // });
     const html = await this.templateService.render(__dirname, 'otp-email.hbs', {
       lang: lang,
       isRTL: lang === platformLanguageEnum.AR ? true : false,
@@ -60,11 +56,6 @@ export class MailService {
       supportPhone: '+966123456789',
       year: new Date().getFullYear(),
     });
-    // const text = await this.templateService.render('/otp-email.txt.hbs', {
-    //   otp,
-    //   expiry,
-    // });
-
     const options = {
       to,
       subject: 'Your OTP Code from Utopia Company',
