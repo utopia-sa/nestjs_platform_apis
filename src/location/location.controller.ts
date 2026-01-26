@@ -16,6 +16,7 @@ import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
+import { PaginationSearchDto } from 'src/utils/dto/common-dtos/query/compination/pagination-search.dto';
 
 @Controller('location')
 export class LocationController {
@@ -79,8 +80,8 @@ export class LocationController {
   }
 
   @Get('enabled-cities/:countryId')
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
+  // @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  // @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   enabledCities(
     @Param(
       'countryId',
@@ -91,13 +92,13 @@ export class LocationController {
       }),
     )
     countryId: string,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    // @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    // @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
+    @Query() queryParams: PaginationSearchDto,
   ) {
     return this.locationService.getEnabledCitiesOfCountry(
       countryId,
-      limit,
-      offset,
+      queryParams,
     );
   }
 

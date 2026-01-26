@@ -16,6 +16,7 @@ import { CityEntity } from './city.entity';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
+import { PaginationSearchDto } from 'src/utils/dto/common-dtos/query/compination/pagination-search.dto';
 
 @Injectable()
 export class LocationService {
@@ -679,11 +680,15 @@ export class LocationService {
 
   async getEnabledCitiesOfCountry(
     countryId: string,
-    limit: number,
-    offset: number,
+    queryParams: PaginationSearchDto,
   ) {
+    const { limit, offset, searchString } = queryParams;
+
     const [items, total] = await this.cityRepository.findAndCount({
-      where: { country: { id: countryId } },
+      where: [
+        { country: { id: countryId }, name: ILike(`%${searchString}%`) },
+        { country: { id: countryId }, nameAr: ILike(`%${searchString}%`) },
+      ],
       relations: { country: true, state: true },
       take: limit,
       skip: (offset - 1) * limit,
