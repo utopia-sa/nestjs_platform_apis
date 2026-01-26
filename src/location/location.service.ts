@@ -406,8 +406,14 @@ export class LocationService {
     });
 
     // If city names are unique and case-insensitive in DB:
+    // const dbCitiesMap = new Map(
+    //   allowedCities.map((city) => [city.name.toLowerCase(), city.isEnabled]),
+    // );
     const dbCitiesMap = new Map(
-      allowedCities.map((city) => [city.name.toLowerCase(), city.isEnabled]),
+      allowedCities.map((city) => [
+        city.name.toLowerCase(),
+        { id: city.id, isEnabled: city.isEnabled },
+      ]),
     );
 
     const countryCode = countryRecord.isoCode;
@@ -422,7 +428,9 @@ export class LocationService {
           cityName: city.name,
           stateName: state.name,
           stateCode: state.isoCode,
-          isEnabled: dbCitiesMap.get(city.name.toLowerCase()) ?? false,
+          cityId: dbCitiesMap.get(city.name.toLowerCase())?.id ?? undefined,
+          isEnabled:
+            dbCitiesMap.get(city.name.toLowerCase())?.isEnabled ?? false,
         });
       });
     });
