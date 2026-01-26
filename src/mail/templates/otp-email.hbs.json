@@ -1,4 +1,9 @@
 {
-  "otp": "8990",
-  "expiry": "20"
+      "lang": "ar",
+      "isRTL": true,
+      "code": "1234",
+      "expiresInMinutes": "100",
+      "supportEmail": "support@utopia.com",
+      "supportPhone": "+966123456789",
+      "year": "2026"
 }
