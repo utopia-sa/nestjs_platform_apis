@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional } from 'class-validator';
 import { IsEmailOrPhone } from '../../utils/decorator/email-or-phone.decorator';
 import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
 import { RoleEnum } from 'src/user/role.enum';
+import { platformLanguageEnum } from 'src/utils/lang.enum';
 
 export class RegisterIdentifierDto {
   @ApiProperty({
@@ -20,6 +21,13 @@ export class RegisterIdentifierDto {
   })
   @IsNotEmpty()
   type: UserIdentifierTypeEnum;
+
+  @ApiProperty({ enum: platformLanguageEnum })
+  @IsEnum(platformLanguageEnum, {
+    message: 'platform lang must be sent',
+  })
+  @IsNotEmpty()
+  lang: platformLanguageEnum;
 
   @ApiProperty({
     enum: RoleEnum,

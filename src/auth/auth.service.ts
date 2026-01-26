@@ -38,6 +38,7 @@ import { FrontendRouteEnum } from 'src/config/sections/app/front-end-routes.enum
 import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
 import { PendingAdminDto } from 'src/user/dto/create-pending-admin.dto';
 import { plainToInstance } from 'class-transformer';
+import { platformLanguageEnum } from 'src/utils/lang.enum';
 
 @Injectable()
 export class AuthService {
@@ -56,7 +57,7 @@ export class AuthService {
     userIdentifier: RegisterIdentifierDto,
     user: JwtPayload,
   ) {
-    const { identifier, type } = userIdentifier;
+    const { identifier, type, lang } = userIdentifier;
 
     const requesterRole = user ? user.role : undefined;
 
@@ -103,7 +104,11 @@ export class AuthService {
         await this.userService.createPendingUser(pendingUserDto);
       // pendingUserRecord = pendingUser;
     }
-    const otpCode = await this.generateAndSendOtp(type, pendingUserRecord);
+    const otpCode = await this.generateAndSendOtp(
+      type,
+      pendingUserRecord,
+      lang,
+    );
 
     await this.otpService.createOtpRecordForPendingUsers(
       pendingUserRecord,
@@ -115,6 +120,7 @@ export class AuthService {
   async generateAndSendOtp(
     type: UserIdentifierTypeEnum,
     pendingUserRecord: PendingUserEntity,
+    lang: platformLanguageEnum,
   ) {
     const { identifier } = pendingUserRecord;
     const otpCode = this.otpService.generateOtp();
@@ -126,6 +132,7 @@ export class AuthService {
         otpCode,
         this.configService.app.registerExpandation,
         MailProviderTypeEnum.GMAIL,
+        lang,
       );
       // await this.mailService.sendMail(
       //   {

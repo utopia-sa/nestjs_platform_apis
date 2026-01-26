@@ -5,6 +5,7 @@ import { MailProviderTypeEnum } from './providers/mail-providors.enum';
 import { MailgunProvider } from './providers/mail-gun/mail-gun.provider';
 import { IMailProvider } from './providers/mail-providers.interface';
 import { TemplateService } from '../template/template.service';
+import { platformLanguageEnum } from 'src/utils/lang.enum';
 
 @Injectable()
 export class MailService {
@@ -44,15 +45,15 @@ export class MailService {
     otp: string,
     expiry: number,
     providerType: MailProviderTypeEnum,
+    lang: platformLanguageEnum,
   ) {
     // const html = await this.templateService.render(__dirname, 'otp-email.hbs', {
     //   otp,
     //   expiry,
     // });
     const html = await this.templateService.render(__dirname, 'otp-email.hbs', {
-      lang: 'ar',
-      isRTL: true,
-      clientName: 'John Doe',
+      lang: lang,
+      isRTL: lang === platformLanguageEnum.AR ? true : false,
       code: otp,
       expiresInMinutes: expiry,
       supportEmail: 'support@utopia.com',
