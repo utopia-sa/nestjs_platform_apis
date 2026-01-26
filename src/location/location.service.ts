@@ -17,6 +17,7 @@ import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
 import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
 import { PaginationSearchDto } from 'src/utils/dto/common-dtos/query/compination/pagination-search.dto';
+import { SearchQueryDto } from 'src/utils/dto/common-dtos/query/search-query.dto';
 
 @Injectable()
 export class LocationService {
@@ -697,20 +698,20 @@ export class LocationService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
-  async getInstituteCities(searchString?: string) {
+  async getInstituteCities(queryParam: SearchQueryDto) {
+    const { searchString } = queryParam;
+
     return await this.cityRepository.find({
-      where: {
-        name: searchString ? ILike(`%${searchString}%`) : undefined,
-        branch: true,
-        // branch: searchString
-        //   ? {
-        //       name: searchString ? ILike(`%${searchString}%`) : undefined,
-        //       institute: {
-        //         name: searchString ? ILike(`%${searchString}%`) : undefined,
-        //       },
-        //     }
-        //   : true,
-      },
+      where: [
+        {
+          name: searchString ? ILike(`%${searchString}%`) : undefined,
+          branch: true,
+        },
+        {
+          nameAr: searchString ? ILike(`%${searchString}%`) : undefined,
+          branch: true,
+        },
+      ],
       relations: { country: true },
     });
   }
