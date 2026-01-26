@@ -35,6 +35,7 @@ export class CreatePackageOrderDto {
   @ApiProperty()
   @ValidateNested()
   @Type(() => CustomPackageCourseInfoDto)
+  @IsNotEmpty()
   course: CustomPackageCourseInfoDto;
 
   @ApiProperty()
