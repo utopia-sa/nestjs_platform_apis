@@ -412,7 +412,12 @@ export class LocationService {
     const dbCitiesMap = new Map(
       allowedCities.map((city) => [
         city.name.toLowerCase(),
-        { id: city.id, isEnabled: city.isEnabled },
+        {
+          id: city.id,
+          isEnabled: city.isEnabled,
+          nameAr: city.nameAr,
+          name: city.name,
+        },
       ]),
     );
 
@@ -426,6 +431,8 @@ export class LocationService {
         cityStatePairs.push({
           countryId: countryId,
           cityName: city.name,
+          cityNameAr:
+            dbCitiesMap.get(city.name.toLowerCase())?.nameAr ?? undefined,
           stateName: state.name,
           stateCode: state.isoCode,
           cityId: dbCitiesMap.get(city.name.toLowerCase())?.id ?? undefined,

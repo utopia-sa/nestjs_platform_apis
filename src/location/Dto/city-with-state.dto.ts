@@ -18,6 +18,11 @@ export class CityWithStateDto {
   cityId?: string;
 
   @IsString()
+  @IsOptional()
+  @ApiProperty()
+  cityNameAr?: string;
+
+  @IsString()
   @IsNotEmpty()
   @ApiProperty()
   stateName: string;
