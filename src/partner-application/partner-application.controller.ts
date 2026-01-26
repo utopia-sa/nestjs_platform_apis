@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { PartnerApplicationService } from './partner-application.service';
 import { CreatePartnerApplicationDto } from './dto/create-partner-application.dto';
 import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
@@ -7,6 +7,7 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { RoleEnum } from 'src/user/role.enum';
 import { Public } from 'src/auth/decorators/public.decorator';
+import { PaginationSearchDto } from 'src/utils/dto/common-dtos/query/compination/pagination-search.dto';
 
 @Controller('partner-application')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -22,8 +23,8 @@ export class PartnerApplicationController {
   }
 
   @Get()
-  findAll() {
-    return this.partnerService.findAll();
+  findAll(@Query() queryParams: PaginationSearchDto) {
+    return this.partnerService.findAll(queryParams);
   }
 
   //   @Get(':id')
