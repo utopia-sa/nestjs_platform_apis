@@ -707,19 +707,34 @@ export class LocationService {
   async getInstituteCities(queryParam: SearchQueryDto) {
     const { searchString } = queryParam;
 
-    return await this.cityRepository.find({
-      where: [
-        {
-          name: searchString ? ILike(`%${searchString}%`) : undefined,
-          branch: true,
-        },
-        {
-          nameAr: searchString ? ILike(`%${searchString}%`) : undefined,
-          branch: true,
-        },
-      ],
-      relations: { country: true },
-    });
+    // return await this.cityRepository.find({
+    //   where: [
+    //     {
+    //       name: searchString ? ILike(`%${searchString}%`) : undefined,
+    //       branch: true,
+    //     },
+    //     {
+    //       nameAr: searchString ? ILike(`%${searchString}%`) : undefined,
+    //       branch: true,
+    //     },
+    //   ],
+    //   relations: { country: true },
+    // });
+
+    const qb = this.cityRepository
+      .createQueryBuilder('city')
+      .innerJoin('city.branch', 'branch') // only cities with at least one branch
+      .leftJoinAndSelect('city.country', 'country')
+      .where('city.isEnabled = :isEnabled', { isEnabled: true });
+
+    if (searchString) {
+      qb.andWhere('(city.name ILIKE :search OR city.nameAr ILIKE :search)', {
+        search: `%${searchString}%`,
+      });
+    }
+
+    const cities = await qb.getMany();
+    return cities;
   }
 
   async updateCityArabicName(payload: UpdateCityArabicNameDto) {
