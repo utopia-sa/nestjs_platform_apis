@@ -497,7 +497,7 @@ export class InstituteBranchesService {
       relations: {
         city: { country: true },
         assets: true,
-        courses: { fees: true },
+        courses: { fees: { currency: true } },
         discounts: true,
       },
       take: limit,
