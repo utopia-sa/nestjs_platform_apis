@@ -1,5 +1,6 @@
 import { BaseEntity } from 'src/database/base-entity';
-import { Entity, Column } from 'typeorm';
+import { Entity, Column, OneToMany } from 'typeorm';
+import { PartnerApplicationReplyEntity } from './partner-application-reply.entity';
 
 // export enum ApplicationStatus {
 //   PENDING = 'pending',
@@ -35,4 +36,16 @@ export class PartnerApplicationEntity extends BaseEntity {
 
   @Column()
   address: string;
+
+  @Column({ default: false })
+  replied: boolean;
+
+  @OneToMany(
+    () => PartnerApplicationReplyEntity,
+    (reply) => reply.partnerApplication,
+    {
+      cascade: true,
+    },
+  )
+  replies: PartnerApplicationReplyEntity[];
 }
