@@ -19,5 +19,4 @@ export class CurrencyEntity extends BaseEntity {
 
   @OneToMany(() => SessionalFeeEntity, (sessionalFee) => sessionalFee.currency)
   sessionalFee: SessionalFeeEntity[];
-
 }

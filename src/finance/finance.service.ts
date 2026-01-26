@@ -9,14 +9,14 @@ import axios from 'axios';
 export class FinanceService {
   constructor(
     @InjectRepository(CurrencyEntity)
-    private packageRepo: Repository<CurrencyEntity>,
+    private currencyRepo: Repository<CurrencyEntity>,
   ) {}
   async getCurrencies() {
-    return await this.packageRepo.find();
+    return await this.currencyRepo.find();
   }
 
   async getEnabledCurrencies() {
-    return await this.packageRepo.find({ where: { isEnabled: true } });
+    return await this.currencyRepo.find({ where: { isEnabled: true } });
   }
 
   async convertMoney(convertMoneyDto: ConvertMoneyDto) {
@@ -26,19 +26,26 @@ export class FinanceService {
   async exchangeRate(convertMoneyDto: ConvertMoneyDto) {
     const { from, to, amount } = convertMoneyDto;
     // Step 1: Get all rates with USD base
-    const { data } = await axios.get(
-      `https://v6.exchangerate-api.com/v6/e4cab22e0d375f7b8026e7d8/pair/${from}/${to}`,
-    );
-    // return data;
-
-    if (data.result !== 'success') {
+    let rate: number = 0;
+    try {
+      const { data } = await axios.get(
+        `https://v6.exchangerate-api.com/v6/e4cab22e0d375f7b8026e7d8/pair/${from}/${to}`,
+      );
+      if (data.result !== 'success') {
+        throw new HttpException(
+          'Currency rates fetch failed',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+      rate = data.conversion_rate;
+    } catch (e) {
       throw new HttpException(
-        'Currency rates fetch failed',
-        HttpStatus.INTERNAL_SERVER_ERROR,
+        `Failed To Get conversion rate`,
+        HttpStatus.BAD_REQUEST,
       );
     }
+    // return data;
 
-    let rate = data.conversion_rate;
     // console.log(`Rate exchange` + rate);
 
     // Step: Add margin for SAR conversions
