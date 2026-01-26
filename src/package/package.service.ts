@@ -445,6 +445,7 @@ export class PackageService {
         price: matchingFee
           ? Number(matchingFee.amount * duration.toWeek)
           : null,
+        originalPrice: matchingFee ? Number(matchingFee.amount) : null,
         currency: matchingFee ? matchingFee.currency : null,
         feeId: matchingFee ? matchingFee.id : null,
       };
