@@ -84,6 +84,7 @@ export class AuthController {
   // }
 
   @Post('convert-to-admin')
+  @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN)
   convertToAdmin(
