@@ -113,14 +113,19 @@ export class OrdersService {
     return await this.orderRepo.findOne({
       where: { id: id },
       relations: {
-        package: true,
         course: true,
+        package: true,
         courseFee: true,
-        accommodation: true,
-        airportFee: true,
-        travelInsuranceFee: true,
-        sessionalFees: true,
-        oneTimeFees: true,
+        accommodation: {
+          accommodationType: true,
+          dietType: true,
+          roomType: true,
+          bathroomType: true,
+        },
+        airportFee: { type: true, airport: true },
+        travelInsuranceFee: { travelInsurance: true },
+        sessionalFees: { type: true },
+        oneTimeFees: { type: true },
         user: true,
       },
     });
@@ -174,13 +179,6 @@ export class OrdersService {
       relations: {
         package: true,
         course: true,
-        courseFee: true,
-        accommodation: true,
-        airportFee: true,
-        travelInsuranceFee: true,
-        sessionalFees: true,
-        oneTimeFees: true,
-        user: true,
       },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
