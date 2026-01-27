@@ -11,6 +11,9 @@ export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>
       iconUrl:
         'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/accommodation/diet_type/no_diet.png?updatedAt=1767615952966',
       sortNumber: 1,
+      inPackageDescription: '',
+      inPackageDescriptionAr: '',
+      inPackageIcon: '',
     },
     {
       name: 'Half Board',
@@ -21,6 +24,10 @@ export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>
       iconUrl:
         'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/accommodation/diet_type/halfboard_diet.png?updatedAt=1767615953022',
       sortNumber: 3,
+      inPackageDescription: 'Includes breakfast and dinner.',
+      inPackageDescriptionAr: 'شامل وجبتي الافطار والعشاء',
+      inPackageIcon:
+        'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/included_in_package/accommodation/diet_type/half_board.svg',
     },
     {
       name: 'Breakfast Only',
@@ -31,6 +38,10 @@ export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>
       iconUrl:
         'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/accommodation/diet_type/breakfast_diet.png?updatedAt=1767615953009',
       sortNumber: 2,
+      inPackageDescription: 'Breakfast included',
+      inPackageDescriptionAr: '⁠شامل وجبة الافطار',
+      inPackageIcon:
+        'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/included_in_package/accommodation/diet_type/breakfast_only.png',
     },
     {
       name: 'Full Board (All Meals)',
@@ -41,5 +52,9 @@ export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>
       iconUrl:
         'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/accommodation/diet_type/fullboard_diet.png?updatedAt=1767615952972',
       sortNumber: 4,
+      inPackageDescription: 'All meals included.',
+      inPackageDescriptionAr: 'شامل جميع الوجبات',
+      inPackageIcon:
+        'https://ik.imagekit.io/utopiallc/SHARED_ASSETS/icons/included_in_package/accommodation/diet_type/all_meals.svg',
     },
   ];
