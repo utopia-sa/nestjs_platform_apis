@@ -218,6 +218,47 @@ export class UserService {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
+  async getAdmins(
+    limit: number,
+    offset: number,
+    nameSearchString?: string,
+    emailSearchString?: string,
+    phoneSearchString?: string,
+  ) {
+    // const whereClause:
+    //   | FindOptionsWhere<UserEntity>
+    //   | FindOptionsWhere<UserEntity>[]
+    //   | undefined = searchString
+    //   ? [
+    //       { role: RoleEnum.USER, profile: { name: Like(`%${searchString}%`) } },
+    //       {
+    //         role: RoleEnum.USER,
+    //         profile: { email: Like(`%${searchString}%`) },
+    //       },
+    //     ]
+    //   : { role: RoleEnum.USER };
+
+    const [items, total] = await this.userRepository.findAndCount({
+      where: {
+        role: RoleEnum.ADMIN,
+        profile: {
+          name: nameSearchString ? ILike(`%${nameSearchString}%`) : undefined,
+          email: emailSearchString
+            ? ILike(`%${emailSearchString}%`)
+            : undefined,
+          phone: phoneSearchString
+            ? ILike(`%${phoneSearchString}%`)
+            : undefined,
+        },
+      },
+      skip: (offset - 1) * limit,
+      take: limit,
+      relations: { profile: true },
+    });
+
+    return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
   async checkUserExist(userId: string) {
     return await this.userRepository.exists({ where: { id: userId } });
   }
