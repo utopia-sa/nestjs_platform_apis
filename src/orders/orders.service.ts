@@ -132,6 +132,7 @@ export class OrdersService {
             : undefined,
         },
       },
+      relations: { course: true },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -157,6 +158,7 @@ export class OrdersService {
             : undefined,
         },
       },
+      relations: { course: true },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
