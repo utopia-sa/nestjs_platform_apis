@@ -9,4 +9,8 @@ export class CustomPackageAccommodationInfoDto {
   @ApiProperty({ nullable: true })
   @IsNumber()
   accommodationFeeAmount?: number;
+
+  @ApiProperty({ nullable: true })
+  @IsNumber()
+  multipliedAccommodationFeeAmount?: number;
 }

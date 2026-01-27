@@ -16,4 +16,9 @@ export class CustomPackageCourseInfoDto {
   @IsNumber()
   @IsNotEmpty()
   courseFeeAmount: number;
+
+  @ApiProperty({ nullable: false })
+  @IsNumber()
+  @IsNotEmpty()
+  multipliedCourseFeeAmount: number;
 }

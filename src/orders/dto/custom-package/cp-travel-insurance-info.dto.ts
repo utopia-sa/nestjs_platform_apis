@@ -9,4 +9,8 @@ export class CustomPackageTravelInsuranceInfoDto {
   @ApiProperty({ nullable: true })
   @IsNumber()
   travelInsuranceFeeAmount?: number; // Optional
+
+  @ApiProperty({ nullable: true })
+  @IsNumber()
+  multipliedTravelInsuranceFeeAmount?: number;
 }

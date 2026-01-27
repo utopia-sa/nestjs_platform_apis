@@ -36,6 +36,9 @@ export class OrderEntity extends BaseEntity {
 
   @Column({ nullable: false })
   courseFeeAmount: number;
+
+  @Column({ nullable: false })
+  multipliedCourseFeeAmount: number;
   //END COURSE
 
   // //START duration
@@ -52,6 +55,8 @@ export class OrderEntity extends BaseEntity {
 
   @Column({ default: 0 })
   accommodationFeeAmount?: number;
+  @Column({ default: 0 })
+  multipliedAccommodationFeeAmount?: number;
   //END ACCOMMODATION
 
   //START airportFee
@@ -60,6 +65,8 @@ export class OrderEntity extends BaseEntity {
 
   @Column({ default: 0 })
   airportFeeAmount?: number;
+  @Column({ default: 0 })
+  multipliedAirportFeeAmount?: number;
   //END airportFee
 
   //START travelInsuranceFee
@@ -68,6 +75,8 @@ export class OrderEntity extends BaseEntity {
 
   @Column({ default: 0 })
   travelInsuranceFeeAmount?: number;
+  @Column({ default: 0 })
+  multipliedTravelInsuranceFeeAmount?: number;
   //END travelInsuranceFee
 
   //START sessionalFee
@@ -78,6 +87,8 @@ export class OrderEntity extends BaseEntity {
 
   @Column({ default: 0 })
   sessionalFeeAmount?: number;
+  @Column({ default: 0 })
+  multipliedSessionalFeeAmount?: number;
   //END sessionalFee
 
   //START one time fee
@@ -87,6 +98,9 @@ export class OrderEntity extends BaseEntity {
 
   @Column({ default: 0 })
   oneTimeFeesTotalAmount?: number;
+
+  @Column({ default: 0 })
+  multipliedOneTimeFeesTotalAmount?: number;
   //END one time fee
 
   @Column({ default: false })

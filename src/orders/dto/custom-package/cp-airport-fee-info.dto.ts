@@ -11,4 +11,9 @@ export class CustomPackageAirportInfoDto {
   @IsNumber()
   @IsNotEmpty()
   airportFeeAmount: number;
+
+  @ApiProperty({ nullable: false })
+  @IsNumber()
+  @IsNotEmpty()
+  multipliedAirportFeeAmount: number;
 }
