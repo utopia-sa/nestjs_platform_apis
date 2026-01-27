@@ -55,9 +55,22 @@ export class OrderEntity extends BaseEntity {
   @ManyToOne(() => AccommodationEntity, { nullable: true })
   accommodation?: AccommodationEntity;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   accommodationFeeAmount?: number;
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   multipliedAccommodationFeeAmount?: number;
   //END ACCOMMODATION
 
@@ -65,9 +78,21 @@ export class OrderEntity extends BaseEntity {
   @ManyToOne(() => AirportTransferFeeEntity, { nullable: true })
   airportFee?: AirportTransferFeeEntity;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   airportFeeAmount?: number;
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   multipliedAirportFeeAmount?: number;
   //END airportFee
 
@@ -75,9 +100,21 @@ export class OrderEntity extends BaseEntity {
   @ManyToOne(() => TravelInsuranceFeeEntity, { nullable: true })
   travelInsuranceFee?: TravelInsuranceFeeEntity;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   travelInsuranceFeeAmount?: number;
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   multipliedTravelInsuranceFeeAmount?: number;
   //END travelInsuranceFee
 
@@ -87,9 +124,21 @@ export class OrderEntity extends BaseEntity {
   @JoinTable()
   sessionalFees?: SessionalFeeEntity[];
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   sessionalFeeAmount?: number;
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   multipliedSessionalFeeAmount?: number;
   //END sessionalFee
 
@@ -98,10 +147,22 @@ export class OrderEntity extends BaseEntity {
   @JoinTable()
   oneTimeFees?: OneTimeFeeEntity[];
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   oneTimeFeesTotalAmount?: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   multipliedOneTimeFeesTotalAmount?: number;
   //END one time fee
 
@@ -117,6 +178,12 @@ export class OrderEntity extends BaseEntity {
   @Column({ type: 'date', nullable: false })
   startingDate: Date;
 
-  @Column({ nullable: false })
+  // @Column({ nullable: false })
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
   totalPrice: number;
 }
