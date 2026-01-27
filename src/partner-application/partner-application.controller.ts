@@ -43,7 +43,7 @@ export class PartnerApplicationController {
     return this.partnerService.findOne(id);
   }
 
-  @Post('reply/:consultationId')
+  @Post('reply/:applicationId')
   @ApiBody({ type: CreatePartnerApplicationReplyDto })
   @ApiOperation({ summary: 'add new consultation' })
   async AddConsultationReply(

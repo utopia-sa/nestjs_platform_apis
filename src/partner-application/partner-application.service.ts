@@ -46,11 +46,19 @@ export class PartnerApplicationService {
     applicationId: string,
     dto: CreatePartnerApplicationReplyDto,
   ) {
-    const userId = user.id;
+    if (!applicationId)
+      throw new HttpException(
+        `Application Id Is Required`,
+        HttpStatus.BAD_REQUEST,
+      );
+
+    const { id: userId } = user;
+
     const applicationRecord = await this.partnerRepository.findOne({
       where: { id: applicationId },
       relations: { replies: true },
     });
+
     if (!applicationRecord) {
       throw new HttpException(
         `Partner Application Not Exist`,
@@ -63,8 +71,8 @@ export class PartnerApplicationService {
       partnerApplication: { id: applicationId },
       repliedBy: { id: userId },
     });
+    applicationRecord.isReplied = true;
     applicationRecord.replies.push(applicationReply);
-    applicationRecord.replied = true;
     return await this.partnerRepository.save(applicationRecord);
   }
 

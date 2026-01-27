@@ -37,8 +37,8 @@ export class PartnerApplicationEntity extends BaseEntity {
   @Column()
   address: string;
 
-  @Column({ default: false })
-  replied: boolean;
+  @Column({ default: false, type: 'boolean' })
+  isReplied: boolean;
 
   @OneToMany(
     () => PartnerApplicationReplyEntity,
