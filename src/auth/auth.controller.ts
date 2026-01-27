@@ -16,7 +16,11 @@ import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 // import { RoleEnum } from 'src/user/role.enum';
 import { JwtPayload } from './payload/jwt.payload';
 import { OptionalAuthGuard } from './guards/optional.guard';
-import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
+import { Roles } from './decorators/role.decorator';
+import { RoleEnum } from 'src/user/role.enum';
+import { RolesGuard } from './guards/role.guard';
+import { ConvertToAdminDto } from './dto/convert-to-admin';
+// import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -41,15 +45,15 @@ export class AuthController {
     return this.authService.registerPassword(createUserDto);
   }
 
-  @Post('invite-admin')
-  @ApiBearerAuth('Authorization')
-  @UseGuards(JwtAuthGuard)
-  inviteAdmin(
-    @Body() createAdminDto: RegisterAdminIdentifierDto,
-    @User() user: JwtPayload,
-  ) {
-    return this.authService.inviteAdmin(createAdminDto, user);
-  }
+  // @Post('invite-admin')
+  // @ApiBearerAuth('Authorization')
+  // @UseGuards(JwtAuthGuard)
+  // inviteAdmin(
+  //   @Body() createAdminDto: RegisterAdminIdentifierDto,
+  //   @User() user: JwtPayload,
+  // ) {
+  //   return this.authService.inviteAdmin(createAdminDto, user);
+  // }
 
   @Post('login')
   @ApiOkResponse({ type: LoginResponseDto })
@@ -78,6 +82,16 @@ export class AuthController {
   // registerAdmin(@Body() createAdminDto: RegisterAdminIdentifierDto) {
   //   return this.authService.registerAdmin(createAdminDto);
   // }
+
+  @Post('convert-to-admin')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  convertToAdmin(
+    @User() user: JwtPayload,
+    @Body() createAdminDto: ConvertToAdminDto,
+  ) {
+    return this.authService.convertToAdmin(user, createAdminDto);
+  }
 
   @Get('me')
   @ApiBearerAuth('Authorization')

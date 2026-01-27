@@ -39,6 +39,7 @@ import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
 import { PendingAdminDto } from 'src/user/dto/create-pending-admin.dto';
 import { plainToInstance } from 'class-transformer';
 import { platformLanguageEnum } from 'src/utils/lang.enum';
+import { ConvertToAdminDto } from './dto/convert-to-admin';
 
 @Injectable()
 export class AuthService {
@@ -561,5 +562,29 @@ export class AuthService {
       ...adminInfo, // the admin's email (or phone)
     };
     return this.jwtService.sign(invitePayload, { expiresIn: '24h' });
+  }
+
+  async convertToAdmin(signedInUser: JwtPayload, userData: ConvertToAdminDto) {
+    const { id: signedInUserId } = signedInUser;
+    const { userId } = userData;
+
+    const userRecord = await this.userService.findUserById(userId);
+
+    if (signedInUserId === userId) {
+      throw new HttpException(
+        `You cannot convert yourself to admin`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    if (!userRecord) {
+      throw new HttpException(`User Not Found`, HttpStatus.NOT_FOUND);
+    }
+    if (userRecord.role === RoleEnum.ADMIN) {
+      throw new HttpException(`User Already Is Admin`, HttpStatus.NOT_FOUND);
+    }
+    userRecord.role = RoleEnum.ADMIN;
+    await this.userService.updateUserRole(userId, RoleEnum.ADMIN);
+    // return await
   }
 }

@@ -75,6 +75,12 @@ export class UserService {
     });
   }
 
+  async findUserById(id: string) {
+    return await this.userRepository.findOne({
+      where: { id: id },
+    });
+  }
+
   async findPendingUserByEmailOrPhone(email?: string, phone?: string) {
     return await this.pendingUserRepository.findOne({
       where: [{ identifier: email }, { identifier: phone }],
@@ -165,6 +171,10 @@ export class UserService {
 
   async updateUserPassword(userId: string, password: string) {
     await this.userRepository.update({ id: userId }, { password: password });
+  }
+
+  async updateUserRole(userId: string, role: RoleEnum) {
+    await this.userRepository.update({ id: userId }, { role: role });
   }
 
   async getStudents(
