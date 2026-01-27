@@ -46,7 +46,7 @@ export class ConsultationService {
       repliedBy: { id: userId },
     });
     consultationRecord.replies.push(consultationReply);
-    consultationRecord.replied = true;
+    consultationRecord.isReplied = true;
     return await this.consultationRep.save(consultationRecord);
   }
 

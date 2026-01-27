@@ -21,7 +21,7 @@ export class ConsultationEntity extends BaseEntity {
   // visibility: boolean;
 
   @Column({ default: false })
-  replied: boolean;
+  isReplied: boolean;
 
   @OneToMany(() => ConsultationReplyEntity, (reply) => reply.consultation, {
     cascade: true,
