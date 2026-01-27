@@ -112,6 +112,17 @@ export class OrdersService {
   async getOrder(id: string) {
     return await this.orderRepo.findOne({
       where: { id: id },
+      relations: {
+        package: true,
+        course: true,
+        courseFee: true,
+        accommodation: true,
+        airportFee: true,
+        travelInsuranceFee: true,
+        sessionalFees: true,
+        oneTimeFees: true,
+        user: true,
+      },
     });
   }
 
@@ -132,7 +143,9 @@ export class OrdersService {
             : undefined,
         },
       },
-      relations: { course: true },
+      relations: {
+        course: { instituteBranch: true },
+      },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -158,7 +171,17 @@ export class OrdersService {
             : undefined,
         },
       },
-      relations: { course: true },
+      relations: {
+        package: true,
+        course: true,
+        courseFee: true,
+        accommodation: true,
+        airportFee: true,
+        travelInsuranceFee: true,
+        sessionalFees: true,
+        oneTimeFees: true,
+        user: true,
+      },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
