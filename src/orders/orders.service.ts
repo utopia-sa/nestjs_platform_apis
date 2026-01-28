@@ -27,7 +27,6 @@ export class OrdersService {
     } else {
       if (
         !createPackageOrderDto.clientFullName ||
-        !createPackageOrderDto.clientEmail ||
         !createPackageOrderDto.clientPhone
       ) {
         throw new HttpException(
