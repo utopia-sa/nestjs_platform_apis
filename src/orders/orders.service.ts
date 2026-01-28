@@ -137,7 +137,7 @@ export class OrdersService {
     return await this.orderRepo.findOne({
       where: { id: id },
       relations: {
-        course: true,
+        course: { instituteBranch: { city: true } },
         package: true,
         courseFee: true,
         accommodation: {
