@@ -12,5 +12,9 @@ export class CustomPackageSessionalFeeInfoDto {
 
   @ApiProperty({ nullable: true })
   @IsNumber()
+  convertedSessionalFeeAmount?: number; // Optional
+
+  @ApiProperty({ nullable: true })
+  @IsNumber()
   multipliedSessionalFeeAmount?: number;
 }

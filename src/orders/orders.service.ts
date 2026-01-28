@@ -48,6 +48,8 @@ export class OrdersService {
 
       sessional,
       oneTime,
+      fromCurrency,
+      toCurrency,
       ...directInfo
     } = createPackageOrderDto;
 
@@ -60,6 +62,8 @@ export class OrdersService {
       package: packageContainer?.packageId
         ? { id: packageContainer?.packageId }
         : undefined,
+      fromCurrency: { id: fromCurrency },
+      toCurrency: { id: toCurrency },
       // ...duration,
 
       // START Course

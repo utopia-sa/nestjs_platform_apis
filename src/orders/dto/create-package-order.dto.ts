@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
+  IsUUID,
   ValidateNested,
 } from 'class-validator';
 import { CustomPackageCourseInfoDto } from './custom-package/cp-course-info.dto';
@@ -97,4 +98,14 @@ export class CreatePackageOrderDto {
   // @Type(() => CustomPackageSessionalFeeInfoDto)
   @IsOptional()
   sessional?: CustomPackageSessionalFeeInfoDto;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsUUID()
+  fromCurrency: string;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsUUID()
+  toCurrency: string;
 }

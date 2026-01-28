@@ -15,5 +15,10 @@ export class CustomPackageAirportInfoDto {
   @ApiProperty({ nullable: false })
   @IsNumber()
   @IsNotEmpty()
+  convertedAirportFeeAmount: number;
+
+  @ApiProperty({ nullable: false })
+  @IsNumber()
+  @IsNotEmpty()
   multipliedAirportFeeAmount: number;
 }

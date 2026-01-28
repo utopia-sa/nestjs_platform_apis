@@ -12,5 +12,9 @@ export class CustomPackageOneTimeFeeInfoDto {
 
   @ApiProperty({ nullable: true })
   @IsNumber()
+  convertedOneTimeFeeAmount?: number; // Optional
+
+  @ApiProperty({ nullable: true })
+  @IsNumber()
   multipliedOneTimeFeeAmount?: number;
 }
