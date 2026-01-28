@@ -55,8 +55,20 @@ export class OrdersService {
     const { courseId, courseFeeId, ...courseInfo } = course;
     const { ...durationNumberOfWeeks } = duration;
 
+    //
+    const { accommodationId, ...accommodationInfo } = accommodation ?? {};
+
+    const { travelInsuranceFeeId, ...travelInsuranceInfo } =
+      travelInsurance ?? {};
+
+    const { airportFeeId, ...airportInfo } = airport ?? {};
+
+    const { sessionalFeeIds, ...sessionalInfo } = sessional ?? {};
+
+    const { oneTimeFeeIds, ...oneTimeInfo } = oneTime ?? {};
+
     const orderEntity = this.orderRepo.create({
-      ...directInfo,
+      isUser: userInfo ? true : false,
       user: userInfo ? { id: userInfo.id } : undefined,
       package: packageContainer?.packageId
         ? { id: packageContainer?.packageId }
@@ -77,34 +89,31 @@ export class OrdersService {
       // END DURATION
 
       // Start Accommodation
-      accommodation: accommodation
-        ? { id: accommodation.accommodationId }
-        : undefined,
-      accommodationFeeAmount: accommodation
-        ? accommodation.accommodationFeeAmount
-        : undefined,
+      accommodation: accommodationId ? { id: accommodationId } : undefined,
+      ...accommodationInfo,
       // END Accommodation
-
-      // START Airport
-      airportFee: airport ? { id: airport.airportFeeId } : undefined,
-      airportFeeAmount: airport ? airport.airportFeeAmount : undefined,
-      // END Airport
 
       // Start Travel Insurance
       travelInsuranceFee: travelInsurance
-        ? { id: travelInsurance.travelInsuranceFeeId }
+        ? { id: travelInsuranceFeeId }
         : undefined,
-      travelInsuranceFeeAmount: travelInsurance
-        ? travelInsurance.travelInsuranceFeeAmount
-        : undefined,
+      ...travelInsuranceInfo,
       // END Travel Insurance
 
-      sessionalFees: sessional?.sessionalFeeIds?.map((o) => ({ id: o })),
-      sessionalFeeAmount: sessional ? sessional.sessionalFeeAmount : undefined,
+      // START Airport
+      airportFee: airport ? { id: airportFeeId } : undefined,
+      ...airportInfo,
+      // END Airport
 
-      oneTimeFees: oneTime?.oneTimeFeeIds?.map((o) => ({ id: o })),
-      oneTimeFeesTotalAmount: oneTime ? oneTime.oneTimeFeeAmount : undefined,
-      isUser: userInfo ? true : false,
+      sessionalFees: sessional
+        ? sessionalFeeIds?.map((o) => ({ id: o }))
+        : undefined,
+      ...sessionalInfo,
+
+      oneTimeFees: oneTime ? oneTimeFeeIds?.map((o) => ({ id: o })) : undefined,
+      ...oneTimeInfo,
+
+      ...directInfo,
     });
 
     console.log(orderEntity);
