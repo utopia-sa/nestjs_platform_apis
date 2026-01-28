@@ -16,6 +16,7 @@ import { CustomPackageAirportInfoDto } from './custom-package/cp-airport-fee-inf
 import { CustomPackageInfoDto } from './custom-package/cp-package-info.dto';
 import { CustomPackageSessionalFeeInfoDto } from './custom-package/cp-sessional-fee-info.dto';
 import { CustomPackageOneTimeFeeInfoDto } from './custom-package/cp-one-time-fee-info.dto';
+import { CustomPackageDiscountInfoDto } from './custom-package/cp-discount-info.dto';
 
 export class CreatePackageOrderDto {
   // @Column()
@@ -98,6 +99,12 @@ export class CreatePackageOrderDto {
   // @Type(() => CustomPackageSessionalFeeInfoDto)
   @IsOptional()
   sessional?: CustomPackageSessionalFeeInfoDto;
+
+  @ApiProperty({ required: false })
+  @ValidateNested()
+  @Type(() => CustomPackageDiscountInfoDto)
+  @IsOptional()
+  discount?: CustomPackageDiscountInfoDto;
 
   @ApiProperty()
   @IsNotEmpty()

@@ -10,6 +10,7 @@ import { SessionalFeeEntity } from 'src/institute-branch-fee/sessional/entity/se
 import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
+import { DiscountBranchEntity } from 'src/institute-branch-fee/discount/discount-branch.entity';
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
@@ -217,6 +218,38 @@ export class OrderEntity extends BaseEntity {
   })
   multipliedOneTimeFeesTotalAmount?: number;
   //END one time fee
+
+  // START DISCOUNT
+  @ManyToOne(() => DiscountBranchEntity, { nullable: true })
+  discount?: DiscountBranchEntity;
+
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
+  discountPercentage?: number;
+
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
+  totalAmountBeforeDiscount?: number;
+
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
+  totalAmountAfterDiscount?: number;
+  // END DISCOUNT
 
   @Column({ default: false })
   isUser: boolean;

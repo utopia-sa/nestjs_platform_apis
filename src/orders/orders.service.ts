@@ -47,6 +47,7 @@ export class OrdersService {
 
       sessional,
       oneTime,
+      discount,
       fromCurrency,
       toCurrency,
       ...directInfo
@@ -66,6 +67,8 @@ export class OrdersService {
     const { sessionalFeeIds, ...sessionalInfo } = sessional ?? {};
 
     const { oneTimeFeeIds, ...oneTimeInfo } = oneTime ?? {};
+
+    const { discountId, ...discountInfo } = discount ?? {};
 
     const orderEntity = this.orderRepo.create({
       isUser: userInfo ? true : false,
@@ -105,13 +108,22 @@ export class OrdersService {
       ...airportInfo,
       // END Airport
 
+      // Start Sessional
       sessionalFees: sessional
         ? sessionalFeeIds?.map((o) => ({ id: o }))
         : undefined,
       ...sessionalInfo,
+      // END Sessional
 
+      // START OneTime
       oneTimeFees: oneTime ? oneTimeFeeIds?.map((o) => ({ id: o })) : undefined,
       ...oneTimeInfo,
+      // End OneTime
+
+      // Start Discount
+      discount: discount ? { id: discountId } : undefined,
+      ...discountInfo,
+      // End Discount
 
       ...directInfo,
     });
