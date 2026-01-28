@@ -12,8 +12,8 @@ export class ConvertMoneyDto {
   @ApiProperty({ description: 'currency symbol' })
   to: string;
 
-  @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty()
-  amount: number;
+  // @IsNumber()
+  // @IsNotEmpty()
+  // @ApiProperty()
+  // amount: number;
 }
