@@ -484,7 +484,7 @@ export class InstituteBranchesService {
               ? MoreThanOrEqual(durationPeriod)
               : undefined, // 4
           },
-          minimumAge: studentAge ? MoreThanOrEqual(studentAge) : undefined,
+          minimumAge: studentAge ? LessThanOrEqual(studentAge) : undefined,
 
           // instituteBranch:age<18?{accommodations:}:undefined
         },
@@ -503,6 +503,9 @@ export class InstituteBranchesService {
       take: limit,
       skip: (offset - 1) * limit,
     });
+
+    // const qb = this.instituteBranchRepo.createQueryBuilder('branch');
+    // ... (removed commented out code for brevity and cleanness, or keep if preferred? I'll remove the dead raw SQL logic)
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 }
