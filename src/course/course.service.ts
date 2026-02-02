@@ -390,6 +390,7 @@ export class CourseService {
       relations: {
         instituteBranch: { oneTimeFees: { type: true } },
         fees: { currency: true },
+        subCategory: true,
       },
       order: { subCategory: { sortableKey: 'ASC' } },
       take: limit,
