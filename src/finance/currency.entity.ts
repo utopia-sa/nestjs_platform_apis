@@ -2,6 +2,7 @@ import { SessionalFeeEntity } from './../institute-branch-fee/sessional/entity/s
 import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
 import { BaseEntity } from '../database/base-entity';
 import { Column, Entity, OneToMany } from 'typeorm';
+import { CurrencyExchangeRateEntity } from './exchange-rate.entity';
 
 @Entity('currencies')
 export class CurrencyEntity extends BaseEntity {
@@ -19,4 +20,16 @@ export class CurrencyEntity extends BaseEntity {
 
   @OneToMany(() => SessionalFeeEntity, (sessionalFee) => sessionalFee.currency)
   sessionalFee: SessionalFeeEntity[];
+
+  @OneToMany(
+    () => CurrencyExchangeRateEntity,
+    (currencyExchangeRate) => currencyExchangeRate.fromCurrency,
+  )
+  currencyExchangeRatesFrom: CurrencyExchangeRateEntity[];
+
+  @OneToMany(
+    () => CurrencyExchangeRateEntity,
+    (currencyExchangeRate) => currencyExchangeRate.toCurrency,
+  )
+  currencyExchangeRatesTo: CurrencyExchangeRateEntity[];
 }
