@@ -391,7 +391,7 @@ export class CourseService {
         instituteBranch: { oneTimeFees: { type: true } },
         fees: { currency: true },
       },
-      order: { createdDate: 'DESC' },
+      order: { subCategory: { sortableKey: 'ASC' } },
       take: limit,
       skip: (offset - 1) * limit,
     });

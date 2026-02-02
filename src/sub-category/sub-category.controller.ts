@@ -20,11 +20,12 @@ import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
 import { Public } from 'src/auth/decorators/public.decorator';
 import { MoveSubCategoryDto } from './dto/move-sub-category.dto';
-import { ApiBody } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 
 @Controller('subCategory')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+@ApiBearerAuth('Authorization')
 export class subCategoryController {
   constructor(private subCategoryService: SubCategoryService) {}
 
@@ -34,6 +35,24 @@ export class subCategoryController {
     @User() user: JwtPayload,
   ) {
     return this.subCategoryService.createSubCategory(subCategoryDto, user);
+  }
+
+  @Get('public')
+  @Public()
+  getPublicSubCategories() {
+    return this.subCategoryService.getPublicSubCategories();
+  }
+
+  @Patch('move')
+  @ApiBody({ type: MoveSubCategoryDto })
+  @Public()
+  async moveSubCategory(@Body() body: MoveSubCategoryDto) {
+    return this.subCategoryService.moveSubCategoryLexorank(body);
+  }
+
+  @Get()
+  getSubCategories() {
+    return this.subCategoryService.getSubCategories();
   }
 
   @Delete(':id')
@@ -49,26 +68,8 @@ export class subCategoryController {
     return this.subCategoryService.updateSubCategory(id, subCategoryDto);
   }
 
-  @Get('public')
-  @Public()
-  getPublicSubCategories() {
-    return this.subCategoryService.getPublicSubCategories();
-  }
-
-  @Get()
-  getSubCategories() {
-    return this.subCategoryService.getSubCategories();
-  }
-
   @Get(':id')
   getSubCategoryById(@Param('id') id: string) {
     return this.subCategoryService.getSubCategoryById(id);
-  }
-
-  @Patch('move')
-  @ApiBody({ type: MoveSubCategoryDto })
-  // @Public()
-  async moveSubCategory(@Body() body: MoveSubCategoryDto) {
-    return this.subCategoryService.moveSubCategoryLexorank(body);
   }
 }
