@@ -26,6 +26,7 @@ import { cascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.util';
 import { buildCascadeRelationsObjectFromManager } from 'src/utils/typeorm/nested-relations.utils';
 import { MoveImageDto } from './dto/arrange-image.dto';
 import { searchQueryParamDto } from './dto/search-query.dto';
+import { generateLexorank } from 'src/utils/rank.util';
 @Injectable()
 export class InstituteBranchesService {
   constructor(
@@ -356,7 +357,7 @@ export class InstituteBranchesService {
       prevIndex !== -1 ? assets[prevIndex].sortableKey : null;
     const lexorankBefore =
       beforeIndex !== -1 ? assets[beforeIndex].sortableKey : null;
-    const newRank = this.generateLexorank(lexorankPrev, lexorankBefore);
+    const newRank = generateLexorank(lexorankPrev, lexorankBefore);
 
     // Update the moved asset's lexorank
     if (movedAssetIndex !== -1) {
@@ -399,22 +400,6 @@ export class InstituteBranchesService {
   //   // If list is empty
   //   return 'a';
   // }
-  generateLexorank(before: string | null, after: string | null): string {
-    // If both before and after exist, insert between them
-    if (before && after) {
-      return LexoRank.parse(before).between(LexoRank.parse(after)).toString();
-    }
-    // If only before is set, insert after it (to the end)
-    if (before) {
-      return LexoRank.parse(before).between(LexoRank.max()).toString();
-    }
-    // If only after is set, insert before it (to the start)
-    if (after) {
-      return LexoRank.min().between(LexoRank.parse(after)).toString();
-    }
-    // If the list is empty, use the middle
-    return LexoRank.middle().toString();
-  }
 
   async getImage(branchId: string, imageId: string) {
     const institue = await this.instituteBranchRepo.findOne({

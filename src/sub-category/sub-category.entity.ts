@@ -36,4 +36,7 @@ export class SubCategoryEntity extends BaseEntity {
 
   @OneToMany(() => ApplicationEntity, (application) => application.subCategory)
   applications: ApplicationEntity[];
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  sortableKey: string;
 }

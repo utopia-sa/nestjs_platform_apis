@@ -19,6 +19,8 @@ import { SubCategoryService } from './sub-category.service';
 import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
 import { Public } from 'src/auth/decorators/public.decorator';
+import { MoveSubCategoryDto } from './dto/move-sub-category.dto';
+import { ApiBody } from '@nestjs/swagger';
 
 @Controller('subCategory')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -61,5 +63,12 @@ export class subCategoryController {
   @Get(':id')
   getSubCategoryById(@Param('id') id: string) {
     return this.subCategoryService.getSubCategoryById(id);
+  }
+
+  @Patch('move')
+  @ApiBody({ type: MoveSubCategoryDto })
+  // @Public()
+  async moveSubCategory(@Body() body: MoveSubCategoryDto) {
+    return this.subCategoryService.moveSubCategoryLexorank(body);
   }
 }
