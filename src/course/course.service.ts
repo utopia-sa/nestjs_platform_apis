@@ -500,7 +500,6 @@ export class CourseService {
     if (!course)
       throw new HttpException('Course not found', HttpStatus.NOT_FOUND);
 
-    course.deletedDate = new Date();
-    await this.courseRepo.save(course);
+    await this.courseRepo.softDelete(course.id);
   }
 }
