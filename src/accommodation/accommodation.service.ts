@@ -173,6 +173,7 @@ export class AccommodationService {
         depositFee: { currency: true },
         underAgeSupplementFee: { currency: true },
       },
+      order: { accommodationType: { sortNumber: 'ASC' } },
       take: limit,
       skip: (offset - 1) * limit,
     });
