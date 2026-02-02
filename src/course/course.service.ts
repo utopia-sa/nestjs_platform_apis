@@ -499,6 +499,8 @@ export class CourseService {
     });
     if (!course)
       throw new HttpException('Course not found', HttpStatus.NOT_FOUND);
-    await this.courseRepo.remove(course);
+
+    course.deletedDate = new Date();
+    await this.courseRepo.save(course);
   }
 }
