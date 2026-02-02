@@ -68,7 +68,7 @@ export class InstituteBranchesService {
     return branchesEntities;
   }
 
-  async getBranches(id: string) {
+  async getBranch(id: string) {
     return await this.instituteBranchRepo.findOne({
       where: { id },
       relations: {
@@ -89,7 +89,11 @@ export class InstituteBranchesService {
         airportFees: { airport: true, type: true },
         discounts: true,
       },
-      order: { assets: { sortableKey: 'ASC' }, videos: { createdDate: 'ASC' } },
+      order: {
+        accommodations: { accommodationType: { sortNumber: 'ASC' } },
+        assets: { sortableKey: 'ASC' },
+        videos: { createdDate: 'ASC' },
+      },
     });
   }
 

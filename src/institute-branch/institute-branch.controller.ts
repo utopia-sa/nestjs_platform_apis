@@ -60,7 +60,7 @@ export class InstituteBranchesController {
   @Get(':id')
   @Public()
   getInstituteBranchesById(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.branchService.getBranches(id);
+    return this.branchService.getBranch(id);
   }
 
   @Get('institute/:InstituteId')
