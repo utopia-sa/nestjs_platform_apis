@@ -56,6 +56,7 @@ export class ConsultationService {
         fullName: searchString ? ILike(`% ${searchString} %`) : undefined,
         // visibility: visibility,
       },
+      relations: { category: true },
       take: limit, //10
       skip: (offset - 1) * limit, // 2
       order: { createdDate: 'DESC' },
