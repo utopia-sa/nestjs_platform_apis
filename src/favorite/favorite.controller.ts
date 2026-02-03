@@ -19,10 +19,10 @@ export class FavoriteController {
     return await this.favoriteService.addOrRemoveFavorites(userId, packageId);
   }
 
-  @ApiOperation({ summary: 'fetches all the favorited packages to this user' })
-  @Get()
-  @UseGuards(JwtAuthGuard)
-  async getUserFavorites(@User('id') userId: string) {
-    return await this.favoriteService.getUserFavorites(userId);
-  }
+  // @ApiOperation({ summary: 'fetches all the favorited packages to this user' })
+  // @Get()
+  // @UseGuards(JwtAuthGuard)
+  // async getUserFavorites(@User('id') userId: string) {
+  //   return await this.favoriteService.getUserFavorites(userId);
+  // }
 }
