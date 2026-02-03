@@ -17,6 +17,7 @@ import { CustomPackageInfoDto } from './custom-package/cp-package-info.dto';
 import { CustomPackageSessionalFeeInfoDto } from './custom-package/cp-sessional-fee-info.dto';
 import { CustomPackageOneTimeFeeInfoDto } from './custom-package/cp-one-time-fee-info.dto';
 import { CustomPackageDiscountInfoDto } from './custom-package/cp-discount-info.dto';
+import { CustomPackageUnderAgeAccommodationInfoDto } from './custom-package/cp-underAge-info.dto';
 
 export class CreatePackageOrderDto {
   // @Column()
@@ -72,6 +73,12 @@ export class CreatePackageOrderDto {
   @Type(() => CustomPackageAccommodationInfoDto)
   @IsOptional()
   accommodation?: CustomPackageAccommodationInfoDto;
+
+  @ApiProperty({ required: false })
+  @ValidateNested()
+  @Type(() => CustomPackageUnderAgeAccommodationInfoDto)
+  @IsOptional()
+  underAgeAccommodation?: CustomPackageUnderAgeAccommodationInfoDto;
 
   @ApiProperty({ required: false })
   @ValidateNested()

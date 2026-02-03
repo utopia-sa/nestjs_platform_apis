@@ -11,6 +11,7 @@ import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-ti
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 import { DiscountBranchEntity } from 'src/institute-branch-fee/discount/discount-branch.entity';
+import { AccommodationUnderAgeFeeEntity } from 'src/accommodation/accommodation-under-age-fee.entity';
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
@@ -87,6 +88,38 @@ export class OrderEntity extends BaseEntity {
   })
   multipliedAccommodationFeeAmount?: number;
   //END ACCOMMODATION
+
+  //START Under Age ACCOMMODATION
+  @ManyToOne(() => AccommodationUnderAgeFeeEntity, { nullable: true })
+  underAgeAccommodation?: AccommodationUnderAgeFeeEntity;
+
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
+  underAgeAccommodationFeeAmount?: number;
+
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
+  convertedUnderAgeAccommodationFeeAmount?: number;
+
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
+  multipliedUnderAgeAccommodationFeeAmount?: number;
+  //END Under Age ACCOMMODATION
 
   //START airportFee
   @ManyToOne(() => AirportTransferFeeEntity, { nullable: true })

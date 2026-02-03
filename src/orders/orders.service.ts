@@ -42,6 +42,7 @@ export class OrdersService {
       duration,
 
       accommodation,
+      underAgeAccommodation,
       travelInsurance,
       airport,
 
@@ -95,6 +96,13 @@ export class OrdersService {
       accommodation: accommodationId ? { id: accommodationId } : undefined,
       ...accommodationInfo,
       // END Accommodation
+
+      // Start Under Age Accommodation
+      underAgeAccommodation: underAgeAccommodation?.underAgeAccommodationId
+        ? { id: underAgeAccommodation?.underAgeAccommodationId }
+        : undefined,
+      ...underAgeAccommodation,
+      // END Under Age Accommodation
 
       // Start Travel Insurance
       travelInsuranceFee: travelInsurance
