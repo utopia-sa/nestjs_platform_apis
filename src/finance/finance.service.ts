@@ -54,13 +54,14 @@ export class FinanceService {
     const nowDate = new Date();
 
     let rate: number = 0;
-
+    let rateId: string;
     if (
       cachedRatePair &&
       nowDate.getTime() - cachedRatePair.updatedDate.getTime() <
         CACHE_DURATION_MS
     ) {
       rate = cachedRatePair.rate;
+      rateId = cachedRatePair.id;
     } else {
       // Step 2: Fetch from API if cache is missing or expired
       try {
@@ -81,6 +82,7 @@ export class FinanceService {
           cachedRatePair.rate = rate;
           cachedRatePair.updatedDate = nowDate;
           await this.exchangeRateRepo.save(cachedRatePair);
+          rateId = cachedRatePair.id;
         } else {
           const newCache = this.exchangeRateRepo.create({
             // ...cacheKey,
@@ -90,11 +92,13 @@ export class FinanceService {
             updatedDate: nowDate,
           });
           await this.exchangeRateRepo.save(newCache);
+          rateId = newCache.id;
         }
       } catch (e) {
         if (cachedRatePair) {
           // If API fails but we have stale cache, use it as fallback
           rate = cachedRatePair.rate;
+          rateId = cachedRatePair.id;
         } else {
           throw new HttpException(
             `Failed To Get conversion rate With Error: ${e.message}`,
@@ -108,6 +112,11 @@ export class FinanceService {
     const marginPercent = 0.05;
     const rateWithMargin = rate * (1 + marginPercent);
 
-    return { from: fromCurrency.id, to: toCurrency.id, rate: rateWithMargin };
+    return {
+      from: fromCurrency.id,
+      to: toCurrency.id,
+      rate: rateWithMargin,
+      rateId: rateId,
+    };
   }
 }
