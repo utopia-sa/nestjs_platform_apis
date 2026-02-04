@@ -15,14 +15,16 @@ export class RegisterInfoDto {
     example: 'john@example.com',
     description: 'Valid email address',
   })
-  @IsEmailOrPhone()
-  email: string;
+  // @IsEmailOrPhone()
+  @IsOptional()
+  email?: string;
 
   @ApiProperty({
     example: '+2011547373789',
     description: 'Valid phone number',
   })
   @IsEmailOrPhone()
+  @IsNotEmpty()
   phone: string;
 
   @ApiProperty({
