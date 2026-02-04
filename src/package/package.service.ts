@@ -132,6 +132,7 @@ export class PackageService {
             city: { country: true },
             assets: true,
             videos: true,
+            oneTimeFees: { currency: true },
           },
           fees: { currency: true },
         },
