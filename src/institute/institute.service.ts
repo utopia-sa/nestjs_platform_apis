@@ -190,7 +190,7 @@ export class InstituteService {
       where: { id: id },
       relations: {
         owner: false,
-        branches: { city: { country: true, state: true } },
+        branches: { city: { country: true, state: true }, assets: true },
       },
     });
   }
