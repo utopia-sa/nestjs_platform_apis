@@ -51,6 +51,7 @@ export class OrdersService {
       discount,
       fromCurrency,
       toCurrency,
+      rateId,
       ...directInfo
     } = createPackageOrderDto;
 
@@ -79,6 +80,7 @@ export class OrdersService {
         : undefined,
       fromCurrency: { id: fromCurrency },
       toCurrency: { id: toCurrency },
+      rate: { id: rateId },
       // ...duration,
 
       // START Course
@@ -159,6 +161,7 @@ export class OrdersService {
         sessionalFees: { type: true },
         oneTimeFees: { type: true },
         user: true,
+        rate: true,
       },
     });
   }

@@ -122,4 +122,9 @@ export class CreatePackageOrderDto {
   @IsNotEmpty()
   @IsUUID()
   toCurrency: string;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsUUID()
+  rateId: string;
 }

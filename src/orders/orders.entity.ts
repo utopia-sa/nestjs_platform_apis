@@ -12,6 +12,7 @@ import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insura
 import { CurrencyEntity } from 'src/finance/currency.entity';
 import { DiscountBranchEntity } from 'src/institute-branch-fee/discount/discount-branch.entity';
 import { AccommodationUnderAgeFeeEntity } from 'src/accommodation/accommodation-under-age-fee.entity';
+import { CurrencyExchangeRateEntity } from 'src/finance/exchange-rate.entity';
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
@@ -310,4 +311,7 @@ export class OrderEntity extends BaseEntity {
 
   @ManyToOne(() => CurrencyEntity, { nullable: false })
   toCurrency: CurrencyEntity;
+
+  @ManyToOne(() => CurrencyExchangeRateEntity, { nullable: true })
+  rate: CurrencyExchangeRateEntity;
 }
