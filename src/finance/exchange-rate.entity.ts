@@ -3,7 +3,6 @@ import { Column, Entity, ManyToOne, Unique, UpdateDateColumn } from 'typeorm';
 import { CurrencyEntity } from './currency.entity';
 
 @Entity('currency_exchange_rates')
-@Unique(['fromCurrency', 'toCurrency'])
 export class CurrencyExchangeRateEntity extends BaseEntity {
   @ManyToOne(
     () => CurrencyEntity,
@@ -19,4 +18,7 @@ export class CurrencyExchangeRateEntity extends BaseEntity {
 
   @Column('decimal', { precision: 10, scale: 6 })
   rate: number;
+
+  @Column('decimal', { precision: 10, scale: 6 })
+  marginRate: number;
 }
