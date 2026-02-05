@@ -186,6 +186,9 @@ export class OrdersService {
       relations: {
         course: { instituteBranch: true },
       },
+      order: {
+        createdDate: 'DESC',
+      },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -214,6 +217,9 @@ export class OrdersService {
       relations: {
         package: true,
         course: true,
+      },
+      order: {
+        createdDate: 'DESC',
       },
     });
     return new PaginationResponseDto(items, total, items.length, offset);
