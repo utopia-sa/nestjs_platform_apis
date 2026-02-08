@@ -226,6 +226,7 @@ export class PackageService {
             assets: true,
             videos: true,
             city: { country: true },
+            travelInsurances: { fees: true },
           },
         },
         accommodation: {
