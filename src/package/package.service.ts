@@ -301,23 +301,17 @@ export class PackageService {
 
     const durationMap = pkg.durationMaps;
     // const { updatePackageDto } = updatePackageDto;
-    if (updatePackageDto.packageCourseFees) {
-      const x = this.updatePackageCourseFees(
-        durationMap,
-        updatePackageDto.packageCourseFees,
-      );
-      console.log(x);
-    }
-
     const {
       courseId,
       accommodationId,
       airportFeeId,
       travelInsuranceFeeId,
       packageCourseFees,
+      visibility,
     } = updatePackageDto;
     const packageEntity = this.packageRepo.create({
       id: pkg.id,
+      visibility: visibility ?? pkg.visibility,
       course: courseId ? { id: courseId } : pkg.course,
       accommodation: accommodationId
         ? { id: accommodationId }
@@ -356,6 +350,17 @@ export class PackageService {
           (e) => e.id === feeDto.id,
         );
         if (!existingRecord) {
+          console.warn(
+            `Record with id ${feeDto.id} not found in existing durations for package. Treating as a new record.`,
+          );
+          creating.push(
+            this.packageDurationMapRepo.create({
+              ...feeDto,
+              id: undefined, // Treat as new record
+              duration: { id: feeDto.durationId },
+              courseFee: { id: feeDto.courseFeeId },
+            }),
+          );
           continue;
         }
         // Exists: Update record
