@@ -99,7 +99,7 @@ export class InstituteBranchesEntity extends BaseEntity {
   // )
   // travelInsurances: TravelInsuranceEntity[];
 
-  @OneToOne(
+  @OneToMany(
     () => TravelInsuranceEntity,
     (travelInsurance) => travelInsurance.instituteBranch,
     { cascade: true },

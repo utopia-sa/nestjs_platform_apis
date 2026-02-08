@@ -1,7 +1,7 @@
 import {
   Entity,
   Column,
-  // ManyToOne,
+  ManyToOne,
   OneToMany,
   Index,
   JoinColumn,
@@ -38,11 +38,10 @@ export class TravelInsuranceEntity extends BaseEntity {
   // })
   // instituteBranch: InstituteBranchesEntity;
 
-  @OneToOne(
+  @ManyToOne(
     () => InstituteBranchesEntity,
     (instituteBranch) => instituteBranch.travelInsurance,
   )
-  @JoinColumn()
   instituteBranch: InstituteBranchesEntity;
 
   @OneToMany(() => OrderEntity, (order) => order.course)
