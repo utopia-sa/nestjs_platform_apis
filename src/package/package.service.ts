@@ -331,76 +331,53 @@ export class PackageService {
     packageDurationMapEntity: PackageDurationMapEntity[],
     packageCourseFees: UpdatePackageCourseFeeDto[],
   ) {
-    // 1. Fetch existing course fees for this package
     const existingFees = packageDurationMapEntity;
-
-    // 2. Create a set of incoming IDs
-    const incomingIds = new Set(
-      packageCourseFees.filter((f) => f.id).map((f) => f.id),
-    );
-
-    // 3. Update existing and insert new
     const updating: PackageDurationMapEntity[] = [];
     const creating: PackageDurationMapEntity[] = [];
-    const deleting: PackageDurationMapEntity[] = [];
-    for (const feeDto of packageCourseFees) {
-      console.log(feeDto);
-      if (feeDto.id) {
-        const existingRecord = packageDurationMapEntity.find(
-          (e) => e.id === feeDto.id,
-        );
-        if (!existingRecord) {
-          console.warn(
-            `Record with id ${feeDto.id} not found in existing durations for package. Treating as a new record.`,
-          );
-          creating.push(
-            this.packageDurationMapRepo.create({
-              ...feeDto,
-              id: undefined, // Treat as new record
-              duration: { id: feeDto.durationId },
-              courseFee: { id: feeDto.courseFeeId },
-            }),
-          );
-          continue;
-        }
-        // Exists: Update record
-        // await this.packageCourseFeeRepo.update({ id: feeDto.id }, feeDto);
+    const matchedExistingIds = new Set<string>();
 
+    for (const feeDto of packageCourseFees) {
+      // 1. Destructure to extract metadata and avoid spreading incorrect IDs
+      const { id: providedId, durationId, courseFeeId, ...otherData } = feeDto;
+
+      // 2. Match existing records by true id or durationId (unique per package)
+      const existingRecord = existingFees.find(
+        (e) =>
+          (providedId && e.id === providedId) || e.duration.id === durationId,
+      );
+
+      if (existingRecord) {
+        matchedExistingIds.add(existingRecord.id);
+        // 3. Update existing record - PRESERVE the correct internal ID
         updating.push(
           this.packageDurationMapRepo.create({
-            id: feeDto.id,
-            ...feeDto,
-            duration: feeDto.durationId
-              ? { id: feeDto.durationId }
-              : existingRecord.duration,
-            courseFee: feeDto.courseFeeId
-              ? { id: feeDto.courseFeeId }
-              : existingRecord.courseFee,
+            ...otherData,
+            id: existingRecord.id,
+            duration: { id: durationId || existingRecord.duration.id },
+            courseFee: { id: courseFeeId || existingRecord.courseFee.id },
           }),
         );
       } else {
-        // New: Insert record (attach to packageId)
+        // 4. New: Insert record
         creating.push(
           this.packageDurationMapRepo.create({
-            ...feeDto,
-            duration: { id: feeDto.durationId },
-            courseFee: { id: feeDto.courseFeeId },
+            ...otherData,
+            duration: { id: durationId },
+            courseFee: { id: courseFeeId },
           }),
         );
       }
     }
 
-    // 4. Remove deleted records (those not in incomingIds)
-    const toDelete = existingFees.filter((fee) => !incomingIds.has(fee.id));
-    for (const del of toDelete) {
-      deleting.push(
+    // 5. Remove deleted records (those not matched by incoming data)
+    const deleting = existingFees
+      .filter((fee) => !matchedExistingIds.has(fee.id))
+      .map((del) =>
         this.packageDurationMapRepo.create({
           id: del.id,
           deletedDate: new Date(),
         }),
       );
-      // await this.packageCourseFeeRepo.delete({ id: del.id });
-    }
 
     return [...creating, ...updating, ...deleting];
   }
