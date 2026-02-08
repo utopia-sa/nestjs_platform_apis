@@ -40,10 +40,10 @@ export class TravelInsuranceEntity extends BaseEntity {
 
   @ManyToOne(
     () => InstituteBranchesEntity,
-    (instituteBranch) => instituteBranch.travelInsurance,
+    (instituteBranch) => instituteBranch.travelInsurances,
   )
   instituteBranch: InstituteBranchesEntity;
 
-  @OneToMany(() => OrderEntity, (order) => order.course)
+  @OneToMany(() => OrderEntity, (order) => order.travelInsuranceFee)
   orders: OrderEntity[];
 }

@@ -4,6 +4,10 @@ import { IsUUID, IsNumber } from 'class-validator';
 export class CustomPackageTravelInsuranceInfoDto {
   @ApiProperty({ nullable: true })
   @IsUUID()
+  travelInsuranceId?: string;
+
+  @ApiProperty({ nullable: true })
+  @IsUUID()
   travelInsuranceFeeId?: string;
 
   @ApiProperty({ nullable: true })

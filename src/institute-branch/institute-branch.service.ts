@@ -86,7 +86,7 @@ export class InstituteBranchesService {
         },
         oneTimeFees: { type: true },
         sessionalFee: { type: true },
-        travelInsurance: { fees: true },
+        travelInsurances: { fees: true },
         airportFees: { airport: true, type: true },
         discounts: true,
       },

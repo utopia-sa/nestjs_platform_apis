@@ -107,8 +107,11 @@ export class OrdersService {
       // END Under Age Accommodation
 
       // Start Travel Insurance
-      travelInsuranceFee: travelInsurance
-        ? { id: travelInsuranceFeeId }
+      travelInsurance: travelInsurance?.travelInsuranceId
+        ? { id: travelInsurance?.travelInsuranceId }
+        : undefined,
+      travelInsuranceFee: travelInsurance?.travelInsuranceFeeId
+        ? { id: travelInsurance?.travelInsuranceFeeId }
         : undefined,
       ...travelInsuranceInfo,
       // END Travel Insurance

@@ -9,6 +9,7 @@ import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-trans
 import { SessionalFeeEntity } from 'src/institute-branch-fee/sessional/entity/sessional-fee.entity';
 import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
 import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
+import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
 import { CurrencyEntity } from 'src/finance/currency.entity';
 import { DiscountBranchEntity } from 'src/institute-branch-fee/discount/discount-branch.entity';
 import { AccommodationUnderAgeFeeEntity } from 'src/accommodation/accommodation-under-age-fee.entity';
@@ -155,6 +156,9 @@ export class OrderEntity extends BaseEntity {
   //END airportFee
 
   //START travelInsuranceFee
+  @ManyToOne(() => TravelInsuranceEntity, (ti) => ti.orders, { nullable: true })
+  travelInsurance?: TravelInsuranceEntity;
+
   @ManyToOne(() => TravelInsuranceFeeEntity, { nullable: true })
   travelInsuranceFee?: TravelInsuranceFeeEntity;
 
