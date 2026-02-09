@@ -166,6 +166,7 @@ export class OrdersService {
         user: true,
         rate: true,
       },
+      withDeleted: true,
     });
   }
 
@@ -192,6 +193,7 @@ export class OrdersService {
       order: {
         createdDate: 'DESC',
       },
+      withDeleted: true,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -224,6 +226,7 @@ export class OrdersService {
       order: {
         createdDate: 'DESC',
       },
+      withDeleted: true,
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
