@@ -7,6 +7,7 @@ import { MESSAGES } from './constants/messages.constant';
 import { templateEnum } from './constants/templates.constant';
 import { LlmService } from './llm.service';
 import { SchemaService } from './schema.service';
+import { langChainPrompt } from './prompt';
 
 @Injectable()
 export class ChatService {
@@ -20,29 +21,39 @@ export class ChatService {
     basicMessageDto: BasicMessageDto,
     onStatus?: (status: string) => void,
   ) {
-    onStatus?.('Thinking... (Generating SQL)');
-    const sqlQuery = await this.aiSqlChat(basicMessageDto.user_query);
-    onStatus?.('Fetching data from database...');
-    const records = await this.entityManager.query(sqlQuery);
-    onStatus?.('Analyzing the results...');
-    return this.analyzeData(records, basicMessageDto.user_query);
+    onStatus?.('Thinking...');
+    const aiResponse = await this.getAiResponse(basicMessageDto.user_query);
+
+    if (aiResponse.SqlQuery) {
+      onStatus?.('Fetching data from database...');
+      const records = await this.entityManager.query(aiResponse.SqlQuery);
+      onStatus?.('Analyzing the results...');
+      return this.analyzeData(records, basicMessageDto.user_query);
+    }
+
+    return aiResponse.chat;
   }
 
-  private async aiSqlChat(userQuery: string): Promise<string> {
+  private async getAiResponse(
+    userQuery: string,
+  ): Promise<{ SqlQuery: string; chat: string }> {
     try {
       const schemaDesc = this.schemaService.generateDescription();
-      console.log(schemaDesc);
       const chain = this.llmService.buildChain(
-        templateEnum.SQL_QUERY_GENERATION_TEMPLATE,
+        langChainPrompt.template as string,
       );
       const response = await chain.invoke({
         schema: schemaDesc,
         input: userQuery,
       });
       const decodedResponse = this.llmService.decodeResponse(response);
-      return decodedResponse;
+      return JSON.parse(decodedResponse);
     } catch (e) {
-      throw this.exceptionHandling(e);
+      console.error('AI Response Parsing Error:', e);
+      return {
+        SqlQuery: '',
+        chat: 'I encountered an issue while processing your request. Could you please rephrase?',
+      };
     }
   }
 
@@ -55,7 +66,7 @@ export class ChatService {
         templateEnum.SQL_DATA_ANALYSIS_TEMPLATE,
       );
       const response = await chain.invoke({
-        data,
+        data: JSON.stringify(data),
         user_question: userQuestion,
       });
       return this.llmService.decodeResponse(response);
