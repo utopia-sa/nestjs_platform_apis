@@ -3,7 +3,7 @@ import { SessionalTypeEntity } from 'src/institute-branch-fee/sessional/entity/s
 export const sessionalTypeSeed: Partial<SessionalTypeEntity>[] = [
   {
     name: 'Christmas Fee',
-    nameAr: 'رسوم عيد الميلاد',
+    nameAr: 'رسوم الكريسماس',
     description: 'test',
     descriptionAr: '',
   },
