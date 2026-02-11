@@ -21,10 +21,13 @@ export class LlmService {
   }
 
   decodeResponse(response: Uint8Array | string): string {
-    return typeof response === 'string'
-      ? response
-      : Object.values(response)
-          .map((code) => String.fromCharCode(code))
-          .join('');
+    if (typeof response === 'string') {
+      return response;
+    }
+    if (response instanceof Uint8Array) {
+      return new TextDecoder().decode(response);
+    }
+    // Fallback for other potential types if any
+    return String(response);
   }
 }

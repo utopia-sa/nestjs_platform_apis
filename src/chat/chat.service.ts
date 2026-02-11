@@ -32,7 +32,8 @@ export class ChatService {
         schema: schemaDesc,
         input: userQuery,
       });
-      return this.llmService.decodeResponse(response);
+      const decodedResponse = this.llmService.decodeResponse(response);
+      return decodedResponse;
     } catch (e) {
       throw this.exceptionHandling(e);
     }

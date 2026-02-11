@@ -10,8 +10,12 @@ export class SchemaService {
     const schemaLines: string[] = ['Database schema:'];
     const { entityMetadatas } = this.dataSource;
     for (const entity of entityMetadatas) {
-      const target = entity.target as NewableFunction;
-      if (!Reflect.getMetadata(AI_QUERYABLE_KEY, target)) continue;
+      const target = entity.target;
+      if (
+        typeof target !== 'function' ||
+        !Reflect.getMetadata(AI_QUERYABLE_KEY, target)
+      )
+        continue;
       const tableName = entity.schema + '.' + entity.tableName;
       const columns = entity.columns.map((col) => col.databaseName);
       schemaLines.push(`Table: ${tableName} (${columns.join(', ')})`);
