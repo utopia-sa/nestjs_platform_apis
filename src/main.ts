@@ -17,17 +17,11 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true); // allow server-to-server / Postman
-
-      const allowedPattern = /^https:\/\/([a-z0-9-]+\.)?utopia\.sa$/;
-
-      if (allowedPattern.test(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
+    origin: [
+      'https://utopia.sa',
+      'https://dev.utopia.sa',
+      'https://stg.utopia.sa',
+    ],
     credentials: true,
   });
 
