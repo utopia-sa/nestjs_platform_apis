@@ -16,15 +16,22 @@ export class ChatService {
     private readonly schemaService: SchemaService,
   ) {}
 
-  async askAi(basicMessageDto: BasicMessageDto) {
+  async askAi(
+    basicMessageDto: BasicMessageDto,
+    onStatus?: (status: string) => void,
+  ) {
+    onStatus?.('Thinking... (Generating SQL)');
     const sqlQuery = await this.aiSqlChat(basicMessageDto.user_query);
+    onStatus?.('Fetching data from database...');
     const records = await this.entityManager.query(sqlQuery);
+    onStatus?.('Analyzing the results...');
     return this.analyzeData(records, basicMessageDto.user_query);
   }
 
   private async aiSqlChat(userQuery: string): Promise<string> {
     try {
       const schemaDesc = this.schemaService.generateDescription();
+      console.log(schemaDesc);
       const chain = this.llmService.buildChain(
         templateEnum.SQL_QUERY_GENERATION_TEMPLATE,
       );

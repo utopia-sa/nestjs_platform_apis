@@ -31,16 +31,21 @@ export class ChatGateway {
       // Each client is already isolated by Socket.io.
       // We respond only to the client that sent the message.
       console.log(basicMessageDto);
-      const response = await this.chatService.askAi({
-        user_query: basicMessageDto,
-      });
+      const response = await this.chatService.askAi(
+        {
+          user_query: basicMessageDto,
+        },
+        (status: string) => {
+          client.emit('chatStatus', { status });
+        },
+      );
 
       // Emit the response back to the sender
       client.emit('chatResponse', response);
     } catch (error) {
       client.emit('chatError', {
-        message: 'An error occurred while processing your request.',
-        details: error.message,
+        message: 'I encountered an issue while processing your request.',
+        details: error.message || 'An unexpected error occurred.',
       });
     }
   }
