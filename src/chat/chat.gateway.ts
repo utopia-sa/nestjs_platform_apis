@@ -12,11 +12,8 @@ import { UsePipes, ValidationPipe } from '@nestjs/common';
 
 @WebSocketGateway({
   cors: {
-    origin: [
-      'https://utopia.sa',
-      'https://dev.utopia.sa',
-      'https://stg.utopia.sa',
-    ],
+    origin: ['*'],
+    credentials: true,
   },
 })
 export class ChatGateway {
