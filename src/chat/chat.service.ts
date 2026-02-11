@@ -26,9 +26,14 @@ export class ChatService {
 
     if (aiResponse.SqlQuery) {
       onStatus?.('Fetching data from database...');
-      const records = await this.entityManager.query(aiResponse.SqlQuery);
-      onStatus?.('Analyzing the results...');
-      return this.analyzeData(records, basicMessageDto.user_query);
+      try {
+        const records = await this.entityManager.query(aiResponse.SqlQuery);
+        onStatus?.('Analyzing the results...');
+        return this.analyzeData(records, basicMessageDto.user_query);
+      } catch (error) {
+        console.error('SQL Execution Error:', error);
+        return `I encountered an error while fetching data from the database. This might be due to a complex query that I didn't get quite right. Please try rephrasing your question or being more specific.`;
+      }
     }
 
     return aiResponse.chat;

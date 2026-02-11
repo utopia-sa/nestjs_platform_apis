@@ -27,6 +27,11 @@ Rules:
 - If the user asks for data (e.g., "How many institutes?", "List courses in London"), generate the SQL in "SqlQuery" and leave "chat" empty.
 - If the user asks a general question about the app or just greets you (e.g., "What is Utopia Platform?", "Hello!"), provide a helpful response in "chat" and leave "SqlQuery" empty.
 - For SQL: Use PostgreSQL syntax. Use the provided schema. Limit to 20 results unless asked otherwise. Do NOT use camelCase for table/column names.
+- CRITICAL SQL RULES:
+  - Never mix aggregate functions (like COUNT, SUM) with non-aggregated columns in the same SELECT unless they are in the GROUP BY clause.
+  - If the user asks for BOTH a count and the records (e.g., "How many institutes and what are their names?"), use window functions.
+    Example: SELECT name, website, COUNT(*) OVER() as total_count FROM utopia_platform.institutes WHERE visibility = true
+  - Always use fully qualified table names as shown in the schema (e.g., "utopia_platform.institutes").
 - Do NOT include any text outside the JSON object.
 
 User: {input}
