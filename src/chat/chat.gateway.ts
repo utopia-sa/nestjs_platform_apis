@@ -12,7 +12,7 @@ import { UsePipes, ValidationPipe } from '@nestjs/common';
 
 @WebSocketGateway({
   cors: {
-    origin: '*',
+    origin: /^https:\/\/([a-z0-9-]+\.)?utopia\.sa$/,
   },
 })
 export class ChatGateway {
