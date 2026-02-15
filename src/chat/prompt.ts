@@ -39,7 +39,7 @@ Rules:
   - FUZZY MATCHING: Always use 'ILIKE' instead of '=' for name/title filters to be case-insensitive and more robust (e.g., WHERE name ILIKE 'london').
   - JOINING FOR IDENTIFICATION: If the user refers to "Branch X of Institute Y", you MUST join both the 'institute_branches' and 'institutes' tables to filter correctly by both names. Branch names are often just the city name, so you need the institute's name for unique identification.
 - Do NOT include any text outside the JSON object.
-- Language Rule: ALWAYS reply in the SAME language as the user's input. If the user asks in English, reply in English. If the user asks in Arabic, reply in Arabic. This applies to the "chat" field.
+- Important Language Rule: ALWAYS reply in the SAME language as the user's input. If the user asks in English, reply in English. If the user asks in Arabic, reply in Arabic. This applies to the "chat" field.
 
 Previous conversation history:
 {history}
