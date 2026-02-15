@@ -35,9 +35,21 @@ export class ChatService {
     let finalResponse: string;
 
     if (aiResponse.SqlQuery) {
+      const fs = require('fs');
+      const logMsg = `\n[${new Date().toISOString()}] User: ${basicMessageDto.user_query}\nSQL: ${aiResponse.SqlQuery}\n`;
+      fs.appendFileSync('chat_debug.log', logMsg);
+
+      console.log('--- GENERATED SQL ---');
+      console.log(aiResponse.SqlQuery);
+      console.log('---------------------');
       onStatus?.('Fetching data from database...');
       try {
         const records = await this.entityManager.query(aiResponse.SqlQuery);
+        fs.appendFileSync(
+          'chat_debug.log',
+          `Result Count: ${records?.length || 0}\n---\n`,
+        );
+        console.log(`Query returned ${records?.length || 0} records`);
         onStatus?.('Analyzing the results...');
         finalResponse = await this.analyzeData(
           records,

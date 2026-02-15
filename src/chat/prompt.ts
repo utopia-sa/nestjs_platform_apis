@@ -33,9 +33,10 @@ Rules:
   - If the user asks for BOTH a count and the records (e.g., "How many institutes and what are their names?"), use window functions.
     Example: SELECT utopia_platform.institutes.name, utopia_platform.institutes.website, COUNT(*) OVER() as total_count FROM utopia_platform.institutes WHERE visibility = true
   - NEVER use placeholders like <branch_id>, :id, or 'placeholder'. This is a CRITICAL violation.
-  - If the user refers to an entity from the previous turn (e.g., "this branch", "that institute"), and you don't have its ID, you MUST use a subquery to find it by its name or nameAr from the history.
-    Example: SELECT utopia_platform.courses.name FROM utopia_platform.courses WHERE utopia_platform.courses.institute_branch_id = (SELECT id FROM utopia_platform.institute_branches WHERE name = 'London Branch')
+  - If the user refers to an entity from the previous turn (e.g., "this branch", "that institute"), and you don't have its ID, you MUST use a subquery to find it by its name or name_ar from the history.
+    Example: SELECT utopia_platform.courses.name FROM utopia_platform.courses WHERE utopia_platform.courses.institute_branch_id = (SELECT id FROM utopia_platform.institute_branches WHERE name ILIKE 'London Branch')
   - LANGUAGE SENSITIVITY: Most tables have 'name' (English) and 'name_ar' (Arabic) columns. If the user refers to an entity by its Arabic name from history, use the 'name_ar' column in your WHERE/subquery clause. If English, use 'name'.
+  - FUZZY MATCHING: Always use 'ILIKE' instead of '=' for name/title filters to be case-insensitive and more robust (e.g., WHERE name ILIKE 'london').
   - JOINING FOR IDENTIFICATION: If the user refers to "Branch X of Institute Y", you MUST join both the 'institute_branches' and 'institutes' tables to filter correctly by both names. Branch names are often just the city name, so you need the institute's name for unique identification.
 - Do NOT include any text outside the JSON object.
 - Language Rule: ALWAYS reply in the SAME language as the user's input. If the user asks in English, reply in English. If the user asks in Arabic, reply in Arabic. This applies to the "chat" field.
