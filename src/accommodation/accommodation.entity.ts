@@ -19,6 +19,7 @@ import { PackageEntity } from 'src/package/entities/package.entity';
 import { AccommodationDepositFeeEntity } from './accommodation-refundable-deposite-fee.entity';
 import { AccommodationUnderAgeFeeEntity } from './accommodation-under-age-fee.entity';
 import { OrderEntity } from 'src/orders/orders.entity';
+import { AIQueryable } from 'src/utils/decorator/ai.decorator';
 
 @Entity('accommodations')
 // @Unique(['accommodationType', 'instituteBranch'])
@@ -36,6 +37,7 @@ import { OrderEntity } from 'src/orders/orders.entity';
     where: '"deleted_date" IS NULL',
   },
 )
+@AIQueryable()
 export class AccommodationEntity extends BaseEntity {
   // @Column({ nullable: true, default: null })
   // underAgeSupplement: number;

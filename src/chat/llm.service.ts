@@ -9,7 +9,7 @@ export class LlmService {
   private getModel() {
     return new ChatOpenAI({
       temperature: +openAI.BASIC_CHAT_OPENAI_TEMPERATURE,
-      modelName: openAI.GPT_3_5_TURBO_1106.toString(),
+      modelName: openAI.GPT_5.toString(),
     });
   }
 
