@@ -1,7 +1,9 @@
+import { AIQueryable } from 'src/utils/decorator/ai.decorator';
 import { BaseEntity } from '../../database/base-entity';
 import { Entity, Column } from 'typeorm';
 
 @Entity('accommodation_types')
+@AIQueryable()
 export class AccommodationTypeEntity extends BaseEntity {
   //eg. None,HomeStay, Residence
   @Column({ unique: true })
