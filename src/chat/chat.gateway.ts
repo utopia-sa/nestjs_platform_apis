@@ -11,7 +11,7 @@ import { UsePipes, ValidationPipe } from '@nestjs/common';
 
 // Simple in-memory rate limiter
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT = 10; // max requests
+const RATE_LIMIT = 5; // max requests
 const RATE_WINDOW_MS = 60 * 1000; // per minute
 
 function isRateLimited(clientId: string): boolean {
@@ -58,18 +58,24 @@ export class ChatGateway {
         return;
       }
 
-      const response = await this.chatService.askAi(
-        {
-          user_query: basicMessageDto,
-        },
+      // Signal the start of a streaming response
+      client.emit('chatStreamStart', {});
+
+      // Stream token-by-token to the client
+      for await (const chunk of this.chatService.askAiStream(
+        { user_query: basicMessageDto },
         client.id,
         (status: string) => {
           client.emit('chatStatus', { status });
         },
-      );
+      )) {
+        console.log('streaming started');
+        client.emit('chatResponse', { chunk });
+        // client.emit('chatStreamChunk', { chunk });
+      }
 
-      // Emit the response back to the sender
-      client.emit('chatResponse', response);
+      // Signal the end of the streaming response
+      client.emit('chatStreamEnd', {});
     } catch (error) {
       client.emit('chatError', {
         message: 'I encountered an issue while processing your request.',

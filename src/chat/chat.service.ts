@@ -27,11 +27,15 @@ export class ChatService {
     }, 0);
   }
 
-  async askAi(
+  /**
+   * Streaming version of askAi — yields text chunks as they arrive.
+   * Used by the WebSocket gateway for real-time token streaming.
+   */
+  async *askAiStream(
     basicMessageDto: BasicMessageDto,
     clientId: string,
     onStatus?: (status: string) => void,
-  ) {
+  ): AsyncGenerator<string> {
     onStatus?.('Thinking...');
     const history = this.chatHistory.get(clientId) || [];
     const formattedHistory = history.join('\n');
@@ -40,7 +44,7 @@ export class ChatService {
       formattedHistory,
     );
 
-    let finalResponse: string;
+    let fullResponse = '';
 
     if (aiResponse.SqlQuery) {
       // Validate the AI-generated SQL before execution
@@ -53,7 +57,9 @@ export class ChatService {
         console.warn(
           `SQL blocked by sanitizer: ${validation.reason} | Query: ${aiResponse.SqlQuery}`,
         );
-        finalResponse = `I can't process that type of request. Please try rephrasing your question.`;
+        const msg = `I can't process that type of request. Please try rephrasing your question.`;
+        yield msg;
+        fullResponse = msg;
       } else {
         // Enforce row limit
         const safeSql = this.sqlSanitizer.enforceLimitOnQuery(
@@ -64,29 +70,56 @@ export class ChatService {
         try {
           const records = await this.entityManager.query(safeSql);
           onStatus?.('Analyzing the results...');
-          finalResponse = await this.analyzeData(
+
+          // Stream the analysis response
+          for await (const chunk of this.analyzeDataStream(
             records,
             basicMessageDto.user_query,
-          );
+          )) {
+            yield chunk;
+            fullResponse += chunk;
+          }
         } catch (error) {
           console.error('SQL Execution Error:', error.message);
-          finalResponse = `I encountered an error while fetching data from the database. This might be due to a complex query that I didn't get quite right. Please try rephrasing your question or being more specific.`;
+          const msg = `I encountered an error while fetching data from the database. This might be due to a complex query that I didn't get quite right. Please try rephrasing your question or being more specific.`;
+          yield msg;
+          fullResponse = msg;
         }
       }
-    } else {
-      finalResponse = aiResponse.chat;
+    } else if (aiResponse.chat) {
+      // For direct chat responses, stream them too via a simple echo
+      // (the first LLM call is not streamed because we need the full JSON)
+      yield aiResponse.chat;
+      fullResponse = aiResponse.chat;
     }
 
     // Update history with the ACTUAL response sent to the user
     history.push(`User: ${basicMessageDto.user_query}`);
-    history.push(`AI: ${finalResponse}`);
+    history.push(`AI: ${fullResponse}`);
     if (history.length > 10) {
-      history.shift(); // Remove oldest User
-      history.shift(); // Remove oldest AI
+      history.shift();
+      history.shift();
     }
     this.chatHistory.set(clientId, history);
+  }
 
-    return finalResponse;
+  /**
+   * Non-streaming version of askAi — kept for REST endpoint compatibility.
+   */
+  async askAi(
+    basicMessageDto: BasicMessageDto,
+    clientId: string,
+    onStatus?: (status: string) => void,
+  ) {
+    let fullResponse = '';
+    for await (const chunk of this.askAiStream(
+      basicMessageDto,
+      clientId,
+      onStatus,
+    )) {
+      fullResponse += chunk;
+    }
+    return fullResponse;
   }
 
   private async getAiResponse(
@@ -114,19 +147,24 @@ export class ChatService {
     }
   }
 
-  private async analyzeData(
+  /**
+   * Stream the analysis of SQL query results token by token.
+   */
+  private async *analyzeDataStream(
     data: unknown,
     userQuestion: string,
-  ): Promise<string> {
+  ): AsyncGenerator<string> {
     try {
-      const chain = this.llmService.buildChain(
+      const chain = this.llmService.buildStreamingChain(
         templateEnum.SQL_DATA_ANALYSIS_TEMPLATE,
       );
-      const response = await chain.invoke({
+      const stream = await chain.stream({
         data: JSON.stringify(data),
         user_question: userQuestion,
       });
-      return this.llmService.decodeResponse(response);
+      for await (const chunk of stream) {
+        yield chunk;
+      }
     } catch (e: unknown) {
       throw this.exceptionHandling(e);
     }
