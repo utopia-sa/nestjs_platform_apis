@@ -32,28 +32,35 @@ export class ChatService {
       formattedHistory,
     );
 
-    // Update history
-    history.push(`User: ${basicMessageDto.user_query}`);
-    history.push(`AI: ${aiResponse.chat || 'Generated SQL Query'}`);
-    if (history.length > 10) {
-      history.shift(); // Remove oldest
-      history.shift();
-    }
-    this.chatHistory.set(clientId, history);
+    let finalResponse: string;
 
     if (aiResponse.SqlQuery) {
       onStatus?.('Fetching data from database...');
       try {
         const records = await this.entityManager.query(aiResponse.SqlQuery);
         onStatus?.('Analyzing the results...');
-        return this.analyzeData(records, basicMessageDto.user_query);
+        finalResponse = await this.analyzeData(
+          records,
+          basicMessageDto.user_query,
+        );
       } catch (error) {
         console.error('SQL Execution Error:', error);
-        return `I encountered an error while fetching data from the database. This might be due to a complex query that I didn't get quite right. Please try rephrasing your question or being more specific.`;
+        finalResponse = `I encountered an error while fetching data from the database. This might be due to a complex query that I didn't get quite right. Please try rephrasing your question or being more specific.`;
       }
+    } else {
+      finalResponse = aiResponse.chat;
     }
 
-    return aiResponse.chat;
+    // Update history with the ACTUAL response sent to the user
+    history.push(`User: ${basicMessageDto.user_query}`);
+    history.push(`AI: ${finalResponse}`);
+    if (history.length > 10) {
+      history.shift(); // Remove oldest User
+      history.shift(); // Remove oldest AI
+    }
+    this.chatHistory.set(clientId, history);
+
+    return finalResponse;
   }
 
   private async getAiResponse(
