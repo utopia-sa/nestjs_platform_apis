@@ -19,7 +19,7 @@ import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-trans
 // import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
 
 @Entity('institute_branches')
-@AIQueryable()
+@AIQueryable({ excludeColumns: ['emails', 'phone'] })
 @CascadeSoftDelete('courses', 'oneTimeFees', 'sessionalFee', 'videos', 'assets')
 export class InstituteBranchesEntity extends BaseEntity {
   @Column()

@@ -8,16 +8,24 @@ import { templateEnum } from './constants/templates.constant';
 import { LlmService } from './llm.service';
 import { SchemaService } from './schema.service';
 import { langChainPrompt } from './prompt';
+import { SqlSanitizer } from './sql-sanitizer';
 
 @Injectable()
 export class ChatService {
+  private chatHistory = new Map<string, string[]>();
+  private allowedTables: string[] = [];
+
   constructor(
     @InjectEntityManager() private readonly entityManager: EntityManager,
     private readonly llmService: LlmService,
     private readonly schemaService: SchemaService,
-  ) {}
-
-  private chatHistory = new Map<string, string[]>();
+    private readonly sqlSanitizer: SqlSanitizer,
+  ) {
+    // Cache the allowed tables list on startup
+    setTimeout(() => {
+      this.allowedTables = this.schemaService.getAllowedTables();
+    }, 0);
+  }
 
   async askAi(
     basicMessageDto: BasicMessageDto,
@@ -35,29 +43,35 @@ export class ChatService {
     let finalResponse: string;
 
     if (aiResponse.SqlQuery) {
-      const fs = require('fs');
-      const logMsg = `\n[${new Date().toISOString()}] User: ${basicMessageDto.user_query}\nSQL: ${aiResponse.SqlQuery}\n`;
-      fs.appendFileSync('chat_debug.log', logMsg);
+      // Validate the AI-generated SQL before execution
+      const validation = this.sqlSanitizer.validateQuery(
+        aiResponse.SqlQuery,
+        this.allowedTables,
+      );
 
-      console.log('--- GENERATED SQL ---');
-      console.log(aiResponse.SqlQuery);
-      console.log('---------------------');
-      onStatus?.('Fetching data from database...');
-      try {
-        const records = await this.entityManager.query(aiResponse.SqlQuery);
-        fs.appendFileSync(
-          'chat_debug.log',
-          `Result Count: ${records?.length || 0}\n---\n`,
+      if (!validation.valid) {
+        console.warn(
+          `SQL blocked by sanitizer: ${validation.reason} | Query: ${aiResponse.SqlQuery}`,
         );
-        console.log(`Query returned ${records?.length || 0} records`);
-        onStatus?.('Analyzing the results...');
-        finalResponse = await this.analyzeData(
-          records,
-          basicMessageDto.user_query,
+        finalResponse = `I can't process that type of request. Please try rephrasing your question.`;
+      } else {
+        // Enforce row limit
+        const safeSql = this.sqlSanitizer.enforceLimitOnQuery(
+          aiResponse.SqlQuery,
         );
-      } catch (error) {
-        console.error('SQL Execution Error:', error);
-        finalResponse = `I encountered an error while fetching data from the database. This might be due to a complex query that I didn't get quite right. Please try rephrasing your question or being more specific.`;
+
+        onStatus?.('Fetching data from database...');
+        try {
+          const records = await this.entityManager.query(safeSql);
+          onStatus?.('Analyzing the results...');
+          finalResponse = await this.analyzeData(
+            records,
+            basicMessageDto.user_query,
+          );
+        } catch (error) {
+          console.error('SQL Execution Error:', error.message);
+          finalResponse = `I encountered an error while fetching data from the database. This might be due to a complex query that I didn't get quite right. Please try rephrasing your question or being more specific.`;
+        }
       }
     } else {
       finalResponse = aiResponse.chat;

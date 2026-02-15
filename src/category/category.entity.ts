@@ -17,7 +17,7 @@ import {
   unique: true,
   where: '"deleted_date" IS NULL',
 })
-@AIQueryable()
+@AIQueryable({ excludeColumns: ['owner'] })
 export class CategoryEntity extends BaseEntity {
   @Column() //eg Language Admission,Academic Admission
   name: string;
@@ -39,5 +39,5 @@ export class CategoryEntity extends BaseEntity {
   subCategories: SubCategoryEntity[];
 
   @OneToMany(() => ConsultationEntity, (consultation) => consultation.category)
-  Consultations: ConsultationEntity[]
+  Consultations: ConsultationEntity[];
 }

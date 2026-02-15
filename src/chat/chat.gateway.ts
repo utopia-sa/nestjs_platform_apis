@@ -7,8 +7,28 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service';
-import { BasicMessageDto } from './dto/Basic-Message.dto';
 import { UsePipes, ValidationPipe } from '@nestjs/common';
+
+// Simple in-memory rate limiter
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT = 10; // max requests
+const RATE_WINDOW_MS = 60 * 1000; // per minute
+
+function isRateLimited(clientId: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitMap.get(clientId);
+
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(clientId, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return false;
+  }
+
+  entry.count++;
+  if (entry.count > RATE_LIMIT) {
+    return true;
+  }
+  return false;
+}
 
 @WebSocketGateway({
   cors: {
@@ -29,9 +49,15 @@ export class ChatGateway {
     @ConnectedSocket() client: Socket,
   ) {
     try {
-      // Each client is already isolated by Socket.io.
-      // We respond only to the client that sent the message.
-      console.log(basicMessageDto);
+      // Rate limit check
+      if (isRateLimited(client.id)) {
+        client.emit('chatError', {
+          message:
+            'You are sending too many messages. Please wait a moment and try again.',
+        });
+        return;
+      }
+
       const response = await this.chatService.askAi(
         {
           user_query: basicMessageDto,
@@ -57,6 +83,8 @@ export class ChatGateway {
   }
 
   handleDisconnect(client: Socket) {
+    // Clean up rate limit entry on disconnect
+    rateLimitMap.delete(client.id);
     console.log(`Client disconnected: ${client.id}`);
   }
 }

@@ -13,7 +13,7 @@ import { InstituteBranchesEntity } from '../institute-branch/institute-branch.en
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('institutes')
-@AIQueryable()
+@AIQueryable({ excludeColumns: ['owner', 'email', 'uniPhone'] })
 @Index('IDX_UNIQUE_INSTITUTE_NAME', ['name'], {
   unique: true,
   where: '"deleted_date" IS NULL',

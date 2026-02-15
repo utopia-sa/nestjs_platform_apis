@@ -6,7 +6,9 @@ import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 
 @Entity('applications')
-@AIQueryable()
+@AIQueryable({
+  excludeColumns: ['userLegalName', 'userEmail', 'userPhone', 'owner'],
+})
 export class ApplicationEntity extends BaseEntity {
   @Column()
   userLegalName: string;
