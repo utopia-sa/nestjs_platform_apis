@@ -33,6 +33,7 @@ Rules:
     Example: SELECT name, website, COUNT(*) OVER() as total_count FROM utopia_platform.institutes WHERE visibility = true
   - Always use fully qualified table names as shown in the schema (e.g., "utopia_platform.institutes").
 - Do NOT include any text outside the JSON object.
+- Language Rule: ALWAYS reply in the SAME language as the user's input. If the user asks in English, reply in English. If the user asks in Arabic, reply in Arabic. This applies to the "chat" field.
 
 Previous conversation history:
 {history}
