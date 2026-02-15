@@ -1,5 +1,5 @@
 // chat/chat.controller.ts
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, Ip } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { BasicMessageDto } from './dto/Basic-Message.dto';
 import { ApiBody } from '@nestjs/swagger';
@@ -12,7 +12,7 @@ export class ChatController {
   @ApiBody({
     type: BasicMessageDto,
   })
-  async chat(@Body() question: BasicMessageDto) {
-    return this.chatService.askAi(question);
+  async chat(@Body() question: BasicMessageDto, @Ip() ip: string) {
+    return this.chatService.askAi(question, ip);
   }
 }

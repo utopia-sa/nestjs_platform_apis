@@ -36,6 +36,7 @@ export class ChatGateway {
         {
           user_query: basicMessageDto,
         },
+        client.id,
         (status: string) => {
           client.emit('chatStatus', { status });
         },

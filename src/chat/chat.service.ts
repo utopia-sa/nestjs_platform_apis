@@ -17,12 +17,29 @@ export class ChatService {
     private readonly schemaService: SchemaService,
   ) {}
 
+  private chatHistory = new Map<string, string[]>();
+
   async askAi(
     basicMessageDto: BasicMessageDto,
+    clientId: string,
     onStatus?: (status: string) => void,
   ) {
     onStatus?.('Thinking...');
-    const aiResponse = await this.getAiResponse(basicMessageDto.user_query);
+    const history = this.chatHistory.get(clientId) || [];
+    const formattedHistory = history.join('\n');
+    const aiResponse = await this.getAiResponse(
+      basicMessageDto.user_query,
+      formattedHistory,
+    );
+
+    // Update history
+    history.push(`User: ${basicMessageDto.user_query}`);
+    history.push(`AI: ${aiResponse.chat || 'Generated SQL Query'}`);
+    if (history.length > 10) {
+      history.shift(); // Remove oldest
+      history.shift();
+    }
+    this.chatHistory.set(clientId, history);
 
     if (aiResponse.SqlQuery) {
       onStatus?.('Fetching data from database...');
@@ -41,6 +58,7 @@ export class ChatService {
 
   private async getAiResponse(
     userQuery: string,
+    history: string,
   ): Promise<{ SqlQuery: string; chat: string }> {
     try {
       const schemaDesc = this.schemaService.generateDescription();
@@ -50,6 +68,7 @@ export class ChatService {
       const response = await chain.invoke({
         schema: schemaDesc,
         input: userQuery,
+        history: history,
       });
       const decodedResponse = this.llmService.decodeResponse(response);
       return JSON.parse(decodedResponse);

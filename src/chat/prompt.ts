@@ -34,5 +34,8 @@ Rules:
   - Always use fully qualified table names as shown in the schema (e.g., "utopia_platform.institutes").
 - Do NOT include any text outside the JSON object.
 
+Previous conversation history:
+{history}
+
 User: {input}
 `);
