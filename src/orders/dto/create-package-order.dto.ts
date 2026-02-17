@@ -49,7 +49,8 @@ export class CreatePackageOrderDto {
   @ApiProperty()
   @IsNumber()
   @IsNotEmpty()
-  age: number;
+  @IsOptional()
+  age?: number;
 
   @ApiProperty()
   @IsNotEmpty()
