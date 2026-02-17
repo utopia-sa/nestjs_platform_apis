@@ -8,7 +8,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { CustomPackageCourseInfoDto } from './custom-package/cp-course-info.dto';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { CustomPackageDurationInfoDto } from './custom-package/cp-duration-info.dto';
 import { CustomPackageAccommodationInfoDto } from './custom-package/cp-accommodation-info.dto';
 import { CustomPackageTravelInsuranceInfoDto } from './custom-package/cp-travel-insurance-info.dto';
@@ -46,11 +46,11 @@ export class CreatePackageOrderDto {
   @Type(() => CustomPackageDurationInfoDto)
   duration: CustomPackageDurationInfoDto;
 
-  @ApiProperty()
+  @ApiProperty({ default: 0 })
   @IsNumber()
-  @IsNotEmpty()
   @IsOptional()
-  age?: number;
+  @Transform(({ value }) => value ?? 0)
+  age: number = 0;
 
   @ApiProperty()
   @IsNotEmpty()
