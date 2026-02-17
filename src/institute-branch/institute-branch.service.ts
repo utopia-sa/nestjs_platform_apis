@@ -454,7 +454,8 @@ export class InstituteBranchesService {
     const { destinationId, startingDate, age, durationPeriod, limit, offset } =
       query;
 
-    const studentAge = Number(age);
+    const studentAge = age ? Number(age) : undefined;
+    console.log(studentAge);
 
     const [items, total] = await this.instituteBranchRepo.findAndCount({
       where: {
@@ -479,7 +480,7 @@ export class InstituteBranchesService {
           // instituteBranch:age<18?{accommodations:}:undefined
         },
         accommodations:
-          studentAge < 18
+          studentAge && studentAge < 18
             ? { accommodationType: { uniqueKey: 'home_stay' } }
             : undefined,
       },
