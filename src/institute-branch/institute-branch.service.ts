@@ -484,7 +484,8 @@ export class InstituteBranchesService {
             ? { accommodationType: { uniqueKey: 'home_stay' } }
             : undefined,
       },
-      order: { assets: { sortableKey: 'ASC' } },
+      order: { createdDate: 'ASC' },
+      // assets: { sortableKey: 'ASC' }
       relations: {
         city: { country: true },
         assets: true,
@@ -497,6 +498,19 @@ export class InstituteBranchesService {
 
     // const qb = this.instituteBranchRepo.createQueryBuilder('branch');
     // ... (removed commented out code for brevity and cleanness, or keep if preferred? I'll remove the dead raw SQL logic)
-    return new PaginationResponseDto(items, total, items.length, offset);
+
+    const itemsWithSortedAssets = items.map((item) => {
+      if (item.assets) {
+        item.assets.sort((a, b) => a.sortableKey.localeCompare(b.sortableKey));
+      }
+      return item;
+    });
+
+    return new PaginationResponseDto(
+      itemsWithSortedAssets,
+      total,
+      items.length,
+      offset,
+    );
   }
 }
