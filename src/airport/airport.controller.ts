@@ -39,6 +39,8 @@ export class AirportController {
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'searchString', required: false, example: 'Canada' })
+  @ApiQuery({ name: 'countryId', required: false, example: 'Canada' })
+  @ApiQuery({ name: 'cityId', required: false, example: 'Canada' })
   @ApiQuery({
     name: 'visibility',
     required: false,
