@@ -14,6 +14,8 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { InstituteBranchesService } from './institute-branch.service';
+import { InstituteBranchMediaService } from './institute-branch-media.service';
+import { InstituteBranchSearchService } from './institute-branch-search.service';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiParam } from '@nestjs/swagger';
 
@@ -35,7 +37,11 @@ import { PaginationSearchVisibilityDto } from 'src/utils/dto/common-dtos/query/c
 @Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
 export class InstituteBranchesController {
-  constructor(private branchService: InstituteBranchesService) {}
+  constructor(
+    private branchService: InstituteBranchesService,
+    private branchMediaService: InstituteBranchMediaService,
+    private branchSearchService: InstituteBranchSearchService,
+  ) {}
 
   @Get('countries')
   getCountriesOfInstitutes() {
@@ -45,7 +51,7 @@ export class InstituteBranchesController {
   @Get('search')
   @Public()
   searchInstituteBranches(@Query() query: searchQueryParamDto) {
-    return this.branchService.searchPublicInstitute(query);
+    return this.branchSearchService.searchPublicInstitute(query);
   }
 
   @Post(':instituteId')
@@ -81,28 +87,27 @@ export class InstituteBranchesController {
   @Post(':branchId/videos')
   @ApiBody({ type: UploadVideoArrayDto })
   uploadVideos(
-    @Param('branchId') branchId: string, // Or number, as appropriate
+    @Param('branchId') branchId: string,
     @Body() videosArray: UploadVideoArrayDto,
   ) {
-    return this.branchService.uploadVideos(branchId, videosArray);
+    return this.branchMediaService.uploadVideos(branchId, videosArray);
   }
 
   @Get(':branchId/videos/:videoId')
   getVideoData(
-    @Param('branchId') branchId: string, // Or number, as appropriate
-    @Param('videoId') videoId: string, // Or number, as appropriate
+    @Param('branchId') branchId: string,
+    @Param('videoId') videoId: string,
   ) {
-    return this.branchService.getVideo(branchId, videoId);
+    return this.branchMediaService.getVideo(branchId, videoId);
   }
 
   @Patch(':branchId/videos')
   @ApiBody({ type: EditVideoDto })
   async editVideo(
     @Param('branchId') branchId: string,
-    // @Param('videoId') videoId: string,
     @Body() body: EditVideoDto,
   ) {
-    return this.branchService.editVideo(branchId, body);
+    return this.branchMediaService.editVideo(branchId, body);
   }
 
   @Delete(':branchId/videos/:videoId')
@@ -110,11 +115,11 @@ export class InstituteBranchesController {
     @Param('branchId') branchId: string,
     @Param('videoId') videoId: string,
   ) {
-    return this.branchService.softDeleteVideo(branchId, videoId);
+    return this.branchMediaService.softDeleteVideo(branchId, videoId);
   }
 
   @Post(':branchId/images')
-  @UseInterceptors(FilesInterceptor('images', 10)) // up to 10 images; adjust as needed
+  @UseInterceptors(FilesInterceptor('images', 10))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     description: 'Multiple image files',
@@ -136,8 +141,11 @@ export class InstituteBranchesController {
     @UploadedFiles() images: Express.Multer.File[],
     @User() user: JwtPayload,
   ) {
-    // Your implementation, e.g.:
-    return this.branchService.uploadImagesToImageKit(user, branchId, images);
+    return this.branchMediaService.uploadImagesToImageKit(
+      user,
+      branchId,
+      images,
+    );
   }
 
   @Delete(':branchId/images/:imageId')
@@ -145,17 +153,16 @@ export class InstituteBranchesController {
     @Param('branchId') branchId: string,
     @Param('imageId') imageId: string,
   ) {
-    return this.branchService.softDeleteImage(branchId, imageId);
+    return this.branchMediaService.softDeleteImage(branchId, imageId);
   }
 
   @Patch(':branchId/images/move')
   @ApiBody({ type: MoveImageDto })
-  // @Public()
   async moveImage(
     @Param('branchId') branchId: string,
     @Body() body: MoveImageDto,
   ) {
-    return this.branchService.moveImageLexorank(branchId, body);
+    return this.branchMediaService.moveImageLexorank(branchId, body);
   }
 
   @Post(':id/toggle-visibility')

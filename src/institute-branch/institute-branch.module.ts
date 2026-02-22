@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { InstituteBranchesController } from './institute-branch.controller';
 import { InstituteBranchesService } from './institute-branch.service';
+import { InstituteBranchMediaService } from './institute-branch-media.service';
+import { InstituteBranchSearchService } from './institute-branch-search.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
 import { LocationModule } from '../location/location.module';
@@ -25,7 +27,15 @@ import { AssetEntity } from 'src/upload-assets/assets.entity';
     UploadAssetsModule,
   ],
   controllers: [InstituteBranchesController],
-  providers: [InstituteBranchesService],
-  exports: [InstituteBranchesService],
+  providers: [
+    InstituteBranchesService,
+    InstituteBranchMediaService,
+    InstituteBranchSearchService,
+  ],
+  exports: [
+    InstituteBranchesService,
+    InstituteBranchMediaService,
+    InstituteBranchSearchService,
+  ],
 })
 export class InstituteBranchesModule {}
