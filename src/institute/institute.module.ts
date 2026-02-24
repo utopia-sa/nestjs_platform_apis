@@ -10,6 +10,8 @@ import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.e
 
 // import { LocationModule } from '../location/location.module';
 
+import { InstituteBranchHandlerService } from './services/institute-branch-handler.service';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([InstituteEntity, InstituteBranchesEntity]),
@@ -19,6 +21,6 @@ import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.e
     // LocationModule,
   ],
   controllers: [InstituteController],
-  providers: [InstituteService],
+  providers: [InstituteService, InstituteBranchHandlerService],
 })
 export class InstituteModule {}

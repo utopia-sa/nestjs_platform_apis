@@ -9,7 +9,7 @@ import { UserResponseDto } from './dto/response/user-response.dto';
 import { PendingUserEntity } from './pending-user.entity';
 import { PendingUserDto } from './dto/create-pending-user.dto';
 import { RoleEnum } from './role.enum';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 import { PendingAdminDto } from './dto/create-pending-admin.dto';
 
 @Injectable()

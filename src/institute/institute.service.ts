@@ -13,13 +13,14 @@ import { CreateZohoAccountDto } from '../zoho/dto/create-zoho-account.dto';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 import { InstituteTypeEnum } from './institute-type.enum';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 import { UpdateInstituteDto } from './dto/update-institute.dto';
 import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-institute-branch.dto';
 import { plainToInstance } from 'class-transformer';
 import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
 import { validateSync } from 'class-validator';
 import { CityEntity } from 'src/location/city.entity';
+import { InstituteBranchHandlerService } from './services/institute-branch-handler.service';
 
 @Injectable()
 export class InstituteService {
@@ -33,6 +34,7 @@ export class InstituteService {
     private readonly zohoService: ZohoService,
     private readonly branchesService: InstituteBranchesService,
     private readonly uploadAssetsService: UploadAssetsService,
+    private readonly branchHandlerService: InstituteBranchHandlerService,
   ) {}
 
   async getInstituteWithNameEvenIfDeleted(name: string) {
@@ -104,7 +106,6 @@ export class InstituteService {
       );
     }
 
-
     const logoUrl = (
       await this.uploadAssetsService.uploadInstituteLogo(
         logo,
@@ -119,7 +120,6 @@ export class InstituteService {
   }
 
   async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
-
     const pendingInstitute = await this.preparePendingInstitute(
       instituteInfo,
       user,
@@ -259,12 +259,16 @@ export class InstituteService {
     //   : undefined;
     if (branches) {
       const { newBranches, existingBranches } =
-        this.splitBranchesToExistAndNotExist(branches);
+        this.branchHandlerService.splitBranchesToExistAndNotExist(branches);
 
-      const createdBranches = this.handleCreatingBranches(newBranches);
+      const createdBranches =
+        this.branchHandlerService.handleCreatingBranches(newBranches);
 
       const { notTouchedBranches, updatedRecords } =
-        this.handleUpdatingBranches(existingBranches, institute.branches);
+        this.branchHandlerService.handleUpdatingBranches(
+          existingBranches,
+          institute.branches,
+        );
 
       institute.branches = [
         ...createdBranches,
@@ -277,114 +281,6 @@ export class InstituteService {
   }
 
   // ... in InstituteService
-
-  handleCreatingBranches(newBranches: UpdateInstituteBranchDto[]) {
-    const newBranchEntities: InstituteBranchesEntity[] = [];
-    for (const branch of newBranches) {
-      const dtoInstance = plainToInstance(CreateInstituteBranchDto, branch);
-      const errors = validateSync(dtoInstance);
-      if (errors.length > 0) {
-        const messages = errors
-          .map((error) => Object.values(error.constraints || {}))
-          .flat();
-
-        throw new HttpException(messages, HttpStatus.BAD_REQUEST);
-      }
-
-      newBranchEntities.push(
-        this.branchRepository.create({
-          ...branch,
-          city: { id: branch.cityId },
-        }),
-      );
-    }
-    return newBranchEntities;
-  }
-
-  handleUpdatingBranches(
-    updateBranches: UpdateInstituteBranchDto[],
-
-    existingBranches: InstituteBranchesEntity[],
-  ) {
-    const updatedRecords: InstituteBranchesEntity[] = [];
-
-    const existingBranchesMap = new Map(
-      existingBranches.map((branch) => [branch.id, branch]),
-    );
-
-    for (const branchInfoToBeUpdated of updateBranches) {
-      if (branchInfoToBeUpdated.id) {
-        const existingBranch = existingBranchesMap.get(
-          branchInfoToBeUpdated.id,
-        );
-
-        if (existingBranch) {
-          Object.assign(existingBranch, branchInfoToBeUpdated);
-          if (branchInfoToBeUpdated.cityId) {
-            existingBranch.city.id = branchInfoToBeUpdated.cityId;
-          }
-          updatedRecords.push({
-            ...existingBranch,
-            city: branchInfoToBeUpdated.cityId
-              ? ({ id: branchInfoToBeUpdated.cityId } as CityEntity)
-              : existingBranch.city,
-            // ...(branchInfoToBeUpdated.cityId
-            //   ? { cityId: existingBranch.city.id }
-            //   : undefined),
-          });
-          existingBranchesMap.delete(branchInfoToBeUpdated.id);
-        }
-      }
-    }
-    const notTouchedBranches = Array.from(existingBranchesMap.values());
-    return { notTouchedBranches, updatedRecords };
-  }
-
-  splitBranchesToExistAndNotExist(branches: UpdateInstituteBranchDto[]) {
-    const newBranches: UpdateInstituteBranchDto[] = [];
-    const existingBranches: UpdateInstituteBranchDto[] = [];
-    for (const branch of branches) {
-      if (!branch.id) {
-        newBranches.push(branch);
-      } else {
-        existingBranches.push(branch);
-      }
-    }
-
-    return { newBranches, existingBranches };
-  }
-
-  handleBranches(
-    institute: InstituteEntity,
-    branches: UpdateInstituteBranchDto[],
-  ) {
-    const existingBranchesMap = new Map(
-      institute.branches.map((branch) => [branch.id, branch]),
-    );
-
-    const updatedOrCreatedBranches: InstituteBranchesEntity[] = [];
-    for (const branch of branches) {
-      if (!branch.id) {
-        const createdEntity = this.branchRepository.create({
-          ...branch,
-          institute: { id: institute.id },
-        });
-        updatedOrCreatedBranches.push(createdEntity);
-      }
-      if (branch.id) {
-        const existingBranch = existingBranchesMap.get(branch.id);
-
-        if (existingBranch) {
-          Object.assign(existingBranch, branch);
-          updatedOrCreatedBranches.push(existingBranch);
-        } else {
-          continue;
-        }
-      }
-    }
-
-    return updatedOrCreatedBranches;
-  }
 
   async getPartners() {
     return await this.instituteRepository.find({

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
 import { LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 import { searchQueryParamDto } from './dto/search-query.dto';
 
 @Injectable()

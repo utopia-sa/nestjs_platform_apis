@@ -5,7 +5,7 @@ import { EntityManager, ILike, In, Repository } from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 import { cascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.util';
 import { buildCascadeRelationsObjectFromManager } from 'src/utils/typeorm/nested-relations.utils';
 
@@ -90,7 +90,6 @@ export class InstituteBranchesService {
   }
 
   async addBranch(instituteId: string, branches: CreateInstituteBranchDto[]) {
-
     const institute = await this.instituteRepository.findOne({
       where: { id: instituteId },
     });

@@ -1,171 +1,23 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CreatePackageDto } from './dto/create-package.dto';
 import { UpdatePackageDto } from './dto/update-package.dto';
-import { InjectRepository } from '@nestjs/typeorm';
-import { PackageEntity } from './entities/package.entity';
-import { ObjectLiteral, Repository } from 'typeorm';
-import { CourseEntity } from 'src/course/course.entity';
-import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
-// import { PackageCourseFeeEntity } from './entities/package-course-fee.entity';
-import { CreatePackageCourseFeeDto } from './dto/create-package-course-fee.dto';
-import { CourseFeeEntity } from 'src/course/course-fee.entity';
-import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
-import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
-import { PackageDurationEntity } from './entities/package-duration.entity';
-import { PackageDurationMapEntity } from './entities/package-duration-map.entity';
-import { UpdatePackageCourseFeeDto } from './dto/update-package-course-fee.dto';
+import { PackageQueryService } from './services/package-query.service';
+import { PackageMutationService } from './services/package-mutation.service';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
-// import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 
 @Injectable()
 export class PackageService {
   constructor(
-    @InjectRepository(PackageEntity)
-    private readonly packageRepo: Repository<PackageEntity>,
-
-    @InjectRepository(PackageDurationEntity)
-    private readonly packageDurationRepo: Repository<PackageDurationEntity>,
-
-    @InjectRepository(PackageDurationMapEntity)
-    private readonly packageDurationMapRepo: Repository<PackageDurationMapEntity>,
-
-    @InjectRepository(CourseEntity)
-    private readonly courseRepo: Repository<CourseEntity>,
-
-    @InjectRepository(AccommodationEntity)
-    private readonly accommodationRepo: Repository<AccommodationEntity>,
-
-    @InjectRepository(AirportTransferFeeEntity)
-    private readonly airportTransferFee: Repository<AirportTransferFeeEntity>,
-
-    @InjectRepository(TravelInsuranceFeeEntity)
-    private readonly travelInsuranceFeeRepo: Repository<TravelInsuranceFeeEntity>,
+    private readonly packageQueryService: PackageQueryService,
+    private readonly packageMutationService: PackageMutationService,
   ) {}
 
   async createPackage(createPackageDto: CreatePackageDto) {
-    const {
-      courseId,
-      accommodationId,
-      airportFeeId,
-      travelInsuranceFeeId,
-      packageCourseFees,
-    } = createPackageDto;
-
-    const course = await this.courseRepo.findOne({
-      where: { id: courseId },
-      relations: { fees: true },
-    });
-    if (!course) {
-      throw new HttpException('courses not found', HttpStatus.NOT_FOUND);
-    }
-
-    this.checkPackageCourseFeeIsValid(course.fees, packageCourseFees);
-
-    const { accommodation, travelInsurance, airportTransfer } =
-      await this.getRelatedEntitiesIfExist(
-        accommodationId,
-        travelInsuranceFeeId,
-        airportFeeId,
-      );
-
-    const pkg = this.packageRepo.create({
-      ...createPackageDto,
-      course: { id: course.id },
-
-      durationMaps: packageCourseFees
-        ? this.createPackageCourseFeesEntity(packageCourseFees)
-        : undefined,
-
-      accommodation: accommodation ? { id: accommodation.id } : accommodation,
-
-      airportFee: airportTransfer
-        ? { id: airportTransfer.id }
-        : airportTransfer,
-
-      travelInsuranceFee: travelInsurance
-        ? { id: travelInsurance.id }
-        : travelInsurance,
-    });
-
-    return await this.packageRepo.save(pkg);
-  }
-
-  checkPackageCourseFeeIsValid(
-    courseFee: CourseFeeEntity[],
-    packageCourseFee: CreatePackageCourseFeeDto[],
-  ) {
-    const validIds = new Set(courseFee.map((fee) => fee.id));
-
-    const extraIds = packageCourseFee
-      .map((pkg) => pkg.courseFeeId)
-      .filter((id) => !validIds.has(id));
-
-    if (extraIds.length > 0) {
-      throw new Error(
-        `Invalid course IDs in package Fee: ${extraIds.join(', ')}`,
-      );
-    }
-  }
-
-  createPackageCourseFeesEntity(
-    packageCourseFees: CreatePackageCourseFeeDto[],
-  ) {
-    const packageDurationMapEntity: PackageDurationMapEntity[] = [];
-    for (const packageCourse of packageCourseFees) {
-      const packageEntity = this.packageDurationMapRepo.create({
-        courseFee: { id: packageCourse.courseFeeId },
-        duration: { id: packageCourse.durationId },
-      });
-      packageDurationMapEntity.push(packageEntity);
-    }
-    return packageDurationMapEntity;
+    return await this.packageMutationService.createPackage(createPackageDto);
   }
 
   async findAll(limit: number, offset: number, visibility?: boolean) {
-    const [items, total] = await this.packageRepo.findAndCount({
-      where: { visibility: visibility },
-      relations: {
-        course: {
-          instituteBranch: {
-            city: { country: true },
-            assets: true,
-            videos: true,
-            oneTimeFees: { currency: true },
-          },
-          fees: { currency: true },
-        },
-        accommodation: {
-          accommodationType: true,
-          roomType: true,
-          bathroomType: true,
-          dietType: true,
-          underAgeSupplementFee: { currency: true },
-          fees: { currency: true },
-        },
-        travelInsuranceFee: { currency: true },
-        airportFee: { currency: true, airport: true, type: true },
-        durationMaps: {
-          duration: true,
-          courseFee: { currency: true },
-        },
-        favoritedBy: { user: true },
-      },
-
-      order: {
-        createdDate: 'ASC',
-      },
-      take: limit,
-      skip: (offset - 1) * limit,
-    });
-    items.forEach((pkg) => {
-      if (pkg.course?.instituteBranch?.assets) {
-        pkg.course.instituteBranch.assets.sort((a, b) =>
-          a.sortableKey.localeCompare(b.sortableKey),
-        );
-      }
-    });
-    return new PaginationResponseDto(items, total, items.length, offset);
+    return await this.packageQueryService.findAll(limit, offset, visibility);
   }
 
   async getFavoritePackagesOfUser(
@@ -173,81 +25,15 @@ export class PackageService {
     limit: number,
     offset: number,
   ) {
-    const [items, total] = await this.packageRepo.findAndCount({
-      where: { favoritedBy: { user: { id: user.id } } },
-      relations: {
-        course: {
-          instituteBranch: {
-            city: { country: true },
-            assets: true,
-            videos: true,
-          },
-          fees: { currency: true },
-        },
-        accommodation: {
-          accommodationType: true,
-          roomType: true,
-          bathroomType: true,
-          dietType: true,
-          underAgeSupplementFee: { currency: true },
-        },
-        travelInsuranceFee: { currency: true },
-        airportFee: { currency: true, airport: true, type: true },
-        durationMaps: {
-          duration: true,
-          courseFee: { currency: true },
-        },
-        favoritedBy: { user: true },
-      },
-
-      order: { createdDate: 'ASC' },
-      take: limit,
-      skip: (offset - 1) * limit,
-    });
-    // return new PaginationResponseDto(items, total, items.length, offset);
-
-    // const [items, total] = await query.getManyAndCount();
-    return new PaginationResponseDto(items, total, items.length, offset);
+    return await this.packageQueryService.getFavoritePackagesOfUser(
+      user,
+      limit,
+      offset,
+    );
   }
 
   async findOne(id: string) {
-    const pkg = await this.packageRepo.findOne({
-      where: { id: id },
-      relations: {
-        course: {
-          fees: { currency: true },
-          instituteBranch: {
-            oneTimeFees: { type: true, currency: true },
-            sessionalFee: { type: true, currency: true },
-            discounts: true,
-            assets: true,
-            videos: true,
-            city: { country: true },
-            travelInsurances: { fees: true },
-          },
-        },
-        accommodation: {
-          accommodationType: true,
-          roomType: true,
-          bathroomType: true,
-          dietType: true,
-          underAgeSupplementFee: { currency: true },
-          fees: { currency: true },
-        },
-        travelInsuranceFee: { currency: true },
-        airportFee: { currency: true, airport: true, type: true },
-        durationMaps: { courseFee: { currency: true }, duration: true },
-      },
-      // order: { course: { instituteBranch: { assets: 'ASC' } } },
-    });
-
-    if (!pkg)
-      throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
-
-    pkg.course.instituteBranch.assets.sort((a, b) =>
-      a.sortableKey.localeCompare(b.sortableKey),
-    );
-    return pkg;
+    return await this.packageQueryService.findOne(id);
   }
 
   async findByInstitute(
@@ -256,243 +42,31 @@ export class PackageService {
     offset: number,
     visibility?: boolean,
   ) {
-    const [items, total] = await this.packageRepo.findAndCount({
-      where: { visibility: visibility, course: { instituteBranch: { id } } },
-      relations: {
-        course: true,
-        accommodation: {
-          accommodationType: true,
-          roomType: true,
-          bathroomType: true,
-          dietType: true,
-          underAgeSupplementFee: { currency: true },
-        },
-        airportFee: { currency: true, airport: true, type: true },
-        travelInsuranceFee: { currency: true },
-      },
-      take: limit,
-      skip: (offset - 1) * limit,
-    });
-
-    return new PaginationResponseDto(items, total, items.length, offset);
+    return await this.packageQueryService.findByInstitute(
+      id,
+      limit,
+      offset,
+      visibility,
+    );
   }
 
   async findByCourse(id: string, limit: number, offset: number) {
-    const [items, total] = await this.packageRepo.findAndCount({
-      where: { course: { id } },
-      relations: { course: true, accommodation: true },
-      take: limit,
-      skip: (offset - 1) * limit,
-    });
-
-    return new PaginationResponseDto(items, total, items.length, offset);
+    return await this.packageQueryService.findByCourse(id, limit, offset);
   }
 
   async update(id: string, updatePackageDto: UpdatePackageDto) {
-    const pkg = await this.packageRepo.findOne({
-      where: { id: id },
-      relations: { durationMaps: { courseFee: true, duration: true } },
-    });
-    if (!pkg) {
-      throw new HttpException('Package not found', HttpStatus.NOT_FOUND);
-    }
-
-    const durationMap = pkg.durationMaps;
-    // const { updatePackageDto } = updatePackageDto;
-    const {
-      courseId,
-      accommodationId,
-      airportFeeId,
-      travelInsuranceFeeId,
-      packageCourseFees,
-      visibility,
-    } = updatePackageDto;
-    const packageEntity = this.packageRepo.create({
-      id: pkg.id,
-      visibility: visibility ?? pkg.visibility,
-      course: courseId ? { id: courseId } : pkg.course,
-      accommodation: accommodationId
-        ? { id: accommodationId }
-        : pkg.accommodation,
-      airportFee: airportFeeId ? { id: airportFeeId } : pkg.airportFee,
-      travelInsuranceFee: travelInsuranceFeeId
-        ? { id: travelInsuranceFeeId }
-        : pkg.travelInsuranceFee,
-      durationMaps: packageCourseFees
-        ? this.updatePackageCourseFees(durationMap, packageCourseFees)
-        : pkg.durationMaps,
-    });
-    return await this.packageRepo.save(packageEntity);
-  }
-
-  updatePackageCourseFees(
-    packageDurationMapEntity: PackageDurationMapEntity[],
-    packageCourseFees: UpdatePackageCourseFeeDto[],
-  ) {
-    const existingFees = packageDurationMapEntity;
-    const updating: PackageDurationMapEntity[] = [];
-    const creating: PackageDurationMapEntity[] = [];
-    const matchedExistingIds = new Set<string>();
-
-    for (const feeDto of packageCourseFees) {
-      // 1. Destructure to extract metadata and avoid spreading incorrect IDs
-      const { id: providedId, durationId, courseFeeId, ...otherData } = feeDto;
-
-      // 2. Match existing records by true id or durationId (unique per package)
-      const existingRecord = existingFees.find(
-        (e) =>
-          (providedId && e.id === providedId) || e.duration.id === durationId,
-      );
-
-      if (existingRecord) {
-        matchedExistingIds.add(existingRecord.id);
-        // 3. Update existing record - PRESERVE the correct internal ID
-        updating.push(
-          this.packageDurationMapRepo.create({
-            ...otherData,
-            id: existingRecord.id,
-            duration: { id: durationId || existingRecord.duration.id },
-            courseFee: { id: courseFeeId || existingRecord.courseFee.id },
-          }),
-        );
-      } else {
-        // 4. New: Insert record
-        creating.push(
-          this.packageDurationMapRepo.create({
-            ...otherData,
-            duration: { id: durationId },
-            courseFee: { id: courseFeeId },
-          }),
-        );
-      }
-    }
-
-    // 5. Remove deleted records (those not matched by incoming data)
-    const deleting = existingFees
-      .filter((fee) => !matchedExistingIds.has(fee.id))
-      .map((del) =>
-        this.packageDurationMapRepo.create({
-          id: del.id,
-          deletedDate: new Date(),
-        }),
-      );
-
-    return [...creating, ...updating, ...deleting];
+    return await this.packageMutationService.update(id, updatePackageDto);
   }
 
   async remove(id: string) {
-    const pkg = await this.packageRepo.findOne({ where: { id } });
-    if (!pkg)
-      throw new HttpException('package not found', HttpStatus.NOT_FOUND);
-
-    await this.packageRepo.softDelete({ id: pkg.id });
+    return await this.packageMutationService.remove(id);
   }
 
   async getPackageDurationForCourse(courseId: string) {
-    const course = await this.courseRepo.findOne({
-      where: { id: courseId },
-      relations: { fees: true },
-    });
-
-    if (!course) {
-      throw new HttpException('Course not found', HttpStatus.NOT_FOUND);
-    }
-
-    const courseFees = course.fees;
-
-    if (courseFees.length === 0) {
-      throw new HttpException('Course Fee not exist', HttpStatus.NOT_FOUND);
-    }
-
-    const fixedPackageDurations = await this.packageDurationRepo.find();
-
-    const result = fixedPackageDurations.map((duration) => {
-      // Find a fee whose range covers the end of this duration
-      let matchingFee = course.fees.find(
-        (fee) =>
-          fee.fromWeeks <= duration.toWeek && fee.toWeeks >= duration.toWeek,
-      );
-
-      if (!matchingFee) {
-        matchingFee =
-          course.fees
-            .filter((fee) => fee.toWeeks <= duration.toWeek)
-            .sort((a, b) => b.toWeeks - a.toWeeks)[0] || null;
-      }
-
-      return {
-        durationId: duration.id,
-        name: duration.name,
-        nameAr: duration.nameAr,
-        price: matchingFee
-          ? Number(matchingFee.amount * duration.toWeek)
-          : null,
-        originalPrice: matchingFee ? Number(matchingFee.amount) : null,
-        currency: matchingFee ? matchingFee.currency : null,
-        feeId: matchingFee ? matchingFee.id : null,
-      };
-    });
-
-    return result;
-  }
-
-  async checkEntityExists<T extends ObjectLiteral>(
-    repository: Repository<T>,
-    id: string,
-    notFoundMessage: string,
-  ): Promise<T> {
-    const entity = await repository.findOne({ where: { id } as any });
-    if (!entity) {
-      throw new HttpException(notFoundMessage, HttpStatus.NOT_FOUND);
-    }
-    return entity;
-  }
-
-  async getRelatedEntitiesIfExist(
-    accommodationId?: string,
-    travelInsuranceId?: string,
-    airportTransferId?: string,
-  ) {
-    // Only fetch if ID is provided; otherwise return undefined.
-    const accommodation = accommodationId
-      ? await this.checkEntityExists(
-          this.accommodationRepo,
-          accommodationId,
-          'accommodation not found',
-        )
-      : undefined;
-
-    const travelInsurance = travelInsuranceId
-      ? await this.checkEntityExists(
-          this.travelInsuranceFeeRepo,
-          travelInsuranceId,
-          'travel insurance not found',
-        )
-      : undefined;
-
-    const airportTransfer = airportTransferId
-      ? await this.checkEntityExists(
-          this.airportTransferFee,
-          airportTransferId,
-          'airport transfer not found',
-        )
-      : undefined;
-
-    return {
-      accommodation,
-      travelInsurance,
-      airportTransfer,
-    };
+    return await this.packageQueryService.getPackageDurationForCourse(courseId);
   }
 
   async visibilityToggle(packageId: string) {
-    const packageRecord = await this.packageRepo.findOne({
-      where: { id: packageId },
-    });
-    if (!packageRecord)
-      throw new HttpException('package not found', HttpStatus.NOT_FOUND);
-
-    packageRecord.visibility = !packageRecord.visibility;
-    return this.packageRepo.save(packageRecord);
+    return await this.packageMutationService.visibilityToggle(packageId);
   }
 }

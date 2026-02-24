@@ -15,7 +15,7 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger';
 import { RoleEnum } from 'src/user/role.enum';
 import { Public } from 'src/auth/decorators/public.decorator';
-import { PaginationSearchDto } from 'src/utils/dto/common-dtos/query/compination/pagination-search.dto';
+import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
 import { CreatePartnerApplicationReplyDto } from './dto/reply.dto';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { User } from 'src/auth/decorators/user.decorator';

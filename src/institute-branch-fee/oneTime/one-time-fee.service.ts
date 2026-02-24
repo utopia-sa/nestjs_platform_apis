@@ -7,7 +7,7 @@ import { UpdateOneTimeTypeDto } from './dto/update-one-time-fee-type.dto';
 import { OneTimeFeeEntity } from './entity/one-time-fee.entity';
 import { CreateOneTimeFeeDto } from './dto/create-one-time-fee.dto';
 import { UpdateOneTimeFeeDto } from './dto/update-one-time-fee.dto';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 
 @Injectable()
 export class OneTimeFeeService {

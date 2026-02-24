@@ -7,7 +7,7 @@ import { In, Repository } from 'typeorm';
 import { SessionalFeeEntity } from './entity/sessional-fee.entity';
 import { CreateSessionalFeeTypeDto } from './dto/type/create-sessional-fee-type.dto';
 import { UpdateSessionalFeeTypeDto } from './dto/type/update-sessional-fee-type.dto';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 
 @Injectable()
 export class SessionalFeeService {

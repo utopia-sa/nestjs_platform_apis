@@ -9,7 +9,7 @@ import { AirportEntity } from './airport.entity';
 import { ILike, Repository } from 'typeorm';
 import { CityEntity } from 'src/location/city.entity';
 import { CreateAirportDto } from './dto/create-air-port.dto';
-import { PaginationResponseDto } from 'src/utils/dto/pagination-response.dto';
+import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 import { UpdateAirportDto } from './dto/update-airport.dto';
 
 @Injectable()

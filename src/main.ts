@@ -40,7 +40,7 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(
     new LoggingInterceptor(),
-    new TransformInterceptor(),
+    // new TransformInterceptor(),
   );
 
   const config = new DocumentBuilder()
