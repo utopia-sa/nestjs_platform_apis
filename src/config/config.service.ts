@@ -11,7 +11,6 @@ import { ISMSConfig } from './sections/sms/sms.interface';
 export class ConfigService {
   constructor(private configService: NestConfigService) {}
   onModuleInit() {
-    // console.log('Loaded App Config:', this.app);
     // // console.log('Loaded Database Config:', this.database);
     // // console.log('Loaded IMAGE KIT Config:', this.imageKit);
     // // console.log('Loaded IMAGE MAIL Config:', this.mail);

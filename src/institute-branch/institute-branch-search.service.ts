@@ -17,7 +17,6 @@ export class InstituteBranchSearchService {
       query;
 
     const studentAge = age ? Number(age) : undefined;
-    console.log(studentAge);
 
     const [items, total] = await this.instituteBranchRepo.findAndCount({
       where: {

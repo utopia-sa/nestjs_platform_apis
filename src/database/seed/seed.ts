@@ -20,7 +20,6 @@ async function runSeed() {
   //   createDataSource();
   await dataSource.initialize();
 
-  // console.log('🌱 Running seeds...');
 
   // USERS
   await seedUsers(dataSource);
@@ -59,7 +58,6 @@ async function runSeed() {
   await loadOneTimeFeeTypes(dataSource);
 
   await loadSessionalFeeTypes(dataSource);
-  // console.log('✅ Seeding complete');
 
   await dataSource.destroy();
 }

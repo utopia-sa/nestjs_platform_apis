@@ -65,7 +65,6 @@ export class LocationController {
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('searchString') searchString?: string,
   ) {
-    console.log(countryId);
     return this.locationService.getCitiesOfCountry(
       countryId,
       limit,

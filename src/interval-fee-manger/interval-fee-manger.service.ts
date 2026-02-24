@@ -147,7 +147,6 @@ export class IntervalFeeMangerService {
     const dtoArrayToBeCreated =
       this.createIntervalFeeArrayToBeCreated(newFeesDto);
 
-    // console.log(dtoArrayToBeCreated);
 
     // // Updating/touched records
     const { updatedDtoArray, touchedIds } = this.createUpdatedDtoArray(

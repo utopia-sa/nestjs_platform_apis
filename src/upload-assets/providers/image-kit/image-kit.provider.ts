@@ -63,10 +63,8 @@ export class ImageKitAssetProvider implements IAssetProvider {
     const uploadResults = await Promise.all(
       files.map(async (file) => {
         const folderPath = paths.get(file.originalname);
-        console.log(folderPath);
         if (folderPath) {
           const uploadedFile = await this.upload(file, folderPath);
-          console.log(uploadedFile);
           return this.mapResponseToAssetEntity(
             uploadedFile,
             userId,
@@ -78,7 +76,6 @@ export class ImageKitAssetProvider implements IAssetProvider {
         }
       }),
     );
-    // console.log(uploadResults);
     return uploadResults; // Array of AssetEntity
   }
 
@@ -86,12 +83,10 @@ export class ImageKitAssetProvider implements IAssetProvider {
     file: Express.Multer.File,
     folderPath: string,
   ): Promise<IKResponse<UploadResponse>> {
-    console.log(folderPath);
 
     const cleanFolderPath =
       this.config.app.nodeEnv + '/' + folderPath.replace(/\s+/g, '_');
 
-    console.log(cleanFolderPath);
 
     const uploadOptions = {
       file: file.buffer.toString('base64'),
@@ -101,11 +96,8 @@ export class ImageKitAssetProvider implements IAssetProvider {
 
     try {
       const uploadedFile = await this.imageKit.upload(uploadOptions);
-      // console.log(uploadedFile);
       return uploadedFile;
     } catch (error) {
-      console.log('folderPath:', folderPath);
-      console.log(error);
       throw new HttpException(
         `File Can't Be Uploaded ${error}`,
         HttpStatus.CONFLICT,

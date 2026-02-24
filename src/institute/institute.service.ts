@@ -104,7 +104,6 @@ export class InstituteService {
       );
     }
 
-    console.log(instituteRecord);
 
     const logoUrl = (
       await this.uploadAssetsService.uploadInstituteLogo(
@@ -120,13 +119,11 @@ export class InstituteService {
   }
 
   async createInstitute(instituteInfo: CreateInstituteDto, user: JwtPayload) {
-    // console.log(logoUrl);
 
     const pendingInstitute = await this.preparePendingInstitute(
       instituteInfo,
       user,
     );
-    // console.log(pendingInstitute);
 
     const instituteRecord =
       await this.instituteRepository.save(pendingInstitute);
@@ -241,7 +238,6 @@ export class InstituteService {
 
   async updateInstitute(id: string, body: UpdateInstituteDto) {
     const { branches, ...instituteData } = body;
-    console.log(branches);
 
     checkUpdateBody(body);
 

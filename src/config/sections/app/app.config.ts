@@ -27,7 +27,6 @@ function parseExpiration(exp: string): number {
     case 'm':
       return value * 60;
     case 'h':
-      console.log(`i'm here ${value * 3600}`);
       return value * 3600;
     case 'd':
       return value * 86400;

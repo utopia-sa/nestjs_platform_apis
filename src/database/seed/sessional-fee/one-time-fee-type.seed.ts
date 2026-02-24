@@ -8,11 +8,9 @@ export async function loadSessionalFeeTypes(dataSource: DataSource) {
   const sessionalTypeCount = await sessionalTypeRepo.count();
 
   if (sessionalTypeCount > 0) {
-    console.log(`sessional Type Already Exist`);
     return;
   }
 
-  // console.log('Starting Loading Currencies');
 
   const sessionalTypeEntities = sessionalTypeRepo.create(sessionalTypeSeed);
 

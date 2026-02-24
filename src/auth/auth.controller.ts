@@ -1,5 +1,8 @@
 import { Controller, Post, Body, Get, UseGuards } from '@nestjs/common';
-import { AuthService } from './auth.service';
+import { AuthService } from './services/auth.service';
+import { OtpFlowService } from './services/otp-flow.service';
+import { PasswordResetService } from './services/password-reset.service';
+import { AdminInviteService } from './services/admin-invite.service';
 import { RegisterIdentifierDto } from './dto/register-identifier.dto';
 import { LoginDto } from './dto/login-user.dto';
 import { JwtAuthGuard } from './guards/auth.guard';
@@ -10,21 +13,23 @@ import { RegisterInfoDto } from './dto/register-password.dto';
 import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { ResetIdentifierDto } from './dto/reset/reset-identifier.dto';
 import { ResetPasswordDto } from './dto/reset/reset-password.dto';
-// import { RegisterAdminIdentifierDto } from './dto/create-admin.dto';
-// import { Roles } from './decorators/role.decorator';
-// import { RolesGuard } from './guards/role.guard';
-// import { RoleEnum } from 'src/user/role.enum';
 import { JwtPayload } from './payload/jwt.payload';
 import { OptionalAuthGuard } from './guards/optional.guard';
 import { Roles } from './decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
 import { RolesGuard } from './guards/role.guard';
 import { ConvertToAdminDto } from './dto/convert-to-admin';
-// import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly otpFlowService: OtpFlowService,
+    private readonly passwordResetService: PasswordResetService,
+    private readonly adminInviteService: AdminInviteService,
+  ) {}
+
+  // ── Registration flow ───────────────────────────────────────
 
   @Post('register-identifier')
   @UseGuards(OptionalAuthGuard)
@@ -37,7 +42,7 @@ export class AuthController {
 
   @Post('verify-register-otp')
   verifyOtp(@Body() verifyOtp: VerifyOtpDto) {
-    return this.authService.verifyRegisterOtp(verifyOtp);
+    return this.otpFlowService.verifyRegisterOtp(verifyOtp);
   }
 
   @Post('register')
@@ -45,15 +50,7 @@ export class AuthController {
     return this.authService.registerPassword(createUserDto);
   }
 
-  // @Post('invite-admin')
-  // @ApiBearerAuth('Authorization')
-  // @UseGuards(JwtAuthGuard)
-  // inviteAdmin(
-  //   @Body() createAdminDto: RegisterAdminIdentifierDto,
-  //   @User() user: JwtPayload,
-  // ) {
-  //   return this.authService.inviteAdmin(createAdminDto, user);
-  // }
+  // ── Login ───────────────────────────────────────────────────
 
   @Post('login')
   @ApiOkResponse({ type: LoginResponseDto })
@@ -61,27 +58,24 @@ export class AuthController {
     return this.authService.login(loginDto);
   }
 
+  // ── Password reset flow (delegated to PasswordResetService) ─
+
   @Post('reset-identifier-password')
   resetIdentifierPassword(@Body() resetIdentifierDto: ResetIdentifierDto) {
-    return this.authService.resetIdentifier(resetIdentifierDto);
+    return this.passwordResetService.resetIdentifier(resetIdentifierDto);
   }
 
   @Post('verify-reset-otp')
   verifyResetOtp(@Body() verifyOtp: VerifyOtpDto) {
-    return this.authService.verifyResetOtp(verifyOtp);
+    return this.otpFlowService.verifyResetOtp(verifyOtp);
   }
 
   @Post('reset-password')
   resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    return this.authService.resetPassword(resetPasswordDto);
+    return this.passwordResetService.resetPassword(resetPasswordDto);
   }
 
-  // @Post('register-admin')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN)
-  // registerAdmin(@Body() createAdminDto: RegisterAdminIdentifierDto) {
-  //   return this.authService.registerAdmin(createAdminDto);
-  // }
+  // ── Admin operations (delegated to AdminInviteService) ──────
 
   @Post('convert-to-admin')
   @ApiBearerAuth('Authorization')
@@ -91,8 +85,10 @@ export class AuthController {
     @User() user: JwtPayload,
     @Body() createAdminDto: ConvertToAdminDto,
   ) {
-    return this.authService.convertToAdmin(user, createAdminDto);
+    return this.adminInviteService.convertToAdmin(user, createAdminDto);
   }
+
+  // ── User info ───────────────────────────────────────────────
 
   @Get('me')
   @ApiBearerAuth('Authorization')

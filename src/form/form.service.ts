@@ -58,7 +58,6 @@ export class FormService {
       Phone: formInfo.phone,
       Source_Type: 'Form API',
     };
-    // console.log(zohoContact);
     return zohoContact;
   }
 

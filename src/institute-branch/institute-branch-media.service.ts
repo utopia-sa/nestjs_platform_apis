@@ -108,7 +108,6 @@ export class InstituteBranchMediaService {
       );
     }
 
-    console.log(instituteBranchRecord.institute);
 
     const lastSortableKey =
       instituteBranchRecord.assets?.at(-1)?.sortableKey ||
@@ -123,7 +122,6 @@ export class InstituteBranchMediaService {
         lastSortableKey,
       );
 
-    console.log(uploadedImages);
 
     const updatedInstituteBranch = this.instituteBranchRepo.create({
       id: instituteBranchRecord.id,

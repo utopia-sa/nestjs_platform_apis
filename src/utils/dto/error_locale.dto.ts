@@ -1,9 +1,2 @@
-export class ErrorLocaleDto {
-  error: string;
-  error_ar: string;
-
-  constructor(error: string, error_ar: string) {
-    this.error = error;
-    this.error_ar = error_ar;
-  }
-}
+// Re-export from canonical location — use 'src/common/dto/error-locale.dto' for new code
+export { ErrorLocaleDto } from '../../common/dto/error-locale.dto';

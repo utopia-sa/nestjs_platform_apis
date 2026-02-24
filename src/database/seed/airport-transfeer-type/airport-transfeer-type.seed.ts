@@ -10,11 +10,9 @@ export async function loadAirportTransferTypes(dataSource: DataSource) {
   const airportTransferTypeCount = await airportTransferTypeRepo.count();
 
   if (airportTransferTypeCount > 0) {
-    console.log(`Airport Transfer Type Already Exist`);
     return;
   }
 
-  // console.log('Starting Loading Currencies');
 
   const airportTransferTypeEntities = airportTransferTypeRepo.create(
     airportTransferTypesSeed,

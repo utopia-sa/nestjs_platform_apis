@@ -1,10 +1,2 @@
-import { IntersectionType } from '@nestjs/swagger';
-import { VisibilityQueryDto } from '../visibility-query.dto';
-import { SearchQueryDto } from '../search-query.dto';
-import { PaginationQueryDto } from '../pagination-query.dto';
-
-export class PaginationSearchVisibilityDto extends IntersectionType(
-  PaginationQueryDto,
-  SearchQueryDto,
-  VisibilityQueryDto,
-) {}
+// Re-export from canonical location — use 'src/common/dto/pagination-search-visibility.dto' for new code
+export { PaginationSearchVisibilityDto } from '../../../../../common/dto/pagination-search-visibility.dto';

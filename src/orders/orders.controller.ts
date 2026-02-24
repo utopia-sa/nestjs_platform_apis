@@ -7,7 +7,8 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { OrdersService } from './orders.service';
+import { OrdersService } from './services/orders.service';
+import { OrderCreationService } from './services/order-creation.service';
 import { User } from 'src/auth/decorators/user.decorator';
 
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
@@ -17,7 +18,7 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleEnum } from 'src/user/role.enum';
 import { ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
-import { PaginationSearchDto } from '../utils/dto/common-dtos/query/compination/pagination-search.dto';
+import { PaginationSearchDto } from '../common/dto/pagination-search.dto';
 import { OptionalAuthGuard } from 'src/auth/guards/optional.guard';
 import { Public } from 'src/auth/decorators/public.decorator';
 
@@ -26,7 +27,10 @@ import { Public } from 'src/auth/decorators/public.decorator';
 @Roles(RoleEnum.USER)
 @ApiBearerAuth('Authorization')
 export class OrdersController {
-  constructor(private orderService: OrdersService) {}
+  constructor(
+    private readonly orderService: OrdersService,
+    private readonly orderCreationService: OrderCreationService,
+  ) {}
 
   @Post()
   @ApiBody({ type: CreatePackageOrderDto })
@@ -36,7 +40,10 @@ export class OrdersController {
     @User() userInfo: JwtPayload,
     @Body() packageOrderDto: CreatePackageOrderDto,
   ) {
-    return this.orderService.createPackageOrderDto(userInfo, packageOrderDto);
+    return this.orderCreationService.createPackageOrder(
+      userInfo,
+      packageOrderDto,
+    );
   }
 
   @Get('all')
@@ -59,6 +66,4 @@ export class OrdersController {
   getOrder(@Param('id') id: string) {
     return this.orderService.getOrder(id);
   }
-
-  //
 }

@@ -90,7 +90,6 @@ export class InstituteBranchesService {
   }
 
   async addBranch(instituteId: string, branches: CreateInstituteBranchDto[]) {
-    console.log(instituteId);
 
     const institute = await this.instituteRepository.findOne({
       where: { id: instituteId },
@@ -152,7 +151,6 @@ export class InstituteBranchesService {
       this.entityManager,
       InstituteBranchesEntity,
     );
-    console.log(relations);
 
     const branch = await this.instituteBranchRepo.findOne({
       where: { id: id },

@@ -30,7 +30,7 @@ import { PackageModule } from './package/package.module';
 import { FavoriteModule } from './favorite/favorite.module';
 
 import { AirportModule } from './airport/airport.module';
-import { InstituteBrachFeeModule } from './institute-branch-fee/institute-branch-fee.module';
+import { InstituteBranchFeeModule } from './institute-branch-fee/institute-branch-fee.module';
 import { IntervalFeeMangerModule } from './interval-fee-manger/interval-fee-manger.module';
 import { PackageBuilderModule } from './package-builder/package-builder.module';
 import { ConsultationModule } from './consultation/consultation.module';
@@ -71,7 +71,7 @@ import { APP_FILTER } from '@nestjs/core';
     AccommodationModule,
     FavoriteModule,
     AirportModule,
-    InstituteBrachFeeModule,
+    InstituteBranchFeeModule,
     PackageModule,
     IntervalFeeMangerModule,
     PackageBuilderModule,

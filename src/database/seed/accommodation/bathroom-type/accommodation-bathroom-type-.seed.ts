@@ -11,7 +11,6 @@ export async function seedAccommodationBathroomTypes(dataSource: DataSource) {
   const count = await accommodationBathroomTypeRepo.count();
 
   if (count > 0) {
-    console.log('Accommodation Room Types Already Exist');
     return;
   }
 

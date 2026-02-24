@@ -123,7 +123,6 @@ export class PackageService {
   }
 
   async findAll(limit: number, offset: number, visibility?: boolean) {
-    // console.log(visibility);
     const [items, total] = await this.packageRepo.findAndCount({
       where: { visibility: visibility },
       relations: {
@@ -174,7 +173,6 @@ export class PackageService {
     limit: number,
     offset: number,
   ) {
-    // console.log(visibility);
     const [items, total] = await this.packageRepo.findAndCount({
       where: { favoritedBy: { user: { id: user.id } } },
       relations: {
@@ -213,7 +211,6 @@ export class PackageService {
   }
 
   async findOne(id: string) {
-    console.log(`Find one package`);
     const pkg = await this.packageRepo.findOne({
       where: { id: id },
       relations: {

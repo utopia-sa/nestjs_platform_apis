@@ -6,7 +6,6 @@ import { ConfigService } from '../config/config.service';
 @Injectable()
 export class DatabaseConfigService implements TypeOrmOptionsFactory {
   constructor(private configService: ConfigService) {
-    // console.log('DatabaseConfigService initialized');
     // // console.log('DatabaseConfigService initialized with:', configService);
   }
 

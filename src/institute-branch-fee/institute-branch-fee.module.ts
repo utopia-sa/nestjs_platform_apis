@@ -61,4 +61,4 @@ import { IntervalFeeMangerModule } from 'src/interval-fee-manger/interval-fee-ma
     SessionalFeeController,
   ],
 })
-export class InstituteBrachFeeModule {}
+export class InstituteBranchFeeModule {}

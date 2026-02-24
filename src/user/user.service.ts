@@ -51,7 +51,6 @@ export class UserService {
   }
 
   async createPendingAdmin(pendingAdmin: PendingAdminDto) {
-    console.log(pendingAdmin);
     const pendingUserEntity = this.pendingUserRepository.create({
       ...pendingAdmin,
       inviteToken: { token: pendingAdmin.inviteToken },

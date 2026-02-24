@@ -8,11 +8,9 @@ export async function loadOneTimeFeeTypes(dataSource: DataSource) {
   const oneTimeFeeTypeCount = await oneTimeFeeTypeRepo.count();
 
   if (oneTimeFeeTypeCount > 0) {
-    console.log(`One Time Fee Type Already Exist`);
     return;
   }
 
-  // console.log('Starting Loading Currencies');
 
   const oneTimeFeeTypeEntities = oneTimeFeeTypeRepo.create(oneTimeFeeTypeSeed);
 

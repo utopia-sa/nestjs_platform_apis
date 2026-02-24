@@ -19,10 +19,10 @@ import { CreateAirportDto } from './dto/create-air-port.dto';
 import { AirportService } from './airport.service';
 import { ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateAirportDto } from './dto/update-airport.dto';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
+import { Roles } from '../auth/decorators/role.decorator';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { RoleEnum } from '../user/role.enum';
 
 @Controller('airport')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -52,9 +52,9 @@ export class AirportController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('searchString') searchString?: string,
-    @Query('visibility') visibility?: boolean, // <-- added
-    @Query('countryId') countryId?: string, // <-- added
-    @Query('cityId') cityId?: string, // <-- added
+    @Query('visibility') visibility?: boolean,
+    @Query('countryId') countryId?: string,
+    @Query('cityId') cityId?: string,
   ) {
     return this.airportService.findAll(
       limit,
@@ -126,7 +126,4 @@ export class AirportController {
   visibilityToggle(@Param('id', ParseUUIDPipe) id: string) {
     return this.airportService.visibilityToggle(id);
   }
-
-  // @Get('')
-  // getAirportOfBranch(id: string) {}
 }

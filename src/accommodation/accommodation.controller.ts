@@ -11,13 +11,14 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { AccommodationService } from './accommodation.service';
+import { AccommodationService } from './services/accommodation.service';
+import { AccommodationSubTypeService } from './services/accommodation-sub-type.service';
 import { CreateBathroomTypeDto } from './dto/sub-types/create-bathroom-type.dto';
 import { CreateRoomTypeDto } from './dto/sub-types/create-room-type.dto';
 import { AccommodationTypeDto } from './dto/sub-types/create-accommodation-type.dto';
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 import { CreateDietTypeDto } from './dto/sub-types/create-diet-type.dto';
-import { convertStringBoolean } from 'src/utils/convert-string-boolean.util';
+import { convertStringBoolean } from '../utils/convert-string-boolean.util';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -36,62 +37,66 @@ import { UpdateAccommodationDto } from './dto/update-accommodation.dto';
 @Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
 export class AccommodationController {
-  constructor(private accommodationService: AccommodationService) {}
+  constructor(
+    private readonly accommodationService: AccommodationService,
+    private readonly subTypeService: AccommodationSubTypeService,
+  ) {}
+
+  // ── Sub-type endpoints (delegated to AccommodationSubTypeService) ──
 
   @Get('diet-type')
   @ApiQuery({ name: 'isDefault', required: false, type: String })
   dietTypes(@Query('isDefault') isDefault?: string) {
     const isDefaultBoolean = convertStringBoolean(isDefault);
-    return this.accommodationService.getDietTypes(isDefaultBoolean);
+    return this.subTypeService.getDietTypes(isDefaultBoolean);
   }
 
   @Post('diet-type')
   @ApiExcludeEndpoint()
   createDietType(@Body() createDietTypeDto: CreateDietTypeDto) {
-    return this.accommodationService.createDietType(createDietTypeDto);
+    return this.subTypeService.createDietType(createDietTypeDto);
   }
 
   @Get('bathroom-type')
   @ApiQuery({ name: 'isDefault', required: false, type: String })
   bathroomTypes(@Query('isDefault') isDefault?: string) {
     const isDefaultBoolean = convertStringBoolean(isDefault);
-    return this.accommodationService.getBathroomTypes(isDefaultBoolean);
+    return this.subTypeService.getBathroomTypes(isDefaultBoolean);
   }
 
   @Post('bathroom-type')
   @ApiExcludeEndpoint()
   createBathroomType(@Body() createBathroomType: CreateBathroomTypeDto) {
-    return this.accommodationService.createBathroomType(createBathroomType);
+    return this.subTypeService.createBathroomType(createBathroomType);
   }
 
   @Get('room-type')
   @ApiQuery({ name: 'isDefault', required: false, type: String })
   roomTypes(@Query('isDefault') isDefault?: string) {
     const isDefaultBoolean = convertStringBoolean(isDefault);
-
-    return this.accommodationService.getRoomType(isDefaultBoolean);
+    return this.subTypeService.getRoomType(isDefaultBoolean);
   }
 
   @Post('room-type')
   @ApiExcludeEndpoint()
   createRoomTypes(@Body() createRoomTypeDto: CreateRoomTypeDto) {
-    return this.accommodationService.createRoomType(createRoomTypeDto);
+    return this.subTypeService.createRoomType(createRoomTypeDto);
   }
 
   @Get('type')
   @ApiQuery({ name: 'isDefault', required: false, type: String })
   accommodationTypes(@Query('isDefault') isDefault?: string) {
     const isDefaultBoolean = convertStringBoolean(isDefault);
-    return this.accommodationService.getAccommodationType(isDefaultBoolean);
+    return this.subTypeService.getAccommodationType(isDefaultBoolean);
   }
 
   @Post('type')
   @ApiExcludeEndpoint()
   createAccommodationTypes(@Body() accommodationTypeDto: AccommodationTypeDto) {
-    return this.accommodationService.createAccommodationType(
-      accommodationTypeDto,
-    );
+    return this.subTypeService.createAccommodationType(accommodationTypeDto);
   }
+
+  // ── Core accommodation endpoints (delegated to AccommodationService) ──
 
   @Post()
   createAccommodation(@Body() createAccommodationDto: CreateAccommodationDto) {
@@ -136,9 +141,8 @@ export class AccommodationController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('visibility')
-    visibility?: boolean, // <-- added
+    visibility?: boolean,
   ) {
-    // console.log(instituteBranchId);
     return this.accommodationService.getAccommodationOfInstitute(
       instituteBranchId,
       limit,
@@ -155,7 +159,6 @@ export class AccommodationController {
     example: '64dfbc7f9f1c2e8a4b1a1234',
   })
   getAccommodationById(@Param('id') accommodationId: string) {
-    console.log(accommodationId);
     return this.accommodationService.getAccommodationById(accommodationId);
   }
 
@@ -163,11 +166,11 @@ export class AccommodationController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN)
   @ApiBody({ type: UpdateAccommodationDto })
-  updateInstitute(
+  updateAccommodation(
     @Param('id') id: string,
-    @Body() programBody: UpdateAccommodationDto,
+    @Body() body: UpdateAccommodationDto,
   ) {
-    return this.accommodationService.updateAccommodation(id, programBody);
+    return this.accommodationService.updateAccommodation(id, body);
   }
 
   @Delete(':id')
@@ -180,7 +183,7 @@ export class AccommodationController {
     description: 'The ID of the accommodation to delete',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  deleteCourse(@Param('id') id: string) {
+  deleteAccommodation(@Param('id') id: string) {
     return this.accommodationService.deleteAccommodation(id);
   }
 }

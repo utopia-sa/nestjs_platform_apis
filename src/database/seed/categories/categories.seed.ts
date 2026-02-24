@@ -10,7 +10,6 @@ export async function seedCategories(dataSource: DataSource) {
 
   const isCategoriesExist = categoryRecordsCount > 0 ? true : false;
   if (isCategoriesExist) {
-    // console.log('Categories is Already exist');
     return;
   }
 

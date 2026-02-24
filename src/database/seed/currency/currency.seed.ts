@@ -9,7 +9,6 @@ export async function loadCurrency(dataSource: DataSource) {
 
   if (currencyCount > 0) return;
 
-  // console.log('Starting Loading Currencies');
 
   const all = currency.codes(); // ['USD', 'EUR', 'EGP', ...]
   const details = currency.data; // full info including name, number, and countries

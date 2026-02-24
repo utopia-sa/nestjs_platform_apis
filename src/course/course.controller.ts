@@ -18,7 +18,7 @@ import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { RoleEnum } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
-import { CourseService } from './course.service';
+import { CourseService } from './services/course.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { ApiBearerAuth, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
@@ -32,8 +32,6 @@ import { Public } from 'src/auth/decorators/public.decorator';
 export class CourseController {
   constructor(private courseService: CourseService) {}
   @Post()
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   createProgram(
     @User() user: JwtPayload,
     @Body() createCourseDto: CreateCourseDto,
@@ -42,8 +40,6 @@ export class CourseController {
   }
 
   @Post(':id/toggle-visibility')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   @ApiParam({
     name: 'id',
     required: true,
@@ -56,8 +52,6 @@ export class CourseController {
   }
 
   @Get('branch/:instituteBranchId')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN)
   @ApiParam({
     name: 'instituteBranchId',
     required: true,
@@ -91,8 +85,6 @@ export class CourseController {
   }
 
   @Get(':id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,
@@ -117,8 +109,6 @@ export class CourseController {
   }
 
   @Patch(':id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   @ApiBody({ type: UpdateCourseDto })
   updateInstitute(
     @Param('id') id: string,
@@ -128,8 +118,6 @@ export class CourseController {
   }
 
   @Delete(':id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   @ApiParam({
     name: 'id',
     required: true,

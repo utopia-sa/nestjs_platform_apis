@@ -1,18 +1,2 @@
-export class PaginationResponseDto<T> {
-  data: T[];
-  totalCount: number;
-  countPerPage: number;
-  page: number;
-
-  constructor(
-    data: T[],
-    totalCount: number,
-    countPerPage: number,
-    page: number,
-  ) {
-    this.data = data;
-    this.totalCount = totalCount;
-    this.countPerPage = countPerPage;
-    this.page = page;
-  }
-}
+// Re-export from canonical location — use 'src/common/dto/pagination-response.dto' for new code
+export { PaginationResponseDto } from '../../common/dto/pagination-response.dto';

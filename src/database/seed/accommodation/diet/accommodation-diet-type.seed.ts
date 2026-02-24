@@ -10,7 +10,6 @@ export async function seedAccommodationDietTypes(dataSource: DataSource) {
   const accommodationDietTypeCount = await accommodationDietTypeRepo.count();
 
   if (accommodationDietTypeCount > 0) {
-    console.log(`Accommodation Diet Type Already Exist`);
     return;
   }
 

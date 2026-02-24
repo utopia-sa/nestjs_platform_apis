@@ -1,14 +1,2 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
-
-export class SearchQueryDto {
-  @ApiPropertyOptional({
-    name: 'searchString',
-    description: 'Search term',
-    type: String,
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  searchString?: string;
-}
+// Re-export from canonical location — use 'src/common/dto/search-query.dto' for new code
+export { SearchQueryDto } from '../../../../common/dto/search-query.dto';

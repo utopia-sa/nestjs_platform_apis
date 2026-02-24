@@ -8,10 +8,11 @@ import {
 } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { SwaggerUiOptions } from '@nestjs/swagger/dist/interfaces/swagger-ui-options.interface';
-// import { AuthMiddleware } from './auth/auth.middleware';
-// import './instrument.ts';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -26,12 +27,20 @@ async function bootstrap() {
     defaultVersion: '1',
   });
 
+  // Global pipes
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
     }),
+  );
+
+  // Global filters & interceptors
+  app.useGlobalFilters(new HttpExceptionFilter());
+  app.useGlobalInterceptors(
+    new LoggingInterceptor(),
+    new TransformInterceptor(),
   );
 
   const config = new DocumentBuilder()
@@ -65,15 +74,13 @@ async function bootstrap() {
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, documentFactory, options);
   await app.listen(process.env.PORT ?? 3000);
-
-  console.log(
+  Logger.log(
     'Swagger is running on http://localhost:' +
       (process.env.PORT ?? 3000) +
       '/docs',
   );
-  console.log(
+  Logger.log(
     'App is running on http://localhost:' + (process.env.PORT ?? 3000),
   );
-  // console.log('Test Bitbucket Pipeline');
 }
 void bootstrap();

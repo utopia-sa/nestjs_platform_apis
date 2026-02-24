@@ -6,7 +6,6 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 export function Phone(defaultCountry?: string) {
   return Transform(({ value }) => {
     const normalized = normalizePhoneNumber(value, defaultCountry);
-    // console.log(normalized);
     if (!normalized) {
       throw new HttpException(
         `Invalid phone number: ${value}`,

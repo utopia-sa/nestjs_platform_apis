@@ -38,9 +38,7 @@ export class UploadAssetsService {
   //   }
 
   async uploadAvatar(file: Express.Multer.File, userId: string) {
-    // console.log(`Uploading Avatar`);
     const assetTypeRecord = await this.getAssetTypeByName(AssetTypeEnum.AVATAR);
-    // console.log(assetTypeRecord);
     // this.isAssetTypeNull(assetType);
     if (!assetTypeRecord) {
       throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
@@ -68,11 +66,9 @@ export class UploadAssetsService {
   }
 
   async uploadInstituteLogo(file: Express.Multer.File, instituteName: string) {
-    // console.log(`Uploading Avatar`);
     const assetTypeRecord = await this.getAssetTypeByName(
       AssetTypeEnum.INSTITUTE,
     );
-    // console.log(assetTypeRecord);
     // this.isAssetTypeNull(assetType);
     if (!assetTypeRecord) {
       throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
@@ -83,7 +79,6 @@ export class UploadAssetsService {
       placeHolderEnum.INSTITUTE,
       instituteName,
     );
-    // console.log(`Institute Logo Path`, path);
     const lastAsset = await this.assetRepo.findOne({
       where: {},
       order: { sortableKey: 'DESC' },
@@ -107,11 +102,9 @@ export class UploadAssetsService {
     instituteBranchName: string,
     lastSortableKey: string,
   ) {
-    // console.log(`Uploading Avatar`);
     const assetTypeRecord = await this.getAssetTypeByName(
       AssetTypeEnum.INSTITUTE,
     );
-    // console.log(assetTypeRecord);
     // this.isAssetTypeNull(assetType);
     if (!assetTypeRecord) {
       throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
@@ -130,14 +123,12 @@ export class UploadAssetsService {
       paths.set(file.originalname, uniquePath); // original filename as key
     });
 
-    console.log(paths);
 
     // const path = this.renderPathWithPlaceHolder(
     //   AssetPathEnum.INSTITUTE_LOGO,
     //   placeHolderEnum.INSTITUTE,
     //   instituteName,
     // );
-    // console.log(`Institute Logo Path`, path);
     return await this.imageKitAssetProvider.mainMultiple(
       files,
       paths,

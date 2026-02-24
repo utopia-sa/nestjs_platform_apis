@@ -1,15 +1,26 @@
 import { Module } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { UserModule } from '../user/user.module';
 import { JwtModule } from '@nestjs/jwt';
-import { ConfigModule } from '../config/config.module';
-import { ConfigService } from '../config/config.service';
+
+// Services
+import { AuthService } from './services/auth.service';
+import { OtpFlowService } from './services/otp-flow.service';
+import { PasswordResetService } from './services/password-reset.service';
+import { AdminInviteService } from './services/admin-invite.service';
+
+// Controller
+import { AuthController } from './auth.controller';
+
+// Strategies
 import { LocalStrategy } from './strategy/local.sterategy';
 import { JwtStrategy } from './strategy/Jwt-strategy';
+
+// External modules
+import { UserModule } from '../user/user.module';
+import { ProfileModule } from 'src/profile/profile.module';
+import { ConfigModule } from '../config/config.module';
+import { ConfigService } from '../config/config.service';
 import { OtpModule } from 'src/otp/otp.module';
 import { MailModule } from 'src/mail/mail.module';
-import { ProfileModule } from 'src/profile/profile.module';
 import { SmsModule } from 'src/sms/sms.module';
 
 @Module({
@@ -31,7 +42,14 @@ import { SmsModule } from 'src/sms/sms.module';
       }),
     }),
   ],
-  providers: [AuthService, LocalStrategy, JwtStrategy],
+  providers: [
+    AuthService,
+    OtpFlowService,
+    PasswordResetService,
+    AdminInviteService,
+    LocalStrategy,
+    JwtStrategy,
+  ],
   controllers: [AuthController],
 })
 export class AuthModule {}

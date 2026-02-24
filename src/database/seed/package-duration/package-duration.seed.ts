@@ -9,7 +9,6 @@ export const seedPackageDuration = async (dataSource: DataSource) => {
   const durationCount = await repo.count();
 
   if (durationCount > 0) {
-    console.log(`Duration Already Exist`);
     return;
   }
 

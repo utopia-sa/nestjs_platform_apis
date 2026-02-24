@@ -88,7 +88,6 @@ export class SessionalFeeController {
   async createSessionalFee(
     @Body() createSessionalFeeArray: CreateSessionalFeeDto[],
   ) {
-    console.log('Create Fee');
     return await this.sessionalService.createSessionalFee(
       createSessionalFeeArray,
     );

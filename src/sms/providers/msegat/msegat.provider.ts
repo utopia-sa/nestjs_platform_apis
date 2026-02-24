@@ -14,7 +14,6 @@ export class MsegatProvider implements ISmsProvider {
   async sendSms(options: SmsProviderOptionDto) {
     const msegatParams = this.manipulateParamsToMsegatSendSms(options);
     await this.providerSendSms(msegatParams);
-    // console.log(`Msegat Provider`);
   }
 
   private initMsegatAuthParam(): MsegatSendSmsDto {
@@ -38,7 +37,6 @@ export class MsegatProvider implements ISmsProvider {
     try {
       const url =
         this.configService.sms.msegatBaseUrl + MsegatRoutesEnum.SEND_SMS;
-      console.log(url);
       const data = {
         userName: params.userName,
         numbers: Array.isArray(params.numbers)

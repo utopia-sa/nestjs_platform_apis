@@ -31,7 +31,6 @@ export class ProfileController {
     @User() user: JwtPayload,
     @Body() updateProfile: UpdateProfileDto,
   ) {
-    // console.log('Patch');
     return this.profileService.updateProfile(user, updateProfile);
   }
 
@@ -42,7 +41,6 @@ export class ProfileController {
     @User() user: JwtPayload,
     @UploadedFile() file: Express.Multer.File,
   ) {
-    // console.log('POST AVATAR');
     return this.profileService.uploadAvatar(file, user);
   }
 }

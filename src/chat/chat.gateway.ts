@@ -69,7 +69,6 @@ export class ChatGateway {
           client.emit('chatStatus', { status });
         },
       )) {
-        console.log('streaming started');
         client.emit('chatResponse', { chunk });
         // client.emit('chatStreamChunk', { chunk });
       }
@@ -85,12 +84,10 @@ export class ChatGateway {
   }
 
   handleConnection(client: Socket) {
-    console.log(`Client connected: ${client.id}`);
   }
 
   handleDisconnect(client: Socket) {
     // Clean up rate limit entry on disconnect
     rateLimitMap.delete(client.id);
-    console.log(`Client disconnected: ${client.id}`);
   }
 }
