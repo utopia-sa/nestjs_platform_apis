@@ -1,10 +1,10 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Inject } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { AssetEntity } from './assets.entity';
-import { ImageKitAssetProvider } from './providers/image-kit/image-kit.provider';
 import { AssetTypeEntity } from './asset-type.entity';
+import type { IAssetProvider } from './providers/I-asset-provider';
 import {
   assetBaseUrl,
   AssetPathEnum,
@@ -12,6 +12,7 @@ import {
 } from './assets-path.enum';
 import { AssetTypeEnum } from './asset-type.enum';
 import { LexoRank } from '@dalet-oss/lexorank';
+export const STORAGE_PROVIDER = 'STORAGE_PROVIDER';
 
 @Injectable()
 export class UploadAssetsService {
@@ -20,7 +21,7 @@ export class UploadAssetsService {
     private readonly assetRepo: Repository<AssetEntity>,
     @InjectRepository(AssetTypeEntity)
     private readonly assetTypeRepo: Repository<AssetTypeEntity>,
-    private readonly imageKitAssetProvider: ImageKitAssetProvider,
+    @Inject(STORAGE_PROVIDER) private readonly assetProvider: IAssetProvider,
   ) {}
 
   //   async fetchImageKitAssets(options = {}): Promise<any> {
@@ -56,7 +57,7 @@ export class UploadAssetsService {
     const lastSortableKey =
       lastAsset?.sortableKey ?? LexoRank.middle().toString();
 
-    return await this.imageKitAssetProvider.main(
+    return await this.assetProvider.main(
       file,
       path,
       assetTypeRecord.id,
@@ -86,7 +87,7 @@ export class UploadAssetsService {
     const lastSortableKey =
       lastAsset?.sortableKey ?? LexoRank.middle().toString(); // This is the highest LexoRank key or undefined
 
-    return await this.imageKitAssetProvider.main(
+    return await this.assetProvider.main(
       file,
       path,
       assetTypeRecord.id,
@@ -123,13 +124,12 @@ export class UploadAssetsService {
       paths.set(file.originalname, uniquePath); // original filename as key
     });
 
-
     // const path = this.renderPathWithPlaceHolder(
     //   AssetPathEnum.INSTITUTE_LOGO,
     //   placeHolderEnum.INSTITUTE,
     //   instituteName,
     // );
-    return await this.imageKitAssetProvider.mainMultiple(
+    return await this.assetProvider.mainMultiple(
       files,
       paths,
       userId,

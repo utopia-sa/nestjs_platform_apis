@@ -16,6 +16,14 @@ export interface IAssetProvider {
     userId: string,
     typeId: string,
     sortableKey: string,
-  );
+  ): Promise<AssetEntity>;
+
+  mainMultiple(
+    files: Express.Multer.File[],
+    paths: Map<string, string>,
+    userId: string,
+    typeId: string,
+    lastSortableKey: string,
+  ): Promise<(AssetEntity | undefined)[]>;
   // fetchAssets(options?: any): Promise<any>;
 }

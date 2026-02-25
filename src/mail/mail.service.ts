@@ -1,17 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { MailProviderOptionDto } from './providers/mail-provider-option.dto';
-import { GmailProvider } from './providers/gmail/gmail.provider';
 import { MailProviderTypeEnum } from './providers/mail-providors.enum';
-import { MailgunProvider } from './providers/mail-gun/mail-gun.provider';
-import { IMailProvider } from './providers/mail-providers.interface';
+import type { IMailProvider } from './providers/mail-providers.interface';
 import { TemplateService } from '../template/template.service';
 import { platformLanguageEnum } from 'src/utils/lang.enum';
+
+export const MAIL_PROVIDERS_MAP = 'MAIL_PROVIDERS_MAP';
 
 @Injectable()
 export class MailService {
   constructor(
-    private readonly gmailProvider: GmailProvider,
-    private readonly mailgunProvider: MailgunProvider,
+    @Inject(MAIL_PROVIDERS_MAP)
+    private readonly providers: Map<MailProviderTypeEnum, IMailProvider>,
     private readonly templateService: TemplateService,
   ) {}
 
@@ -22,21 +22,18 @@ export class MailService {
     options: MailProviderOptionDto,
     providerType: MailProviderTypeEnum,
   ): Promise<boolean> {
-    const providerClass: IMailProvider = this.chooseProvider(providerType);
-    return providerClass.sendMail(options);
-  }
+    let providerClass = this.providers.get(providerType);
 
-  private chooseProvider(provider: MailProviderTypeEnum) {
-    switch (provider) {
-      case MailProviderTypeEnum.GMAIL:
-        return this.gmailProvider;
-
-      case MailProviderTypeEnum.MAILGUN:
-        return this.mailgunProvider;
-
-      default:
-        return this.gmailProvider;
+    // Default fallback to Gmail if requested provider doesn't exist
+    if (!providerClass) {
+      providerClass = this.providers.get(MailProviderTypeEnum.GMAIL);
     }
+
+    if (!providerClass) {
+      throw new Error(`Mail Provider ${providerType} not found/registered.`);
+    }
+
+    return providerClass.sendMail(options);
   }
 
   async sendOtpMail(
