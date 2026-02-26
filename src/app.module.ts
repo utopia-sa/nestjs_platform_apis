@@ -28,6 +28,7 @@ import { PriceCalculatorModule } from './price-calculator/price-calculator.modul
 import { AccommodationModule } from './accommodation/accommodation.module';
 import { PackageModule } from './package/package.module';
 import { FavoriteModule } from './favorite/favorite.module';
+import { CacheManagerModule } from './cache-manager/cache-manager.module';
 
 import { AirportModule } from './airport/airport.module';
 import { InstituteBranchFeeModule } from './institute-branch-fee/institute-branch-fee.module';
@@ -79,6 +80,7 @@ import { APP_FILTER } from '@nestjs/core';
     OrdersModule,
     PartnerApplicationModule,
     SentryTestModule,
+    CacheManagerModule,
   ],
   providers: [
     {

@@ -10,12 +10,13 @@ import {
   Patch,
   Post,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { LocationService } from './location.service';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
-import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
+import { CacheInterceptor, CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
 import { SearchQueryDto } from 'src/common/dto/search-query.dto';
 
@@ -24,6 +25,7 @@ export class LocationController {
   constructor(private locationService: LocationService) {}
 
   @Get('countries')
+  @UseInterceptors(CacheInterceptor)
   @CacheKey('countries')
   @CacheTTL(10000)
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
@@ -38,6 +40,7 @@ export class LocationController {
   }
 
   @Get('allowed-countries')
+  @UseInterceptors(CacheInterceptor)
   allowedCountries() {
     return this.locationService.allowedCountries();
   }

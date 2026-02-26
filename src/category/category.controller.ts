@@ -7,7 +7,9 @@ import {
   Patch,
   Post,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 import { CategoryService } from './category.service';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
@@ -50,12 +52,14 @@ export class CategoryController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
   getCategories() {
     return this.categoryService.getCategories();
   }
 
   @Get('sub-categories')
   @UseGuards(JwtAuthGuard)
+  @UseInterceptors(CacheInterceptor)
   getCategoriesWithServices() {
     return this.categoryService.getCategoriesWithSubCategories();
   }

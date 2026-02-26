@@ -32,6 +32,7 @@ import {
 } from '@nestjs/swagger';
 import { UpdateInstituteDto } from './dto/update-institute.dto';
 import { Public } from 'src/auth/decorators/public.decorator';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
 @Controller('institute')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -81,6 +82,7 @@ export class InstituteController {
 
   @Get('Partners')
   @Public()
+  @UseInterceptors(CacheInterceptor)
   getPartners() {
     return this.instituteService.getPartners();
   }
