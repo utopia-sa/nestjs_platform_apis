@@ -44,7 +44,7 @@ describe('ZohoService', () => {
         Billing_City: 'City',
       };
       crmProvider.createAccount.mockResolvedValue({ id: 'acc-1' });
-      const result = await service.createAccount(data);
+      const result = (await service.createAccount(data)) as any;
       expect(crmProvider.createAccount).toHaveBeenCalledWith(data);
       expect(result.id).toBe('acc-1');
     });
@@ -59,7 +59,7 @@ describe('ZohoService', () => {
         Phone: '123',
       };
       crmProvider.createContact.mockResolvedValue({ id: 'con-1' });
-      const result = await service.createContact(data);
+      const result = (await service.createContact(data)) as any;
       expect(crmProvider.createContact).toHaveBeenCalledWith(data);
       expect(result.id).toBe('con-1');
     });

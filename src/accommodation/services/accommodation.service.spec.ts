@@ -91,7 +91,7 @@ describe('AccommodationService', () => {
 
     it('should find one by id', async () => {
       accommodationRepo.findOne.mockResolvedValue({ id: 'acc-1' });
-      const result = await service.getAccommodationById('acc-1');
+      const result = (await service.getAccommodationById('acc-1')) as any;
       expect(result.id).toBe('acc-1');
     });
   });
@@ -110,8 +110,7 @@ describe('AccommodationService', () => {
         depositFee: { amount: 50, currencyId: 'cur-1' },
       };
 
-      const result = await service.createAccommodation(dto);
-
+      const result = (await service.createAccommodation(dto)) as any;
       expect(subTypeService.validateRoomTypeExists).toHaveBeenCalledWith('r-1');
       expect(subTypeService.validateBathroomTypeExists).toHaveBeenCalledWith(
         'b-1',
@@ -139,8 +138,7 @@ describe('AccommodationService', () => {
       feeService.prepareUpdatedFees.mockReturnValue([{ updated: true }]);
 
       const dto: any = { roomTypeId: 'r-new' };
-      const result = await service.updateAccommodation('acc-1', dto);
-
+      const result = (await service.updateAccommodation('acc-1', dto)) as any;
       expect(feeService.prepareUpdatedFees).toHaveBeenCalled();
       expect(accommodationRepo.save).toHaveBeenCalled();
       expect(result.fees[0].updated).toBe(true);
@@ -161,7 +159,7 @@ describe('AccommodationService', () => {
         id: 'acc-1',
         visibility: false,
       });
-      const result = await service.visibilityToggle('acc-1');
+      const result = (await service.visibilityToggle('acc-1')) as any;
       expect(result.visibility).toBe(true);
     });
   });
