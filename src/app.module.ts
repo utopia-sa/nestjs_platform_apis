@@ -24,7 +24,6 @@ import { MailModule } from './mail/mail.module';
 import { OtpModule } from './otp/otp.module';
 import { SmsModule } from './sms/sms.module';
 import { TemplateModule } from './template/template.module';
-import { PriceCalculatorModule } from './price-calculator/price-calculator.module';
 import { AccommodationModule } from './accommodation/accommodation.module';
 import { PackageModule } from './package/package.module';
 import { FavoriteModule } from './favorite/favorite.module';
@@ -68,7 +67,6 @@ import { APP_FILTER } from '@nestjs/core';
     OtpModule,
     SmsModule,
     TemplateModule,
-    PriceCalculatorModule,
     AccommodationModule,
     FavoriteModule,
     AirportModule,
