@@ -32,7 +32,6 @@ import { CacheManagerModule } from './cache-manager/cache-manager.module';
 import { AirportModule } from './airport/airport.module';
 import { InstituteBranchFeeModule } from './institute-branch-fee/institute-branch-fee.module';
 import { IntervalFeeMangerModule } from './interval-fee-manger/interval-fee-manger.module';
-import { PackageBuilderModule } from './package-builder/package-builder.module';
 import { ConsultationModule } from './consultation/consultation.module';
 import { OrdersModule } from './orders/orders.module';
 import { PartnerApplicationModule } from './partner-application/partner-application.module';
@@ -73,7 +72,6 @@ import { APP_FILTER } from '@nestjs/core';
     InstituteBranchFeeModule,
     PackageModule,
     IntervalFeeMangerModule,
-    PackageBuilderModule,
     ConsultationModule,
     OrdersModule,
     PartnerApplicationModule,
