@@ -25,9 +25,9 @@ export class LocationController {
   constructor(private locationService: LocationService) {}
 
   @Get('countries')
-  @UseInterceptors(CacheInterceptor)
-  @CacheKey('countries')
-  @CacheTTL(10000)
+  // @UseInterceptors(CacheInterceptor)
+  // @CacheKey('countries')
+  // @CacheTTL(10000)
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'searchString', required: false, example: 'Canada' })
