@@ -3,7 +3,7 @@ import { Entity, Column, ManyToOne, OneToMany, OneToOne } from 'typeorm';
 import { InstituteEntity } from '../institute/institute.entity';
 import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
-import { CityEntity } from '../location/city.entity';
+import { CityEntity } from '../location/entitites/city.entity';
 import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 // import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';

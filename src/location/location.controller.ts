@@ -12,17 +12,39 @@ import {
   Query,
   UseInterceptors,
 } from '@nestjs/common';
-import { LocationService } from './location.service';
+
 import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
 import { CacheInterceptor, CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
 import { SearchQueryDto } from 'src/common/dto/search-query.dto';
+import { LocationService } from './location.service';
 
 @Controller('location')
 export class LocationController {
   constructor(private locationService: LocationService) {}
+
+  // @Get('countries/:id')
+  // @ApiParam({
+  //   name: 'id',
+  //   type: String,
+  //   description: 'The UUID of the country',
+  //   example: 'c993c9d3-966a-4b14-a2d3-6c8e7fd65d83',
+  // })
+  // getCountryById(
+  //   @Param(
+  //     'id',
+  //     new ParseUUIDPipe({
+  //       exceptionFactory: () => {
+  //         return new BadRequestException('country must be a valid UUID');
+  //       },
+  //     }),
+  //   )
+  //   id: string,
+  // ) {
+  //   return this.locationService.getCountryById(id);
+  // }
 
   @Get('countries')
   // @UseInterceptors(CacheInterceptor)
@@ -31,12 +53,19 @@ export class LocationController {
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   @ApiQuery({ name: 'offset', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'searchString', required: false, example: 'Canada' })
+  @ApiQuery({
+    name: 'id',
+    required: false,
+    type: String,
+    example: 'c993c9d3-966a-4b14-a2d3-6c8e7fd65d83',
+  })
   getAllCountries(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('searchString') searchString?: string,
+    @Query('id') id?: string,
   ) {
-    return this.locationService.getCountries(limit, offset, searchString);
+    return this.locationService.getCountries(limit, offset, searchString, id);
   }
 
   @Get('allowed-countries')

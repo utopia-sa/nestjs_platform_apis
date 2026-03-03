@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 // Services
-import { LocationService } from './services/location.service';
+import { LocationService } from './location.service';
 import { CountryService } from './services/country.service';
 import { StateService } from './services/state.service';
 import { CityService } from './services/city.service';
@@ -11,10 +11,10 @@ import { CityService } from './services/city.service';
 import { LocationController } from './location.controller';
 
 // Entities
-import { CountryEntity } from './country.entity';
-import { TimezoneEntity } from './timezone.entity';
-import { StateEntity } from './state.entity';
-import { CityEntity } from './city.entity';
+import { CountryEntity } from './entitites/country.entity';
+import { TimezoneEntity } from './entitites/timezone.entity';
+import { StateEntity } from './entitites/state.entity';
+import { CityEntity } from './entitites/city.entity';
 
 @Module({
   imports: [

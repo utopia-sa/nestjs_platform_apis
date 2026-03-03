@@ -1,5 +1,5 @@
-import { BaseEntity } from 'src/database/base-entity';
-import { CityEntity } from 'src/location/city.entity';
+import { BaseEntity } from '../database/base-entity';
+import { CityEntity } from '../location/entitites/city.entity';
 import { Column, Entity, ManyToOne } from 'typeorm';
 
 @Entity('airport')

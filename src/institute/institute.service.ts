@@ -19,7 +19,7 @@ import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-instit
 import { plainToInstance } from 'class-transformer';
 import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
 import { validateSync } from 'class-validator';
-import { CityEntity } from 'src/location/city.entity';
+import { CityEntity } from 'src/location/entitites/city.entity';
 import { InstituteBranchHandlerService } from './services/institute-branch-handler.service';
 
 @Injectable()

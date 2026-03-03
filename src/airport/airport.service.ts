@@ -7,7 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { AirportEntity } from './airport.entity';
 import { ILike, Repository } from 'typeorm';
-import { CityEntity } from 'src/location/city.entity';
+import { CityEntity } from '../location/entitites/city.entity';
 import { CreateAirportDto } from './dto/create-air-port.dto';
 import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 import { UpdateAirportDto } from './dto/update-airport.dto';

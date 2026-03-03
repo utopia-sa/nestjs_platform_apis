@@ -3,7 +3,7 @@ import { CityService } from './city.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { CityEntity } from '../city.entity';
 import { CountryEntity } from '../country.entity';
-import { StateEntity } from '../state.entity';
+import { StateEntity } from '../entitites/state.entity';
 import { StateService } from './state.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';

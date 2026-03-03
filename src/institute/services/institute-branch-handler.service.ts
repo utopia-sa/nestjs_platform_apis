@@ -7,7 +7,7 @@ import { validateSync } from 'class-validator';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-institute-branch.dto';
 import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
-import { CityEntity } from 'src/location/city.entity';
+import { CityEntity } from 'src/location/entitites/city.entity';
 import { InstituteEntity } from '../institute.entity';
 
 @Injectable()

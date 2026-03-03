@@ -1,9 +1,10 @@
 import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
-import { StateEntity } from './state.entity';
-import { CountryEntity } from './country.entity';
-import { BaseEntity } from '../database/base-entity';
+
 import { AIQueryable } from 'src/utils/decorator/ai.decorator';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
+import { BaseEntity } from 'src/database/base-entity';
+import { StateEntity } from './state.entity';
+import { CountryEntity } from './country.entity';
 
 @Entity('cities')
 @AIQueryable()

@@ -1,4 +1,4 @@
-import { CountryEntity } from 'src/location/country.entity';
+import { CountryEntity } from 'src/location/entitites/country.entity';
 import { DataSource, In, Repository } from 'typeorm';
 
 const gulfIsoCodes = ['SA', 'AE', 'KW', 'OM', 'QA', 'BH'];
@@ -12,13 +12,11 @@ export async function allowedCountries(dataSource: DataSource) {
     return;
   }
 
-
   const updatedCountries: CountryEntity[] = [];
   for (const country of countries) {
     country.isAllowed = true;
     updatedCountries.push(country);
   }
-
 
   if (updatedCountries.length > 0) {
     await countryRepo.save(updatedCountries);

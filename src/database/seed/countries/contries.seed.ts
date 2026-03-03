@@ -1,8 +1,8 @@
 import { DataSource, Repository } from 'typeorm';
 import { Country } from 'country-state-city';
 
-import { CountryEntity } from '../../../location/country.entity';
-import { TimezoneEntity } from '../../../location/timezone.entity';
+import { CountryEntity } from '../../../location/entitites/country.entity';
+import { TimezoneEntity } from '../../../location/entitites/timezone.entity';
 import { ICountry, Timezones } from 'country-state-city/lib/interface';
 import * as i18nCountries from 'i18n-iso-countries';
 import arLocale from 'i18n-iso-countries/langs/ar.json';

@@ -2,8 +2,8 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { IState, State } from 'country-state-city';
-import { StateEntity } from '../state.entity';
-import { CountryEntity } from '../country.entity';
+import { StateEntity } from '../entitites/state.entity';
+import { CountryEntity } from '../entitites/country.entity';
 import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 
 /**

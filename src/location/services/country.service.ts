@@ -7,7 +7,7 @@ import arLocale from 'i18n-iso-countries/langs/ar.json';
 
 i18nCountries.registerLocale(arLocale);
 
-import { CountryEntity } from '../country.entity';
+import { CountryEntity } from '../entitites/country.entity';
 import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 
 /**
@@ -20,11 +20,17 @@ export class CountryService {
     private readonly countryRepository: Repository<CountryEntity>,
   ) {}
 
-  async getCountries(limit: number, offset: number, searchString?: string) {
+  async getCountries(
+    limit: number,
+    offset: number,
+    searchString?: string,
+    id?: string,
+  ) {
     const [items, total] = await this.getAllCountriesRecords(
       limit,
       offset,
       searchString,
+      id,
     );
     return new PaginationResponseDto(items, total, items.length, offset);
   }
@@ -33,7 +39,9 @@ export class CountryService {
     limit: number,
     offset: number,
     searchString?: string,
+    id?: string,
   ) {
+    // console.log
     const where = searchString
       ? [
           { nameLowerCase: ILike(`%${searchString.toLowerCase().trim()}%`) },
@@ -45,7 +53,7 @@ export class CountryService {
       take: limit,
       skip: (offset - 1) * limit,
       order: { name: 'ASC', nameAr: 'ASC' },
-      where,
+      where: id ? { id: id } : where,
     });
   }
 

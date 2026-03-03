@@ -3,7 +3,7 @@ import { AirportController } from './airport.controller';
 import { AirportService } from './airport.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AirportEntity } from './airport.entity';
-import { CityEntity } from 'src/location/city.entity';
+import { CityEntity } from '../location/entitites/city.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([AirportEntity, CityEntity])],

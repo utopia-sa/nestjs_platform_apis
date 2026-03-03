@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { StateService } from './state.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { StateEntity } from '../state.entity';
+import { StateEntity } from '../entitites/state.entity';
 import { CountryEntity } from '../country.entity';
 import { State } from 'country-state-city';
 import { HttpException, HttpStatus } from '@nestjs/common';

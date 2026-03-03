@@ -1,7 +1,7 @@
 import { Entity, Column, ManyToOne } from 'typeorm';
 import { CountryEntity } from './country.entity';
-import { BaseEntity } from '../database/base-entity';
-import { AIQueryable } from '../utils/decorator/ai.decorator';
+import { BaseEntity } from '../../database/base-entity';
+import { AIQueryable } from '../../utils/decorator/ai.decorator';
 
 @Entity('states')
 @AIQueryable()
