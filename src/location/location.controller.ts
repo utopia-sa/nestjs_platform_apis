@@ -25,26 +25,26 @@ import { LocationService } from './location.service';
 export class LocationController {
   constructor(private locationService: LocationService) {}
 
-  // @Get('countries/:id')
-  // @ApiParam({
-  //   name: 'id',
-  //   type: String,
-  //   description: 'The UUID of the country',
-  //   example: 'c993c9d3-966a-4b14-a2d3-6c8e7fd65d83',
-  // })
-  // getCountryById(
-  //   @Param(
-  //     'id',
-  //     new ParseUUIDPipe({
-  //       exceptionFactory: () => {
-  //         return new BadRequestException('country must be a valid UUID');
-  //       },
-  //     }),
-  //   )
-  //   id: string,
-  // ) {
-  //   return this.locationService.getCountryById(id);
-  // }
+  @Get('countries/:id')
+  @ApiParam({
+    name: 'id',
+    type: String,
+    description: 'The UUID of the country',
+    example: 'c993c9d3-966a-4b14-a2d3-6c8e7fd65d83',
+  })
+  getCountryById(
+    @Param(
+      'id',
+      new ParseUUIDPipe({
+        exceptionFactory: () => {
+          return new BadRequestException('country must be a valid UUID');
+        },
+      }),
+    )
+    id: string,
+  ) {
+    return this.locationService.getCountryById(id);
+  }
 
   @Get('countries')
   // @UseInterceptors(CacheInterceptor)
