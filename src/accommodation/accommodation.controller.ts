@@ -11,7 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { AccommodationService } from './services/accommodation.service';
+import { AccommodationService } from './accommodation.service';
 import { AccommodationSubTypeService } from './services/accommodation-sub-type.service';
 import { CreateBathroomTypeDto } from './dto/sub-types/create-bathroom-type.dto';
 import { CreateRoomTypeDto } from './dto/sub-types/create-room-type.dto';

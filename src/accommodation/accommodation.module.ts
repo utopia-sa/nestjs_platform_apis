@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 // Services
-import { AccommodationService } from './services/accommodation.service';
+import { AccommodationService } from './accommodation.service';
 import { AccommodationSubTypeService } from './services/accommodation-sub-type.service';
 import { AccommodationFeeService } from './services/accommodation-fee.service';
 

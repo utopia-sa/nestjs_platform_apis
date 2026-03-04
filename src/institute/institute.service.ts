@@ -219,23 +219,6 @@ export class InstituteService {
     });
   }
 
-  // async updateInstitute(id: string, body: UpdateInstituteDto) {
-  //   const { branches } = body;
-  //   checkUpdateBody(body);
-  //   const institute = await this.instituteRepository.findOne({
-  //     where: { id: id },
-  //     relations: { branches: true },
-  //   });
-
-  //   if (!institute) {
-  //     throw new HttpException('Institute not found', HttpStatus.NOT_FOUND);
-  //   }
-  //   const updatedInstitute = Object.assign(institute, body);
-  //   return await this.instituteRepository.save(updatedInstitute);
-  // }
-
-  // ... existing imports ...
-
   async updateInstitute(id: string, body: UpdateInstituteDto) {
     const { branches, ...instituteData } = body;
 

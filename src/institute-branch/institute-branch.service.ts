@@ -3,11 +3,12 @@ import { InjectEntityManager, InjectRepository } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from './institute-branch.entity';
 import { EntityManager, ILike, In, Repository } from 'typeorm';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
-import { LocationService } from '../location/location.service';
+// import { LocationService } from '../location/location.service';
 import { InstituteEntity } from '../institute/institute.entity';
 import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 import { cascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.util';
 import { buildCascadeRelationsObjectFromManager } from 'src/utils/typeorm/nested-relations.utils';
+import { LocationService } from 'src/location/location.service';
 
 @Injectable()
 export class InstituteBranchesService {

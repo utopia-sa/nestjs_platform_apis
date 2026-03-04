@@ -4,7 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
 import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 import { CurrencyEntity } from '../finance/currency.entity';
-import { CourseService } from './services/course.service';
+import { CourseService } from './course.service';
 import { CourseFeeService } from './services/course-fee.service';
 import { CourseSearchService } from './services/course-search.service';
 import { CourseController } from './course.controller';
