@@ -1,5 +1,5 @@
 import { Controller, Post, Body, Get, UseGuards } from '@nestjs/common';
-import { AuthService } from './services/auth.service';
+import { AuthService } from './auth.service';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PasswordResetService } from './services/password-reset.service';
 import { AdminInviteService } from './services/admin-invite.service';

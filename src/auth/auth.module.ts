@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 
 // Services
-import { AuthService } from './services/auth.service';
+import { AuthService } from './auth.service';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PasswordResetService } from './services/password-reset.service';
 import { AdminInviteService } from './services/admin-invite.service';
