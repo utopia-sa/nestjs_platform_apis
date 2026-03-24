@@ -95,11 +95,11 @@ export class ProfileService {
           identifier: true,
           password: true,
           type: true,
-          role: true,
+          role: { name: true },
         },
       },
       where: [{ phone: identifier }, { email: identifier }],
-      relations: { user: true },
+      relations: { user: { role: true } },
     });
   }
 
@@ -110,7 +110,7 @@ export class ProfileService {
     userResponse.phone = profile.phone;
 
     userResponse.name = profile.name;
-    userResponse.role = profile.user.role.name as RoleEnum;
+    userResponse.role = (profile.user.role?.name as RoleEnum) || RoleEnum.USER;
 
     return userResponse;
   }

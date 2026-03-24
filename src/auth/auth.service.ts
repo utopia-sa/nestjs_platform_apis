@@ -141,11 +141,14 @@ export class AuthService {
 
     const encryptedPassword = await this.hashPassword(password);
 
-    const user = await this.userService.createActiveUser({
-      identifier: pendingUser.identifier,
-      type: pendingUser.type,
-      password: encryptedPassword,
-    });
+    const user = await this.userService.createActiveUser(
+      {
+        identifier: pendingUser.identifier,
+        type: pendingUser.type,
+        password: encryptedPassword,
+      },
+      pendingUser.role,
+    );
 
     await this.userService.removePendingUser(pendingUser);
 

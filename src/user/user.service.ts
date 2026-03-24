@@ -43,9 +43,10 @@ export class UserService {
     return await this.userRepository.save(userEntity);
   }
 
-  async createActiveUser(user: CreateUserDto) {
+  async createActiveUser(user: CreateUserDto, role?: UserRoleEntity) {
     const userEntity = this.userRepository.create({
       ...user,
+      role: role,
     });
     return await this.userRepository.save(userEntity);
   }
@@ -103,7 +104,7 @@ export class UserService {
   async findPendingUserByEmailOrPhone(email?: string, phone?: string) {
     return await this.pendingUserRepository.findOne({
       where: [{ identifier: email }, { identifier: phone }],
-      relations: { otps: true },
+      relations: { otps: true, role: true },
       withDeleted: true,
     });
   }
