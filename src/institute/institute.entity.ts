@@ -7,7 +7,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { InstituteTypeEnum } from './institute-type.enum';
 import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';

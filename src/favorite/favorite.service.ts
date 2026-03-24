@@ -2,7 +2,7 @@ import { PackageEntity } from '../package/entities/package.entity';
 import { FavoriteEntity } from './favorite.entity';
 import { Repository } from 'typeorm';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()

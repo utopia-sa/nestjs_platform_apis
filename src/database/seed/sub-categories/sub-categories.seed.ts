@@ -3,7 +3,7 @@
 // import { UserEntity } from '../../../../user/user.entity';
 import { DataSource } from 'typeorm';
 import { subCategoriesSeedData } from './sub-categories-objects';
-import { UserEntity } from 'src/user/user.entity';
+import { UserEntity } from 'src/user/entities/user.entity';
 import { CategoryEntity } from 'src/category/category.entity';
 import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 

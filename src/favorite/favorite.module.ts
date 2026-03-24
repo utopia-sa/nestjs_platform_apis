@@ -4,7 +4,7 @@ import { FavoriteService } from './favorite.service';
 import { FavoriteController } from './favorite.controller';
 import { FavoriteEntity } from './favorite.entity';
 import { PackageEntity } from '../package/entities/package.entity';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 
 @Module({
   imports: [

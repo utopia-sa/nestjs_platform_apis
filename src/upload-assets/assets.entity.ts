@@ -1,6 +1,6 @@
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { AssetTypeEntity } from './asset-type.entity';
 import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
 

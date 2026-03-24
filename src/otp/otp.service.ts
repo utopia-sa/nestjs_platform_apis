@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { PendingUserEntity } from '../user/pending-user.entity';
+import { PendingUserEntity } from '../user/entities/pending-user.entity';
 import { OtpEntity } from './otp.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { OtpPurposeEnum } from './otp-purpose.enum';
 import { ConfigService } from '../config/config.service';
 

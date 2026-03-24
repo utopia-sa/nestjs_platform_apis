@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { ILike, Repository } from 'typeorm';
-import { UserEntity } from './user.entity';
+import { UserEntity } from './entities/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CreateProfileDto } from '../profile/dto/create-profile.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
-import { PendingUserEntity } from './pending-user.entity';
+import { PendingUserEntity } from './entities/pending-user.entity';
 import { PendingUserDto } from './dto/create-pending-user.dto';
 import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from '../common/dto/pagination-response.dto';

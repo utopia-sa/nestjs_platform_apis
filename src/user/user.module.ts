@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { UserService } from './user.service';
-import { UserEntity } from './user.entity';
+import { UserEntity } from './entities/user.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PendingUserEntity } from './pending-user.entity';
+import { PendingUserEntity } from './entities/pending-user.entity';
 import { UserController } from './user.controller';
 
 @Module({

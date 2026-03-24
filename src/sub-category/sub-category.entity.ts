@@ -1,7 +1,7 @@
 import { CategoryEntity } from '../category/category.entity';
 import { BaseEntity } from '../database/base-entity';
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { ApplicationEntity } from '../application/application.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 

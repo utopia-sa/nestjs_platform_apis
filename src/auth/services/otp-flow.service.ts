@@ -5,7 +5,7 @@ import { MailService } from '../../mail/mail.service';
 import { SmsService } from '../../sms/sms.service';
 import { ConfigService } from '../../config/config.service';
 import { UserIdentifierTypeEnum } from '../../user/user-identifier-type.enum';
-import { PendingUserEntity } from '../../user/pending-user.entity';
+import { PendingUserEntity } from '../../user/entities/pending-user.entity';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
 import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
 import { SmsProvidersEnum } from '../../sms/providers/sms-providors.enum';

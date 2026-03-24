@@ -1,6 +1,6 @@
 import { Column, Entity, ManyToOne } from 'typeorm';
 import { ConsultationEntity } from '../consultation.entity';
-import { UserEntity } from '../../user/user.entity'; // adjust path as needed
+import { UserEntity } from '../../user/entities/user.entity'; // adjust path as needed
 import { BaseEntity } from '../../database/base-entity';
 
 @Entity('consultation_reply')

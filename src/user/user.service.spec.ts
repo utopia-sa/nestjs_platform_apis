@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserService } from './user.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { UserEntity } from './user.entity';
+import { UserEntity } from './entities/user.entity';
 import { PendingUserEntity } from './pending-user.entity';
 import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';

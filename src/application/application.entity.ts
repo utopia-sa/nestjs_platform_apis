@@ -1,5 +1,5 @@
 import { BaseEntity } from '../database/base-entity';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { StatusEnum } from './status.enum';
 import { AIQueryable } from '../utils/decorator/ai.decorator';

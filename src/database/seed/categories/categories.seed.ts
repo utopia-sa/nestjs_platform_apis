@@ -1,5 +1,5 @@
 import { CategoryEntity } from '../../../category/category.entity';
-import { UserEntity } from '../../../user/user.entity';
+import { UserEntity } from '../../../user/entities/user.entity';
 import { DataSource } from 'typeorm';
 
 export async function seedCategories(dataSource: DataSource) {

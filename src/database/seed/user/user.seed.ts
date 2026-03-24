@@ -4,9 +4,9 @@ import { DataSource } from 'typeorm';
 import { CreateProfileDto } from '../../../profile/dto/create-profile.dto';
 import { CreateUserDto } from '../../../user/dto/create-user.dto';
 
-import { UserEntity } from '../../../user/user.entity';
+import { UserEntity } from '../../../user/entities/user.entity';
 import { UserService } from '../../../user/user.service';
-import { PendingUserEntity } from '../../../user/pending-user.entity';
+import { PendingUserEntity } from '../../../user/entities/pending-user.entity';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
 import { RoleEnum } from '../../../user/role.enum';
 

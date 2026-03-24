@@ -11,7 +11,7 @@ import { UserService } from '../user/user.service';
 import { ProfileService } from '../profile/profile.service';
 import { ConfigService } from '../config/config.service';
 import { LoginDto } from './dto/login-user.dto';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { JwtPayload } from './payload/jwt.payload';
 import { LoginResponseDto } from './dto/response/login-response.dto';
 import { UserResponseDto } from '../user/dto/response/user-response.dto';
@@ -23,7 +23,7 @@ import { AuthErrorCode } from './errors/auth-errors.enum';
 import { AuthErrorLocale } from './errors/auth-errors.locale';
 import { RoleEnum } from '../user/role.enum';
 import { OtpPurposeEnum } from '../otp/otp-purpose.enum';
-import { PendingUserEntity } from '../user/pending-user.entity';
+import { PendingUserEntity } from '../user/entities/pending-user.entity';
 import { OtpFlowService } from './services/otp-flow.service';
 
 /**

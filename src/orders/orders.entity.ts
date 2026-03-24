@@ -1,7 +1,7 @@
 import { Column, Entity, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
 import { PackageEntity } from '../package/entities/package.entity';
 import { BaseEntity } from '../database/base-entity';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { CourseEntity } from '../course/course.entity';
 import { CourseFeeEntity } from '../course/course-fee.entity';
 import { AccommodationEntity } from '../accommodation/accommodation.entity';

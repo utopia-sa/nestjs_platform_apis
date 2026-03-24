@@ -1,6 +1,6 @@
 import { BaseEntity } from '../database/base-entity';
 import { PackageEntity } from '../package/entities/package.entity';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { Entity, Index, ManyToOne } from 'typeorm';
 
 // @Unique(['user', 'package'])

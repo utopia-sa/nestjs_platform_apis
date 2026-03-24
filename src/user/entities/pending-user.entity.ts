@@ -1,8 +1,8 @@
 import { Entity, Column, OneToMany, OneToOne } from 'typeorm';
-import { BaseEntity } from '../database/base-entity';
-import { UserIdentifierTypeEnum } from './user-identifier-type.enum';
-import { OtpEntity } from '../otp/otp.entity';
-import { RoleEnum } from './role.enum';
+import { BaseEntity } from '../../database/base-entity';
+import { UserIdentifierTypeEnum } from '../user-identifier-type.enum';
+import { OtpEntity } from '../../otp/otp.entity';
+import { RoleEnum } from '../role.enum';
 import { InviteTokenEntity } from './invite-tokens.entity';
 
 @Entity('pending_users')

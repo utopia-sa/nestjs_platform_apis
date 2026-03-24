@@ -1,7 +1,7 @@
 import { ConsultationEntity } from '../consultation/consultation.entity';
 import { BaseEntity } from '../database/base-entity';
 import { SubCategoryEntity } from '../sub-category/sub-category.entity';
-import { UserEntity } from '../user/user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import {
   Column,

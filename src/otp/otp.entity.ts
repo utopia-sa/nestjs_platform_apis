@@ -1,7 +1,7 @@
 import { Entity, Column, ManyToOne, Check } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { PendingUserEntity } from '../user/pending-user.entity';
-import { UserEntity } from '../user/user.entity';
+import { PendingUserEntity } from '../user/entities/pending-user.entity';
+import { UserEntity } from '../user/entities/user.entity';
 import { OtpPurposeEnum } from './otp-purpose.enum';
 
 @Entity('otps')
