@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsNotEmpty, IsEnum, IsString, Length } from 'class-validator';
+import { PlatformEnum } from '../platform.enum';
 
 export class LoginDto {
   @IsString()
@@ -18,4 +19,13 @@ export class LoginDto {
     description: 'Password (6-20 characters)',
   })
   password: string;
+
+  @ApiProperty({
+    enum: PlatformEnum,
+    example: PlatformEnum.B2C,
+    description: 'Platform to login to',
+  })
+  @IsEnum(PlatformEnum)
+  @IsNotEmpty()
+  platform: PlatformEnum;
 }

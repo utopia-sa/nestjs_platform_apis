@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ILike, Repository } from 'typeorm';
 import { UserEntity } from './entities/user.entity';
+import { PlatformEntity } from './entities/platform.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CreateProfileDto } from '../profile/dto/create-profile.dto';
@@ -23,6 +24,9 @@ export class UserService {
 
     @InjectRepository(UserRoleEntity)
     private roleRepository: Repository<UserRoleEntity>,
+
+    @InjectRepository(PlatformEntity)
+    private platformRepository: Repository<PlatformEntity>,
   ) {}
 
   async createUser(
@@ -43,10 +47,19 @@ export class UserService {
     return await this.userRepository.save(userEntity);
   }
 
-  async createActiveUser(user: CreateUserDto, role?: UserRoleEntity) {
+  async createActiveUser(
+    user: CreateUserDto,
+    role?: UserRoleEntity,
+    platformNames: string[] = [],
+  ) {
+    const platforms = await this.platformRepository.find({
+      where: platformNames.map((name) => ({ name })),
+    });
+
     const userEntity = this.userRepository.create({
       ...user,
       role: role,
+      platforms: platforms,
     });
     return await this.userRepository.save(userEntity);
   }
@@ -60,6 +73,7 @@ export class UserService {
     const pendingUserEntity = this.pendingUserRepository.create({
       ...pendingUser,
       role: role,
+      platform: pendingUser.platform,
     });
 
     return await this.pendingUserRepository.save(pendingUserEntity);
@@ -156,6 +170,15 @@ export class UserService {
     });
   }
 
+  async getUserWithPlatformsByIdentifier(
+    identifier: string,
+  ): Promise<UserEntity | null> {
+    return await this.userRepository.findOne({
+      where: { identifier: identifier },
+      relations: { platforms: true },
+    });
+  }
+
   async getUserWithPasswordByIdentifier(
     identifier: string,
   ): Promise<UserEntity | null> {
@@ -166,9 +189,10 @@ export class UserService {
         password: true,
         role: true,
         profile: true,
+        platforms: true,
       },
       where: { identifier: identifier },
-      relations: { profile: true },
+      relations: { profile: true, platforms: true },
     });
   }
 
@@ -179,6 +203,7 @@ export class UserService {
 
     userResponse.name = user.profile?.name;
     userResponse.role = user.role?.name as RoleEnum;
+    userResponse.platforms = user.platforms?.map((p) => p.name) || [];
 
     return userResponse;
   }

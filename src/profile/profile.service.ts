@@ -1,5 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ProfileEntity } from './profile.entity';
+import { BusinessProfileEntity } from './business-profile.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateProfileDto } from './dto/create-profile.dto';
@@ -14,6 +15,9 @@ export class ProfileService {
   constructor(
     @InjectRepository(ProfileEntity)
     private profileRepository: Repository<ProfileEntity>,
+
+    @InjectRepository(BusinessProfileEntity)
+    private businessProfileRepository: Repository<BusinessProfileEntity>,
 
     private uploadAsset: UploadAssetsService,
   ) {}
@@ -96,10 +100,11 @@ export class ProfileService {
           password: true,
           type: true,
           role: { name: true },
+          platforms: { name: true },
         },
       },
       where: [{ phone: identifier }, { email: identifier }],
-      relations: { user: { role: true } },
+      relations: { user: { role: true, platforms: true } },
     });
   }
 
@@ -111,6 +116,7 @@ export class ProfileService {
 
     userResponse.name = profile.name;
     userResponse.role = (profile.user.role?.name as RoleEnum) || RoleEnum.USER;
+    userResponse.platforms = profile.user.platforms?.map((p) => p.name) || [];
 
     return userResponse;
   }

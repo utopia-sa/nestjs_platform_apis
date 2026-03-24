@@ -16,4 +16,7 @@ export class UserResponseDto {
 
   @ApiProperty({ enum: RoleEnum })
   role: RoleEnum;
+
+  @ApiProperty({ type: [String] })
+  platforms: string[] = [];
 }

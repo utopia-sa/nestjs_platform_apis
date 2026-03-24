@@ -10,6 +10,7 @@ import { PendingUserEntity } from '../../../user/entities/pending-user.entity';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
 import { RoleEnum } from '../../../user/role.enum';
 import { UserRoleEntity } from '../../../user/entities/user-role.entity';
+import { PlatformEntity } from '../../../user/entities/platform.entity';
 import { seedUserRoles } from './user-rool.seed';
 
 // ... existing code for countries seeding ...
@@ -19,6 +20,7 @@ export async function seedUsers(dataSource: DataSource) {
   const userRepo = dataSource.getRepository(UserEntity);
   const pendingUserRepo = dataSource.getRepository(PendingUserEntity);
   const roleRepo = dataSource.getRepository(UserRoleEntity);
+  const platformRepo = dataSource.getRepository(PlatformEntity);
 
   // Seed Roles
   await seedUserRoles(dataSource);
@@ -30,7 +32,12 @@ export async function seedUsers(dataSource: DataSource) {
     return;
   }
 
-  const userService = new UserService(userRepo, pendingUserRepo, roleRepo);
+  const userService = new UserService(
+    userRepo,
+    pendingUserRepo,
+    roleRepo,
+    platformRepo,
+  );
   const superPass = 'Secret1544$4$';
   const adminPassword = await hashPassword(superPass);
 

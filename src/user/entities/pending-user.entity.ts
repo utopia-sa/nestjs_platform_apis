@@ -11,6 +11,7 @@ import { BaseEntity } from '../../database/base-entity';
 import { UserIdentifierTypeEnum } from '../user-identifier-type.enum';
 import { OtpEntity } from '../../otp/otp.entity';
 import { InviteTokenEntity } from './invite-tokens.entity';
+import { PlatformEnum } from '../../auth/platform.enum';
 
 @Entity('pending_users')
 export class PendingUserEntity extends BaseEntity {
@@ -29,6 +30,9 @@ export class PendingUserEntity extends BaseEntity {
 
   @Column({ default: false })
   isInvited: boolean;
+
+  @Column({ enum: PlatformEnum, nullable: true })
+  platform: PlatformEnum;
 
   @OneToOne(() => InviteTokenEntity, (inviteToken) => inviteToken.pendingUser, {
     nullable: true,

@@ -25,6 +25,7 @@ import { RoleEnum } from '../user/role.enum';
 import { OtpPurposeEnum } from '../otp/otp-purpose.enum';
 import { PendingUserEntity } from '../user/entities/pending-user.entity';
 import { OtpFlowService } from './services/otp-flow.service';
+import { PlatformEnum } from './platform.enum';
 
 /**
  * Core authentication service.
@@ -57,16 +58,21 @@ export class AuthService {
       userIdentifier.role = RoleEnum.USER;
     }
 
-    const isUserExist = await this.userService.findByEmailOrPhone(
-      identifier,
+    const isUserExist = await this.userService.getUserWithPlatformsByIdentifier(
       identifier,
     );
 
     if (isUserExist) {
-      throw new HttpException(
-        AuthErrorLocale[AuthErrorCode.AccountExists],
-        HttpStatus.BAD_REQUEST,
-      );
+      const platforms = isUserExist.platforms || [];
+      const hasPlatform = platforms.some((p) => p.name === userIdentifier.platform);
+
+      if (hasPlatform) {
+        throw new HttpException(
+          AuthErrorLocale[AuthErrorCode.AccountExists],
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      // If user exists but NOT for this platform, they can proceed to enable it.
     }
 
     const pendingUser = await this.userService.findPendingUser(identifier);
@@ -148,11 +154,15 @@ export class AuthService {
         password: encryptedPassword,
       },
       pendingUser.role,
+      [userInfo.platform],
     );
 
     await this.userService.removePendingUser(pendingUser);
 
-    return this.profileService.createProfile({ name, email, phone }, user.id);
+    return this.profileService.createProfile(
+      { name, email, phone },
+      user.id,
+    );
   }
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
@@ -176,6 +186,15 @@ export class AuthService {
     const isPasswordValid = await this.comparePassword(password, user.password);
     if (!isPasswordValid) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
+    }
+
+    const hasPlatformAccess = user.platforms?.some(
+      (p) => p.name === loginDto.platform,
+    );
+    if (!hasPlatformAccess) {
+      throw new UnauthorizedException(
+        `You do not have access to the ${loginDto.platform} platform.`,
+      );
     }
 
     const userResponse = this.profileService.toUserResponse(userProfile);

@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
+import { IsNotEmpty, IsEnum, IsOptional, IsString, Length } from 'class-validator';
 import { IsEmailOrPhone } from '../../utils/decorator/email-or-phone.decorator';
+import { PlatformEnum } from '../platform.enum';
 
 export class RegisterInfoDto {
   @ApiProperty({
@@ -27,12 +28,21 @@ export class RegisterInfoDto {
   @IsNotEmpty()
   phone: string;
 
+  @IsString()
+  @IsNotEmpty()
+  @Length(6, 20)
   @ApiProperty({
     example: 'strongPassword123',
     description: 'Password (6-20 characters)',
   })
-  @IsString()
-  @IsNotEmpty()
-  @Length(6, 20)
   password: string;
+
+  @ApiProperty({
+    enum: PlatformEnum,
+    example: PlatformEnum.B2B,
+    description: 'Platform to register for',
+  })
+  @IsEnum(PlatformEnum)
+  @IsNotEmpty()
+  platform: PlatformEnum;
 }

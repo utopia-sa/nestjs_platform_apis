@@ -4,6 +4,7 @@ import { IsEmailOrPhone } from '../../utils/decorator/email-or-phone.decorator';
 import { UserIdentifierTypeEnum } from '../../user/user-identifier-type.enum';
 import { RoleEnum } from '../../user/role.enum';
 import { platformLanguageEnum } from '../../utils/lang.enum';
+import { PlatformEnum } from '../platform.enum';
 
 export class RegisterIdentifierDto {
   @ApiProperty({
@@ -36,4 +37,13 @@ export class RegisterIdentifierDto {
   })
   @IsOptional()
   role?: RoleEnum = RoleEnum.USER;
+
+  @ApiProperty({
+    enum: PlatformEnum,
+    example: PlatformEnum.B2C,
+    description: 'Platform to register for',
+  })
+  @IsEnum(PlatformEnum)
+  @IsNotEmpty()
+  platform: PlatformEnum;
 }
