@@ -9,13 +9,13 @@ import {
 } from '@nestjs/common';
 import { CreateStoryDto } from './dto/create-story.dto';
 import { StoryService } from './story.service';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { RoleEnum } from 'src/user/role.enum';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { User } from 'src/auth/decorators/user.decorator';
-import { Public } from 'src/auth/decorators/public.decorator';
+import { Roles } from '../auth/decorators/role.decorator';
+import { RoleEnum } from '../user/role.enum';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { User } from '../auth/decorators/user.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('stories')
 @UseGuards(JwtAuthGuard, RolesGuard)

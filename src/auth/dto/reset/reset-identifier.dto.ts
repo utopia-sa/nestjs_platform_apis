@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString } from 'class-validator';
-import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
 
 export class ResetIdentifierDto {
   @IsString()

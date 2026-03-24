@@ -11,20 +11,20 @@ import {
 } from '@nestjs/common';
 import { ConsultationService } from './consultation.service';
 import { CreateConsultationDto } from './dto/create-consultation.dto';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { RoleEnum } from 'src/user/role.enum';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { Roles } from '../auth/decorators/role.decorator';
+import { RoleEnum } from '../user/role.enum';
 import {
   ApiBearerAuth,
   ApiBody,
   ApiOperation,
   ApiQuery,
 } from '@nestjs/swagger';
-import { Public } from 'src/auth/decorators/public.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 import { CreateConsultationReplyDto } from './dto/create-consultation-reply.dto';
-import { User } from 'src/auth/decorators/user.decorator';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { User } from '../auth/decorators/user.decorator';
+import { JwtPayload } from '../auth/payload/jwt.payload';
 
 @Controller('Consultation')
 @UseGuards(JwtAuthGuard, RolesGuard)

@@ -11,7 +11,6 @@ import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
 import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { SwaggerUiOptions } from '@nestjs/swagger/dist/interfaces/swagger-ui-options.interface';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { WinstonModule } from 'nest-winston';
 import { winstonConfig } from './common/logger/winston.config';
@@ -43,10 +42,7 @@ async function bootstrap() {
   // Global filters & interceptors
   const httpAdapter = app.get(HttpAdapterHost);
   app.useGlobalFilters(new AllExceptionsFilter(httpAdapter));
-  app.useGlobalInterceptors(
-    new LoggingInterceptor(),
-    // new TransformInterceptor(),
-  );
+  app.useGlobalInterceptors(new LoggingInterceptor());
 
   const config = new DocumentBuilder()
     .setTitle('Utopia APIS')

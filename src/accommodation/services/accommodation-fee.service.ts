@@ -7,8 +7,8 @@ import { AccommodationFeeEntity } from '../accommodation-fee.entity';
 import { CreateAccommodationFeeDto } from '../dto/create-accommodation-fee.dto';
 import { UpdateAccommodationFeeDto } from '../dto/update-accommodation-fee.dto';
 import { AccommodationEntity } from '../accommodation.entity';
-import { IntervalFeeMangerService } from 'src/interval-fee-manger/interval-fee-manger.service';
-import { areIntervalWeekValid } from 'src/utils/check-interval-week.util';
+import { IntervalFeeMangerService } from '../../interval-fee-manger/interval-fee-manger.service';
+import { areIntervalWeekValid } from '../../utils/check-interval-week.util';
 
 /**
  * Handles all accommodation fee operations:

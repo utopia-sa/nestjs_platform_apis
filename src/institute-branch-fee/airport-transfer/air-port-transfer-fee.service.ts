@@ -7,7 +7,7 @@ import { CreateAirPortFeeTypeDto } from './dto/create-airport-fee-type.dto';
 import { UpdateAirportFeeTypeDto } from './dto/update-airport-fee-type.dto';
 import { AirportTransferFeeEntity } from './air-port-fee.entity';
 import { AirportTransferFeeTypeEntity } from './air-port-transfer-fee-type.entity';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
 // import { AirportTransferFeeItemDto } from './dto/create-airport-transfer-fee-item.dto';
 
 @Injectable()

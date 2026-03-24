@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
 import { oneTimeFeeTypeSeed } from './one-time-type-obj';
-import { OneTimeFeeTypeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee-type.entity';
+import { OneTimeFeeTypeEntity } from '../../../institute-branch-fee/oneTime/entity/one-time-fee-type.entity';
 
 export async function loadOneTimeFeeTypes(dataSource: DataSource) {
   const oneTimeFeeTypeRepo = dataSource.getRepository(OneTimeFeeTypeEntity);
@@ -10,7 +10,6 @@ export async function loadOneTimeFeeTypes(dataSource: DataSource) {
   if (oneTimeFeeTypeCount > 0) {
     return;
   }
-
 
   const oneTimeFeeTypeEntities = oneTimeFeeTypeRepo.create(oneTimeFeeTypeSeed);
 

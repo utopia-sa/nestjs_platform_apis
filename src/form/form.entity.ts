@@ -1,7 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { CategoryEntity } from 'src/category/category.entity';
-import { CountryEntity } from 'src/location/entitites/country.entity';
+import { CategoryEntity } from '../category/category.entity';
+import { CountryEntity } from '../location/entitites/country.entity';
 
 @Entity('forms')
 export class FormEntity extends BaseEntity {

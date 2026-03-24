@@ -1,5 +1,5 @@
-import { AirPortFeeTypeEnum } from 'src/institute-branch-fee/airport-transfer/air-port-fee-types.enum';
-import { AirportTransferFeeTypeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-transfer-fee-type.entity';
+import { AirPortFeeTypeEnum } from '../../../institute-branch-fee/airport-transfer/air-port-fee-types.enum';
+import { AirportTransferFeeTypeEntity } from '../../../institute-branch-fee/airport-transfer/air-port-transfer-fee-type.entity';
 
 export const airportTransferTypesSeed: Partial<AirportTransferFeeTypeEntity>[] =
   [

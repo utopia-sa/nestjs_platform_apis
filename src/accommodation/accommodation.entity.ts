@@ -15,11 +15,11 @@ import { AccommodationRoomTypeEntity } from './sub-entities/accommodation-room-t
 import { AccommodationBathroomTypeEntity } from './sub-entities/accommodation-bathroom-type.entity';
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 import { AccommodationFeeEntity } from './accommodation-fee.entity';
-import { PackageEntity } from 'src/package/entities/package.entity';
+import { PackageEntity } from '../package/entities/package.entity';
 import { AccommodationDepositFeeEntity } from './accommodation-refundable-deposite-fee.entity';
 import { AccommodationUnderAgeFeeEntity } from './accommodation-under-age-fee.entity';
-import { OrderEntity } from 'src/orders/orders.entity';
-import { AIQueryable } from 'src/utils/decorator/ai.decorator';
+import { OrderEntity } from '../orders/orders.entity';
+import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('accommodations')
 // @Unique(['accommodationType', 'instituteBranch'])

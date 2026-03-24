@@ -6,7 +6,7 @@ import { CreateProfileDto } from './dto/create-profile.dto';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UploadAssetsService } from '../upload-assets/upload-assets.service';
-import { UserResponseDto } from 'src/user/dto/response/user-response.dto';
+import { UserResponseDto } from '../user/dto/response/user-response.dto';
 
 @Injectable()
 export class ProfileService {
@@ -61,8 +61,8 @@ export class ProfileService {
     });
     if (!existingProfile) {
       throw new HttpException(
-        'Crack In The System No Profile for Logged In User',
-        HttpStatus.BAD_REQUEST,
+        'No profile found for the current user',
+        HttpStatus.NOT_FOUND,
       );
     }
     return existingProfile;
@@ -103,7 +103,6 @@ export class ProfileService {
   }
 
   toUserResponse(profile: ProfileEntity) {
-    // return
     const userResponse = new UserResponseDto();
     userResponse.id = profile.user.id;
     userResponse.email = profile.email;

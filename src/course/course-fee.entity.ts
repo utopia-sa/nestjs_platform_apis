@@ -3,8 +3,8 @@ import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { CurrencyEntity } from '../finance/currency.entity';
 import { CourseEntity } from './course.entity';
-import { OrderEntity } from 'src/orders/orders.entity';
-import { AIQueryable } from 'src/utils/decorator/ai.decorator';
+import { OrderEntity } from '../orders/orders.entity';
+import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('course_fees')
 @AIQueryable()

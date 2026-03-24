@@ -9,18 +9,18 @@ import {
 } from '@nestjs/common';
 import { OrdersService } from './services/orders.service';
 import { OrderCreationService } from './services/order-creation.service';
-import { User } from 'src/auth/decorators/user.decorator';
+import { User } from '../auth/decorators/user.decorator';
 
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { RoleEnum } from 'src/user/role.enum';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { Roles } from '../auth/decorators/role.decorator';
+import { RoleEnum } from '../user/role.enum';
 import { ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
 import { PaginationSearchDto } from '../common/dto/pagination-search.dto';
-import { OptionalAuthGuard } from 'src/auth/guards/optional.guard';
-import { Public } from 'src/auth/decorators/public.decorator';
+import { OptionalAuthGuard } from '../auth/guards/optional.guard';
+import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard, RolesGuard)

@@ -1,10 +1,10 @@
-import { BaseEntity } from 'src/database/base-entity';
+import { BaseEntity } from '../../database/base-entity';
 import { Column, Entity, Index, ManyToOne, OneToMany } from 'typeorm';
 import { AirportTransferFeeTypeEntity } from './air-port-transfer-fee-type.entity';
-import { CurrencyEntity } from 'src/finance/currency.entity';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { AirportEntity } from 'src/airport/airport.entity';
-import { OrderEntity } from 'src/orders/orders.entity';
+import { CurrencyEntity } from '../../finance/currency.entity';
+import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
+import { AirportEntity } from '../../airport/airport.entity';
+import { OrderEntity } from '../../orders/orders.entity';
 
 @Entity('ib_airport_transfer_fee')
 // @Unique(['type', 'airport', 'instituteBranch'])

@@ -23,7 +23,7 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { CacheKey, CacheTTL } from '@nestjs/cache-manager';
 import { ApiBearerAuth, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateCourseDto } from './dto/update-course.dto';
-import { Public } from 'src/auth/decorators/public.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('courses')
 @ApiBearerAuth('Authorization')

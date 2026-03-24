@@ -31,7 +31,7 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { UpdateInstituteDto } from './dto/update-institute.dto';
-import { Public } from 'src/auth/decorators/public.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 import { CacheInterceptor } from '@nestjs/cache-manager';
 
 @Controller('institute')
@@ -71,7 +71,6 @@ export class InstituteController {
     @Param('id') id: string,
     @UploadedFile() logo: Express.Multer.File,
   ) {
-    // @User() user: JwtPayload,
     return this.instituteService.uploadLogo(id, logo);
   }
 
@@ -134,7 +133,6 @@ export class InstituteController {
   @Patch(':id')
   @ApiBody({ type: UpdateInstituteDto })
   updateInstitute(@Param('id') id: string, @Body() body: UpdateInstituteDto) {
-    // Implement update logic here
     return this.instituteService.updateInstitute(id, body);
   }
 }

@@ -1,4 +1,4 @@
-import { SessionalTypeEntity } from 'src/institute-branch-fee/sessional/entity/sessional-type.entity';
+import { SessionalTypeEntity } from '../../../institute-branch-fee/sessional/entity/sessional-type.entity';
 
 export const sessionalTypeSeed: Partial<SessionalTypeEntity>[] = [
   {

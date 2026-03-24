@@ -1,4 +1,4 @@
-import { CountryEntity } from 'src/location/entitites/country.entity';
+import { CountryEntity } from '../../../location/entitites/country.entity';
 import { DataSource, In, Repository } from 'typeorm';
 
 const gulfIsoCodes = ['SA', 'AE', 'KW', 'OM', 'QA', 'BH'];

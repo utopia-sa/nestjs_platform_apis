@@ -3,7 +3,7 @@ import { UserEntity } from '../user/user.entity';
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { StatusEnum } from './status.enum';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
-import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
+import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 
 @Entity('applications')
 @AIQueryable({

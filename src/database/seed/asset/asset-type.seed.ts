@@ -1,5 +1,5 @@
-import { AssetTypeEntity } from 'src/upload-assets/asset-type.entity';
-import { AssetTypeEnum } from 'src/upload-assets/asset-type.enum';
+import { AssetTypeEntity } from '../../../upload-assets/asset-type.entity';
+import { AssetTypeEnum } from '../../../upload-assets/asset-type.enum';
 import { DataSource, Repository } from 'typeorm';
 
 async function getExistingTypeRecords(

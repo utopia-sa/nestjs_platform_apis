@@ -1,7 +1,7 @@
 import { Column, Entity, ManyToOne } from 'typeorm';
 
-import { UserEntity } from 'src/user/user.entity'; // adjust path as needed
-import { BaseEntity } from 'src/database/base-entity';
+import { UserEntity } from '../user/user.entity'; // adjust path as needed
+import { BaseEntity } from '../database/base-entity';
 import { PartnerApplicationEntity } from './partner-application.entity';
 
 @Entity('partner_application_reply')

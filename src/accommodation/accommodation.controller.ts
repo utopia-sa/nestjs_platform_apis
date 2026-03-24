@@ -26,10 +26,10 @@ import {
   ApiParam,
   ApiQuery,
 } from '@nestjs/swagger';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { RoleEnum } from 'src/user/role.enum';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
+import { Roles } from '../auth/decorators/role.decorator';
+import { RoleEnum } from '../user/role.enum';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
 import { UpdateAccommodationDto } from './dto/update-accommodation.dto';
 
 @Controller('accommodation')

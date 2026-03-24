@@ -1,7 +1,7 @@
 import { Controller, Post, Get, Param, UseGuards } from '@nestjs/common';
-import { User } from 'src/auth/decorators/user.decorator';
+import { User } from '../auth/decorators/user.decorator';
 import { FavoriteService } from './favorite.service';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
 @Controller('favorites')

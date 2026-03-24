@@ -2,18 +2,18 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { UserService } from '../../user/user.service';
 import { OtpService } from '../../otp/otp.service';
 import { MailService } from '../../mail/mail.service';
-import { SmsService } from 'src/sms/sms.service';
+import { SmsService } from '../../sms/sms.service';
 import { ConfigService } from '../../config/config.service';
 import { UserIdentifierTypeEnum } from '../../user/user-identifier-type.enum';
 import { PendingUserEntity } from '../../user/pending-user.entity';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
 import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
-import { SmsProvidersEnum } from 'src/sms/providers/sms-providors.enum';
-import { ErrorLocaleDto } from 'src/common/dto/error-locale.dto';
+import { SmsProvidersEnum } from '../../sms/providers/sms-providors.enum';
+import { ErrorLocaleDto } from '../../common/dto/error-locale.dto';
 import { AuthErrorCode } from '../errors/auth-errors.enum';
 import { AuthErrorLocale } from '../errors/auth-errors.locale';
 import { OtpPurposeEnum } from '../../otp/otp-purpose.enum';
-import { platformLanguageEnum } from 'src/utils/lang.enum';
+import { platformLanguageEnum } from '../../utils/lang.enum';
 
 /**
  * Handles all OTP-related flows:

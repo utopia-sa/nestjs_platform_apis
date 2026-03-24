@@ -1,19 +1,19 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
-import { CurrencyEntity } from 'src/finance/currency.entity';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
+import { SubCategoryEntity } from '../sub-category/sub-category.entity';
+import { CurrencyEntity } from '../finance/currency.entity';
+import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { CourseEntity } from './course.entity';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { CourseFeeEntity } from './course-fee.entity';
-import { areIntervalWeekValid } from 'src/utils/check-interval-week.util';
+import { areIntervalWeekValid } from '../utils/check-interval-week.util';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { IntervalFeeMangerService } from 'src/interval-fee-manger/interval-fee-manger.service';
+import { IntervalFeeMangerService } from '../interval-fee-manger/interval-fee-manger.service';
 import { CourseFeeService } from './services/course-fee.service';
 import { CourseSearchService } from './services/course-search.service';
 

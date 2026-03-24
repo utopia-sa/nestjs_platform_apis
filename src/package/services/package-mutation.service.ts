@@ -3,12 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ObjectLiteral, Repository } from 'typeorm';
 
 import { PackageEntity } from '../entities/package.entity';
-import { CourseEntity } from 'src/course/course.entity';
-import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
+import { CourseEntity } from '../../course/course.entity';
+import { AccommodationEntity } from '../../accommodation/accommodation.entity';
 import { PackageDurationMapEntity } from '../entities/package-duration-map.entity';
-import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
-import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
-import { CourseFeeEntity } from 'src/course/course-fee.entity';
+import { AirportTransferFeeEntity } from '../../institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { TravelInsuranceFeeEntity } from '../../institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
+import { CourseFeeEntity } from '../../course/course-fee.entity';
 
 import { CreatePackageDto } from '../dto/create-package.dto';
 import { UpdatePackageDto } from '../dto/update-package.dto';

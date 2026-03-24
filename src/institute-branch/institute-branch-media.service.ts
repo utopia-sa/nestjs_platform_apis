@@ -4,13 +4,13 @@ import { InstituteBranchesEntity } from './institute-branch.entity';
 import { Repository } from 'typeorm';
 import { LexoRank } from '@dalet-oss/lexorank';
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
-import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { UploadAssetsService } from '../upload-assets/upload-assets.service';
+import { JwtPayload } from '../auth/payload/jwt.payload';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
-import { AssetEntity } from 'src/upload-assets/assets.entity';
+import { AssetEntity } from '../upload-assets/assets.entity';
 import { EditVideoDto } from './dto/edit-video.dto';
 import { MoveImageDto } from './dto/arrange-image.dto';
-import { generateLexorank } from 'src/utils/rank.util';
+import { generateLexorank } from '../utils/rank.util';
 
 @Injectable()
 export class InstituteBranchMediaService {

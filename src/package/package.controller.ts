@@ -15,15 +15,15 @@ import {
 import { PackageService } from './package.service';
 import { CreatePackageDto } from './dto/create-package.dto';
 
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
+import { Roles } from '../auth/decorators/role.decorator';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { RoleEnum } from '../user/role.enum';
 import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdatePackageDto } from './dto/update-package.dto';
-import { Public } from 'src/auth/decorators/public.decorator';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { User } from 'src/auth/decorators/user.decorator';
+import { Public } from '../auth/decorators/public.decorator';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { User } from '../auth/decorators/user.decorator';
 
 @Controller('packages')
 @ApiBearerAuth('Authorization')

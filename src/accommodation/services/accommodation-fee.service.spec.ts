@@ -2,9 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AccommodationFeeService } from './accommodation-fee.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { AccommodationFeeEntity } from '../accommodation-fee.entity';
-import { IntervalFeeMangerService } from 'src/interval-fee-manger/interval-fee-manger.service';
+import { IntervalFeeMangerService } from '../../interval-fee-manger/interval-fee-manger.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import * as intervalCheck from 'src/utils/check-interval-week.util';
+import * as intervalCheck from '../../utils/check-interval-week.util';
 import * as validator from 'class-validator';
 import * as transformer from 'class-transformer';
 

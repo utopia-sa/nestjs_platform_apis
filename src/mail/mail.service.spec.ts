@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { MailService, MAIL_PROVIDERS_MAP } from './mail.service';
 import { MailProviderTypeEnum } from './providers/mail-providors.enum';
 import { TemplateService } from '../template/template.service';
-import { platformLanguageEnum } from 'src/utils/lang.enum';
+import { platformLanguageEnum } from '../utils/lang.enum';
 
 describe('MailService', () => {
   let service: MailService;

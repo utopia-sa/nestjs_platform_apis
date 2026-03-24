@@ -20,17 +20,17 @@ import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiParam } from '@nestjs/swagger';
 
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { Public } from 'src/auth/decorators/public.decorator';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { User } from 'src/auth/decorators/user.decorator';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
-import { Roles } from 'src/auth/decorators/role.decorator';
+import { Public } from '../auth/decorators/public.decorator';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { User } from '../auth/decorators/user.decorator';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { RoleEnum } from '../user/role.enum';
+import { Roles } from '../auth/decorators/role.decorator';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 import { EditVideoDto } from './dto/edit-video.dto';
 import { MoveImageDto } from './dto/arrange-image.dto';
 import { searchQueryParamDto } from './dto/search-query.dto';
-import { PaginationSearchVisibilityDto } from 'src/common/dto/pagination-search-visibility.dto';
+import { PaginationSearchVisibilityDto } from '../common/dto/pagination-search-visibility.dto';
 
 @Controller('i-branches')
 @UseGuards(JwtAuthGuard, RolesGuard)

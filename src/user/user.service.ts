@@ -4,12 +4,11 @@ import { UserEntity } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CreateProfileDto } from '../profile/dto/create-profile.dto';
-import * as bcrypt from 'bcrypt';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { PendingUserEntity } from './pending-user.entity';
 import { PendingUserDto } from './dto/create-pending-user.dto';
 import { RoleEnum } from './role.enum';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { PendingAdminDto } from './dto/create-pending-admin.dto';
 
 @Injectable()
@@ -138,7 +137,6 @@ export class UserService {
   async getUserWithPasswordByIdentifier(
     identifier: string,
   ): Promise<UserEntity | null> {
-    // this.
     return await this.userRepository.findOne({
       select: {
         id: true,
@@ -152,12 +150,7 @@ export class UserService {
     });
   }
 
-  comparePassword(plain: string, hashedPassword: string): boolean {
-    return bcrypt.compare(plain, hashedPassword);
-  }
-
   toUserResponse(user: UserEntity) {
-    // return
     const userResponse = new UserResponseDto();
     userResponse.id = user.id;
     userResponse.email = user.identifier;
@@ -183,38 +176,14 @@ export class UserService {
     emailSearchString?: string,
     phoneSearchString?: string,
   ) {
-    // const whereClause:
-    //   | FindOptionsWhere<UserEntity>
-    //   | FindOptionsWhere<UserEntity>[]
-    //   | undefined = searchString
-    //   ? [
-    //       { role: RoleEnum.USER, profile: { name: Like(`%${searchString}%`) } },
-    //       {
-    //         role: RoleEnum.USER,
-    //         profile: { email: Like(`%${searchString}%`) },
-    //       },
-    //     ]
-    //   : { role: RoleEnum.USER };
-
-    const [items, total] = await this.userRepository.findAndCount({
-      where: {
-        role: RoleEnum.USER,
-        profile: {
-          name: nameSearchString ? ILike(`%${nameSearchString}%`) : undefined,
-          email: emailSearchString
-            ? ILike(`%${emailSearchString}%`)
-            : undefined,
-          phone: phoneSearchString
-            ? ILike(`%${phoneSearchString}%`)
-            : undefined,
-        },
-      },
-      skip: (offset - 1) * limit,
-      take: limit,
-      relations: { profile: true },
-    });
-
-    return new PaginationResponseDto(items, total, items.length, offset);
+    return this.getUsersByRole(
+      RoleEnum.USER,
+      limit,
+      offset,
+      nameSearchString,
+      emailSearchString,
+      phoneSearchString,
+    );
   }
 
   async getAdmins(
@@ -224,22 +193,27 @@ export class UserService {
     emailSearchString?: string,
     phoneSearchString?: string,
   ) {
-    // const whereClause:
-    //   | FindOptionsWhere<UserEntity>
-    //   | FindOptionsWhere<UserEntity>[]
-    //   | undefined = searchString
-    //   ? [
-    //       { role: RoleEnum.USER, profile: { name: Like(`%${searchString}%`) } },
-    //       {
-    //         role: RoleEnum.USER,
-    //         profile: { email: Like(`%${searchString}%`) },
-    //       },
-    //     ]
-    //   : { role: RoleEnum.USER };
+    return this.getUsersByRole(
+      RoleEnum.ADMIN,
+      limit,
+      offset,
+      nameSearchString,
+      emailSearchString,
+      phoneSearchString,
+    );
+  }
 
+  private async getUsersByRole(
+    role: RoleEnum,
+    limit: number,
+    offset: number,
+    nameSearchString?: string,
+    emailSearchString?: string,
+    phoneSearchString?: string,
+  ) {
     const [items, total] = await this.userRepository.findAndCount({
       where: {
-        role: RoleEnum.ADMIN,
+        role,
         profile: {
           name: nameSearchString ? ILike(`%${nameSearchString}%`) : undefined,
           email: emailSearchString

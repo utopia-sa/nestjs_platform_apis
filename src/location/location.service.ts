@@ -4,8 +4,8 @@ import { StateService } from './services/state.service';
 import { CityService } from './services/city.service';
 import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
-import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
-import { SearchQueryDto } from 'src/common/dto/search-query.dto';
+import { PaginationSearchDto } from '../common/dto/pagination-search.dto';
+import { SearchQueryDto } from '../common/dto/search-query.dto';
 import { ICountry, IState } from 'country-state-city';
 
 /**

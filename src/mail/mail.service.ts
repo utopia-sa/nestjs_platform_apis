@@ -3,7 +3,7 @@ import { MailProviderOptionDto } from './providers/mail-provider-option.dto';
 import { MailProviderTypeEnum } from './providers/mail-providors.enum';
 import type { IMailProvider } from './providers/mail-providers.interface';
 import { TemplateService } from '../template/template.service';
-import { platformLanguageEnum } from 'src/utils/lang.enum';
+import { platformLanguageEnum } from '../utils/lang.enum';
 
 export const MAIL_PROVIDERS_MAP = 'MAIL_PROVIDERS_MAP';
 

@@ -1,4 +1,4 @@
-import { ConsultationEntity } from 'src/consultation/consultation.entity';
+import { ConsultationEntity } from '../consultation/consultation.entity';
 import { BaseEntity } from '../database/base-entity';
 import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 import { UserEntity } from '../user/user.entity';

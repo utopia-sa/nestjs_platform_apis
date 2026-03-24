@@ -8,7 +8,7 @@ import { UserEntity } from '../../../user/user.entity';
 import { UserService } from '../../../user/user.service';
 import { PendingUserEntity } from '../../../user/pending-user.entity';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
-import { RoleEnum } from 'src/user/role.enum';
+import { RoleEnum } from '../../../user/role.enum';
 
 // ... existing code for countries seeding ...
 
@@ -62,7 +62,6 @@ export async function seedUsers(dataSource: DataSource) {
   // Seed users
   await userService.createUser(adminUser, adminProfile, RoleEnum.ADMIN);
   await userService.createUser(modUser, modProfile, RoleEnum.MODERATOR);
-
 }
 
 async function hashPassword(password: string): Promise<string> {

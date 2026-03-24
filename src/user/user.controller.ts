@@ -8,10 +8,10 @@ import {
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
 import { RoleEnum } from './role.enum';
-import { Roles } from 'src/auth/decorators/role.decorator';
+import { Roles } from '../auth/decorators/role.decorator';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -26,14 +26,12 @@ export class UserController {
   @ApiQuery({ name: 'nameSearchString', required: false, example: '' })
   @ApiQuery({ name: 'emailSearchString', required: false, example: '' })
   @ApiQuery({ name: 'phoneSearchString', required: false, example: '' })
-  // @ApiQuery({ name: 'nameString', required: false, example: '' })
   mostScoredStories(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('nameSearchString') nameSearchString?: string,
     @Query('emailSearchString') emailSearchString?: string,
     @Query('phoneSearchString') phoneSearchString?: string,
-    // @Query('searchString') searchString?: string,
   ) {
     return this.userService.getStudents(
       limit,
@@ -50,14 +48,12 @@ export class UserController {
   @ApiQuery({ name: 'nameSearchString', required: false, example: '' })
   @ApiQuery({ name: 'emailSearchString', required: false, example: '' })
   @ApiQuery({ name: 'phoneSearchString', required: false, example: '' })
-  // @ApiQuery({ name: 'nameString', required: false, example: '' })
   getAdmins(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(1), ParseIntPipe) offset: number,
     @Query('nameSearchString') nameSearchString?: string,
     @Query('emailSearchString') emailSearchString?: string,
     @Query('phoneSearchString') phoneSearchString?: string,
-    // @Query('searchString') searchString?: string,
   ) {
     return this.userService.getAdmins(
       limit,

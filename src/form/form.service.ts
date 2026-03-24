@@ -3,12 +3,12 @@ import { CreateFormDto } from './dto/create-form.dto';
 import { FormEntity } from './form.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ZohoService } from 'src/zoho/zoho.service';
-import { ConfigService } from 'src/config/config.service';
-import { CreateZohoContactDto } from 'src/zoho/dto/create-zoho-contact.dto';
+import { ZohoService } from '../zoho/zoho.service';
+import { ConfigService } from '../config/config.service';
+import { CreateZohoContactDto } from '../zoho/dto/create-zoho-contact.dto';
 
-import { LocationService } from 'src/location/location.service';
-import { CategoryEntity } from 'src/category/category.entity';
+import { LocationService } from '../location/location.service';
+import { CategoryEntity } from '../category/category.entity';
 
 @Injectable()
 export class FormService {

@@ -5,7 +5,7 @@ import { StateEntity } from '../entitites/state.entity';
 import { CountryEntity } from '../country.entity';
 import { State } from 'country-state-city';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
 
 // Mock country-state-city
 jest.mock('country-state-city', () => ({

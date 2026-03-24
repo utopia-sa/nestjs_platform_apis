@@ -1,5 +1,5 @@
-import { BaseEntity } from 'src/database/base-entity';
-import { AIQueryable } from 'src/utils/decorator/ai.decorator';
+import { BaseEntity } from '../../database/base-entity';
+import { AIQueryable } from '../../utils/decorator/ai.decorator';
 import { Entity, Column, OneToMany } from 'typeorm';
 import { TimezoneEntity } from './timezone.entity';
 import { StateEntity } from './state.entity';

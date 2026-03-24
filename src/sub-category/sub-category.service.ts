@@ -10,7 +10,7 @@ import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
 import { LexoRank } from '@dalet-oss/lexorank';
 import { MoveSubCategoryDto } from './dto/move-sub-category.dto';
-import { generateLexorank } from 'src/utils/rank.util';
+import { generateLexorank } from '../utils/rank.util';
 
 @Injectable()
 export class SubCategoryService {

@@ -3,7 +3,7 @@ import { CreatePackageDto } from './dto/create-package.dto';
 import { UpdatePackageDto } from './dto/update-package.dto';
 import { PackageQueryService } from './services/package-query.service';
 import { PackageMutationService } from './services/package-mutation.service';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { JwtPayload } from '../auth/payload/jwt.payload';
 
 @Injectable()
 export class PackageService {

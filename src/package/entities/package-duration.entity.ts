@@ -1,7 +1,7 @@
 import { Column, Entity, OneToMany } from 'typeorm';
 
 import { BaseEntity } from '../../database/base-entity';
-import { OrderEntity } from 'src/orders/orders.entity';
+import { OrderEntity } from '../../orders/orders.entity';
 
 @Entity('package_duration')
 export class PackageDurationEntity extends BaseEntity {

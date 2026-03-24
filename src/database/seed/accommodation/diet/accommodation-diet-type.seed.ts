@@ -1,4 +1,4 @@
-import { AccommodationDietTypeEntity } from 'src/accommodation/sub-entities/accommodation-diet-type.entity';
+import { AccommodationDietTypeEntity } from '../../../../accommodation/sub-entities/accommodation-diet-type.entity';
 import { DataSource } from 'typeorm';
 import { accommodationDietTypeDataSeed } from './accommodation-diet-type-data-seed';
 

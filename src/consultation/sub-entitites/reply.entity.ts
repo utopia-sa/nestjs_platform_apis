@@ -1,7 +1,7 @@
 import { Column, Entity, ManyToOne } from 'typeorm';
 import { ConsultationEntity } from '../consultation.entity';
-import { UserEntity } from 'src/user/user.entity'; // adjust path as needed
-import { BaseEntity } from 'src/database/base-entity';
+import { UserEntity } from '../../user/user.entity'; // adjust path as needed
+import { BaseEntity } from '../../database/base-entity';
 
 @Entity('consultation_reply')
 export class ConsultationReplyEntity extends BaseEntity {

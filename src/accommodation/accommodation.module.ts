@@ -18,7 +18,7 @@ import { AccommodationTypeEntity } from './sub-entities/accommodation-type.entit
 import { AccommodationDietTypeEntity } from './sub-entities/accommodation-diet-type.entity';
 
 // External modules
-import { IntervalFeeMangerModule } from 'src/interval-fee-manger/interval-fee-manger.module';
+import { IntervalFeeMangerModule } from '../interval-fee-manger/interval-fee-manger.module';
 
 @Module({
   imports: [

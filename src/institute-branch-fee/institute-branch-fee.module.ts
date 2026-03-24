@@ -1,8 +1,5 @@
-// fee-type.module.ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-// import { FeeTypeEntity } from './entities/fee-types.entity';
-// import { FeeNameEntity } from './entities/fee-name.entity';
 
 import { AirportTransferFeeController } from './airport-transfer/air-port-transfer-fee.controller';
 import { AirportTransferFeeService } from './airport-transfer/air-port-transfer-fee.service';
@@ -23,7 +20,7 @@ import { SessionalFeeController } from './sessional/sessional-fee.controller';
 import { SessionalFeeService } from './sessional/sessional-fee.service';
 import { SessionalFeeEntity } from './sessional/entity/sessional-fee.entity';
 import { SessionalTypeEntity } from './sessional/entity/sessional-type.entity';
-import { IntervalFeeMangerModule } from 'src/interval-fee-manger/interval-fee-manger.module';
+import { IntervalFeeMangerModule } from '../interval-fee-manger/interval-fee-manger.module';
 
 @Module({
   imports: [

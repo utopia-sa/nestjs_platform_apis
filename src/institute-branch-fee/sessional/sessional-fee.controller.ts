@@ -28,10 +28,10 @@ import { CreateSessionalFeeTypeDto } from './dto/type/create-sessional-fee-type.
 import { UpdateSessionalFeeTypeDto } from './dto/type/update-sessional-fee-type.dto';
 import { CreateSessionalFeeDto } from './dto/create-sessional-fee.dto';
 import { UpdateSessionalFeeDto } from './dto/update-sessional-fee.dto';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
+import { Roles } from '../../auth/decorators/role.decorator';
+import { JwtAuthGuard } from '../../auth/guards/auth.guard';
+import { RolesGuard } from '../../auth/guards/role.guard';
+import { RoleEnum } from '../../user/role.enum';
 
 @ApiTags('InstituteBranches/SessionalFees')
 @Controller('institute-branches/sessional-fee')

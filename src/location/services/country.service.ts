@@ -8,7 +8,7 @@ import arLocale from 'i18n-iso-countries/langs/ar.json';
 i18nCountries.registerLocale(arLocale);
 
 import { CountryEntity } from '../entitites/country.entity';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
 
 /**
  * Handles all country-related operations.

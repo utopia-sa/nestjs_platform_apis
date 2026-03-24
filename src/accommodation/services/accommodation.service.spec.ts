@@ -5,7 +5,7 @@ import { AccommodationEntity } from '../accommodation.entity';
 import { AccommodationSubTypeService } from './accommodation-sub-type.service';
 import { AccommodationFeeService } from './accommodation-fee.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
 
 describe('AccommodationService', () => {
   let service: AccommodationService;

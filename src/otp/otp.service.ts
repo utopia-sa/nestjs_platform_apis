@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { PendingUserEntity } from 'src/user/pending-user.entity';
+import { PendingUserEntity } from '../user/pending-user.entity';
 import { OtpEntity } from './otp.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserEntity } from 'src/user/user.entity';
+import { UserEntity } from '../user/user.entity';
 import { OtpPurposeEnum } from './otp-purpose.enum';
 import { ConfigService } from '../config/config.service';
 
@@ -15,8 +15,6 @@ export class OtpService {
 
     private configService: ConfigService,
   ) {}
-
-  // expirationMins = 10;
 
   generateOtp() {
     return Math.floor(100000 + Math.random() * 900000).toString();
@@ -56,7 +54,6 @@ export class OtpService {
     otpCode: string,
     purpose: OtpPurposeEnum,
   ) {
-    // const expirationMins = 10;
     const expiresAt = new Date(
       Date.now() + this.configService.app.otpExpiration * 60 * 1000,
     );

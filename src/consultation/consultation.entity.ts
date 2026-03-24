@@ -1,6 +1,6 @@
 import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
-import { CategoryEntity } from 'src/category/category.entity';
-import { BaseEntity } from 'src/database/base-entity';
+import { CategoryEntity } from '../category/category.entity';
+import { BaseEntity } from '../database/base-entity';
 import { ConsultationReplyEntity } from './sub-entitites/reply.entity';
 
 @Entity('consultation')

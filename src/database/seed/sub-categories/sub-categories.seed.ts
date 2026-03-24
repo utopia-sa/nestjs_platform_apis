@@ -1,8 +1,11 @@
-import { CategoryEntity } from 'src/category/category.entity';
-import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
-import { UserEntity } from 'src/user/user.entity';
+// import { CategoryEntity } from '../../../../category/category.entity';
+// import { SubCategoryEntity } from '../../../../sub-category/sub-category.entity';
+// import { UserEntity } from '../../../../user/user.entity';
 import { DataSource } from 'typeorm';
 import { subCategoriesSeedData } from './sub-categories-objects';
+import { UserEntity } from 'src/user/user.entity';
+import { CategoryEntity } from 'src/category/category.entity';
+import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
 
 export async function seedLanguageServices(dataSource: DataSource) {
   const userRepository = dataSource.getRepository(UserEntity);

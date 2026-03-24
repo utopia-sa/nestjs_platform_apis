@@ -4,7 +4,7 @@ import { StoryEntity } from './story.entity';
 import { In, Repository } from 'typeorm';
 import { CreateStoryDto } from './dto/create-story.dto';
 import { translate } from '@vitalets/google-translate-api';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { JwtPayload } from '../auth/payload/jwt.payload';
 
 @Injectable()
 export class StoryService {

@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { AccommodationEntity } from './accommodation.entity';
 import { CreateAccommodationDto } from './dto/create-accommodation.dto';
 import { UpdateAccommodationDto } from './dto/update-accommodation.dto';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { AccommodationSubTypeService } from './services/accommodation-sub-type.service';
 import { AccommodationFeeService } from './services/accommodation-fee.service';
 

@@ -17,8 +17,8 @@ import { CityWithStateDto } from './Dto/city-with-state.dto';
 import { ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdateCityArabicNameDto } from './Dto/update-city-arabic-name.dto';
 import { CacheInterceptor, CacheKey, CacheTTL } from '@nestjs/cache-manager';
-import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
-import { SearchQueryDto } from 'src/common/dto/search-query.dto';
+import { PaginationSearchDto } from '../common/dto/pagination-search.dto';
+import { SearchQueryDto } from '../common/dto/search-query.dto';
 import { LocationService } from './location.service';
 
 @Controller('location')

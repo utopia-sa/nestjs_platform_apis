@@ -4,9 +4,9 @@ import { BaseEntity } from '../database/base-entity';
 import { Exclude } from 'class-transformer';
 import { ProfileEntity } from '../profile/profile.entity';
 import { UserIdentifierTypeEnum } from './user-identifier-type.enum';
-import { OtpEntity } from 'src/otp/otp.entity';
-import { FavoriteEntity } from 'src/favorite/favorite.entity';
-import { OrderEntity } from 'src/orders/orders.entity';
+import { OtpEntity } from '../otp/otp.entity';
+import { FavoriteEntity } from '../favorite/favorite.entity';
+import { OrderEntity } from '../orders/orders.entity';
 
 @Entity('users')
 export class UserEntity extends BaseEntity {

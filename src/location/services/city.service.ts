@@ -8,9 +8,9 @@ import { StateEntity } from '../entitites/state.entity';
 import { StateService } from './state.service';
 import { CityWithStateDto } from '../Dto/city-with-state.dto';
 import { UpdateCityArabicNameDto } from '../Dto/update-city-arabic-name.dto';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
-import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
-import { SearchQueryDto } from 'src/common/dto/search-query.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
+import { PaginationSearchDto } from '../../common/dto/pagination-search.dto';
+import { SearchQueryDto } from '../../common/dto/search-query.dto';
 
 /**
  * Handles all city-related operations.

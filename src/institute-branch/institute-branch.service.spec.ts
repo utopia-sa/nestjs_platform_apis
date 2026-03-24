@@ -5,9 +5,9 @@ import { InstituteBranchesEntity } from './institute-branch.entity';
 import { InstituteEntity } from '../institute/institute.entity';
 import { LocationService } from '../location/location.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import * as cascadeDeleteUtil from 'src/utils/typeorm/cascade-soft-delete.util';
-import * as nestedRelationsUtil from 'src/utils/typeorm/nested-relations.utils';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import * as cascadeDeleteUtil from '../utils/typeorm/cascade-soft-delete.util';
+import * as nestedRelationsUtil from '../utils/typeorm/nested-relations.utils';
+import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { CreateInstituteBranchDto } from './dto/create-institute-branch.dto';
 
 jest.spyOn(cascadeDeleteUtil, 'cascadeSoftDelete');

@@ -4,19 +4,19 @@ import { InstituteEntity } from '../institute/institute.entity';
 import { BaseEntity } from '../database/base-entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 import { CityEntity } from '../location/entitites/city.entity';
-import { OneTimeFeeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee.entity';
+import { OneTimeFeeEntity } from '../institute-branch-fee/oneTime/entity/one-time-fee.entity';
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 // import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
-import { AssetEntity } from 'src/upload-assets/assets.entity';
-import { CourseEntity } from 'src/course/course.entity';
-import { CascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.decorator';
-import { DiscountBranchEntity } from 'src/institute-branch-fee/discount/discount-branch.entity';
-import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
-import { TravelInsuranceEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance.entity';
-import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { AssetEntity } from '../upload-assets/assets.entity';
+import { CourseEntity } from '../course/course.entity';
+import { CascadeSoftDelete } from '../utils/typeorm/cascade-soft-delete.decorator';
+import { DiscountBranchEntity } from '../institute-branch-fee/discount/discount-branch.entity';
+import { AccommodationEntity } from '../accommodation/accommodation.entity';
+import { TravelInsuranceEntity } from '../institute-branch-fee/travel-insurance/travel-insurance.entity';
+import { AirportTransferFeeEntity } from '../institute-branch-fee/airport-transfer/air-port-fee.entity';
 
-// import { OneTimeFeeEntity } from 'src/institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
-// import { SupplementFeeEntity } from 'src/institute-branch-fee/entities/supplement/supplement-fee.entity';
+// import { OneTimeFeeEntity } from '../institute-branch-fee/entities/one-time-fee/one-time-fee.entity';
+// import { SupplementFeeEntity } from '../institute-branch-fee/entities/supplement/supplement-fee.entity';
 
 @Entity('institute_branches')
 @AIQueryable({ excludeColumns: ['emails', 'phone'] })

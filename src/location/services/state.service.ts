@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { IState, State } from 'country-state-city';
 import { StateEntity } from '../entitites/state.entity';
 import { CountryEntity } from '../entitites/country.entity';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
 
 /**
  * Handles all state-related operations.

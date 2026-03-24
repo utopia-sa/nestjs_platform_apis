@@ -6,7 +6,7 @@ import { CountryEntity } from '../country.entity';
 import { StateEntity } from '../entitites/state.entity';
 import { StateService } from './state.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
 import { City, State } from 'country-state-city';
 
 // Mock country-state-city

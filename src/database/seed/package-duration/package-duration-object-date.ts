@@ -1,4 +1,4 @@
-import { PackageDurationEntity } from 'src/package/entities/package-duration.entity';
+import { PackageDurationEntity } from '../../../package/entities/package-duration.entity';
 
 export const packageDurationSeedData: Partial<PackageDurationEntity>[] = [
   { name: '4 Weeks', nameAr: '٤ اسابيع', fromWeek: 1, toWeek: 4 },

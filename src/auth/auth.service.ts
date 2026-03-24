@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -17,10 +18,10 @@ import { UserResponseDto } from '../user/dto/response/user-response.dto';
 import { RegisterIdentifierDto } from './dto/register-identifier.dto';
 import { RegisterInfoDto } from './dto/register-password.dto';
 import { PendingUserDto } from '../user/dto/create-pending-user.dto';
-import { ErrorLocaleDto } from 'src/common/dto/error-locale.dto';
+import { ErrorLocaleDto } from '../common/dto/error-locale.dto';
 import { AuthErrorCode } from './errors/auth-errors.enum';
 import { AuthErrorLocale } from './errors/auth-errors.locale';
-import { RoleEnum } from 'src/user/role.enum';
+import { RoleEnum } from '../user/role.enum';
 import { OtpPurposeEnum } from '../otp/otp-purpose.enum';
 import { PendingUserEntity } from '../user/pending-user.entity';
 import { OtpFlowService } from './services/otp-flow.service';
@@ -49,7 +50,7 @@ export class AuthService {
     const requesterRole = user ? user.role : undefined;
 
     if (requesterRole && requesterRole !== RoleEnum.ADMIN) {
-      throw new Error('Permission denied: Only admin role is allowed.');
+      throw new ForbiddenException('Only admin role is allowed.');
     }
 
     if (!requesterRole) {
@@ -140,13 +141,6 @@ export class AuthService {
 
     const encryptedPassword = await this.hashPassword(password);
 
-    if (!encryptedPassword) {
-      throw new HttpException(
-        AuthErrorLocale[AuthErrorCode.HashingError],
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
     const user = await this.userService.createActiveUser({
       identifier: pendingUser.identifier,
       type: pendingUser.type,
@@ -236,11 +230,9 @@ export class AuthService {
     return this.jwtService.sign(payload);
   }
 
-  async hashPassword(password: string): Promise<string | undefined> {
-    if (password) {
-      const salt = await bcrypt.genSalt(10);
-      return bcrypt.hash(password, salt);
-    }
+  async hashPassword(password: string): Promise<string> {
+    const salt = await bcrypt.genSalt(10);
+    return bcrypt.hash(password, salt);
   }
 
   async comparePassword(

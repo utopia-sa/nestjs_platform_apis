@@ -16,7 +16,7 @@ import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 import { JwtPayload } from './payload/jwt.payload';
 import { OptionalAuthGuard } from './guards/optional.guard';
 import { Roles } from './decorators/role.decorator';
-import { RoleEnum } from 'src/user/role.enum';
+import { RoleEnum } from '../user/role.enum';
 import { RolesGuard } from './guards/role.guard';
 import { ConvertToAdminDto } from './dto/convert-to-admin';
 

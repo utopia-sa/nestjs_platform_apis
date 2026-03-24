@@ -3,10 +3,10 @@ import { PackageMutationService } from './package-mutation.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { PackageEntity } from '../entities/package.entity';
 import { PackageDurationMapEntity } from '../entities/package-duration-map.entity';
-import { CourseEntity } from 'src/course/course.entity';
-import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
-import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
-import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
+import { CourseEntity } from '../../course/course.entity';
+import { AccommodationEntity } from '../../accommodation/accommodation.entity';
+import { AirportTransferFeeEntity } from '../../institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { TravelInsuranceFeeEntity } from '../../institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 import { HttpException, HttpStatus } from '@nestjs/common';
 
 describe('PackageMutationService', () => {

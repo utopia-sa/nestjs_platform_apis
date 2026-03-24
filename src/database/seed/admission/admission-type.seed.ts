@@ -1,5 +1,7 @@
-import { CategoryEntity } from 'src/category/category.entity';
-import { admissionTypesArray } from 'src/category/category.map';
+// import { CategoryEntity } from '../../../../category/category.entity';
+// import { admissionTypesArray } from '../../../../category/category.map';
+import { CategoryEntity } from '../../../category/category.entity';
+import { admissionTypesArray } from '../../../category/category.map';
 import { DataSource, Repository } from 'typeorm';
 // import { admissionTypesArray } from './admission-type.array';
 

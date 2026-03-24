@@ -3,7 +3,7 @@ import { ProfileController } from './profile.controller';
 import { ProfileService } from './profile.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProfileEntity } from './profile.entity';
-import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
+import { UploadAssetsModule } from '../upload-assets/upload-assets.module';
 
 @Module({
   imports: [TypeOrmModule.forFeature([ProfileEntity]), UploadAssetsModule],

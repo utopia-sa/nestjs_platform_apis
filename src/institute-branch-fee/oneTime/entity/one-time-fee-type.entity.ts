@@ -1,4 +1,4 @@
-import { BaseEntity } from 'src/database/base-entity';
+import { BaseEntity } from '../../../database/base-entity';
 import { Column, Entity, Index } from 'typeorm';
 import { OneTimeFeeTypeEnum } from '../one-time-type.enum';
 // import { OneTimeFeeEntity } from './one-time-fee.entity';

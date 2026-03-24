@@ -12,14 +12,9 @@ import { InstituteBranchesService } from '../institute-branch/institute-branch.s
 import { CreateZohoAccountDto } from '../zoho/dto/create-zoho-account.dto';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
 import { InstituteTypeEnum } from './institute-type.enum';
-import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { UploadAssetsService } from '../upload-assets/upload-assets.service';
+import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { UpdateInstituteDto } from './dto/update-institute.dto';
-import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-institute-branch.dto';
-import { plainToInstance } from 'class-transformer';
-import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
-import { validateSync } from 'class-validator';
-import { CityEntity } from 'src/location/entitites/city.entity';
 import { InstituteBranchHandlerService } from './services/institute-branch-handler.service';
 
 @Injectable()
@@ -233,13 +228,8 @@ export class InstituteService {
       throw new HttpException('Institute not found', HttpStatus.NOT_FOUND);
     }
 
-    // Update institute itself
     Object.assign(institute, instituteData);
 
-    // Handle branches
-    // institute.branches = branches
-    //   ? this.handleBranches(institute, branches)
-    //   : undefined;
     if (branches) {
       const { newBranches, existingBranches } =
         this.branchHandlerService.splitBranchesToExistAndNotExist(branches);
@@ -262,8 +252,6 @@ export class InstituteService {
 
     return await this.instituteRepository.save(institute);
   }
-
-  // ... in InstituteService
 
   async getPartners() {
     return await this.instituteRepository.find({

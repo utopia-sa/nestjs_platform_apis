@@ -1,12 +1,12 @@
-import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
-import { CourseEntity } from 'src/course/course.entity';
-import { BaseEntity } from 'src/database/base-entity';
-import { FavoriteEntity } from 'src/favorite/favorite.entity';
+import { AccommodationEntity } from '../../accommodation/accommodation.entity';
+import { CourseEntity } from '../../course/course.entity';
+import { BaseEntity } from '../../database/base-entity';
+import { FavoriteEntity } from '../../favorite/favorite.entity';
 import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
-import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
-import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { TravelInsuranceFeeEntity } from '../../institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
+import { AirportTransferFeeEntity } from '../../institute-branch-fee/airport-transfer/air-port-fee.entity';
 import { PackageDurationMapEntity } from './package-duration-map.entity';
-import { CascadeSoftDelete } from 'src/utils/typeorm/cascade-soft-delete.decorator';
+import { CascadeSoftDelete } from '../../utils/typeorm/cascade-soft-delete.decorator';
 
 @Entity('packages')
 @CascadeSoftDelete('durationMaps', 'favoritedBy')

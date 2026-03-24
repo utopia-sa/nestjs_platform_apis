@@ -3,9 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { PartnerApplicationEntity } from './partner-application.entity';
 import { ILike, Repository } from 'typeorm';
 import { CreatePartnerApplicationDto } from './dto/create-partner-application.dto';
-import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { PaginationSearchDto } from '../common/dto/pagination-search.dto';
+import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
+import { JwtPayload } from '../auth/payload/jwt.payload';
 import { CreatePartnerApplicationReplyDto } from './dto/reply.dto';
 import { PartnerApplicationReplyEntity } from './partner-application-reply.entity';
 

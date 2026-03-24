@@ -22,10 +22,10 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { RoleEnum } from 'src/user/role.enum';
+import { Roles } from '../../auth/decorators/role.decorator';
+import { JwtAuthGuard } from '../../auth/guards/auth.guard';
+import { RolesGuard } from '../../auth/guards/role.guard';
+import { RoleEnum } from '../../user/role.enum';
 import { UpdateTravelInsuranceDto } from './dto/update-travel-insurance.dto';
 
 @ApiTags('InstituteBranches/TravelInsuranceFees')

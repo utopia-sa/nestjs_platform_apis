@@ -1,5 +1,5 @@
-import { OneTimeFeeTypeEntity } from 'src/institute-branch-fee/oneTime/entity/one-time-fee-type.entity';
-import { OneTimeFeeTypeEnum } from 'src/institute-branch-fee/oneTime/one-time-type.enum';
+import { OneTimeFeeTypeEntity } from '../../../institute-branch-fee/oneTime/entity/one-time-fee-type.entity';
+import { OneTimeFeeTypeEnum } from '../../../institute-branch-fee/oneTime/one-time-type.enum';
 
 export const oneTimeFeeTypeSeed: Partial<OneTimeFeeTypeEntity>[] = [
   {

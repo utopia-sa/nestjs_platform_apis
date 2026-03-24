@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
 import { OrderEntity } from '../orders.entity';
-import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationSearchDto } from '../../common/dto/pagination-search.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
 
 /**
  * Handles read operations for orders.

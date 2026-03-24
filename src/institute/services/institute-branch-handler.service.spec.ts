@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { InstituteBranchHandlerService } from './institute-branch-handler.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
+import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import * as validator from 'class-validator';
 import * as transformer from 'class-transformer';

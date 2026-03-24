@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CountryService } from './country.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { CountryEntity } from '../country.entity';
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
 import { HttpException, HttpStatus } from '@nestjs/common';
 
 // Mock i18n

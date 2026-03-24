@@ -1,4 +1,4 @@
-import { AccommodationRoomTypeEntity } from 'src/accommodation/sub-entities/accommodation-room-type.entity';
+import { AccommodationRoomTypeEntity } from '../../../../accommodation/sub-entities/accommodation-room-type.entity';
 
 export const accommodationRoomTypeDataSeed: Partial<AccommodationRoomTypeEntity>[] =
   [

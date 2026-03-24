@@ -11,7 +11,7 @@ import {
 import { BaseEntity } from '../../database/base-entity';
 import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
 import { TravelInsuranceFeeEntity } from './travel-insurance-fee.entity';
-import { OrderEntity } from 'src/orders/orders.entity';
+import { OrderEntity } from '../../orders/orders.entity';
 
 @Entity('ib_travel_insurance')
 @Index('IDX_UNIQUE_TRAVEL_INSURANCE', ['instituteBranch'], {

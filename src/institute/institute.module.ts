@@ -5,10 +5,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstituteEntity } from './institute.entity';
 import { ZohoModule } from '../zoho/zoho.module';
 import { InstituteBranchesModule } from '../institute-branch/institute-branch.module';
-import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-
-// import { LocationModule } from '../location/location.module';
+import { UploadAssetsModule } from '../upload-assets/upload-assets.module';
+import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
 
 import { InstituteBranchHandlerService } from './services/institute-branch-handler.service';
 
@@ -18,7 +16,6 @@ import { InstituteBranchHandlerService } from './services/institute-branch-handl
     ZohoModule,
     InstituteBranchesModule,
     UploadAssetsModule,
-    // LocationModule,
   ],
   controllers: [InstituteController],
   providers: [InstituteService, InstituteBranchHandlerService],

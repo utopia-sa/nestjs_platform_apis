@@ -10,8 +10,8 @@ import { InstituteEntity } from '../institute/institute.entity';
 
 import { InstituteBranchVideosEntity } from './sub-entities/institute-branch-video.entity';
 // import { InstituteBranchImagesEntity } from './sub-entities/institute-branch-image.entity';
-import { UploadAssetsModule } from 'src/upload-assets/upload-assets.module';
-import { AssetEntity } from 'src/upload-assets/assets.entity';
+import { UploadAssetsModule } from '../upload-assets/upload-assets.module';
+import { AssetEntity } from '../upload-assets/assets.entity';
 
 @Module({
   imports: [

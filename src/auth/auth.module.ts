@@ -16,12 +16,12 @@ import { JwtStrategy } from './strategy/Jwt-strategy';
 
 // External modules
 import { UserModule } from '../user/user.module';
-import { ProfileModule } from 'src/profile/profile.module';
+import { ProfileModule } from '../profile/profile.module';
 import { ConfigModule } from '../config/config.module';
 import { ConfigService } from '../config/config.service';
-import { OtpModule } from 'src/otp/otp.module';
-import { MailModule } from 'src/mail/mail.module';
-import { SmsModule } from 'src/sms/sms.module';
+import { OtpModule } from '../otp/otp.module';
+import { MailModule } from '../mail/mail.module';
+import { SmsModule } from '../sms/sms.module';
 
 @Module({
   imports: [

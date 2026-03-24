@@ -1,4 +1,4 @@
-import { ErrorLocaleDto } from 'src/common/dto/error-locale.dto';
+import { ErrorLocaleDto } from '../../common/dto/error-locale.dto';
 import { AuthErrorCode } from './auth-errors.enum';
 
 export const AuthErrorLocale: Record<AuthErrorCode, ErrorLocaleDto> = {

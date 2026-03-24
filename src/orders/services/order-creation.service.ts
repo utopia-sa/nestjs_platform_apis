@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OrderEntity } from '../orders.entity';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { CreatePackageOrderDto } from '../dto/create-package-order.dto';
 
 /**

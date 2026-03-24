@@ -6,7 +6,7 @@ import { CreateConsultationDto } from './dto/create-consultation.dto';
 import { PaginationResponseDto } from '../utils/dto/pagination-response.dto';
 import { CreateConsultationReplyDto } from './dto/create-consultation-reply.dto';
 import { ConsultationReplyEntity } from './sub-entitites/reply.entity';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { JwtPayload } from '../auth/payload/jwt.payload';
 
 @Injectable()
 export class ConsultationService {

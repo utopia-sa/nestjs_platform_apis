@@ -1,8 +1,8 @@
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { UserEntity } from 'src/user/user.entity';
+import { UserEntity } from '../user/user.entity';
 import { AssetTypeEntity } from './asset-type.entity';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
+import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
 
 @Entity('assets')
 export class AssetEntity extends BaseEntity {

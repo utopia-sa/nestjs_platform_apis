@@ -1,5 +1,5 @@
-import { BaseEntity } from 'src/database/base-entity';
-import { CurrencyEntity } from 'src/finance/currency.entity';
+import { BaseEntity } from '../../../database/base-entity';
+import { CurrencyEntity } from '../../../finance/currency.entity';
 import {
   Column,
   CreateDateColumn,
@@ -9,8 +9,8 @@ import {
   ManyToOne,
 } from 'typeorm';
 import { SessionalTypeEntity } from './sessional-type.entity';
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { OrderEntity } from 'src/orders/orders.entity';
+import { InstituteBranchesEntity } from '../../../institute-branch/institute-branch.entity';
+import { OrderEntity } from '../../../orders/orders.entity';
 
 @Entity('ib_sessional_fee')
 // @Unique(['type', 'instituteBranch', 'deletedDate'])

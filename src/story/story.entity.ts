@@ -1,4 +1,4 @@
-import { UserEntity } from 'src/user/user.entity';
+import { UserEntity } from '../user/user.entity';
 import { BaseEntity } from '../database/base-entity';
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
+import { InstituteBranchesEntity } from '../institute-branch/institute-branch.entity';
+import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 import { CurrencyEntity } from '../finance/currency.entity';
 import { CourseService } from './course.service';
 import { CourseFeeService } from './services/course-fee.service';
@@ -11,7 +11,7 @@ import { CourseController } from './course.controller';
 
 import { CourseEntity } from './course.entity';
 import { CourseFeeEntity } from './course-fee.entity';
-import { IntervalFeeMangerModule } from 'src/interval-fee-manger/interval-fee-manger.module';
+import { IntervalFeeMangerModule } from '../interval-fee-manger/interval-fee-manger.module';
 
 @Module({
   imports: [

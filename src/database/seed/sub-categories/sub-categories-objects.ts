@@ -1,4 +1,4 @@
-import { SubCategoryEntity } from 'src/sub-category/sub-category.entity';
+import { SubCategoryEntity } from '../../../sub-category/sub-category.entity';
 
 export const subCategoriesSeedData: Partial<SubCategoryEntity>[] = [
   {

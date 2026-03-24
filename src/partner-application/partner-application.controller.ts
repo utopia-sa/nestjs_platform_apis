@@ -9,16 +9,16 @@ import {
 } from '@nestjs/common';
 import { PartnerApplicationService } from './partner-application.service';
 import { CreatePartnerApplicationDto } from './dto/create-partner-application.dto';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { RolesGuard } from 'src/auth/guards/role.guard';
-import { Roles } from 'src/auth/decorators/role.decorator';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/role.guard';
+import { Roles } from '../auth/decorators/role.decorator';
 import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger';
-import { RoleEnum } from 'src/user/role.enum';
-import { Public } from 'src/auth/decorators/public.decorator';
-import { PaginationSearchDto } from 'src/common/dto/pagination-search.dto';
+import { RoleEnum } from '../user/role.enum';
+import { Public } from '../auth/decorators/public.decorator';
+import { PaginationSearchDto } from '../common/dto/pagination-search.dto';
 import { CreatePartnerApplicationReplyDto } from './dto/reply.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
-import { User } from 'src/auth/decorators/user.decorator';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { User } from '../auth/decorators/user.decorator';
 
 @Controller('partner-application')
 @UseGuards(JwtAuthGuard, RolesGuard)

@@ -1,4 +1,4 @@
-import { AccommodationBathroomTypeEntity } from 'src/accommodation/sub-entities/accommodation-bathroom-type.entity';
+import { AccommodationBathroomTypeEntity } from '../../../../accommodation/sub-entities/accommodation-bathroom-type.entity';
 
 import { DataSource } from 'typeorm';
 import { accommodationBathroomTypeDataSeed } from './accommodation-bathroom-type-data-seed';

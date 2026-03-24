@@ -26,10 +26,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CreateSessionalFeeDto } from '../sessional/dto/create-sessional-fee.dto';
-import { JwtAuthGuard } from 'src/auth/guards/auth.guard';
-import { Roles } from 'src/auth/decorators/role.decorator';
-import { RoleEnum } from 'src/user/role.enum';
-import { RolesGuard } from 'src/auth/guards/role.guard';
+import { JwtAuthGuard } from '../../auth/guards/auth.guard';
+import { Roles } from '../../auth/decorators/role.decorator';
+import { RoleEnum } from '../../user/role.enum';
+import { RolesGuard } from '../../auth/guards/role.guard';
 
 @ApiTags('InstituteBranches/oneTimeFees')
 @Controller('institute-branches/one-time-fee')

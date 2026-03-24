@@ -3,14 +3,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ObjectLiteral, Repository } from 'typeorm';
 
 import { PackageEntity } from '../entities/package.entity';
-import { CourseEntity } from 'src/course/course.entity';
-import { AccommodationEntity } from 'src/accommodation/accommodation.entity';
+import { CourseEntity } from '../../course/course.entity';
+import { AccommodationEntity } from '../../accommodation/accommodation.entity';
 import { PackageDurationEntity } from '../entities/package-duration.entity';
-import { AirportTransferFeeEntity } from 'src/institute-branch-fee/airport-transfer/air-port-fee.entity';
-import { TravelInsuranceFeeEntity } from 'src/institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
+import { AirportTransferFeeEntity } from '../../institute-branch-fee/airport-transfer/air-port-fee.entity';
+import { TravelInsuranceFeeEntity } from '../../institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
 
-import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
-import { JwtPayload } from 'src/auth/payload/jwt.payload';
+import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
+import { JwtPayload } from '../../auth/payload/jwt.payload';
 
 @Injectable()
 export class PackageQueryService {

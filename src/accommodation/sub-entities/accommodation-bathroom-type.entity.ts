@@ -1,4 +1,4 @@
-import { AIQueryable } from 'src/utils/decorator/ai.decorator';
+import { AIQueryable } from '../../utils/decorator/ai.decorator';
 import { BaseEntity } from '../../database/base-entity';
 import { Entity, Column } from 'typeorm';
 

@@ -4,10 +4,10 @@ import { Repository } from 'typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
-import { InstituteBranchesEntity } from 'src/institute-branch/institute-branch.entity';
-import { UpdateInstituteBranchDto } from 'src/institute-branch/dto/update-institute-branch.dto';
-import { CreateInstituteBranchDto } from 'src/institute-branch/dto/create-institute-branch.dto';
-import { CityEntity } from 'src/location/entitites/city.entity';
+import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
+import { UpdateInstituteBranchDto } from '../../institute-branch/dto/update-institute-branch.dto';
+import { CreateInstituteBranchDto } from '../../institute-branch/dto/create-institute-branch.dto';
+import { CityEntity } from '../../location/entitites/city.entity';
 import { InstituteEntity } from '../institute.entity';
 
 @Injectable()

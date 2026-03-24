@@ -1,4 +1,4 @@
-import { AccommodationDietTypeEntity } from 'src/accommodation/sub-entities/accommodation-diet-type.entity';
+import { AccommodationDietTypeEntity } from '../../../../accommodation/sub-entities/accommodation-diet-type.entity';
 
 export const accommodationDietTypeDataSeed: Partial<AccommodationDietTypeEntity>[] =
   [

@@ -5,8 +5,8 @@ import { FormService } from './form.service';
 
 import { FormEntity } from './form.entity';
 import { ConfigModule } from '../config/config.module';
-import { LocationModule } from 'src/location/location.module';
-import { CategoryEntity } from 'src/category/category.entity';
+import { LocationModule } from '../location/location.module';
+import { CategoryEntity } from '../category/category.entity';
 import { FormController } from './form.controller';
 
 @Module({

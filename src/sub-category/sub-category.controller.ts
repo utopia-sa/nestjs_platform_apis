@@ -18,7 +18,7 @@ import { Roles } from '../auth/decorators/role.decorator';
 import { SubCategoryService } from './sub-category.service';
 import { CreateSubCategoryDto } from './dto/create-sub-category.dto';
 import { UpdateSubCategoryDto } from './dto/update-sub-category.dto';
-import { Public } from 'src/auth/decorators/public.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 import { MoveSubCategoryDto } from './dto/move-sub-category.dto';
 import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 
