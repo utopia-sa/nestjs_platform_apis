@@ -9,6 +9,7 @@ import { UserService } from '../../../user/user.service';
 import { PendingUserEntity } from '../../../user/entities/pending-user.entity';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
 import { RoleEnum } from '../../../user/role.enum';
+import { UserRoleEntity } from '../../../user/entities/user-role.entity';
 
 // ... existing code for countries seeding ...
 
@@ -16,6 +17,15 @@ export async function seedUsers(dataSource: DataSource) {
   // const authService = new AuthService();
   const userRepo = dataSource.getRepository(UserEntity);
   const pendingUserRepo = dataSource.getRepository(PendingUserEntity);
+  const roleRepo = dataSource.getRepository(UserRoleEntity);
+
+  // Seed Roles
+  for (const roleName of Object.values(RoleEnum)) {
+    const roleExist = await roleRepo.findOneBy({ name: roleName as RoleEnum });
+    if (!roleExist) {
+      await roleRepo.save(roleRepo.create({ name: roleName as RoleEnum }));
+    }
+  }
 
   const usersRecords: UserEntity[] = await userRepo.find();
   const isUsersExist: boolean = usersRecords.length > 0 ? true : false;
@@ -24,7 +34,7 @@ export async function seedUsers(dataSource: DataSource) {
     return;
   }
 
-  const userService = new UserService(userRepo, pendingUserRepo);
+  const userService = new UserService(userRepo, pendingUserRepo, roleRepo);
   const superPass = 'Secret1544$4$';
   const adminPassword = await hashPassword(superPass);
 

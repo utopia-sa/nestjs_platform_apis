@@ -103,7 +103,7 @@ export class AdminInviteService {
       throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
     }
 
-    if (userRecord.role === RoleEnum.ADMIN) {
+    if (userRecord.role.name === RoleEnum.ADMIN) {
       throw new HttpException('User Already Is Admin', HttpStatus.BAD_REQUEST);
     }
 

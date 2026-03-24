@@ -109,7 +109,7 @@ export class ProfileService {
     userResponse.phone = profile.phone;
 
     userResponse.name = profile.name;
-    userResponse.role = profile.user.role;
+    userResponse.role = profile.user.role.name;
 
     return userResponse;
   }

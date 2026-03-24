@@ -10,6 +10,7 @@ import { PendingUserDto } from './dto/create-pending-user.dto';
 import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { PendingAdminDto } from './dto/create-pending-admin.dto';
+import { UserRoleEntity } from './entities/user-role.entity';
 
 @Injectable()
 export class UserService {
@@ -19,13 +20,21 @@ export class UserService {
 
     @InjectRepository(PendingUserEntity)
     private pendingUserRepository: Repository<PendingUserEntity>,
+
+    @InjectRepository(UserRoleEntity)
+    private roleRepository: Repository<UserRoleEntity>,
   ) {}
 
   async createUser(
     user: CreateUserDto,
     profile: CreateProfileDto,
-    role?: RoleEnum,
+    roleName?: RoleEnum,
   ) {
+    const role = await this.roleRepository.findOneBy({
+      name: roleName || RoleEnum.USER,
+    });
+    if (!role) throw new Error(`Role ${roleName} not found`);
+
     const userEntity = this.userRepository.create({
       ...user,
       profile: { ...profile },
@@ -42,17 +51,29 @@ export class UserService {
   }
 
   async createPendingUser(pendingUser: PendingUserDto) {
+    const role = await this.roleRepository.findOneBy({
+      name: pendingUser.role || RoleEnum.USER,
+    });
+    if (!role) throw new Error(`Role ${pendingUser.role} not found`);
+
     const pendingUserEntity = this.pendingUserRepository.create({
       ...pendingUser,
+      role: role,
     });
 
     return await this.pendingUserRepository.save(pendingUserEntity);
   }
 
   async createPendingAdmin(pendingAdmin: PendingAdminDto) {
+    const role = await this.roleRepository.findOneBy({
+      name: pendingAdmin.role || RoleEnum.ADMIN,
+    });
+    if (!role) throw new Error(`Role ${pendingAdmin.role} not found`);
+
     const pendingUserEntity = this.pendingUserRepository.create({
       ...pendingAdmin,
       inviteToken: { token: pendingAdmin.inviteToken },
+      role: role,
     });
 
     return await this.pendingUserRepository.save(pendingUserEntity);
@@ -156,7 +177,7 @@ export class UserService {
     userResponse.email = user.identifier;
 
     userResponse.name = user.profile?.name;
-    userResponse.role = user.role;
+    userResponse.role = user.role?.name;
 
     return userResponse;
   }
@@ -165,7 +186,9 @@ export class UserService {
     await this.userRepository.update({ id: userId }, { password: password });
   }
 
-  async updateUserRole(userId: string, role: RoleEnum) {
+  async updateUserRole(userId: string, roleName: RoleEnum) {
+    const role = await this.roleRepository.findOneBy({ name: roleName });
+    if (!role) throw new Error(`Role ${roleName} not found`);
     await this.userRepository.update({ id: userId }, { role: role });
   }
 
@@ -213,7 +236,7 @@ export class UserService {
   ) {
     const [items, total] = await this.userRepository.findAndCount({
       where: {
-        role,
+        role: { name: role },
         profile: {
           name: nameSearchString ? ILike(`%${nameSearchString}%`) : undefined,
           email: emailSearchString
