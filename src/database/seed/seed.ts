@@ -14,6 +14,7 @@ import { loadOneTimeFeeTypes } from './one-time-fee/one-time-fee-type.seed';
 import { seedPackageDuration } from './package-duration/package-duration.seed';
 import { loadSessionalFeeTypes } from './sessional-fee/one-time-fee-type.seed';
 import { seedLanguageServices } from './sub-categories/sub-categories.seed';
+import { seedUserRoles } from './user/user-rool.seed';
 import { seedUsers } from './user/user.seed';
 async function runSeed() {
   const dataSource = await createDataSource;
@@ -22,6 +23,7 @@ async function runSeed() {
 
 
   // USERS
+  await seedUserRoles(dataSource);
   await seedUsers(dataSource);
   // USERS
 

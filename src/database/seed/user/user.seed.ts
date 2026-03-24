@@ -10,6 +10,7 @@ import { PendingUserEntity } from '../../../user/entities/pending-user.entity';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
 import { RoleEnum } from '../../../user/role.enum';
 import { UserRoleEntity } from '../../../user/entities/user-role.entity';
+import { seedUserRoles } from './user-rool.seed';
 
 // ... existing code for countries seeding ...
 
@@ -20,12 +21,7 @@ export async function seedUsers(dataSource: DataSource) {
   const roleRepo = dataSource.getRepository(UserRoleEntity);
 
   // Seed Roles
-  for (const roleName of Object.values(RoleEnum)) {
-    const roleExist = await roleRepo.findOneBy({ name: roleName as RoleEnum });
-    if (!roleExist) {
-      await roleRepo.save(roleRepo.create({ name: roleName as RoleEnum }));
-    }
-  }
+  await seedUserRoles(dataSource);
 
   const usersRecords: UserEntity[] = await userRepo.find();
   const isUsersExist: boolean = usersRecords.length > 0 ? true : false;

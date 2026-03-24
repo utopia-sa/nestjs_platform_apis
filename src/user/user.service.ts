@@ -177,7 +177,7 @@ export class UserService {
     userResponse.email = user.identifier;
 
     userResponse.name = user.profile?.name;
-    userResponse.role = user.role?.name;
+    userResponse.role = user.role?.name as RoleEnum;
 
     return userResponse;
   }

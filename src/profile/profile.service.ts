@@ -7,6 +7,7 @@ import { JwtPayload } from '../auth/payload/jwt.payload';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UploadAssetsService } from '../upload-assets/upload-assets.service';
 import { UserResponseDto } from '../user/dto/response/user-response.dto';
+import { RoleEnum } from '../user/role.enum';
 
 @Injectable()
 export class ProfileService {
@@ -109,7 +110,7 @@ export class ProfileService {
     userResponse.phone = profile.phone;
 
     userResponse.name = profile.name;
-    userResponse.role = profile.user.role.name;
+    userResponse.role = profile.user.role.name as RoleEnum;
 
     return userResponse;
   }

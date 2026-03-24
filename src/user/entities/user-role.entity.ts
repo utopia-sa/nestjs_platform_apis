@@ -6,12 +6,10 @@ import { UserEntity } from './user.entity';
 @Entity('user_roles')
 export class UserRoleEntity extends BaseEntity {
   @Column({
-    type: 'enum',
-    enum: RoleEnum,
     unique: true,
     nullable: false,
   })
-  name: RoleEnum;
+  name: string;
 
   @Column({ nullable: true })
   description: string;

@@ -1,4 +1,11 @@
-import { Entity, Column, OneToOne, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  OneToOne,
+  OneToMany,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { UserRoleEntity } from './user-role.entity';
 import { BaseEntity } from '../../database/base-entity';
 import { Exclude } from 'class-transformer';
@@ -21,7 +28,7 @@ export class UserEntity extends BaseEntity {
   type: UserIdentifierTypeEnum;
 
   @ManyToOne(() => UserRoleEntity, (role) => role.users)
-  @JoinColumn({ name: 'roleId' })
+  @JoinColumn()
   role: UserRoleEntity;
 
   @OneToMany(() => OtpEntity, (otp) => otp.user)
