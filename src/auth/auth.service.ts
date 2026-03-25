@@ -58,13 +58,14 @@ export class AuthService {
       userIdentifier.role = RoleEnum.USER;
     }
 
-    const isUserExist = await this.userService.getUserWithPlatformsByIdentifier(
-      identifier,
-    );
+    const isUserExist =
+      await this.userService.getUserWithPlatformsByIdentifier(identifier);
 
     if (isUserExist) {
       const platforms = isUserExist.platforms || [];
-      const hasPlatform = platforms.some((p) => p.name === userIdentifier.platform);
+      const hasPlatform = platforms.some(
+        (p) => p.name === userIdentifier.platform,
+      );
 
       if (hasPlatform) {
         throw new HttpException(
@@ -159,16 +160,13 @@ export class AuthService {
 
     await this.userService.removePendingUser(pendingUser);
 
-    return this.profileService.createProfile(
-      { name, email, phone },
-      user.id,
-    );
+    return this.profileService.createProfile({ name, email, phone }, user.id);
   }
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
     const errorMessage: ErrorLocaleDto =
       AuthErrorLocale[AuthErrorCode.InvalidCredentials];
-    const { identifier, password } = loginDto;
+    const { identifier, password, platform } = loginDto;
 
     const userProfile =
       await this.profileService.getProfileWithUserCredInfo(identifier);
@@ -188,12 +186,10 @@ export class AuthService {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
 
-    const hasPlatformAccess = user.platforms?.some(
-      (p) => p.name === loginDto.platform,
-    );
+    const hasPlatformAccess = user.platforms?.some((p) => p.name === platform);
     if (!hasPlatformAccess) {
       throw new UnauthorizedException(
-        `You do not have access to the ${loginDto.platform} platform.`,
+        `You do not have access to the ${platform} platform.`,
       );
     }
 
