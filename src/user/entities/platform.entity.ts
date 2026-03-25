@@ -7,6 +7,9 @@ export class PlatformEntity extends BaseEntity {
   @Column({ unique: true })
   name: string;
 
+  @Column({ nullable: true })
+  description: string;
+
   @ManyToMany(() => UserEntity, (user) => user.platforms)
   users: UserEntity[];
 }

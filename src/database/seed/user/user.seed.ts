@@ -11,7 +11,8 @@ import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum'
 import { RoleEnum } from '../../../user/role.enum';
 import { UserRoleEntity } from '../../../user/entities/user-role.entity';
 import { PlatformEntity } from '../../../user/entities/platform.entity';
-import { seedUserRoles } from './user-rool.seed';
+import { seedUserRoles } from './user-role.seed';
+import { PlatformEnum } from '../../../auth/platform.enum';
 
 // ... existing code for countries seeding ...
 
@@ -73,8 +74,25 @@ export async function seedUsers(dataSource: DataSource) {
   };
 
   // Seed users
-  await userService.createUser(adminUser, adminProfile, RoleEnum.ADMIN);
-  await userService.createUser(modUser, modProfile, RoleEnum.MODERATOR);
+  await userService.createActiveUser(adminUser, undefined, [PlatformEnum.B2C]);
+  const adminEntity = await userService.findUserByIdentifier(
+    adminUser.identifier,
+  );
+  if (adminEntity) {
+    await userService.updateUserRole(adminEntity.id, RoleEnum.ADMIN);
+    await dataSource
+      .getRepository(UserEntity)
+      .update({ id: adminEntity.id }, { profile: adminProfile });
+  }
+
+  await userService.createActiveUser(modUser, undefined, [PlatformEnum.B2C]);
+  const modEntity = await userService.findUserByIdentifier(modUser.identifier);
+  if (modEntity) {
+    await userService.updateUserRole(modEntity.id, RoleEnum.MODERATOR);
+    await dataSource
+      .getRepository(UserEntity)
+      .update({ id: modEntity.id }, { profile: modProfile });
+  }
 }
 
 async function hashPassword(password: string): Promise<string> {
