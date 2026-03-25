@@ -9,6 +9,8 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "kill:port": "npx kill-port 3000",
+    "prestart:dev": "npm run kill:port",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",

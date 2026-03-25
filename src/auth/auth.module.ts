@@ -14,6 +14,9 @@ import { AuthController } from './auth.controller';
 import { LocalStrategy } from './strategy/local.sterategy';
 import { JwtStrategy } from './strategy/Jwt-strategy';
 
+// Guards
+import { PlatformsGuard } from './guards/platforms.guard';
+
 // External modules
 import { UserModule } from '../user/user.module';
 import { ProfileModule } from '../profile/profile.module';
@@ -49,6 +52,7 @@ import { SmsModule } from '../sms/sms.module';
     AdminInviteService,
     LocalStrategy,
     JwtStrategy,
+    PlatformsGuard,
   ],
   controllers: [AuthController],
 })

@@ -4,4 +4,5 @@ export class JwtPayload {
   phone: string;
   name: string | undefined;
   role: string;
+  platform: string;
 }

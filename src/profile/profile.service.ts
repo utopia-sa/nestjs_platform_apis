@@ -108,7 +108,7 @@ export class ProfileService {
     });
   }
 
-  toUserResponse(profile: ProfileEntity) {
+  toUserResponse(profile: ProfileEntity, platform: string) {
     const userResponse = new UserResponseDto();
     userResponse.id = profile.user.id;
     userResponse.email = profile.email;
@@ -116,7 +116,7 @@ export class ProfileService {
 
     userResponse.name = profile.name;
     userResponse.role = (profile.user.role?.name as RoleEnum) || RoleEnum.USER;
-    userResponse.platforms = profile.user.platforms?.map((p) => p.name) || [];
+    userResponse.platform = platform;
 
     return userResponse;
   }

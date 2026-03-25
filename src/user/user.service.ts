@@ -196,18 +196,6 @@ export class UserService {
     });
   }
 
-  toUserResponse(user: UserEntity) {
-    const userResponse = new UserResponseDto();
-    userResponse.id = user.id;
-    userResponse.email = user.identifier;
-
-    userResponse.name = user.profile?.name;
-    userResponse.role = user.role?.name as RoleEnum;
-    userResponse.platforms = user.platforms?.map((p) => p.name) || [];
-
-    return userResponse;
-  }
-
   async updateUserPassword(userId: string, password: string) {
     await this.userRepository.update({ id: userId }, { password: password });
   }

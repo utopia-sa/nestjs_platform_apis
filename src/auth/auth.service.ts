@@ -193,8 +193,11 @@ export class AuthService {
       );
     }
 
-    const userResponse = this.profileService.toUserResponse(userProfile);
-    const token = this.generateJwt(userResponse);
+    const userResponse = this.profileService.toUserResponse(
+      userProfile,
+      platform,
+    );
+    const token = this.generateJwt(userResponse, platform);
 
     const result = new LoginResponseDto();
     result.message = 'Login successful';
@@ -237,13 +240,14 @@ export class AuthService {
 
   // ── Utility methods ─────────────────────────────────────────
 
-  generateJwt(user: UserResponseDto): string {
+  generateJwt(user: UserResponseDto, platform: PlatformEnum): string {
     const payload: JwtPayload = {
       id: user.id,
       email: user.email,
       phone: user.phone,
       role: user.role,
       name: user.name,
+      platform: platform,
     };
     return this.jwtService.sign(payload);
   }

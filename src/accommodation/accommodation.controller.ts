@@ -30,11 +30,15 @@ import { Roles } from '../auth/decorators/role.decorator';
 import { RoleEnum } from '../user/role.enum';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
+import { PlatformsGuard } from '../auth/guards/platforms.guard';
+import { Platforms } from '../auth/decorators/platforms.decorator';
+import { PlatformEnum } from '../auth/platform.enum';
 import { UpdateAccommodationDto } from './dto/update-accommodation.dto';
 
 @Controller('accommodation')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PlatformsGuard)
 @Roles(RoleEnum.ADMIN)
+@Platforms(PlatformEnum.B2C)
 @ApiBearerAuth('Authorization')
 export class AccommodationController {
   constructor(
@@ -106,7 +110,7 @@ export class AccommodationController {
   }
 
   @Post(':id/toggle-visibility')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard, PlatformsGuard)
   @Roles(RoleEnum.ADMIN)
   @ApiParam({
     name: 'id',
@@ -163,7 +167,7 @@ export class AccommodationController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard, PlatformsGuard)
   @Roles(RoleEnum.ADMIN)
   @ApiBody({ type: UpdateAccommodationDto })
   updateAccommodation(
@@ -174,7 +178,7 @@ export class AccommodationController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard, PlatformsGuard)
   @Roles(RoleEnum.ADMIN)
   @ApiParam({
     name: 'id',
