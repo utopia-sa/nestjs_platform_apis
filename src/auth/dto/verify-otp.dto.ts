@@ -21,11 +21,10 @@ export class VerifyOtpDto {
   otpCode: string;
 
   @ApiProperty({
-    examples: [
-      OtpPurposeEnum.ACCOUNT_REGISTRATION,
-      OtpPurposeEnum.PASSWORD_RESET,
-    ],
+    enum: OtpPurposeEnum,
+    enumName: 'OtpPurposeEnum',
     description: 'otp Purpose as enum',
+    example: OtpPurposeEnum.ACCOUNT_REGISTRATION,
   })
   @IsEnum(OtpPurposeEnum)
   @IsNotEmpty()
