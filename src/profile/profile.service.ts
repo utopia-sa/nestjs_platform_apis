@@ -111,7 +111,7 @@ export class ProfileService {
           platform: { name: true },
         },
       },
-      where: [{ phone: identifier }, { email: identifier }],
+      where: { user: { identifier: identifier } },
       relations: { user: { role: true, platform: true } },
     });
   }

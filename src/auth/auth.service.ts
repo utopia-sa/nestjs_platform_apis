@@ -24,6 +24,7 @@ import { RoleEnum } from '../user/role.enum';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
 import { getIdentifierType } from '../utils/identifier-type.util';
+import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
 
 /**
  * Core authentication service.
@@ -113,7 +114,20 @@ export class AuthService {
 
       await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id, manager);
 
-      return this.profileService.createProfile({}, user.id, manager);
+      return this.profileService.createProfile(
+        {
+          email:
+            identifierType === UserIdentifierTypeEnum.Email
+              ? identifier
+              : undefined,
+          phone:
+            identifierType === UserIdentifierTypeEnum.Phone
+              ? identifier
+              : undefined,
+        },
+        user.id,
+        manager,
+      );
     });
   }
 
@@ -134,6 +148,11 @@ export class AuthService {
     if (!user) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
+
+    if (user.platform.name != platform) {
+      throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
+    }
+    console.log(user.password);
 
     const isPasswordValid = await this.comparePassword(password, user.password);
     if (!isPasswordValid) {
