@@ -71,15 +71,17 @@ export class PasswordResetService {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
-    if (user?.otps) {
-      user.otps.sort(
-        (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
-      );
+    if (!user.otps || user.otps.length === 0) {
+      throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
+
+    user.otps.sort(
+      (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
+    );
 
     const otp = user.otps[0];
 
-    if (!otp.isVerified) {
+    if (otp.purpose !== OtpPurposeEnum.PASSWORD_RESET || !otp.isVerified) {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
