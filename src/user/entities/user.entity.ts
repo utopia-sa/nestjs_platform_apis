@@ -16,7 +16,7 @@ import { UserRoleEntity } from './user-role.entity';
 import { PlatformEntity } from './platform.entity';
 import { BaseEntity } from '../../database/base-entity';
 import { ProfileEntity } from '../../profile/profile.entity';
-import { BusinessProfileEntity } from '../../profile/business-profile.entity';
+import { BusinessProfileEntity } from '../../profile/entities/business-profile.entity';
 import { OtpEntity } from '../../otp/otp.entity';
 import { FavoriteEntity } from '../../favorite/favorite.entity';
 import { OrderEntity } from '../../orders/orders.entity';

@@ -3,7 +3,7 @@ import { ProfileController } from './profile.controller';
 import { ProfileService } from './profile.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProfileEntity } from './profile.entity';
-import { BusinessProfileEntity } from './business-profile.entity';
+import { BusinessProfileEntity } from './entities/business-profile.entity';
 import { UploadAssetsModule } from '../upload-assets/upload-assets.module';
 
 @Module({
