@@ -1,13 +1,15 @@
-import { Entity, Column, OneToOne, JoinColumn } from 'typeorm';
-import { PendingUserEntity } from './pending-user.entity';
+import { Entity, Column } from 'typeorm';
 import { BaseEntity } from '../../database/base-entity';
+import { PlatformEnum } from '../../auth/platform.enum';
 
 @Entity('invite_tokens')
 export class InviteTokenEntity extends BaseEntity {
   @Column({ unique: true })
   token: string;
 
-  @OneToOne(() => PendingUserEntity, { nullable: true })
-  @JoinColumn()
-  pendingUser: PendingUserEntity;
+  @Column()
+  identifier: string;
+
+  @Column({ type: 'enum', enum: PlatformEnum })
+  platform: PlatformEnum;
 }

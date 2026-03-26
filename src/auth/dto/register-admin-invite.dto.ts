@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsEnum, IsNotEmpty } from 'class-validator';
 import { IsEmailOrPhone } from '../../utils/decorator/email-or-phone.decorator';
+import { PlatformEnum } from '../platform.enum';
 
 export class RegisterAdminIdentifierDto {
   @ApiProperty({
@@ -11,4 +12,11 @@ export class RegisterAdminIdentifierDto {
   @IsNotEmpty()
   identifier: string;
 
+  @ApiProperty({
+    enum: PlatformEnum,
+    description: 'Platform to grant admin access to',
+  })
+  @IsEnum(PlatformEnum)
+  @IsNotEmpty()
+  platform: PlatformEnum;
 }

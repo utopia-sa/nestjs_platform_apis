@@ -1,18 +1,24 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { UserService } from '../../user/user.service';
 import { MailService } from '../../mail/mail.service';
 import { ConfigService } from '../../config/config.service';
+import { ProfileService } from '../../profile/profile.service';
 import { JwtPayload } from '../payload/jwt.payload';
 import { RegisterAdminIdentifierDto } from '../dto/register-admin-invite.dto';
-import { PendingAdminDto } from '../../user/dto/create-pending-admin.dto';
-import { plainToInstance } from 'class-transformer';
+import { RegisterByInviteDto } from '../dto/register-by-invite.dto';
 import { RoleEnum } from '../../user/role.enum';
 import { FrontendRouteEnum } from '../../config/sections/app/front-end-routes.enum';
 import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
 import { AuthErrorCode } from '../errors/auth-errors.enum';
 import { AuthErrorLocale } from '../errors/auth-errors.locale';
 import { ConvertToAdminDto } from '../dto/convert-to-admin';
+import { InviteTokenEntity } from '../../user/entities/invite-tokens.entity';
+import { getIdentifierType } from '../../utils/identifier-type.util';
+import { PlatformEnum } from '../platform.enum';
 
 /**
  * Handles admin invitation and role conversion flows:
@@ -25,6 +31,9 @@ export class AdminInviteService {
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
+    private readonly profileService: ProfileService,
+    @InjectRepository(InviteTokenEntity)
+    private readonly inviteTokenRepository: Repository<InviteTokenEntity>,
   ) {}
 
   async inviteAdmin(
@@ -38,7 +47,7 @@ export class AdminInviteService {
       );
     }
 
-    const { identifier } = adminInviteDto;
+    const { identifier, platform } = adminInviteDto;
 
     const isUserExist = await this.userService.findByEmailOrPhone(
       identifier,
@@ -52,22 +61,19 @@ export class AdminInviteService {
       );
     }
 
-    let pendingUser = await this.userService.findPendingUser(identifier);
+    // Replace any existing invite for this identifier
+    await this.inviteTokenRepository.delete({ identifier });
 
-    if (!pendingUser) {
-      const adminInviteDtoWithDefaults = plainToInstance(
-        PendingAdminDto,
-        adminInviteDto,
-      );
-      const token = this.createInvitationToken(adminInviteDtoWithDefaults);
-      adminInviteDtoWithDefaults.inviteToken = token;
+    const token = this.jwtService.sign(
+      { identifier, role: RoleEnum.ADMIN, platform },
+      { expiresIn: '24h' },
+    );
 
-      pendingUser = await this.userService.createPendingAdmin(
-        adminInviteDtoWithDefaults,
-      );
-    }
+    await this.inviteTokenRepository.save(
+      this.inviteTokenRepository.create({ token, identifier, platform }),
+    );
 
-    const inviteUrl = `${this.configService.app.frontendAppUrl}/${FrontendRouteEnum.ADMIN_INVITE}?identifier=${pendingUser.inviteToken?.token}`;
+    const inviteUrl = `${this.configService.app.frontendAppUrl}/${FrontendRouteEnum.ADMIN_INVITE}?token=${token}`;
 
     await this.mailService.sendMail(
       {
@@ -77,13 +83,59 @@ export class AdminInviteService {
       },
       MailProviderTypeEnum.GMAIL,
     );
-
-    return pendingUser;
   }
 
-  createInvitationToken(adminInfo: PendingAdminDto): string {
-    const invitePayload = { ...adminInfo };
-    return this.jwtService.sign(invitePayload, { expiresIn: '24h' });
+  async registerByInvite(dto: RegisterByInviteDto) {
+    const { token, password } = dto;
+
+    let payload: { identifier: string; role: RoleEnum; platform: PlatformEnum };
+    try {
+      payload = this.jwtService.verify(token);
+    } catch {
+      throw new HttpException(
+        'Invalid or expired invite token',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const inviteRecord = await this.inviteTokenRepository.findOne({
+      where: { token },
+    });
+
+    if (!inviteRecord) {
+      throw new HttpException(
+        'Invite token not found or already used',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const { identifier, role, platform } = payload;
+
+    const isUserExist = await this.userService.findByEmailOrPhone(
+      identifier,
+      identifier,
+    );
+
+    if (isUserExist) {
+      throw new HttpException(
+        AuthErrorLocale[AuthErrorCode.AccountExists],
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const encryptedPassword = await bcrypt.hash(password, salt);
+    const identifierType = getIdentifierType(identifier);
+
+    const user = await this.userService.createActiveUser(
+      { identifier, type: identifierType, password: encryptedPassword },
+      role,
+      [platform],
+    );
+
+    await this.inviteTokenRepository.delete({ id: inviteRecord.id });
+
+    return this.profileService.createProfile({}, user.id);
   }
 
   async convertToAdmin(signedInUser: JwtPayload, userData: ConvertToAdminDto) {

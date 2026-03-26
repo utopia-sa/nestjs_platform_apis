@@ -6,11 +6,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CreateProfileDto } from '../profile/dto/create-profile.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
-import { PendingUserEntity } from './entities/pending-user.entity';
-import { PendingUserDto } from './dto/create-pending-user.dto';
 import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
-import { PendingAdminDto } from './dto/create-pending-admin.dto';
 import { UserRoleEntity } from './entities/user-role.entity';
 import { PlatformEnum } from 'src/auth/platform.enum';
 
@@ -19,9 +16,6 @@ export class UserService {
   constructor(
     @InjectRepository(UserEntity)
     private userRepository: Repository<UserEntity>,
-
-    @InjectRepository(PendingUserEntity)
-    private pendingUserRepository: Repository<PendingUserEntity>,
 
     @InjectRepository(UserRoleEntity)
     private roleRepository: Repository<UserRoleEntity>,
@@ -50,71 +44,22 @@ export class UserService {
 
   async createActiveUser(
     user: CreateUserDto,
-    role?: UserRoleEntity,
+    roleName: RoleEnum = RoleEnum.USER,
     platformNames: string[] = [],
   ) {
+    const role = await this.roleRepository.findOneBy({ name: roleName });
+    if (!role) throw new Error(`Role ${roleName} not found`);
+
     const platforms = await this.platformRepository.find({
       where: platformNames.map((name) => ({ name })),
     });
 
     const userEntity = this.userRepository.create({
       ...user,
-      role: role,
-      platforms: platforms,
+      role,
+      platforms,
     });
     return await this.userRepository.save(userEntity);
-  }
-
-  async createPendingUser(pendingUser: PendingUserDto) {
-    const role = await this.roleRepository.findOneBy({
-      name: pendingUser.role || RoleEnum.USER,
-    });
-    if (!role) throw new Error(`Role ${pendingUser.role} not found`);
-
-    const pendingUserEntity = this.pendingUserRepository.create({
-      ...pendingUser,
-      role: role,
-      platform: pendingUser.platform,
-    });
-
-    return await this.pendingUserRepository.save(pendingUserEntity);
-  }
-
-  async createPendingAdmin(pendingAdmin: PendingAdminDto) {
-    const role = await this.roleRepository.findOneBy({
-      name: pendingAdmin.role || RoleEnum.ADMIN,
-    });
-    if (!role) throw new Error(`Role ${pendingAdmin.role} not found`);
-
-    const pendingUserEntity = this.pendingUserRepository.create({
-      ...pendingAdmin,
-      inviteToken: { token: pendingAdmin.inviteToken },
-      role: role,
-    });
-
-    return await this.pendingUserRepository.save(pendingUserEntity);
-  }
-
-  async findPendingUser(identifier: string) {
-    return await this.pendingUserRepository.findOne({
-      where: {
-        identifier: identifier,
-      },
-      withDeleted: true,
-    });
-  }
-
-  async findPendingUserByIdentifierAndPlatform(
-    identifier: string,
-    platform: PlatformEnum,
-  ) {
-    return await this.pendingUserRepository.findOne({
-      where: {
-        identifier: identifier,
-        platform: platform,
-      },
-      withDeleted: true,
-    });
   }
 
   async findUserByIdentifier(identifier: string) {
@@ -129,23 +74,6 @@ export class UserService {
     });
   }
 
-  async findPendingUserByEmailOrPhone(email?: string, phone?: string) {
-    return await this.pendingUserRepository.findOne({
-      where: [{ identifier: email }, { identifier: phone }],
-      relations: { otps: true, role: true },
-      withDeleted: true,
-    });
-  }
-
-  async findPendingUserWithOtps(identifier: string) {
-    return await this.pendingUserRepository.findOne({
-      where: {
-        identifier: identifier,
-      },
-      relations: { otps: true },
-    });
-  }
-
   async findUserWithOtps(identifier: string) {
     return await this.userRepository.findOne({
       where: {
@@ -153,18 +81,6 @@ export class UserService {
       },
       relations: { otps: true },
     });
-  }
-
-  async findPendingUserWithOtpRel(identifier: string) {
-    return await this.pendingUserRepository.findOne({
-      where: {
-        identifier: identifier,
-      },
-    });
-  }
-
-  async removePendingUser(pendingUser: PendingUserEntity) {
-    await this.pendingUserRepository.softDelete({ id: pendingUser.id });
   }
 
   async findByEmail(email: string): Promise<UserEntity | null> {

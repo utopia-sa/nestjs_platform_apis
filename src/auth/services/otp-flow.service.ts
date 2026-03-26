@@ -5,7 +5,6 @@ import { MailService } from '../../mail/mail.service';
 import { SmsService } from '../../sms/sms.service';
 import { ConfigService } from '../../config/config.service';
 import { UserIdentifierTypeEnum } from '../../user/user-identifier-type.enum';
-import { PendingUserEntity } from '../../user/entities/pending-user.entity';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
 import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
 import { SmsProvidersEnum } from '../../sms/providers/sms-providors.enum';
@@ -14,6 +13,7 @@ import { AuthErrorCode } from '../errors/auth-errors.enum';
 import { AuthErrorLocale } from '../errors/auth-errors.locale';
 import { OtpPurposeEnum } from '../../otp/otp-purpose.enum';
 import { platformLanguageEnum } from '../../utils/lang.enum';
+import { PlatformEnum } from '../platform.enum';
 
 /**
  * Handles all OTP-related flows:
@@ -32,10 +32,9 @@ export class OtpFlowService {
 
   async generateAndSendOtp(
     type: UserIdentifierTypeEnum,
-    pendingUserRecord: PendingUserEntity,
+    identifier: string,
     lang: platformLanguageEnum,
   ): Promise<string> {
-    const { identifier } = pendingUserRecord;
     const otpCode = this.otpService.generateOtp();
 
     if (type === UserIdentifierTypeEnum.Email) {
@@ -56,25 +55,31 @@ export class OtpFlowService {
     return otpCode;
   }
 
+  async createRegistrationOtp(
+    identifier: string,
+    platform: PlatformEnum,
+    otpCode: string,
+  ): Promise<void> {
+    await this.otpService.createRegistrationOtp(
+      identifier,
+      platform,
+      otpCode,
+      OtpPurposeEnum.ACCOUNT_REGISTRATION,
+    );
+  }
+
   async verifyRegisterOtp(verifyOtp: VerifyOtpDto): Promise<void> {
     const errorMessage: ErrorLocaleDto =
       AuthErrorLocale[AuthErrorCode.InvalidCredentials];
 
-    const pendingUser = await this.userService.findPendingUserWithOtps(
+    const otp = await this.otpService.findLatestRegistrationOtp(
       verifyOtp.identifier,
     );
 
-    if (!pendingUser) {
+    if (!otp) {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
-    if (pendingUser?.otps) {
-      pendingUser.otps.sort(
-        (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
-      );
-    }
-
-    const otp = pendingUser.otps[0];
     const isValid = await this.otpService.verifyOtp(verifyOtp.otpCode, otp);
 
     if (!isValid) {
@@ -83,6 +88,17 @@ export class OtpFlowService {
         HttpStatus.BAD_REQUEST,
       );
     }
+  }
+
+  async getVerifiedRegistrationOtp(identifier: string, platform: PlatformEnum) {
+    return await this.otpService.findVerifiedRegistrationOtp(
+      identifier,
+      platform,
+    );
+  }
+
+  async deleteRegistrationOtp(id: string): Promise<void> {
+    await this.otpService.deleteOtp(id);
   }
 
   async verifyResetOtp(verifyOtp: VerifyOtpDto): Promise<void> {
@@ -113,17 +129,5 @@ export class OtpFlowService {
     if (!isValid) {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
-  }
-
-  async createOtpForPendingUser(
-    pendingUser: PendingUserEntity,
-    otpCode: string,
-    purpose: OtpPurposeEnum,
-  ): Promise<void> {
-    await this.otpService.createOtpRecordForPendingUsers(
-      pendingUser,
-      otpCode,
-      purpose,
-    );
   }
 }

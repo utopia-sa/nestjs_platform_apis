@@ -14,11 +14,12 @@ import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { ResetIdentifierDto } from './dto/reset/reset-identifier.dto';
 import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 import { JwtPayload } from './payload/jwt.payload';
-import { OptionalAuthGuard } from './guards/optional.guard';
 import { Roles } from './decorators/role.decorator';
 import { RoleEnum } from '../user/role.enum';
 import { RolesGuard } from './guards/role.guard';
 import { ConvertToAdminDto } from './dto/convert-to-admin';
+import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
+import { RegisterByInviteDto } from './dto/register-by-invite.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -72,6 +73,22 @@ export class AuthController {
   }
 
   // ── Admin operations (delegated to AdminInviteService) ──────
+
+  @Post('invite-admin')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  inviteAdmin(
+    @User() user: JwtPayload,
+    @Body() adminInviteDto: RegisterAdminIdentifierDto,
+  ) {
+    return this.adminInviteService.inviteAdmin(adminInviteDto, user);
+  }
+
+  @Post('register-by-invite')
+  registerByInvite(@Body() dto: RegisterByInviteDto) {
+    return this.adminInviteService.registerByInvite(dto);
+  }
 
   @Post('convert-to-admin')
   @ApiBearerAuth('Authorization')

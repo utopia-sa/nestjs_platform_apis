@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PendingUserEntity } from '../user/entities/pending-user.entity';
 import { OtpEntity } from './otp.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserEntity } from '../user/entities/user.entity';
 import { OtpPurposeEnum } from './otp-purpose.enum';
 import { ConfigService } from '../config/config.service';
+import { PlatformEnum } from '../auth/platform.enum';
 
 @Injectable()
 export class OtpService {
@@ -20,8 +20,9 @@ export class OtpService {
     return Math.floor(100000 + Math.random() * 900000).toString();
   }
 
-  async createOtpRecordForPendingUsers(
-    pendingUser: PendingUserEntity,
+  async createRegistrationOtp(
+    identifier: string,
+    platform: PlatformEnum,
     otpCode: string,
     purpose: OtpPurposeEnum,
   ) {
@@ -29,12 +30,39 @@ export class OtpService {
       Date.now() + this.configService.app.otpExpiration * 60 * 1000,
     );
     const otpEntity = this.otpRepository.create({
-      pendingUser: pendingUser,
-      otpCode: otpCode,
-      expiresAt: expiresAt,
-      purpose: purpose,
+      identifier,
+      platform,
+      otpCode,
+      expiresAt,
+      purpose,
     });
     return await this.otpRepository.save(otpEntity);
+  }
+
+  async findLatestRegistrationOtp(identifier: string) {
+    return await this.otpRepository.findOne({
+      where: {
+        identifier,
+        purpose: OtpPurposeEnum.ACCOUNT_REGISTRATION,
+        isVerified: false,
+      },
+      order: { createdDate: 'DESC' },
+    });
+  }
+
+  async findVerifiedRegistrationOtp(
+    identifier: string,
+    platform: PlatformEnum,
+  ) {
+    return await this.otpRepository.findOne({
+      where: {
+        identifier,
+        platform,
+        purpose: OtpPurposeEnum.ACCOUNT_REGISTRATION,
+        isVerified: true,
+      },
+      order: { createdDate: 'DESC' },
+    });
   }
 
   async verifyOtp(sentOtp: string, otpRecord: OtpEntity) {
@@ -68,5 +96,9 @@ export class OtpService {
 
   async makeOtpVerified(otp: OtpEntity) {
     await this.otpRepository.update({ id: otp.id }, { isVerified: true });
+  }
+
+  async deleteOtp(id: string) {
+    await this.otpRepository.delete({ id });
   }
 }

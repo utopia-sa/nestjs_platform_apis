@@ -1,5 +1,4 @@
 import {
-  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -17,17 +16,13 @@ import { LoginResponseDto } from './dto/response/login-response.dto';
 import { UserResponseDto } from '../user/dto/response/user-response.dto';
 import { RegisterIdentifierDto } from './dto/register-identifier.dto';
 import { RegisterInfoDto } from './dto/register-password.dto';
-import { PendingUserDto } from '../user/dto/create-pending-user.dto';
 import { ErrorLocaleDto } from '../common/dto/error-locale.dto';
 import { AuthErrorCode } from './errors/auth-errors.enum';
 import { AuthErrorLocale } from './errors/auth-errors.locale';
 import { RoleEnum } from '../user/role.enum';
-import { OtpPurposeEnum } from '../otp/otp-purpose.enum';
-import { PendingUserEntity } from '../user/entities/pending-user.entity';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
 import { getIdentifierType } from '../utils/identifier-type.util';
-import { RegistrationStrategyFactory } from './factories/registration-strategy.factory';
 
 /**
  * Core authentication service.
@@ -43,51 +38,51 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly otpFlowService: OtpFlowService,
-    private readonly registrationStrategyFactory: RegistrationStrategyFactory,
   ) {}
 
   async registerIdentifier(userIdentifier: RegisterIdentifierDto) {
-    const strategy = this.registrationStrategyFactory.getStrategy(
-      userIdentifier.platform,
+    const { identifier, lang, platform } = userIdentifier;
+    const identifierType = getIdentifierType(identifier);
+
+    const isUserExist = await this.userService.getUserByIdentifierAndPlatform(
+      identifier,
+      platform,
     );
-    return strategy.registerIdentifier(userIdentifier);
-  }
 
-  async registerPassword(userInfo: RegisterInfoDto) {
-    const { identifier, password } = userInfo;
-
-    if (!identifier) {
+    if (isUserExist) {
       throw new HttpException(
-        AuthErrorLocale[AuthErrorCode.MissingContact],
+        `You are already registered on ${platform} platform`,
         HttpStatus.BAD_REQUEST,
       );
     }
 
-    const pendingUser = await this.userService.findPendingUser(identifier);
+    const otpCode = await this.otpFlowService.generateAndSendOtp(
+      identifierType,
+      identifier,
+      lang,
+    );
 
-    if (!pendingUser) {
+    await this.otpFlowService.createRegistrationOtp(identifier, platform, otpCode);
+  }
+
+  async registerPassword(userInfo: RegisterInfoDto) {
+    const { identifier, password, platform } = userInfo;
+
+    const verifiedOtp = await this.otpFlowService.getVerifiedRegistrationOtp(
+      identifier,
+      platform,
+    );
+
+    if (!verifiedOtp) {
       throw new HttpException(
         AuthErrorLocale[AuthErrorCode.UserNotExist],
         HttpStatus.BAD_REQUEST,
       );
     }
 
-    if (pendingUser.deletedDate) {
-      throw new HttpException(
-        AuthErrorLocale[AuthErrorCode.DeletedUser],
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
-    if (pendingUser?.otps) {
-      pendingUser.otps.sort(
-        (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
-      );
-    }
-
-    const otpExpiration = pendingUser?.otps[0].expiresAt.getTime();
     const registerExpiration =
-      otpExpiration + this.configService.app.registerExpandation * 60 * 1000;
+      verifiedOtp.expiresAt.getTime() +
+      this.configService.app.registerExpandation * 60 * 1000;
 
     if (this.isCycleExpired(registerExpiration)) {
       throw new HttpException(
@@ -97,18 +92,15 @@ export class AuthService {
     }
 
     const encryptedPassword = await this.hashPassword(password);
+    const identifierType = getIdentifierType(identifier);
 
     const user = await this.userService.createActiveUser(
-      {
-        identifier: pendingUser.identifier,
-        type: pendingUser.type,
-        password: encryptedPassword,
-      },
-      pendingUser.role,
-      [userInfo.platform],
+      { identifier, type: identifierType, password: encryptedPassword },
+      RoleEnum.USER,
+      [platform],
     );
 
-    await this.userService.removePendingUser(pendingUser);
+    await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id);
 
     return this.profileService.createProfile({}, user.id);
   }

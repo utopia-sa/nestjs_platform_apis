@@ -1,15 +1,19 @@
-import { Entity, Column, ManyToOne, Check } from 'typeorm';
+import { Entity, Column, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
-import { PendingUserEntity } from '../user/entities/pending-user.entity';
 import { UserEntity } from '../user/entities/user.entity';
 import { OtpPurposeEnum } from './otp-purpose.enum';
+import { PlatformEnum } from '../auth/platform.enum';
 
 @Entity('otps')
-@Check(`"pending_user_id" IS NOT NULL OR "user_id" IS NOT NULL`)
 export class OtpEntity extends BaseEntity {
-  @ManyToOne(() => PendingUserEntity, { nullable: true })
-  pendingUser: PendingUserEntity;
+  // Used for registration OTPs (no user record yet)
+  @Column({ nullable: true })
+  identifier: string;
 
+  @Column({ type: 'enum', enum: PlatformEnum, nullable: true })
+  platform: PlatformEnum;
+
+  // Used for user-linked OTPs (e.g. password reset)
   @ManyToOne(() => UserEntity, { nullable: true })
   user: UserEntity;
 

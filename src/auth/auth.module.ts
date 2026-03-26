@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 // Services
 import { AuthService } from './auth.service';
@@ -13,14 +14,12 @@ import { AuthController } from './auth.controller';
 // Strategies
 import { LocalStrategy } from './strategy/local.sterategy';
 import { JwtStrategy } from './strategy/Jwt-strategy';
-import { B2bRegistrationStrategy } from './strategies/registration/b2b-registration.strategy';
-import { B2cRegistrationStrategy } from './strategies/registration/b2c-registration.strategy';
-
-// Factories
-import { RegistrationStrategyFactory } from './factories/registration-strategy.factory';
 
 // Guards
 import { PlatformsGuard } from './guards/platforms.guard';
+
+// Entities
+import { InviteTokenEntity } from '../user/entities/invite-tokens.entity';
 
 // External modules
 import { UserModule } from '../user/user.module';
@@ -39,6 +38,7 @@ import { SmsModule } from '../sms/sms.module';
     OtpModule,
     MailModule,
     SmsModule,
+    TypeOrmModule.forFeature([InviteTokenEntity]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -58,9 +58,6 @@ import { SmsModule } from '../sms/sms.module';
     LocalStrategy,
     JwtStrategy,
     PlatformsGuard,
-    RegistrationStrategyFactory,
-    B2bRegistrationStrategy,
-    B2cRegistrationStrategy,
   ],
   controllers: [AuthController],
 })
