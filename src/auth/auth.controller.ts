@@ -37,9 +37,9 @@ export class AuthController {
     return this.authService.registerIdentifier(createUserDto);
   }
 
-  @Post('verify-register-otp')
+  @Post('verify-otp')
   verifyOtp(@Body() verifyOtp: VerifyOtpDto) {
-    return this.otpFlowService.verifyRegisterOtp(verifyOtp);
+    return this.otpFlowService.verifyOtp(verifyOtp);
   }
 
   @Post('register')
@@ -60,11 +60,6 @@ export class AuthController {
   @Post('reset-identifier-password')
   resetIdentifierPassword(@Body() resetIdentifierDto: ResetIdentifierDto) {
     return this.passwordResetService.resetIdentifier(resetIdentifierDto);
-  }
-
-  @Post('verify-reset-otp')
-  verifyResetOtp(@Body() verifyOtp: VerifyOtpDto) {
-    return this.otpFlowService.verifyResetOtp(verifyOtp);
   }
 
   @Post('reset-password')

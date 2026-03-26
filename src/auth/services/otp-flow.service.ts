@@ -69,12 +69,13 @@ export class OtpFlowService {
     );
   }
 
-  async verifyRegisterOtp(verifyOtp: VerifyOtpDto): Promise<void> {
+  async verifyOtp(verifyOtp: VerifyOtpDto): Promise<void> {
     const errorMessage: ErrorLocaleDto =
       AuthErrorLocale[AuthErrorCode.InvalidCredentials];
 
-    const otp = await this.otpService.findLatestRegistrationOtp(
+    const otp = await this.otpService.findLatestOtp(
       verifyOtp.identifier,
+      verifyOtp.purpose,
     );
 
     if (!otp) {
@@ -98,8 +99,11 @@ export class OtpFlowService {
     );
   }
 
-  async deleteRegistrationOtp(id: string, manager?: EntityManager): Promise<void> {
-    await this.otpService.deleteOtp(id, manager);
+  async deleteRegistrationOtp(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<void> {
+    await this.otpService.softDeleteOtp(id, manager);
   }
 
   async verifyResetOtp(verifyOtp: VerifyOtpDto): Promise<void> {

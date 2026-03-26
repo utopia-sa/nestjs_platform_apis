@@ -39,11 +39,11 @@ export class OtpService {
     return await this.otpRepository.save(otpEntity);
   }
 
-  async findLatestRegistrationOtp(identifier: string) {
+  async findLatestOtp(identifier: string, purpose: OtpPurposeEnum) {
     return await this.otpRepository.findOne({
       where: {
         identifier,
-        purpose: OtpPurposeEnum.ACCOUNT_REGISTRATION,
+        purpose,
         isVerified: false,
       },
       order: { createdDate: 'DESC' },
@@ -103,5 +103,12 @@ export class OtpService {
       ? manager.getRepository(OtpEntity)
       : this.otpRepository;
     await otpRepo.delete({ id });
+  }
+
+  async softDeleteOtp(id: string, manager?: EntityManager) {
+    const otpRepo = manager
+      ? manager.getRepository(OtpEntity)
+      : this.otpRepository;
+    await otpRepo.softDelete({ id });
   }
 }

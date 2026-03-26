@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
 import { IsEmailOrPhone } from '../../utils/decorator/email-or-phone.decorator';
+import { OtpPurposeEnum } from 'src/otp/otp-purpose.enum';
 
 export class VerifyOtpDto {
   @ApiProperty({
@@ -18,4 +19,15 @@ export class VerifyOtpDto {
   @IsNotEmpty()
   @IsString()
   otpCode: string;
+
+  @ApiProperty({
+    examples: [
+      OtpPurposeEnum.ACCOUNT_REGISTRATION,
+      OtpPurposeEnum.PASSWORD_RESET,
+    ],
+    description: 'otp Purpose as enum',
+  })
+  @IsEnum(OtpPurposeEnum)
+  @IsNotEmpty()
+  purpose: OtpPurposeEnum;
 }
