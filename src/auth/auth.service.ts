@@ -101,19 +101,16 @@ export class AuthService {
   }
 
   async registerPassword(userInfo: RegisterInfoDto) {
-    const { name, email, phone, password } = userInfo;
+    const { identifier, password } = userInfo;
 
-    if (!email && !phone) {
+    if (!identifier) {
       throw new HttpException(
         AuthErrorLocale[AuthErrorCode.MissingContact],
         HttpStatus.BAD_REQUEST,
       );
     }
 
-    const pendingUser = await this.userService.findPendingUserByEmailOrPhone(
-      email,
-      phone,
-    );
+    const pendingUser = await this.userService.findPendingUser(identifier);
 
     if (!pendingUser) {
       throw new HttpException(
@@ -160,7 +157,7 @@ export class AuthService {
 
     await this.userService.removePendingUser(pendingUser);
 
-    return this.profileService.createProfile({ name, email, phone }, user.id);
+    return this.profileService.createProfile({}, user.id);
   }
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {

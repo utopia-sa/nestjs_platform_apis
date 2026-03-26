@@ -29,7 +29,7 @@ export class ProfileService {
     });
   }
 
-  async createProfile(profile: CreateProfileDto, userId: string) {
+  async createProfile(profile: Partial<CreateProfileDto>, userId: string) {
     const ProfileEntity = this.profileRepository.create({
       ...profile,
       user: { id: userId },
