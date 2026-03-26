@@ -1,7 +1,7 @@
 import { Entity, Column, OneToOne, JoinColumn, ManyToOne } from 'typeorm';
-import { BaseEntity } from '../database/base-entity';
-import { UserEntity } from '../user/entities/user.entity';
-import { AssetEntity } from '../upload-assets/assets.entity';
+import { BaseEntity } from '../../database/base-entity';
+import { UserEntity } from '../../user/entities/user.entity';
+import { AssetEntity } from '../../upload-assets/assets.entity';
 
 @Entity('profiles')
 export class ProfileEntity extends BaseEntity {

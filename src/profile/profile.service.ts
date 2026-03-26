@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { ProfileEntity } from './profile.entity';
+import { ProfileEntity } from './entities/profile.entity';
 import { BusinessProfileEntity } from './entities/business-profile.entity';
 import { EntityManager, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
