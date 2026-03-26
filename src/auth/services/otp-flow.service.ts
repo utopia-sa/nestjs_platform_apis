@@ -79,10 +79,13 @@ export class OtpFlowService {
     );
 
     if (!otp) {
+      console.log(otp);
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
     const isValid = await this.otpService.verifyOtp(verifyOtp.otpCode, otp);
+
+    console.log(isValid);
 
     if (!isValid) {
       throw new HttpException(

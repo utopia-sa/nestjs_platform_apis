@@ -86,6 +86,7 @@ export class OtpService {
       Date.now() + this.configService.app.otpExpiration * 60 * 1000,
     );
     const otpEntity = this.otpRepository.create({
+      identifier: user.identifier,
       user,
       otpCode,
       expiresAt,

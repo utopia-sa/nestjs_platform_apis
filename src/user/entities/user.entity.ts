@@ -4,9 +4,7 @@ import {
   OneToOne,
   OneToMany,
   ManyToOne,
-  ManyToMany,
   JoinColumn,
-  JoinTable,
   Index,
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
