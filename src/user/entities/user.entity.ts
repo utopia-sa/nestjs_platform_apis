@@ -7,19 +7,25 @@ import {
   ManyToMany,
   JoinColumn,
   JoinTable,
+  Index,
 } from 'typeorm';
+import { Exclude } from 'class-transformer';
+
+import { UserIdentifierTypeEnum } from '../user-identifier-type.enum';
 import { UserRoleEntity } from './user-role.entity';
 import { PlatformEntity } from './platform.entity';
 import { BaseEntity } from '../../database/base-entity';
-import { Exclude } from 'class-transformer';
 import { ProfileEntity } from '../../profile/profile.entity';
 import { BusinessProfileEntity } from '../../profile/business-profile.entity';
-import { UserIdentifierTypeEnum } from '../user-identifier-type.enum';
 import { OtpEntity } from '../../otp/otp.entity';
 import { FavoriteEntity } from '../../favorite/favorite.entity';
 import { OrderEntity } from '../../orders/orders.entity';
 
 @Entity('users')
+@Index('IDX_UNIQUE_IDENTIFIER_PLATFORM', ['identifier', 'platforms'], {
+  unique: true,
+  where: 'deleted_date IS NULL',
+})
 export class UserEntity extends BaseEntity {
   @Column({ nullable: false })
   identifier: string;

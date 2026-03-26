@@ -22,14 +22,6 @@ export class RegisterIdentifierDto {
   lang: platformLanguageEnum;
 
   @ApiProperty({
-    enum: RoleEnum,
-    example: RoleEnum.USER,
-    description: 'Type of User',
-  })
-  @IsOptional()
-  role?: RoleEnum = RoleEnum.USER;
-
-  @ApiProperty({
     enum: PlatformEnum,
     example: PlatformEnum.B2C,
     description: 'Platform to register for',

@@ -27,6 +27,7 @@ import { PendingUserEntity } from '../user/entities/pending-user.entity';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
 import { getIdentifierType } from '../utils/identifier-type.util';
+import { RegistrationStrategyFactory } from './factories/registration-strategy.factory';
 
 /**
  * Core authentication service.
@@ -42,56 +43,14 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly otpFlowService: OtpFlowService,
+    private readonly registrationStrategyFactory: RegistrationStrategyFactory,
   ) {}
 
   async registerIdentifier(userIdentifier: RegisterIdentifierDto) {
-    const { identifier, lang } = userIdentifier;
-    const identifierType = getIdentifierType(identifier);
-
-    const isUserExist =
-      await this.userService.getUserWithPlatformsByIdentifier(identifier);
-
-    if (isUserExist) {
-      const platforms = isUserExist.platforms || [];
-      const hasPlatform = platforms.some(
-        (p) => p.name === userIdentifier.platform,
-      );
-
-      if (hasPlatform) {
-        throw new HttpException(
-          AuthErrorLocale[AuthErrorCode.AccountExists],
-          HttpStatus.BAD_REQUEST,
-        );
-      }
-      // If user exists but NOT for this platform, they can proceed to enable it.
-    }
-
-    const pendingUser = await this.userService.findPendingUser(identifier);
-
-    let pendingUserRecord: PendingUserEntity;
-    if (pendingUser) {
-      pendingUserRecord = pendingUser;
-    } else {
-      const pendingUserDto: PendingUserDto = {
-        ...userIdentifier,
-        type: identifierType,
-        role: userIdentifier.role ?? RoleEnum.USER,
-      };
-      pendingUserRecord =
-        await this.userService.createPendingUser(pendingUserDto);
-    }
-
-    const otpCode = await this.otpFlowService.generateAndSendOtp(
-      identifierType,
-      pendingUserRecord,
-      lang,
+    const strategy = this.registrationStrategyFactory.getStrategy(
+      userIdentifier.platform,
     );
-
-    await this.otpFlowService.createOtpForPendingUser(
-      pendingUserRecord,
-      otpCode,
-      OtpPurposeEnum.ACCOUNT_REGISTRATION,
-    );
+    return strategy.registerIdentifier(userIdentifier);
   }
 
   async registerPassword(userInfo: RegisterInfoDto) {

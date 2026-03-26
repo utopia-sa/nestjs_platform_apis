@@ -13,6 +13,11 @@ import { AuthController } from './auth.controller';
 // Strategies
 import { LocalStrategy } from './strategy/local.sterategy';
 import { JwtStrategy } from './strategy/Jwt-strategy';
+import { B2bRegistrationStrategy } from './strategies/registration/b2b-registration.strategy';
+import { B2cRegistrationStrategy } from './strategies/registration/b2c-registration.strategy';
+
+// Factories
+import { RegistrationStrategyFactory } from './factories/registration-strategy.factory';
 
 // Guards
 import { PlatformsGuard } from './guards/platforms.guard';
@@ -53,6 +58,9 @@ import { SmsModule } from '../sms/sms.module';
     LocalStrategy,
     JwtStrategy,
     PlatformsGuard,
+    RegistrationStrategyFactory,
+    B2bRegistrationStrategy,
+    B2cRegistrationStrategy,
   ],
   controllers: [AuthController],
 })

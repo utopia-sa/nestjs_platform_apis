@@ -12,6 +12,7 @@ import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { PendingAdminDto } from './dto/create-pending-admin.dto';
 import { UserRoleEntity } from './entities/user-role.entity';
+import { PlatformEnum } from 'src/auth/platform.enum';
 
 @Injectable()
 export class UserService {
@@ -103,6 +104,19 @@ export class UserService {
     });
   }
 
+  async findPendingUserByIdentifierAndPlatform(
+    identifier: string,
+    platform: PlatformEnum,
+  ) {
+    return await this.pendingUserRepository.findOne({
+      where: {
+        identifier: identifier,
+        platform: platform,
+      },
+      withDeleted: true,
+    });
+  }
+
   async findUserByIdentifier(identifier: string) {
     return await this.userRepository.findOne({
       where: { identifier: identifier },
@@ -176,6 +190,16 @@ export class UserService {
     return await this.userRepository.findOne({
       where: { identifier: identifier },
       relations: { platforms: true },
+    });
+  }
+
+  async getUserByIdentifierAndPlatform(
+    identifier: string,
+    platform: PlatformEnum,
+  ): Promise<UserEntity | null> {
+    return await this.userRepository.findOne({
+      where: { identifier: identifier, platforms: { name: platform } },
+      relations: { platforms: true, role: true },
     });
   }
 
