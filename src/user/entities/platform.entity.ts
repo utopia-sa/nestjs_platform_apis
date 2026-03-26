@@ -1,4 +1,4 @@
-import { Entity, Column, ManyToMany } from 'typeorm';
+import { Entity, Column, OneToMany } from 'typeorm';
 import { BaseEntity } from '../../database/base-entity';
 import { UserEntity } from './user.entity';
 
@@ -10,6 +10,6 @@ export class PlatformEntity extends BaseEntity {
   @Column({ nullable: true })
   description: string;
 
-  @ManyToMany(() => UserEntity, (user) => user.platforms)
+  @OneToMany(() => UserEntity, (user) => user.platform)
   users: UserEntity[];
 }

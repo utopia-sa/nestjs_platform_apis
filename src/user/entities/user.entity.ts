@@ -22,7 +22,7 @@ import { FavoriteEntity } from '../../favorite/favorite.entity';
 import { OrderEntity } from '../../orders/orders.entity';
 
 @Entity('users')
-@Index('IDX_UNIQUE_IDENTIFIER_PLATFORM', ['identifier', 'platforms'], {
+@Index('IDX_UNIQUE_IDENTIFIER_PLATFORM', ['identifier', 'platform'], {
   unique: true,
   where: 'deleted_date IS NULL',
 })
@@ -62,13 +62,16 @@ export class UserEntity extends BaseEntity {
   )
   businessProfile: BusinessProfileEntity;
 
-  @ManyToMany(() => PlatformEntity, (platform) => platform.users)
-  @JoinTable({ name: 'user_platforms' })
-  platforms: PlatformEntity[];
+  @ManyToOne(() => PlatformEntity, (platform) => platform.users)
+  @JoinColumn({ name: 'platform_id' })
+  platform: PlatformEntity;
 
   @OneToMany(() => FavoriteEntity, (fav) => fav.user)
   favorites: FavoriteEntity[];
 
   @OneToMany(() => OrderEntity, (order) => order.user)
   orders: OrderEntity[];
+
+  @Column({ default: false })
+  isActive: boolean;
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ILike, Repository } from 'typeorm';
+import { EntityManager, ILike, Repository } from 'typeorm';
 import { UserEntity } from './entities/user.entity';
 import { PlatformEntity } from './entities/platform.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -42,24 +42,39 @@ export class UserService {
     return await this.userRepository.save(userEntity);
   }
 
-  async createActiveUser(
+  async createUserWithPlatform(
     user: CreateUserDto,
     roleName: RoleEnum = RoleEnum.USER,
-    platformNames: string[] = [],
+    platformName: string,
+    isActive: boolean,
+    manager?: EntityManager,
   ) {
-    const role = await this.roleRepository.findOneBy({ name: roleName });
+    const roleRepo = manager
+      ? manager.getRepository(UserRoleEntity)
+      : this.roleRepository;
+    const platformRepo = manager
+      ? manager.getRepository(PlatformEntity)
+      : this.platformRepository;
+    const userRepo = manager
+      ? manager.getRepository(UserEntity)
+      : this.userRepository;
+
+    const role = await roleRepo.findOneBy({ name: roleName });
     if (!role) throw new Error(`Role ${roleName} not found`);
 
-    const platforms = await this.platformRepository.find({
-      where: platformNames.map((name) => ({ name })),
+    const platform = await platformRepo.findOneBy({
+      name: platformName,
     });
 
-    const userEntity = this.userRepository.create({
+    if (!platform) throw new Error(`Platform ${platformName} not found`);
+
+    const userEntity = userRepo.create({
       ...user,
       role,
-      platforms,
+      platform,
+      isActive: isActive,
     });
-    return await this.userRepository.save(userEntity);
+    return await userRepo.save(userEntity);
   }
 
   async findUserByIdentifier(identifier: string) {
@@ -100,12 +115,12 @@ export class UserService {
     });
   }
 
-  async getUserWithPlatformsByIdentifier(
+  async getUserWithPlatformByIdentifier(
     identifier: string,
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
       where: { identifier: identifier },
-      relations: { platforms: true },
+      relations: { platform: true },
     });
   }
 
@@ -114,8 +129,8 @@ export class UserService {
     platform: PlatformEnum,
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
-      where: { identifier: identifier, platforms: { name: platform } },
-      relations: { platforms: true, role: true },
+      where: { identifier: identifier, platform: { name: platform } },
+      relations: { platform: true, role: true },
     });
   }
 
@@ -129,10 +144,10 @@ export class UserService {
         password: true,
         role: true,
         profile: true,
-        platforms: true,
+        platform: true,
       },
       where: { identifier: identifier },
-      relations: { profile: true, platforms: true },
+      relations: { profile: true, platform: true },
     });
   }
 

@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { UserService } from '../../user/user.service';
 import { MailService } from '../../mail/mail.service';
 import { ConfigService } from '../../config/config.service';
@@ -34,6 +34,7 @@ export class AdminInviteService {
     private readonly profileService: ProfileService,
     @InjectRepository(InviteTokenEntity)
     private readonly inviteTokenRepository: Repository<InviteTokenEntity>,
+    private readonly dataSource: DataSource,
   ) {}
 
   async inviteAdmin(
@@ -127,15 +128,19 @@ export class AdminInviteService {
     const encryptedPassword = await bcrypt.hash(password, salt);
     const identifierType = getIdentifierType(identifier);
 
-    const user = await this.userService.createActiveUser(
-      { identifier, type: identifierType, password: encryptedPassword },
-      role,
-      [platform],
-    );
+    return await this.dataSource.transaction(async (manager) => {
+      const user = await this.userService.createUserWithPlatform(
+        { identifier, type: identifierType, password: encryptedPassword },
+        role,
+        platform,
+        platform === PlatformEnum.B2C ? true : false,
+        manager,
+      );
 
-    await this.inviteTokenRepository.delete({ id: inviteRecord.id });
+      await manager.getRepository(InviteTokenEntity).delete({ id: inviteRecord.id });
 
-    return this.profileService.createProfile({}, user.id);
+      return this.profileService.createProfile({}, user.id, manager);
+    });
   }
 
   async convertToAdmin(signedInUser: JwtPayload, userData: ConvertToAdminDto) {

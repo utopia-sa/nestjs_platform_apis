@@ -6,7 +6,6 @@ import { CreateUserDto } from '../../../user/dto/create-user.dto';
 
 import { UserEntity } from '../../../user/entities/user.entity';
 import { UserService } from '../../../user/user.service';
-import { PendingUserEntity } from '../../../user/entities/pending-user.entity';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
 import { RoleEnum } from '../../../user/role.enum';
 import { UserRoleEntity } from '../../../user/entities/user-role.entity';
@@ -18,16 +17,10 @@ import { PlatformEnum } from '../../../auth/platform.enum';
 
 export async function seedUsers(dataSource: DataSource) {
   const userRepo = dataSource.getRepository(UserEntity);
-  const pendingUserRepo = dataSource.getRepository(PendingUserEntity);
   const roleRepo = dataSource.getRepository(UserRoleEntity);
   const platformRepo = dataSource.getRepository(PlatformEntity);
 
-  const userService = new UserService(
-    userRepo,
-    pendingUserRepo,
-    roleRepo,
-    platformRepo,
-  );
+  const userService = new UserService(userRepo, roleRepo, platformRepo);
 
   // Seed Roles if missing (already called in seed.ts, but good to ensure)
   await seedUserRoles(dataSource);
@@ -74,9 +67,12 @@ export async function seedUsers(dataSource: DataSource) {
       email: adminIdentifier,
     };
 
-    await userService.createActiveUser(adminUser, undefined, [
+    await userService.createUserWithPlatform(
+      adminUser,
+      RoleEnum.ADMIN,
       PlatformEnum.B2C,
-    ]);
+      true,
+    );
     const adminEntity = await userService.findUserByIdentifier(adminIdentifier);
     if (adminEntity) {
       await userService.updateUserRole(adminEntity.id, RoleEnum.ADMIN);
@@ -98,7 +94,12 @@ export async function seedUsers(dataSource: DataSource) {
       email: modIdentifier,
     };
 
-    await userService.createActiveUser(modUser, undefined, [PlatformEnum.B2C]);
+    await userService.createUserWithPlatform(
+      modUser,
+      RoleEnum.MODERATOR,
+      PlatformEnum.B2C,
+      true,
+    );
     const modEntity = await userService.findUserByIdentifier(modIdentifier);
     if (modEntity) {
       await userService.updateUserRole(modEntity.id, RoleEnum.MODERATOR);

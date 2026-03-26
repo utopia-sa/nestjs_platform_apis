@@ -4,6 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../user/user.service';
@@ -38,6 +39,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly otpFlowService: OtpFlowService,
+    private readonly dataSource: DataSource,
   ) {}
 
   async registerIdentifier(userIdentifier: RegisterIdentifierDto) {
@@ -62,7 +64,11 @@ export class AuthService {
       lang,
     );
 
-    await this.otpFlowService.createRegistrationOtp(identifier, platform, otpCode);
+    await this.otpFlowService.createRegistrationOtp(
+      identifier,
+      platform,
+      otpCode,
+    );
   }
 
   async registerPassword(userInfo: RegisterInfoDto) {
@@ -74,6 +80,8 @@ export class AuthService {
     );
 
     if (!verifiedOtp) {
+      console.log(verifiedOtp);
+      console.log('HI');
       throw new HttpException(
         AuthErrorLocale[AuthErrorCode.UserNotExist],
         HttpStatus.BAD_REQUEST,
@@ -94,15 +102,19 @@ export class AuthService {
     const encryptedPassword = await this.hashPassword(password);
     const identifierType = getIdentifierType(identifier);
 
-    const user = await this.userService.createActiveUser(
-      { identifier, type: identifierType, password: encryptedPassword },
-      RoleEnum.USER,
-      [platform],
-    );
+    return await this.dataSource.transaction(async (manager) => {
+      const user = await this.userService.createUserWithPlatform(
+        { identifier, type: identifierType, password: encryptedPassword },
+        RoleEnum.USER,
+        platform,
+        platform === PlatformEnum.B2C ? true : false,
+        manager,
+      );
 
-    await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id);
+      await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id, manager);
 
-    return this.profileService.createProfile({}, user.id);
+      return this.profileService.createProfile({}, user.id, manager);
+    });
   }
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
@@ -128,7 +140,7 @@ export class AuthService {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
 
-    const hasPlatformAccess = user.platforms?.some((p) => p.name === platform);
+    const hasPlatformAccess = user.platform?.name === platform;
     if (!hasPlatformAccess) {
       throw new UnauthorizedException(
         `You do not have access to the ${platform} platform.`,

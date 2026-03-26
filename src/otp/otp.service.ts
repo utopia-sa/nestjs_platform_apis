@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { OtpEntity } from './otp.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { UserEntity } from '../user/entities/user.entity';
 import { OtpPurposeEnum } from './otp-purpose.enum';
 import { ConfigService } from '../config/config.service';
@@ -98,7 +98,10 @@ export class OtpService {
     await this.otpRepository.update({ id: otp.id }, { isVerified: true });
   }
 
-  async deleteOtp(id: string) {
-    await this.otpRepository.delete({ id });
+  async deleteOtp(id: string, manager?: EntityManager) {
+    const otpRepo = manager
+      ? manager.getRepository(OtpEntity)
+      : this.otpRepository;
+    await otpRepo.delete({ id });
   }
 }

@@ -5,7 +5,7 @@ import { AssetEntity } from '../upload-assets/assets.entity';
 
 @Entity('profiles')
 export class ProfileEntity extends BaseEntity {
-  @Column()
+  @Column({ nullable: true })
   name: string;
 
   @Column({ nullable: true })

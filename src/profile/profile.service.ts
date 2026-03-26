@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ProfileEntity } from './profile.entity';
 import { BusinessProfileEntity } from './business-profile.entity';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { JwtPayload } from '../auth/payload/jwt.payload';
@@ -29,12 +29,20 @@ export class ProfileService {
     });
   }
 
-  async createProfile(profile: Partial<CreateProfileDto>, userId: string) {
-    const ProfileEntity = this.profileRepository.create({
+  async createProfile(
+    profile: Partial<CreateProfileDto>,
+    userId: string,
+    manager?: EntityManager,
+  ) {
+    const profileRepo = manager
+      ? manager.getRepository(ProfileEntity)
+      : this.profileRepository;
+
+    const ProfileEntityToSave = profileRepo.create({
       ...profile,
       user: { id: userId },
     });
-    return await this.profileRepository.save(ProfileEntity);
+    return await profileRepo.save(ProfileEntityToSave);
   }
 
   async updateProfile(user: JwtPayload, updateProfileDto: UpdateProfileDto) {
@@ -100,11 +108,11 @@ export class ProfileService {
           password: true,
           type: true,
           role: { name: true },
-          platforms: { name: true },
+          platform: { name: true },
         },
       },
       where: [{ phone: identifier }, { email: identifier }],
-      relations: { user: { role: true, platforms: true } },
+      relations: { user: { role: true, platform: true } },
     });
   }
 

@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { EntityManager } from 'typeorm';
 import { UserService } from '../../user/user.service';
 import { OtpService } from '../../otp/otp.service';
 import { MailService } from '../../mail/mail.service';
@@ -97,8 +98,8 @@ export class OtpFlowService {
     );
   }
 
-  async deleteRegistrationOtp(id: string): Promise<void> {
-    await this.otpService.deleteOtp(id);
+  async deleteRegistrationOtp(id: string, manager?: EntityManager): Promise<void> {
+    await this.otpService.deleteOtp(id, manager);
   }
 
   async verifyResetOtp(verifyOtp: VerifyOtpDto): Promise<void> {
