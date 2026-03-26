@@ -95,6 +95,7 @@ export class UserService {
         identifier: identifier,
       },
       relations: { otps: true },
+      order: { otps: { createdDate: 'DESC' } },
     });
   }
 
