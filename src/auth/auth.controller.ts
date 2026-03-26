@@ -32,12 +32,8 @@ export class AuthController {
   // ── Registration flow ───────────────────────────────────────
 
   @Post('register-identifier')
-  @UseGuards(OptionalAuthGuard)
-  registerEmail(
-    @Body() createUserDto: RegisterIdentifierDto,
-    @User() user: JwtPayload,
-  ) {
-    return this.authService.registerIdentifier(createUserDto, user);
+  registerEmail(@Body() createUserDto: RegisterIdentifierDto) {
+    return this.authService.registerIdentifier(createUserDto);
   }
 
   @Post('verify-register-otp')

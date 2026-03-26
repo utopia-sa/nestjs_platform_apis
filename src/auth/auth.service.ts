@@ -26,6 +26,7 @@ import { OtpPurposeEnum } from '../otp/otp-purpose.enum';
 import { PendingUserEntity } from '../user/entities/pending-user.entity';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
+import { getIdentifierType } from '../utils/identifier-type.util';
 
 /**
  * Core authentication service.
@@ -43,20 +44,9 @@ export class AuthService {
     private readonly otpFlowService: OtpFlowService,
   ) {}
 
-  async registerIdentifier(
-    userIdentifier: RegisterIdentifierDto,
-    user: JwtPayload,
-  ) {
-    const { identifier, type, lang } = userIdentifier;
-    const requesterRole = user ? user.role : undefined;
-
-    if (requesterRole && requesterRole !== RoleEnum.ADMIN) {
-      throw new ForbiddenException('Only admin role is allowed.');
-    }
-
-    if (!requesterRole) {
-      userIdentifier.role = RoleEnum.USER;
-    }
+  async registerIdentifier(userIdentifier: RegisterIdentifierDto) {
+    const { identifier, lang } = userIdentifier;
+    const identifierType = getIdentifierType(identifier);
 
     const isUserExist =
       await this.userService.getUserWithPlatformsByIdentifier(identifier);
@@ -82,13 +72,17 @@ export class AuthService {
     if (pendingUser) {
       pendingUserRecord = pendingUser;
     } else {
-      const pendingUserDto: PendingUserDto = userIdentifier as PendingUserDto;
+      const pendingUserDto: PendingUserDto = {
+        ...userIdentifier,
+        type: identifierType,
+        role: userIdentifier.role ?? RoleEnum.USER,
+      };
       pendingUserRecord =
         await this.userService.createPendingUser(pendingUserDto);
     }
 
     const otpCode = await this.otpFlowService.generateAndSendOtp(
-      type,
+      identifierType,
       pendingUserRecord,
       lang,
     );
