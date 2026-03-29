@@ -1,7 +1,7 @@
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
 
-import { CreateProfileDto } from '../../../profile/dto/create-b2c-profile.dto';
+// import { CreateProfileDto } from '../../../profile/dto/create-profile.dto';
 import { CreateUserDto } from '../../../user/dto/create-user.dto';
 
 import { UserEntity } from '../../../user/entities/user.entity';
@@ -12,6 +12,7 @@ import { UserRoleEntity } from '../../../user/entities/user-role.entity';
 import { PlatformEntity } from '../../../user/entities/platform.entity';
 import { seedUserRoles } from './user-role.seed';
 import { PlatformEnum } from '../../../auth/platform.enum';
+import { CreateB2CProfileDto } from 'src/profile/b2c/dto/create-b2c-profile.dto';
 
 // ... existing code for countries seeding ...
 
@@ -61,7 +62,7 @@ export async function seedUsers(dataSource: DataSource) {
       type: UserIdentifierTypeEnum.Email,
       password: adminPassword,
     };
-    const adminProfile: CreateProfileDto = {
+    const adminProfile: CreateB2CProfileDto = {
       name: 'Admin',
       legalName: 'Default Admin',
       email: adminIdentifier,
@@ -88,7 +89,7 @@ export async function seedUsers(dataSource: DataSource) {
       type: UserIdentifierTypeEnum.Email,
       password: modPassword,
     };
-    const modProfile: CreateProfileDto = {
+    const modProfile: CreateB2CProfileDto = {
       name: 'Default Moderator',
       legalName: 'Default Moderator',
       email: modIdentifier,

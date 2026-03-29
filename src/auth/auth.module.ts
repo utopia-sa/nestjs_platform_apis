@@ -23,7 +23,7 @@ import { InviteTokenEntity } from '../user/entities/invite-tokens.entity';
 
 // External modules
 import { UserModule } from '../user/user.module';
-import { ProfileModule } from '../profile/profile.module';
+import { B2CProfileModule } from '../profile/b2c/b2c-profile.module';
 import { ConfigModule } from '../config/config.module';
 import { ConfigService } from '../config/config.service';
 import { OtpModule } from '../otp/otp.module';
@@ -33,7 +33,7 @@ import { SmsModule } from '../sms/sms.module';
 @Module({
   imports: [
     UserModule,
-    ProfileModule,
+    B2CProfileModule,
     ConfigModule,
     OtpModule,
     MailModule,

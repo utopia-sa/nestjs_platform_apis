@@ -8,7 +8,7 @@ import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../user/user.service';
-import { ProfileService } from '../profile/profile.service';
+import { B2CProfileService } from '../profile/b2c/b2c-profile.service';
 import { ConfigService } from '../config/config.service';
 import { LoginDto } from './dto/login-user.dto';
 import { UserEntity } from '../user/entities/user.entity';
@@ -36,7 +36,7 @@ import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
 export class AuthService {
   constructor(
     private readonly userService: UserService,
-    private readonly profileService: ProfileService,
+    private readonly b2cProfileService: B2CProfileService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly otpFlowService: OtpFlowService,
@@ -114,7 +114,7 @@ export class AuthService {
 
       await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id, manager);
 
-      return this.profileService.createProfile(
+      return this.b2cProfileService.createProfile(
         {
           email:
             identifierType === UserIdentifierTypeEnum.Email
@@ -137,7 +137,7 @@ export class AuthService {
     const { identifier, password, platform } = loginDto;
 
     const userProfile =
-      await this.profileService.getProfileWithUserCredInfo(identifier);
+      await this.b2cProfileService.getProfileWithUserCredInfo(identifier);
 
     if (!userProfile) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
@@ -166,7 +166,7 @@ export class AuthService {
       );
     }
 
-    const userResponse = this.profileService.toUserResponse(
+    const userResponse = this.b2cProfileService.toUserResponse(
       userProfile,
       platform,
     );

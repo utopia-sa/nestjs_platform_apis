@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthService } from './auth.service';
 import { UserService } from '../../user/user.service';
-import { ProfileService } from '../../profile/profile.service';
+import { B2CProfileService } from '../../profile/b2c/b2c-profile.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '../../config/config.service';
 import { OtpFlowService } from './otp-flow.service';
@@ -17,7 +17,7 @@ import { AuthErrorLocale } from '../errors/auth-errors.locale';
 describe('AuthService', () => {
   let authService: AuthService;
   let userService: jest.Mocked<UserService>;
-  let profileService: jest.Mocked<ProfileService>;
+  let b2cProfileService: jest.Mocked<B2CProfileService>;
   let jwtService: jest.Mocked<JwtService>;
   let configService: jest.Mocked<ConfigService>;
   let otpFlowService: jest.Mocked<OtpFlowService>;
@@ -60,7 +60,7 @@ describe('AuthService', () => {
       providers: [
         AuthService,
         { provide: UserService, useValue: mockUserService },
-        { provide: ProfileService, useValue: mockProfileService },
+        { provide: B2CProfileService, useValue: mockProfileService },
         { provide: JwtService, useValue: mockJwtService },
         { provide: ConfigService, useValue: mockConfigService },
         { provide: OtpFlowService, useValue: mockOtpFlowService },
@@ -69,7 +69,7 @@ describe('AuthService', () => {
 
     authService = module.get<AuthService>(AuthService);
     userService = module.get(UserService);
-    profileService = module.get(ProfileService);
+    b2cProfileService = module.get(B2CProfileService);
     jwtService = module.get(JwtService);
     configService = module.get(ConfigService);
     otpFlowService = module.get(OtpFlowService);
@@ -165,7 +165,7 @@ describe('AuthService', () => {
 
   describe('login', () => {
     it('should throw an UnauthorizedException if the user profile does not exist', async () => {
-      profileService.getProfileWithUserCredInfo.mockResolvedValueOnce(null);
+      b2cProfileService.getProfileWithUserCredInfo.mockResolvedValueOnce(null);
 
       await expect(
         authService.login({
@@ -182,7 +182,7 @@ describe('AuthService', () => {
 
     it('should throw an UnauthorizedException if the password does not match', async () => {
       const mockProfile: any = { user: { password: 'hashedpassword' } };
-      profileService.getProfileWithUserCredInfo.mockResolvedValueOnce(
+      b2cProfileService.getProfileWithUserCredInfo.mockResolvedValueOnce(
         mockProfile,
       );
 
@@ -203,14 +203,14 @@ describe('AuthService', () => {
 
     it('should return a LoginResponseDto string token if credentials are valid', async () => {
       const mockProfile: any = { user: { password: 'hashedpassword' } };
-      profileService.getProfileWithUserCredInfo.mockResolvedValueOnce(
+      b2cProfileService.getProfileWithUserCredInfo.mockResolvedValueOnce(
         mockProfile,
       );
 
       jest.spyOn(authService, 'comparePassword').mockResolvedValueOnce(true);
 
       const mockUserResponse: any = { id: '1', email: 'test@test.com' };
-      profileService.toUserResponse.mockReturnValueOnce(mockUserResponse);
+      b2cProfileService.toUserResponse.mockReturnValueOnce(mockUserResponse);
       jwtService.sign.mockReturnValueOnce('mock-jwt-token');
 
       const result = await authService.login({

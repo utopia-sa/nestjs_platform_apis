@@ -4,12 +4,11 @@ import { UserEntity } from './entities/user.entity';
 import { PlatformEntity } from './entities/platform.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
-import { CreateProfileDto } from '../profile/dto/create-b2c-profile.dto';
-import { UserResponseDto } from './dto/response/user-response.dto';
 import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { UserRoleEntity } from './entities/user-role.entity';
-import { PlatformEnum } from 'src/auth/platform.enum';
+import { PlatformEnum } from '../auth/platform.enum';
+import { CreateB2CProfileDto } from '../profile/b2c/dto/create-b2c-profile.dto';
 
 @Injectable()
 export class UserService {
@@ -26,7 +25,7 @@ export class UserService {
 
   async createUser(
     user: CreateUserDto,
-    profile: CreateProfileDto,
+    profile: CreateB2CProfileDto,
     roleName?: RoleEnum,
   ) {
     const role = await this.roleRepository.findOneBy({

@@ -1,6 +1,6 @@
 import { IsString, IsOptional, IsNotEmpty } from 'class-validator';
 
-export class CreateProfileDto {
+export class CreateB2CProfileDto {
   @IsString()
   @IsNotEmpty()
   name: string;

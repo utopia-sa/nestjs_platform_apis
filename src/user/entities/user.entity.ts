@@ -13,8 +13,8 @@ import { UserIdentifierTypeEnum } from '../user-identifier-type.enum';
 import { UserRoleEntity } from './user-role.entity';
 import { PlatformEntity } from './platform.entity';
 import { BaseEntity } from '../../database/base-entity';
-import { ProfileEntity } from '../../profile/entities/b2c-profile.entity';
-import { BusinessProfileEntity } from '../../profile/entities/b2b-profile.entity';
+import { B2CProfileEntity } from '../../profile/b2c/entities/b2c-profile.entity';
+import { BusinessProfileEntity } from '../../profile/b2b/entities/b2b-profile.entity';
 import { OtpEntity } from '../../otp/otp.entity';
 import { FavoriteEntity } from '../../favorite/favorite.entity';
 import { OrderEntity } from '../../orders/orders.entity';
@@ -46,10 +46,10 @@ export class UserEntity extends BaseEntity {
   @Exclude()
   password: string;
 
-  @OneToOne(() => ProfileEntity, (profile) => profile.user, {
+  @OneToOne(() => B2CProfileEntity, (profile) => profile.user, {
     cascade: ['insert'],
   })
-  profile: ProfileEntity;
+  profile: B2CProfileEntity;
 
   @OneToOne(
     () => BusinessProfileEntity,
