@@ -2,6 +2,8 @@ import { Entity, Column, OneToOne, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../database/base-entity';
 import { UserEntity } from '../../../user/entities/user.entity';
 import { AssetEntity } from '../../../upload-assets/assets.entity';
+import { CountryEntity } from 'src/location/entitites/country.entity';
+import { CityEntity } from 'src/location/entitites/city.entity';
 
 @Entity('business_profiles')
 export class BusinessProfileEntity extends BaseEntity {
@@ -21,12 +23,6 @@ export class BusinessProfileEntity extends BaseEntity {
   companyName: string;
 
   @Column({ nullable: true })
-  companyCountry: string;
-
-  @Column({ nullable: true })
-  companyCity: string;
-
-  @Column({ nullable: true })
   companyPostalCode: string;
 
   @Column({ nullable: true })
@@ -34,6 +30,14 @@ export class BusinessProfileEntity extends BaseEntity {
 
   @Column({ nullable: false, default: false })
   isApproved: boolean;
+
+  @ManyToOne(() => CountryEntity, { nullable: true })
+  @JoinColumn()
+  companyCountry: CountryEntity;
+
+  @ManyToOne(() => CityEntity, { nullable: true })
+  @JoinColumn()
+  companyCity: CityEntity;
 
   @ManyToOne(() => UserEntity, { nullable: true })
   @JoinColumn()

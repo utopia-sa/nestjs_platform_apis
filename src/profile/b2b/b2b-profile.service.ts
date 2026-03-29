@@ -28,6 +28,12 @@ export class B2BProfileService {
     const ProfileEntityToSave = profileRepo.create({
       ...profile,
       user: { id: userId },
+      companyCity: profile.companyCity
+        ? { id: profile.companyCity }
+        : undefined,
+      companyCountry: profile.companyCountry
+        ? { id: profile.companyCountry }
+        : undefined,
     });
     return await profileRepo.save(ProfileEntityToSave);
   }
@@ -81,7 +87,7 @@ export class B2BProfileService {
 
   async updateUserBusinessProfileRecord(
     recordId: string,
-    updateData: Partial<BusinessProfileEntity>,
+    updateData: UpdateBusinessProfileDto,
     manager?: EntityManager,
   ) {
     const profileRepo = manager
@@ -89,8 +95,14 @@ export class B2BProfileService {
       : this.businessProfileRepository;
 
     const updatingEntity = profileRepo.create({
-      ...updateData,
       id: recordId,
+      ...updateData,
+      companyCity: updateData.companyCity
+        ? { id: updateData.companyCity }
+        : undefined,
+      companyCountry: updateData.companyCountry
+        ? { id: updateData.companyCountry }
+        : undefined,
     });
 
     return await profileRepo.save(updatingEntity);
