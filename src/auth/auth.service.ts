@@ -171,19 +171,22 @@ export class AuthService {
     return result;
   }
 
-  async getMe(user: JwtPayload) {
-    const { id } = user;
-    const isUserExist = await this.userService.checkUserExist(id);
+  async getMe(payload: JwtPayload) {
+    const { id, platform } = payload;
+    const user = await this.userService.findUserById(id);
 
-    if (!isUserExist) {
+    if (!user) {
       throw new UnauthorizedException('You are not authenticated');
     }
 
-    // const userResponse = this.b2cProfileService.toUserResponse(
-    //   userProfile,
-    //   platform,
-    // );
-    return user;
+    const hasPlatformAccess = user.platform?.name === platform;
+    if (!hasPlatformAccess) {
+      throw new UnauthorizedException(
+        `You do not have access to the ${platform} platform.`,
+      );
+    }
+
+    return this.userService.toUserResponse(user);
   }
 
   async validateUser(

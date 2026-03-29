@@ -87,6 +87,7 @@ export class UserService {
   async findUserById(id: string) {
     return await this.userRepository.findOne({
       where: { id: id },
+      relations: { platform: true, role: true },
     });
   }
 

@@ -20,7 +20,7 @@ import { RolesGuard } from './guards/role.guard';
 import { ConvertToAdminDto } from './dto/convert-to-admin';
 import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
 import { RegisterByInviteDto } from './dto/register-by-invite.dto';
-
+import { UserResponseDto } from '../user/dto/response/user-response.dto';
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -100,8 +100,9 @@ export class AuthController {
 
   @Get('me')
   @ApiBearerAuth('Authorization')
+  @ApiOkResponse({ type: UserResponseDto })
   @UseGuards(JwtAuthGuard)
-  getMe(@User() user: JwtPayload) {
+  getMe(@User() user: JwtPayload): Promise<UserResponseDto> {
     return this.authService.getMe(user);
   }
 }
