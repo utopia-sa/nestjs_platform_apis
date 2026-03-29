@@ -5,12 +5,15 @@ import { BusinessProfileEntity } from './entities/b2b-profile.entity';
 import { UpdateBusinessProfileDto } from './dto/update-b2b-profile.dto';
 import { CreateBusinessProfileDto } from './dto/create-b2b-profile.dto';
 import { JwtPayload } from '../../auth/payload/jwt.payload';
+import { UserService } from '../../user/user.service';
 
 @Injectable()
 export class B2BProfileService {
   constructor(
     @InjectRepository(BusinessProfileEntity)
     private businessProfileRepository: Repository<BusinessProfileEntity>,
+
+    private userService: UserService,
   ) {}
 
   async createProfile(
@@ -32,18 +35,39 @@ export class B2BProfileService {
   async updateProfileB2B(
     user: JwtPayload,
     updateProfileDto: UpdateBusinessProfileDto,
+    manager?: EntityManager,
   ) {
     const userId = user.id;
+    const entityManager = manager || this.businessProfileRepository.manager;
 
-    const existingProfile = await this.getUserBusinessProfileRecord(userId);
+    const existingProfile = await this.getUserBusinessProfileRecord(
+      userId,
+      entityManager,
+    );
 
-    return await this.updateUserBusinessProfileRecord(existingProfile.id, {
-      ...updateProfileDto,
-    });
+    const updatedProfile = await this.updateUserBusinessProfileRecord(
+      existingProfile.id,
+      {
+        ...updateProfileDto,
+      },
+      entityManager,
+    );
+
+    await this.userService.updateUser(
+      userId,
+      { isProfileCompleted: true },
+      entityManager,
+    );
+
+    return updatedProfile;
   }
 
-  async getUserBusinessProfileRecord(userId: string) {
-    const existingProfile = await this.businessProfileRepository.findOne({
+  async getUserBusinessProfileRecord(userId: string, manager?: EntityManager) {
+    const profileRepo = manager
+      ? manager.getRepository(BusinessProfileEntity)
+      : this.businessProfileRepository;
+
+    const existingProfile = await profileRepo.findOne({
       where: { user: { id: userId } },
     });
     if (!existingProfile) {
@@ -58,13 +82,18 @@ export class B2BProfileService {
   async updateUserBusinessProfileRecord(
     recordId: string,
     updateData: Partial<BusinessProfileEntity>,
+    manager?: EntityManager,
   ) {
-    const updatingEntity = this.businessProfileRepository.create({
+    const profileRepo = manager
+      ? manager.getRepository(BusinessProfileEntity)
+      : this.businessProfileRepository;
+
+    const updatingEntity = profileRepo.create({
       ...updateData,
       id: recordId,
     });
 
-    return await this.businessProfileRepository.save(updatingEntity);
+    return await profileRepo.save(updatingEntity);
   }
 
   // createPartnerApplication(createDto: CreatePartnerApplicationDto) {

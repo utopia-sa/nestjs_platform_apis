@@ -9,6 +9,8 @@ import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { UserRoleEntity } from './entities/user-role.entity';
 import { PlatformEnum } from '../auth/platform.enum';
 import { CreateB2CProfileDto } from '../profile/b2c/dto/create-b2c-profile.dto';
+import { UserResponseDto } from './dto/response/user-response.dto';
+import { isEmail, isPhoneNumber } from 'class-validator';
 
 @Injectable()
 export class UserService {
@@ -226,5 +228,31 @@ export class UserService {
 
   async checkUserExist(userId: string) {
     return await this.userRepository.exists({ where: { id: userId } });
+  }
+
+  async updateUser(
+    userId: string,
+    data: Partial<UserEntity>,
+    manager?: EntityManager,
+  ) {
+    const userRepo = manager
+      ? manager.getRepository(UserEntity)
+      : this.userRepository;
+    return await userRepo.update({ id: userId }, data);
+  }
+
+  toUserResponse(user: UserEntity) {
+    const userResponse = new UserResponseDto();
+    userResponse.id = user.id;
+    userResponse.email = isEmail(user.identifier) ? user.identifier : null;
+    userResponse.phone = isPhoneNumber(user.identifier)
+      ? user.identifier
+      : null;
+
+    userResponse.role = (user.role?.name as RoleEnum) || RoleEnum.USER;
+    userResponse.platform = user.platform.name;
+    userResponse.isProfileCompleted = user.isProfileCompleted;
+
+    return userResponse;
   }
 }

@@ -6,10 +6,13 @@ export class UserResponseDto {
   id: string;
 
   @ApiProperty()
-  email: string;
+  identifier: string;
 
   @ApiProperty()
-  phone: string;
+  email: string | null;
+
+  @ApiProperty()
+  phone: string | null;
 
   @ApiProperty({ required: false })
   name?: string;
@@ -19,4 +22,7 @@ export class UserResponseDto {
 
   @ApiProperty()
   platform: string;
+
+  @ApiProperty()
+  isProfileCompleted: boolean;
 }

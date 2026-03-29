@@ -21,8 +21,8 @@ export class OrderCreationService {
   ): Promise<OrderEntity> {
     if (userInfo) {
       createPackageOrderDto.clientFullName = userInfo.name;
-      createPackageOrderDto.clientEmail = userInfo.email;
-      createPackageOrderDto.clientPhone = userInfo.phone;
+      createPackageOrderDto.clientEmail = userInfo.email ?? undefined;
+      createPackageOrderDto.clientPhone = userInfo.phone ?? undefined;
     } else {
       if (
         !createPackageOrderDto.clientFullName ||

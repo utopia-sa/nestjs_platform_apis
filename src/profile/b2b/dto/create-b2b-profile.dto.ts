@@ -7,6 +7,21 @@ export class CreateBusinessProfileDto {
   @ApiProperty({
     example: 'Job Title',
   })
+  name: string;
+
+  @IsString()
+  @IsOptional()
+  email?: string;
+
+  @IsString()
+  @IsOptional()
+  phone?: string;
+
+  @IsString()
+  @IsOptional()
+  @ApiProperty({
+    example: 'Job Title',
+  })
   jobTitle: string;
 
   @IsString()

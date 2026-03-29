@@ -6,6 +6,15 @@ import { AssetEntity } from '../../../upload-assets/assets.entity';
 @Entity('business_profiles')
 export class BusinessProfileEntity extends BaseEntity {
   @Column({ nullable: true })
+  name: string;
+
+  @Column({ nullable: true })
+  phone: string;
+
+  @Column({ nullable: true })
+  email: string;
+
+  @Column({ nullable: true })
   jobTitle: string;
 
   @Column({ nullable: true })

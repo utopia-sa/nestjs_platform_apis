@@ -136,14 +136,8 @@ export class AuthService {
       AuthErrorLocale[AuthErrorCode.InvalidCredentials];
     const { identifier, password, platform } = loginDto;
 
-    const userProfile =
-      await this.b2cProfileService.getProfileWithUserCredInfo(identifier);
-
-    if (!userProfile) {
-      throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
-    }
-
-    const user = userProfile?.user;
+    const user =
+      await this.userService.getUserWithPasswordByIdentifier(identifier);
 
     if (!user) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
@@ -166,10 +160,7 @@ export class AuthService {
       );
     }
 
-    const userResponse = this.b2cProfileService.toUserResponse(
-      userProfile,
-      platform,
-    );
+    const userResponse = this.userService.toUserResponse(user);
     const token = this.generateJwt(userResponse, platform);
 
     const result = new LoginResponseDto();
@@ -183,9 +174,15 @@ export class AuthService {
   async getMe(user: JwtPayload) {
     const { id } = user;
     const isUserExist = await this.userService.checkUserExist(id);
+
     if (!isUserExist) {
       throw new UnauthorizedException('You are not authenticated');
     }
+
+    // const userResponse = this.b2cProfileService.toUserResponse(
+    //   userProfile,
+    //   platform,
+    // );
     return user;
   }
 
@@ -216,11 +213,13 @@ export class AuthService {
   generateJwt(user: UserResponseDto, platform: PlatformEnum): string {
     const payload: JwtPayload = {
       id: user.id,
+      identifier: user.identifier,
       email: user.email,
       phone: user.phone,
       role: user.role,
       name: user.name,
       platform: platform,
+      isProfileCompleted: user.isProfileCompleted,
     };
     return this.jwtService.sign(payload);
   }

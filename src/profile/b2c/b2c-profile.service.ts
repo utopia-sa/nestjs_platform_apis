@@ -8,6 +8,7 @@ import { UploadAssetsService } from '../../upload-assets/upload-assets.service';
 import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { UserResponseDto } from '../../user/dto/response/user-response.dto';
 import { RoleEnum } from '../../user/role.enum';
+import { UserService } from '../../user/user.service';
 
 @Injectable()
 export class B2CProfileService {
@@ -16,6 +17,7 @@ export class B2CProfileService {
     private b2cProfileRepository: Repository<B2CProfileEntity>,
 
     private uploadAsset: UploadAssetsService,
+    private userService: UserService,
   ) {}
 
   async getProfile(userId: string) {
@@ -41,14 +43,34 @@ export class B2CProfileService {
     return await profileRepo.save(ProfileEntityToSave);
   }
 
-  async updateProfileB2C(user: JwtPayload, updateProfileDto: UpdateB2CProfileDto) {
+  async updateProfileB2C(
+    user: JwtPayload,
+    updateProfileDto: UpdateB2CProfileDto,
+    manager?: EntityManager,
+  ) {
     const userId = user.id;
+    const entityManager = manager || this.b2cProfileRepository.manager;
 
-    const existingProfile = await this.getUserProfileRecord(userId);
+    const existingProfile = await this.getUserProfileRecord(
+      userId,
+      entityManager,
+    );
 
-    return await this.updateUserProfileRecord(existingProfile.id, {
-      ...updateProfileDto,
-    });
+    const updatedProfile = await this.updateUserProfileRecord(
+      existingProfile.id,
+      {
+        ...updateProfileDto,
+      },
+      entityManager,
+    );
+
+    await this.userService.updateUser(
+      userId,
+      { isProfileCompleted: true },
+      entityManager,
+    );
+
+    return updatedProfile;
   }
 
   async uploadAvatar(file: Express.Multer.File, user: JwtPayload) {
@@ -64,8 +86,12 @@ export class B2CProfileService {
     });
   }
 
-  async getUserProfileRecord(userId: string) {
-    const existingProfile = await this.b2cProfileRepository.findOne({
+  async getUserProfileRecord(userId: string, manager?: EntityManager) {
+    const profileRepo = manager
+      ? manager.getRepository(B2CProfileEntity)
+      : this.b2cProfileRepository;
+
+    const existingProfile = await profileRepo.findOne({
       where: { user: { id: userId } },
     });
     if (!existingProfile) {
@@ -80,13 +106,18 @@ export class B2CProfileService {
   async updateUserProfileRecord(
     recordId: string,
     updateData: Partial<B2CProfileEntity>,
+    manager?: EntityManager,
   ) {
-    const updatingEntity = this.b2cProfileRepository.create({
+    const profileRepo = manager
+      ? manager.getRepository(B2CProfileEntity)
+      : this.b2cProfileRepository;
+
+    const updatingEntity = profileRepo.create({
       ...updateData,
       id: recordId,
     });
 
-    return await this.b2cProfileRepository.save(updatingEntity);
+    return await profileRepo.save(updatingEntity);
   }
 
   async getProfileWithUserCredInfo(identifier: string) {
@@ -112,16 +143,17 @@ export class B2CProfileService {
     });
   }
 
-  toUserResponse(profile: B2CProfileEntity, platform: string) {
-    const userResponse = new UserResponseDto();
-    userResponse.id = profile.user.id;
-    userResponse.email = profile.email;
-    userResponse.phone = profile.phone;
+  // toUserResponse(profile: B2CProfileEntity, platform: string) {
+  //   const userResponse = new UserResponseDto();
+  //   userResponse.id = profile.user.id;
+  //   userResponse.email = profile.email;
+  //   userResponse.phone = profile.phone;
 
-    userResponse.name = profile.name;
-    userResponse.role = (profile.user.role?.name as RoleEnum) || RoleEnum.USER;
-    userResponse.platform = platform;
+  //   userResponse.name = profile.name;
+  //   userResponse.role = (profile.user.role?.name as RoleEnum) || RoleEnum.USER;
+  //   userResponse.platform = platform;
+  //   userResponse.isProfileCompleted = profile.user.isProfileCompleted;
 
-    return userResponse;
-  }
+  //   return userResponse;
+  // }
 }
