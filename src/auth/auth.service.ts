@@ -103,33 +103,36 @@ export class AuthService {
     const encryptedPassword = await this.hashPassword(password);
     const identifierType = getIdentifierType(identifier);
 
-    return await this.dataSource.transaction(async (manager) => {
-      const user = await this.userService.createUserWithPlatform(
-        { identifier, type: identifierType, password: encryptedPassword },
-        RoleEnum.USER,
-        platform,
-        platform === PlatformEnum.B2C ? true : false,
-        manager,
-      );
+    let user: UserEntity;
+    const manager = this.dataSource.manager;
+    // await this.dataSource.transaction(async (manager) => {
+    user = await this.userService.createUserWithPlatform(
+      { identifier, type: identifierType, password: encryptedPassword },
+      RoleEnum.USER,
+      platform,
+      platform === PlatformEnum.B2C ? true : false,
+      manager,
+    );
 
-      await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id, manager);
+    await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id, manager);
 
-      const strategy = this.profileService.getStrategy(platform as PlatformEnum);
-      return strategy.createProfile(
-        {
-          email:
-            identifierType === UserIdentifierTypeEnum.Email
-              ? identifier
-              : undefined,
-          phone:
-            identifierType === UserIdentifierTypeEnum.Phone
-              ? identifier
-              : undefined,
-        },
-        user.id,
-        manager,
-      );
-    });
+    const strategy = this.profileService.getStrategy(platform as PlatformEnum);
+    await strategy.createProfile(
+      {
+        email:
+          identifierType === UserIdentifierTypeEnum.Email
+            ? identifier
+            : undefined,
+        phone:
+          identifierType === UserIdentifierTypeEnum.Phone
+            ? identifier
+            : undefined,
+      },
+      user.id,
+      manager,
+    );
+
+    return this.auth(user, platform);
   }
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
@@ -161,6 +164,10 @@ export class AuthService {
       );
     }
 
+    return this.auth(user, platform);
+  }
+
+  auth(user: UserEntity, platform: PlatformEnum) {
     const userResponse = this.userService.toUserResponse(user);
     const token = this.generateJwt(userResponse, platform);
 
