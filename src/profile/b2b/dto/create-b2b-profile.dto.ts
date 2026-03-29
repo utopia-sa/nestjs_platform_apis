@@ -11,10 +11,16 @@ export class CreateBusinessProfileDto {
 
   @IsString()
   @IsOptional()
+  @ApiProperty({
+    example: 'EMAIL_ADDRESS',
+  })
   email?: string;
 
   @IsString()
   @IsOptional()
+  @ApiProperty({
+    example: '01010101010',
+  })
   phone?: string;
 
   @IsString()
