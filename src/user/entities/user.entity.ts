@@ -72,4 +72,7 @@ export class UserEntity extends BaseEntity {
 
   @Column({ default: false })
   isActive: boolean;
+
+  @Column({ default: false })
+  isProfileCompleted: boolean;
 }
