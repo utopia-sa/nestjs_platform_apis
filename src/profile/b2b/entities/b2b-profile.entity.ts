@@ -23,6 +23,13 @@ export class BusinessProfileEntity extends BaseEntity {
   @Column({ nullable: true })
   companyAddress: string;
 
+  @Column({ nullable: false, default: false })
+  isApproved: boolean;
+
+  @ManyToOne(() => UserEntity, { nullable: true })
+  @JoinColumn()
+  approvedBy: UserEntity;
+
   @ManyToOne(() => AssetEntity, { nullable: true })
   @JoinColumn()
   commercialRegisterExtract: AssetEntity;

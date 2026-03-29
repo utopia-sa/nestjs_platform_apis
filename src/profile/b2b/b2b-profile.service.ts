@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, ILike, Repository } from 'typeorm';
 import { BusinessProfileEntity } from './entities/b2b-profile.entity';
 import { UpdateBusinessProfileDto } from './dto/update-b2b-profile.dto';
 import { CreateBusinessProfileDto } from './dto/create-b2b-profile.dto';
@@ -66,4 +66,61 @@ export class B2BProfileService {
 
     return await this.businessProfileRepository.save(updatingEntity);
   }
+
+  // createPartnerApplication(createDto: CreatePartnerApplicationDto) {
+  //   const application = this.partnerRepository.create(createDto);
+  //   return this.partnerRepository.save(application);
+  // }
+
+  // async findAllPartnerApplications(queryParams: PaginationSearchDto) {
+  //   const { searchString, limit, offset } = queryParams;
+  //   const [items, total] = await this.partnerRepository.findAndCount({
+  //     where: {
+  //       instituteName: searchString ? ILike(`%${searchString}%`) : undefined,
+  //     },
+  //     take: limit,
+  //     skip: (offset - 1) * limit,
+  //     order: { createdDate: 'DESC' },
+  //   });
+  //   return new PaginationResponseDto(items, total, items.length, offset);
+  // }
+
+  // findOnePartnerApplication(id: string) {
+  //   return this.partnerRepository.findOneBy({ id });
+  // }
+
+  // async addPartnerApplicationReply(
+  //   user: JwtPayload,
+  //   applicationId: string,
+  //   dto: CreatePartnerApplicationReplyDto,
+  // ) {
+  //   if (!applicationId)
+  //     throw new HttpException(
+  //       `Application Id Is Required`,
+  //       HttpStatus.BAD_REQUEST,
+  //     );
+
+  //   const { id: userId } = user;
+
+  //   const applicationRecord = await this.partnerRepository.findOne({
+  //     where: { id: applicationId },
+  //     relations: { replies: true },
+  //   });
+
+  //   if (!applicationRecord) {
+  //     throw new HttpException(
+  //       `Partner Application Not Exist`,
+  //       HttpStatus.NOT_FOUND,
+  //     );
+  //   }
+
+  //   const applicationReply = this.partnerReplyRepository.create({
+  //     ...dto,
+  //     partnerApplication: { id: applicationId },
+  //     repliedBy: { id: userId },
+  //   });
+  //   applicationRecord.isReplied = true;
+  //   applicationRecord.replies.push(applicationReply);
+  //   return await this.partnerRepository.save(applicationRecord);
+  // }
 }

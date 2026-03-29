@@ -33,7 +33,6 @@ import { InstituteBranchFeeModule } from './institute-branch-fee/institute-branc
 import { IntervalFeeMangerModule } from './interval-fee-manger/interval-fee-manger.module';
 import { ConsultationModule } from './consultation/consultation.module';
 import { OrdersModule } from './orders/orders.module';
-import { PartnerApplicationModule } from './partner-application/partner-application.module';
 import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 import { SentryTestModule } from './sentry-test/sentry-test.module';
 import { APP_FILTER } from '@nestjs/core';
@@ -74,7 +73,6 @@ import { APP_FILTER } from '@nestjs/core';
     IntervalFeeMangerModule,
     ConsultationModule,
     OrdersModule,
-    PartnerApplicationModule,
     SentryTestModule,
     CacheManagerModule,
   ],
