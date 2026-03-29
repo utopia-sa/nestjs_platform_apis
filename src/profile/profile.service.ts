@@ -1,14 +1,15 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { ProfileEntity } from './entities/profile.entity';
-import { BusinessProfileEntity } from './entities/business-profile.entity';
+import { ProfileEntity } from './entities/b2c-profile.entity';
+import { BusinessProfileEntity } from './entities/b2b-profile.entity';
 import { EntityManager, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CreateProfileDto } from './dto/create-profile.dto';
+import { CreateProfileDto } from './dto/create-b2c-profile.dto';
 import { JwtPayload } from '../auth/payload/jwt.payload';
-import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateProfileDto } from './dto/update/update-b2c-profile.dto';
 import { UploadAssetsService } from '../upload-assets/upload-assets.service';
 import { UserResponseDto } from '../user/dto/response/user-response.dto';
 import { RoleEnum } from '../user/role.enum';
+import { UpdateBusinessProfileDto } from './dto/update/update-b2b-profile.dto';
 
 @Injectable()
 export class ProfileService {
@@ -45,7 +46,20 @@ export class ProfileService {
     return await profileRepo.save(ProfileEntityToSave);
   }
 
-  async updateProfile(user: JwtPayload, updateProfileDto: UpdateProfileDto) {
+  async updateProfileB2B(
+    user: JwtPayload,
+    updateProfileDto: UpdateBusinessProfileDto,
+  ) {
+    const userId = user.id;
+
+    const existingProfile = await this.getUserBusinessProfileRecord(userId);
+
+    return await this.updateUserBusinessProfileRecord(existingProfile.id, {
+      ...updateProfileDto,
+    });
+  }
+
+  async updateProfileB2C(user: JwtPayload, updateProfileDto: UpdateProfileDto) {
     const userId = user.id;
 
     const existingProfile = await this.getUserProfileRecord(userId);
@@ -81,6 +95,19 @@ export class ProfileService {
     return existingProfile;
   }
 
+  async getUserBusinessProfileRecord(userId: string) {
+    const existingProfile = await this.businessProfileRepository.findOne({
+      where: { user: { id: userId } },
+    });
+    if (!existingProfile) {
+      throw new HttpException(
+        'No profile found for the current user',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+    return existingProfile;
+  }
+
   async updateUserProfileRecord(
     recordId: string,
     updateData: Partial<ProfileEntity>,
@@ -91,6 +118,18 @@ export class ProfileService {
     });
 
     return await this.profileRepository.save(updatingEntity);
+  }
+
+  async updateUserBusinessProfileRecord(
+    recordId: string,
+    updateData: Partial<BusinessProfileEntity>,
+  ) {
+    const updatingEntity = this.businessProfileRepository.create({
+      ...updateData,
+      id: recordId,
+    });
+
+    return await this.businessProfileRepository.save(updatingEntity);
   }
 
   async getProfileWithUserCredInfo(identifier: string) {

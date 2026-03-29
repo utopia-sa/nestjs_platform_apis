@@ -12,8 +12,9 @@ import { ProfileService } from './profile.service';
 import { User } from '../auth/decorators/user.decorator';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
-import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateProfileDto } from './dto/update/update-b2c-profile.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { UpdateBusinessProfileDto } from './dto/update/update-b2b-profile.dto';
 
 @Controller('profile')
 export class ProfileController {
@@ -25,13 +26,22 @@ export class ProfileController {
     return this.profileService.getProfile(user.id);
   }
 
-  @Patch()
+  @Patch('b2b')
   @UseGuards(JwtAuthGuard)
-  updateProfile(
+  updateProfileB2B(
+    @User() user: JwtPayload,
+    @Body() updateProfile: UpdateBusinessProfileDto,
+  ) {
+    return this.profileService.updateProfileB2B(user, updateProfile);
+  }
+
+  @Patch('b2c')
+  @UseGuards(JwtAuthGuard)
+  updateProfileB2C(
     @User() user: JwtPayload,
     @Body() updateProfile: UpdateProfileDto,
   ) {
-    return this.profileService.updateProfile(user, updateProfile);
+    return this.profileService.updateProfileB2C(user, updateProfile);
   }
 
   @Post('avatar')

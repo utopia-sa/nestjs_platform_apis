@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { ProfileController } from './profile.controller';
 import { ProfileService } from './profile.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ProfileEntity } from './entities/profile.entity';
-import { BusinessProfileEntity } from './entities/business-profile.entity';
+import { ProfileEntity } from './entities/b2c-profile.entity';
+import { BusinessProfileEntity } from './entities/b2b-profile.entity';
 import { UploadAssetsModule } from '../upload-assets/upload-assets.module';
 
 @Module({

@@ -1,7 +1,7 @@
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
 
-import { CreateProfileDto } from '../../../profile/dto/create-profile.dto';
+import { CreateProfileDto } from '../../../profile/dto/create-b2c-profile.dto';
 import { CreateUserDto } from '../../../user/dto/create-user.dto';
 
 import { UserEntity } from '../../../user/entities/user.entity';

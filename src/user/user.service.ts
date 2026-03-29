@@ -4,7 +4,7 @@ import { UserEntity } from './entities/user.entity';
 import { PlatformEntity } from './entities/platform.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
-import { CreateProfileDto } from '../profile/dto/create-profile.dto';
+import { CreateProfileDto } from '../profile/dto/create-b2c-profile.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
