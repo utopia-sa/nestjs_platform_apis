@@ -50,8 +50,14 @@ export class B2CProfileStrategy implements ProfileStrategy {
   ) {
     const updateProfileDto =
       generalProfileDto.personalProfile as UpdateB2CProfileDto;
+
     const userId = user.id;
     const entityManager = manager || this.b2cProfileRepository.manager;
+
+    const cleanUpdateProfileDto = this.removeIdentifierModificationFromDto(
+      user.identifier,
+      updateProfileDto,
+    );
 
     const existingProfile = await this.getUserProfileRecord(
       userId,
@@ -61,7 +67,7 @@ export class B2CProfileStrategy implements ProfileStrategy {
     const updatedProfile = await this.updateUserProfileRecord(
       existingProfile.id,
       {
-        ...updateProfileDto,
+        ...cleanUpdateProfileDto,
       },
       entityManager,
     );
@@ -143,5 +149,20 @@ export class B2CProfileStrategy implements ProfileStrategy {
       where: { user: { identifier: identifier } },
       relations: { user: { role: true, platform: true } },
     });
+  }
+
+  removeIdentifierModificationFromDto(
+    identifier: string,
+    updateData: UpdateB2CProfileDto,
+  ) {
+    if (identifier === updateData.phone) {
+      // User logged in with phone, don't allow updating phone
+      delete updateData.phone;
+    }
+    if (identifier === updateData.email) {
+      // User logged in with email, don't allow updating email
+      delete updateData.email;
+    }
+    return updateData;
   }
 }

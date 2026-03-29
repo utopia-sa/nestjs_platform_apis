@@ -3,18 +3,18 @@ import { IsString, IsOptional, IsNotEmpty, IsUUID } from 'class-validator';
 
 export class CreateBusinessProfileDto {
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   @ApiProperty({
-    example: 'Job Title',
+    example: 'John Doe',
   })
   name: string;
 
-  @IsString()
-  @IsOptional()
-  @ApiProperty({
-    example: 'EMAIL_ADDRESS',
-  })
-  email?: string;
+  // @IsString()
+  // @IsOptional()
+  // @ApiProperty({
+  //   example: 'john@example.com',
+  // })
+  // email?: string;
 
   @IsString()
   @IsOptional()
@@ -26,42 +26,44 @@ export class CreateBusinessProfileDto {
   @IsString()
   @IsOptional()
   @ApiProperty({
-    example: 'Job Title',
+    example: 'Software Engineer',
   })
-  jobTitle: string;
+  jobTitle?: string;
 
   @IsString()
   @IsOptional()
   @ApiProperty({
-    example: 'Company Name',
+    example: 'Acme Corp',
   })
-  companyName: string;
+  companyName?: string;
 
   @IsUUID()
   @IsOptional()
   @ApiProperty({
-    example: 'Company Country',
+    description: 'UUID of the company country',
+    example: 'uuid-here',
   })
-  companyCountry: string;
+  companyCountry?: string;
 
   @IsUUID()
   @IsOptional()
   @ApiProperty({
-    example: 'Company City',
+    description: 'UUID of the company city',
+    example: 'uuid-here',
   })
-  companyCity: string;
+  companyCity?: string;
 
   @IsString()
   @IsOptional()
   @ApiProperty({
-    example: 'Company Postal Code',
+    example: '12345',
   })
-  companyPostalCode: string;
+  companyPostalCode?: string;
 
   @IsString()
   @IsOptional()
   @ApiProperty({
-    example: 'Company Address',
+    example: '123 Main St',
   })
-  companyAddress: string;
+  companyAddress?: string;
 }
