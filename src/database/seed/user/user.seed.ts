@@ -27,27 +27,29 @@ export async function seedUsers(dataSource: DataSource) {
   await seedUserRoles(dataSource);
 
   // 1. Repair existing users
-  // const allUsers = await userRepo.find({ relations: { role: true, platforms: true } });
-  // const defaultRole = await roleRepo.findOneBy({ name: RoleEnum.USER });
-  // const b2cPlatform = await platformRepo.findOneBy({ name: PlatformEnum.B2C });
+  const allUsers = await userRepo.find({
+    relations: { role: true, platform: true },
+  });
+  const defaultRole = await roleRepo.findOneBy({ name: RoleEnum.USER });
+  const b2cPlatform = await platformRepo.findOneBy({ name: PlatformEnum.B2C });
 
-  // for (const user of allUsers) {
-  //   let updated = false;
+  for (const user of allUsers) {
+    let updated = false;
 
-  //   if (!user.role && defaultRole) {
-  //     user.role = defaultRole;
-  //     updated = true;
-  //   }
+    if (!user.role && defaultRole) {
+      user.role = defaultRole;
+      updated = true;
+    }
 
-  //   if ((!user.platforms || user.platforms.length === 0) && b2cPlatform) {
-  //     user.platforms = [b2cPlatform];
-  //     updated = true;
-  //   }
+    if (!user.platform && b2cPlatform) {
+      user.platform = b2cPlatform;
+      updated = true;
+    }
 
-  //   if (updated) {
-  //     await userRepo.save(user);
-  //   }
-  // }
+    if (updated) {
+      await userRepo.save(user);
+    }
+  }
 
   // 2. Seed Admin/Moderator only if missing
   const superPass = 'Secret1544$4$';

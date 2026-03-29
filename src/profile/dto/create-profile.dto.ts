@@ -1,43 +1,43 @@
-import { IsString, IsOptional, IsNotEmpty } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsString,
+  IsOptional,
+  ValidateIf,
+  IsUUID,
+  IsEnum,
+  ValidateNested,
+} from 'class-validator';
+import { PlatformEnum } from '../../auth/platform.enum';
+import { CreateBusinessProfileDto } from '../b2b/dto/create-b2b-profile.dto';
+import { CreateB2CProfileDto } from '../b2c/dto/create-b2c-profile.dto';
+import { Type } from 'class-transformer';
 
 export class CreateProfileDto {
-  @IsString()
-  @IsNotEmpty()
-  name: string;
+  @IsEnum(PlatformEnum)
+  @ApiProperty({
+    description: 'The platform type, critical for validation rules',
+    example: PlatformEnum.B2C,
+  })
+  platform: PlatformEnum;
 
-  @IsString()
+  // Common Profile Fields
+  @ValidateIf((o) => o.platform === PlatformEnum.B2B)
+  @Type(() => CreateBusinessProfileDto)
+  @ValidateNested()
   @IsOptional()
-  email?: string;
+  @ApiProperty({
+    description: 'The business profile',
+    type: CreateBusinessProfileDto,
+  })
+  bussniessProfile: CreateBusinessProfileDto;
 
-  @IsString()
+  @ValidateIf((o) => o.platform === PlatformEnum.B2C)
+  @Type(() => CreateB2CProfileDto)
+  @ValidateNested()
   @IsOptional()
-  phone?: string;
-
-  @IsString()
-  @IsOptional()
-  legalName?: string;
-
-  @IsString()
-  @IsOptional()
-  nationality?: string;
-
-  @IsString()
-  @IsOptional()
-  age?: string;
-
-  @IsString()
-  @IsOptional()
-  bio?: string;
-
-  @IsString()
-  @IsOptional()
-  country?: string;
-
-  @IsString()
-  @IsOptional()
-  city?: string;
-
-  @IsString()
-  @IsOptional()
-  address?: string;
+  @ApiProperty({
+    description: 'The personal profile',
+    type: CreateB2CProfileDto,
+  })
+  personalProfile: CreateB2CProfileDto;
 }

@@ -8,12 +8,14 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ProfileService } from './profile.service';
 import { User } from '../auth/decorators/user.decorator';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
-import { UpdateProfileDto } from './dto/update-profile.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { ProfileService } from './profile.service';
+import { PlatformEnum } from '../auth/platform.enum';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('profile')
 export class ProfileController {
@@ -22,16 +24,20 @@ export class ProfileController {
   @Get()
   @UseGuards(JwtAuthGuard)
   getProfile(@User() user: JwtPayload) {
-    return this.profileService.getProfile(user.id);
+    const strategy = this.profileService.getStrategy(
+      user.platform as PlatformEnum,
+    );
+    return strategy.getProfile(user.id);
   }
 
   @Patch()
   @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('Authorization')
   updateProfile(
     @User() user: JwtPayload,
-    @Body() updateProfile: UpdateProfileDto,
+    @Body() updateProfileDto: UpdateProfileDto,
   ) {
-    return this.profileService.updateProfile(user, updateProfile);
+    return this.profileService.updateProfile(user, updateProfileDto);
   }
 
   @Post('avatar')
@@ -41,6 +47,12 @@ export class ProfileController {
     @User() user: JwtPayload,
     @UploadedFile() file: Express.Multer.File,
   ) {
-    return this.profileService.uploadAvatar(file, user);
+    const strategy = this.profileService.getStrategy(
+      user.platform as PlatformEnum,
+    );
+    if (strategy.uploadAvatar) {
+      return strategy.uploadAvatar(file, user);
+    }
+    return { message: 'Avatar upload not supported for this platform' };
   }
 }

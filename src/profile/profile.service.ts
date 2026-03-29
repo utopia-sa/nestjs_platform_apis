@@ -1,131 +1,36 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { ProfileEntity } from './entities/profile.entity';
-import { BusinessProfileEntity } from './entities/business-profile.entity';
-import { EntityManager, Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { CreateProfileDto } from './dto/create-profile.dto';
-import { JwtPayload } from '../auth/payload/jwt.payload';
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { PlatformEnum } from '../auth/platform.enum';
+import { ProfileStrategy } from './profile-strategy.interface';
+import { B2CProfileStrategy } from './b2c/b2c-profile.strategy';
+import { B2BProfileStrategy } from './b2b/b2b-profile.strategy';
+import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { UploadAssetsService } from '../upload-assets/upload-assets.service';
-import { UserResponseDto } from '../user/dto/response/user-response.dto';
-import { RoleEnum } from '../user/role.enum';
 
 @Injectable()
 export class ProfileService {
+  private strategies = new Map<PlatformEnum, ProfileStrategy>();
+
   constructor(
-    @InjectRepository(ProfileEntity)
-    private profileRepository: Repository<ProfileEntity>,
-
-    @InjectRepository(BusinessProfileEntity)
-    private businessProfileRepository: Repository<BusinessProfileEntity>,
-
-    private uploadAsset: UploadAssetsService,
-  ) {}
-
-  async getProfile(userId: string) {
-    return await this.profileRepository.findOne({
-      where: { user: { id: userId } },
-      relations: { user: true },
-    });
-  }
-
-  async createProfile(
-    profile: Partial<CreateProfileDto>,
-    userId: string,
-    manager?: EntityManager,
+    private readonly b2cStrategy: B2CProfileStrategy,
+    private readonly b2bStrategy: B2BProfileStrategy,
   ) {
-    const profileRepo = manager
-      ? manager.getRepository(ProfileEntity)
-      : this.profileRepository;
-
-    const ProfileEntityToSave = profileRepo.create({
-      ...profile,
-      user: { id: userId },
-    });
-    return await profileRepo.save(ProfileEntityToSave);
+    this.strategies.set(PlatformEnum.B2C, this.b2cStrategy);
+    this.strategies.set(PlatformEnum.B2B, this.b2bStrategy);
   }
 
-  async updateProfile(user: JwtPayload, updateProfileDto: UpdateProfileDto) {
-    const userId = user.id;
-
-    const existingProfile = await this.getUserProfileRecord(userId);
-
-    return await this.updateUserProfileRecord(existingProfile.id, {
-      ...updateProfileDto,
-    });
-  }
-
-  async uploadAvatar(file: Express.Multer.File, user: JwtPayload) {
-    const userId = user.id;
-
-    const uploadedAsset = await this.uploadAsset.uploadAvatar(file, userId);
-
-    const existingProfile = await this.getUserProfileRecord(userId);
-
-    return await this.updateUserProfileRecord(existingProfile.id, {
-      avatar: uploadedAsset,
-      avatarUrl: uploadedAsset.url,
-    });
-  }
-
-  async getUserProfileRecord(userId: string) {
-    const existingProfile = await this.profileRepository.findOne({
-      where: { user: { id: userId } },
-    });
-    if (!existingProfile) {
+  getStrategy(platform: PlatformEnum): ProfileStrategy {
+    const strategy = this.strategies.get(platform);
+    if (!strategy) {
       throw new HttpException(
-        'No profile found for the current user',
-        HttpStatus.NOT_FOUND,
+        `Profile strategy for platform ${platform} not found`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
-    return existingProfile;
+    return strategy;
   }
 
-  async updateUserProfileRecord(
-    recordId: string,
-    updateData: Partial<ProfileEntity>,
-  ) {
-    const updatingEntity = this.profileRepository.create({
-      ...updateData,
-      id: recordId,
-    });
-
-    return await this.profileRepository.save(updatingEntity);
-  }
-
-  async getProfileWithUserCredInfo(identifier: string) {
-    return this.profileRepository.findOne({
-      select: {
-        id: true,
-        name: true,
-        phone: true,
-        email: true,
-        avatarUrl: true,
-
-        user: {
-          id: true,
-          identifier: true,
-          password: true,
-          type: true,
-          role: { name: true },
-          platform: { name: true },
-        },
-      },
-      where: { user: { identifier: identifier } },
-      relations: { user: { role: true, platform: true } },
-    });
-  }
-
-  toUserResponse(profile: ProfileEntity, platform: string) {
-    const userResponse = new UserResponseDto();
-    userResponse.id = profile.user.id;
-    userResponse.email = profile.email;
-    userResponse.phone = profile.phone;
-
-    userResponse.name = profile.name;
-    userResponse.role = (profile.user.role?.name as RoleEnum) || RoleEnum.USER;
-    userResponse.platform = platform;
-
-    return userResponse;
+  async updateProfile(user: JwtPayload, updateData: UpdateProfileDto) {
+    const strategy = this.getStrategy(user.platform as PlatformEnum);
+    return strategy.updateProfile(user, updateData);
   }
 }

@@ -6,7 +6,7 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 import { UserService } from '../../user/user.service';
 import { MailService } from '../../mail/mail.service';
 import { ConfigService } from '../../config/config.service';
-import { B2CProfileService } from '../../profile/b2c/b2c-profile.service';
+import { ProfileService } from '../../profile/profile.service';
 import { JwtPayload } from '../payload/jwt.payload';
 import { RegisterAdminIdentifierDto } from '../dto/register-admin-invite.dto';
 import { RegisterByInviteDto } from '../dto/register-by-invite.dto';
@@ -31,7 +31,7 @@ export class AdminInviteService {
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
-    private readonly b2cProfileService: B2CProfileService,
+    private readonly profileService: ProfileService,
     @InjectRepository(InviteTokenEntity)
     private readonly inviteTokenRepository: Repository<InviteTokenEntity>,
     private readonly dataSource: DataSource,
@@ -139,7 +139,8 @@ export class AdminInviteService {
 
       await manager.getRepository(InviteTokenEntity).delete({ id: inviteRecord.id });
 
-      return this.b2cProfileService.createProfile({}, user.id, manager);
+      const strategy = this.profileService.getStrategy(platform as PlatformEnum);
+      return strategy.createProfile({}, user.id, manager);
     });
   }
 

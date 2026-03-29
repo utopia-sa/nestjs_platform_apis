@@ -1,14 +1,16 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, ILike, Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { BusinessProfileEntity } from './entities/b2b-profile.entity';
-import { UpdateBusinessProfileDto } from './dto/update-b2b-profile.dto';
-import { CreateBusinessProfileDto } from './dto/create-b2b-profile.dto';
 import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { UserService } from '../../user/user.service';
+import { ProfileStrategy } from '../profile-strategy.interface';
+import { CreateBusinessProfileDto } from './dto/create-b2b-profile.dto';
+import { UpdateBusinessProfileDto } from './dto/update-b2b-profile.dto';
+import { UpdateProfileDto } from '../dto/update-profile.dto';
 
 @Injectable()
-export class B2BProfileService {
+export class B2BProfileStrategy implements ProfileStrategy {
   constructor(
     @InjectRepository(BusinessProfileEntity)
     private businessProfileRepository: Repository<BusinessProfileEntity>,
@@ -38,11 +40,20 @@ export class B2BProfileService {
     return await profileRepo.save(ProfileEntityToSave);
   }
 
-  async updateProfileB2B(
+  async getProfile(userId: string) {
+    return await this.businessProfileRepository.findOne({
+      where: { user: { id: userId } },
+      relations: { user: true },
+    });
+  }
+
+  async updateProfile(
     user: JwtPayload,
-    updateProfileDto: UpdateBusinessProfileDto,
+    generalProfileDto: UpdateProfileDto,
     manager?: EntityManager,
   ) {
+    const updateProfileDto =
+      generalProfileDto.bussniessProfile as UpdateBusinessProfileDto;
     const userId = user.id;
     const entityManager = manager || this.businessProfileRepository.manager;
 
@@ -69,7 +80,6 @@ export class B2BProfileService {
   }
 
   async getUserBusinessProfileRecord(userId: string, manager?: EntityManager) {
-    // console.log(userId);
     const profileRepo = manager
       ? manager.getRepository(BusinessProfileEntity)
       : this.businessProfileRepository;
@@ -108,61 +118,4 @@ export class B2BProfileService {
 
     return await profileRepo.save(updatingEntity);
   }
-
-  // createPartnerApplication(createDto: CreatePartnerApplicationDto) {
-  //   const application = this.partnerRepository.create(createDto);
-  //   return this.partnerRepository.save(application);
-  // }
-
-  // async findAllPartnerApplications(queryParams: PaginationSearchDto) {
-  //   const { searchString, limit, offset } = queryParams;
-  //   const [items, total] = await this.partnerRepository.findAndCount({
-  //     where: {
-  //       instituteName: searchString ? ILike(`%${searchString}%`) : undefined,
-  //     },
-  //     take: limit,
-  //     skip: (offset - 1) * limit,
-  //     order: { createdDate: 'DESC' },
-  //   });
-  //   return new PaginationResponseDto(items, total, items.length, offset);
-  // }
-
-  // findOnePartnerApplication(id: string) {
-  //   return this.partnerRepository.findOneBy({ id });
-  // }
-
-  // async addPartnerApplicationReply(
-  //   user: JwtPayload,
-  //   applicationId: string,
-  //   dto: CreatePartnerApplicationReplyDto,
-  // ) {
-  //   if (!applicationId)
-  //     throw new HttpException(
-  //       `Application Id Is Required`,
-  //       HttpStatus.BAD_REQUEST,
-  //     );
-
-  //   const { id: userId } = user;
-
-  //   const applicationRecord = await this.partnerRepository.findOne({
-  //     where: { id: applicationId },
-  //     relations: { replies: true },
-  //   });
-
-  //   if (!applicationRecord) {
-  //     throw new HttpException(
-  //       `Partner Application Not Exist`,
-  //       HttpStatus.NOT_FOUND,
-  //     );
-  //   }
-
-  //   const applicationReply = this.partnerReplyRepository.create({
-  //     ...dto,
-  //     partnerApplication: { id: applicationId },
-  //     repliedBy: { id: userId },
-  //   });
-  //   applicationRecord.isReplied = true;
-  //   applicationRecord.replies.push(applicationReply);
-  //   return await this.partnerRepository.save(applicationRecord);
-  // }
 }

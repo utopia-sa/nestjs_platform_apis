@@ -6,12 +6,12 @@ import { CreateB2CProfileDto } from './dto/create-b2c-profile.dto';
 import { UpdateB2CProfileDto } from './dto/update-b2c-profile.dto';
 import { UploadAssetsService } from '../../upload-assets/upload-assets.service';
 import { JwtPayload } from '../../auth/payload/jwt.payload';
-import { UserResponseDto } from '../../user/dto/response/user-response.dto';
-import { RoleEnum } from '../../user/role.enum';
 import { UserService } from '../../user/user.service';
+import { ProfileStrategy } from '../profile-strategy.interface';
+import { UpdateProfileDto } from '../dto/update-profile.dto';
 
 @Injectable()
-export class B2CProfileService {
+export class B2CProfileStrategy implements ProfileStrategy {
   constructor(
     @InjectRepository(B2CProfileEntity)
     private b2cProfileRepository: Repository<B2CProfileEntity>,
@@ -43,11 +43,13 @@ export class B2CProfileService {
     return await profileRepo.save(ProfileEntityToSave);
   }
 
-  async updateProfileB2C(
+  async updateProfile(
     user: JwtPayload,
-    updateProfileDto: UpdateB2CProfileDto,
+    generalProfileDto: UpdateProfileDto,
     manager?: EntityManager,
   ) {
+    const updateProfileDto =
+      generalProfileDto.personalProfile as UpdateB2CProfileDto;
     const userId = user.id;
     const entityManager = manager || this.b2cProfileRepository.manager;
 
@@ -142,18 +144,4 @@ export class B2CProfileService {
       relations: { user: { role: true, platform: true } },
     });
   }
-
-  // toUserResponse(profile: B2CProfileEntity, platform: string) {
-  //   const userResponse = new UserResponseDto();
-  //   userResponse.id = profile.user.id;
-  //   userResponse.email = profile.email;
-  //   userResponse.phone = profile.phone;
-
-  //   userResponse.name = profile.name;
-  //   userResponse.role = (profile.user.role?.name as RoleEnum) || RoleEnum.USER;
-  //   userResponse.platform = platform;
-  //   userResponse.isProfileCompleted = profile.user.isProfileCompleted;
-
-  //   return userResponse;
-  // }
 }

@@ -37,7 +37,11 @@ export class UserService {
 
     const userEntity = this.userRepository.create({
       ...user,
-      profile: { ...profile },
+      profile: {
+        ...profile,
+        country: { id: profile.countryId },
+        city: { id: profile.cityId },
+      },
       role: role,
     });
     return await this.userRepository.save(userEntity);
@@ -146,11 +150,10 @@ export class UserService {
         identifier: true,
         password: true,
         role: true,
-        profile: true,
         platform: true,
       },
       where: { identifier: identifier },
-      relations: { profile: true, platform: true },
+      relations: { platform: true },
     });
   }
 

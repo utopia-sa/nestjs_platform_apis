@@ -2,6 +2,8 @@ import { Entity, Column, OneToOne, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../database/base-entity';
 import { UserEntity } from '../../../user/entities/user.entity';
 import { AssetEntity } from '../../../upload-assets/assets.entity';
+import { CountryEntity } from 'src/location/entitites/country.entity';
+import { CityEntity } from 'src/location/entitites/city.entity';
 
 @Entity('profiles')
 export class B2CProfileEntity extends BaseEntity {
@@ -26,11 +28,19 @@ export class B2CProfileEntity extends BaseEntity {
   @Column({ nullable: true })
   bio: string;
 
-  @Column({ nullable: true })
-  country: string;
+  // @Column({ nullable: true })
+  // country: string;
 
-  @Column({ nullable: true })
-  city: string;
+  // @Column({ nullable: true })
+  // city: string;
+
+  @ManyToOne(() => CountryEntity, { nullable: true })
+  @JoinColumn()
+  country: CountryEntity;
+
+  @ManyToOne(() => CityEntity, { nullable: true })
+  @JoinColumn()
+  city: CityEntity;
 
   @Column({ nullable: true })
   address: string;

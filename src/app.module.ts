@@ -8,8 +8,7 @@ import { ZohoModule } from './zoho/zoho.module';
 import { CategoryModule } from './category/category.module';
 import { ServiceModule } from './sub-category/sub-category.module';
 import { ApplicationModule } from './application/application.module';
-import { B2CProfileModule } from './profile/b2c/b2c-profile.module';
-import { B2BProfileModule } from './profile/b2b/b2b-profile.module';
+import { ProfileModule } from './profile/profile.module';
 import { LocationModule } from './location/location.module';
 import { InstituteBranchesModule } from './institute-branch/institute-branch.module';
 import { ChatModule } from './chat/chat.module';
@@ -50,8 +49,7 @@ import { APP_FILTER } from '@nestjs/core';
     CategoryModule,
     ServiceModule,
     ApplicationModule,
-    B2CProfileModule,
-    B2BProfileModule,
+    ProfileModule,
     LocationModule,
     InstituteBranchesModule,
     ChatModule,
