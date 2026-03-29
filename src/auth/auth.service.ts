@@ -24,7 +24,8 @@ import { RoleEnum } from '../user/role.enum';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
 import { getIdentifierType } from '../utils/identifier-type.util';
-import { UserIdentifierTypeEnum } from 'src/user/user-identifier-type.enum';
+import { UserIdentifierTypeEnum } from '../user/user-identifier-type.enum';
+import { B2BProfileService } from '../profile/b2b/b2b-profile.service';
 
 /**
  * Core authentication service.
@@ -37,6 +38,8 @@ export class AuthService {
   constructor(
     private readonly userService: UserService,
     private readonly b2cProfileService: B2CProfileService,
+
+    private readonly b2bProfileService: B2BProfileService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly otpFlowService: OtpFlowService,
@@ -114,20 +117,37 @@ export class AuthService {
 
       await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id, manager);
 
-      return this.b2cProfileService.createProfile(
-        {
-          email:
-            identifierType === UserIdentifierTypeEnum.Email
-              ? identifier
-              : undefined,
-          phone:
-            identifierType === UserIdentifierTypeEnum.Phone
-              ? identifier
-              : undefined,
-        },
-        user.id,
-        manager,
-      );
+      if (platform === PlatformEnum.B2C) {
+        return this.b2cProfileService.createProfile(
+          {
+            email:
+              identifierType === UserIdentifierTypeEnum.Email
+                ? identifier
+                : undefined,
+            phone:
+              identifierType === UserIdentifierTypeEnum.Phone
+                ? identifier
+                : undefined,
+          },
+          user.id,
+          manager,
+        );
+      } else if (platform === PlatformEnum.B2B) {
+        return this.b2bProfileService.createProfile(
+          {
+            email:
+              identifierType === UserIdentifierTypeEnum.Email
+                ? identifier
+                : undefined,
+            phone:
+              identifierType === UserIdentifierTypeEnum.Phone
+                ? identifier
+                : undefined,
+          },
+          user.id,
+          manager,
+        );
+      }
     });
   }
 

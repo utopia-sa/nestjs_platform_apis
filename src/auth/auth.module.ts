@@ -29,11 +29,13 @@ import { ConfigService } from '../config/config.service';
 import { OtpModule } from '../otp/otp.module';
 import { MailModule } from '../mail/mail.module';
 import { SmsModule } from '../sms/sms.module';
+import { B2BProfileModule } from 'src/profile/b2b/b2b-profile.module';
 
 @Module({
   imports: [
     UserModule,
     B2CProfileModule,
+    B2BProfileModule,
     ConfigModule,
     OtpModule,
     MailModule,

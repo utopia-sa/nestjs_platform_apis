@@ -69,6 +69,7 @@ export class B2BProfileService {
   }
 
   async getUserBusinessProfileRecord(userId: string, manager?: EntityManager) {
+    // console.log(userId);
     const profileRepo = manager
       ? manager.getRepository(BusinessProfileEntity)
       : this.businessProfileRepository;
