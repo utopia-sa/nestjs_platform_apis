@@ -1,7 +1,5 @@
 import { EntityManager } from 'typeorm';
 import { JwtPayload } from '../auth/payload/jwt.payload';
-import { BusinessProfileEntity } from './b2b/entities/b2b-profile.entity';
-import { B2CProfileEntity } from './b2c/entities/b2c-profile.entity';
 import { ProfileTypes } from './profile-types';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 

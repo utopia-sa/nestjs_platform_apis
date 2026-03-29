@@ -1,9 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
-  IsString,
   IsOptional,
   ValidateIf,
-  IsUUID,
   IsEnum,
   ValidateNested,
 } from 'class-validator';
@@ -20,7 +18,6 @@ export class CreateProfileDto {
   })
   platform: PlatformEnum;
 
-  // Common Profile Fields
   @ValidateIf((o) => o.platform === PlatformEnum.B2B)
   @Type(() => CreateBusinessProfileDto)
   @ValidateNested()
@@ -29,7 +26,7 @@ export class CreateProfileDto {
     description: 'The business profile',
     type: CreateBusinessProfileDto,
   })
-  bussniessProfile: CreateBusinessProfileDto;
+  businessProfile?: CreateBusinessProfileDto;
 
   @ValidateIf((o) => o.platform === PlatformEnum.B2C)
   @Type(() => CreateB2CProfileDto)
@@ -39,5 +36,5 @@ export class CreateProfileDto {
     description: 'The personal profile',
     type: CreateB2CProfileDto,
   })
-  personalProfile: CreateB2CProfileDto;
+  personalProfile?: CreateB2CProfileDto;
 }

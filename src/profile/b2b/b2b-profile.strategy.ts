@@ -53,7 +53,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     manager?: EntityManager,
   ) {
     const updateProfileDto =
-      generalProfileDto.bussniessProfile as UpdateBusinessProfileDto;
+      generalProfileDto.businessProfile as UpdateBusinessProfileDto;
     const userId = user.id;
     const entityManager = manager || this.businessProfileRepository.manager;
 
