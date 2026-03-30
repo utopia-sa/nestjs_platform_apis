@@ -3,6 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-local';
 import { AuthService } from '../auth.service';
 import { UserEntity } from '../../user/entities/user.entity';
+import { PlatformEnum } from '../platform.enum';
 // import { AuthService } from '../auth.service';
 // import { User } from '../../app/users/users.entity';
 
@@ -13,8 +14,16 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
       usernameField: 'username',
     });
   }
-  async validate(username: string, password: string): Promise<UserEntity> {
-    const user = await this.authService.validateUser(username, password);
+  async validate(
+    username: string,
+    password: string,
+    platform: PlatformEnum,
+  ): Promise<UserEntity> {
+    const user = await this.authService.validateUser(
+      username,
+      password,
+      platform,
+    );
     if (!user) {
       throw new UnauthorizedException();
     }

@@ -30,8 +30,11 @@ export class PasswordResetService {
   ) {}
 
   async resetIdentifier(resetIdentifierDto: ResetIdentifierDto) {
-    const { identifier } = resetIdentifierDto;
-    const user = await this.userService.findUserByIdentifier(identifier);
+    const { identifier, platform } = resetIdentifierDto;
+    const user = await this.userService.getUserByIdentifierAndPlatform(
+      identifier,
+      platform,
+    );
 
     if (user) {
       const otpCode = this.otpService.generateOtp();
@@ -64,8 +67,11 @@ export class PasswordResetService {
     const errorMessage: ErrorLocaleDto =
       AuthErrorLocale[AuthErrorCode.ResetRequestInvalid];
 
-    const { identifier, password } = resetPasswordDto;
-    const user = await this.userService.findUserWithOtps(identifier);
+    const { identifier, password, platform } = resetPasswordDto;
+    const user = await this.userService.getUserByIdentifierAndPlatform(
+      identifier,
+      platform,
+    );
 
     if (!user) {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
@@ -75,9 +81,7 @@ export class PasswordResetService {
       throw new HttpException(errorMessage, HttpStatus.BAD_REQUEST);
     }
 
-    user.otps.sort(
-      (a, b) => b.createdDate.getTime() - a.createdDate.getTime(),
-    );
+    user.otps.sort((a, b) => b.createdDate.getTime() - a.createdDate.getTime());
 
     const otp = user.otps[0];
 

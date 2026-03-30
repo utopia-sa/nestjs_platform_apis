@@ -137,12 +137,13 @@ export class UserService {
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
       where: { identifier: identifier, platform: { name: platform } },
-      relations: { platform: true, role: true },
+      relations: { platform: true, otps: true, role: true },
     });
   }
 
   async getUserWithPasswordByIdentifier(
     identifier: string,
+    platform: PlatformEnum,
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
       select: {
@@ -152,7 +153,7 @@ export class UserService {
         role: true,
         platform: true,
       },
-      where: { identifier: identifier },
+      where: { identifier: identifier, platform: { name: platform } },
       relations: { platform: true },
     });
   }

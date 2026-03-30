@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { PlatformEnum } from 'src/auth/platform.enum';
 
 export class ResetIdentifierDto {
   @IsString()
@@ -9,4 +10,13 @@ export class ResetIdentifierDto {
     description: 'username of the user',
   })
   identifier: string;
+
+  @ApiProperty({
+    enum: PlatformEnum,
+    example: PlatformEnum.B2C,
+    description: 'Platform to login to',
+  })
+  @IsEnum(PlatformEnum)
+  @IsNotEmpty()
+  platform: PlatformEnum;
 }

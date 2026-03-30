@@ -52,6 +52,8 @@ export class AuthService {
       platform,
     );
 
+    console.log(isUserExist);
+
     if (isUserExist) {
       throw new HttpException(
         `You are already registered on ${platform} platform`,
@@ -140,8 +142,10 @@ export class AuthService {
       AuthErrorLocale[AuthErrorCode.InvalidCredentials];
     const { identifier, password, platform } = loginDto;
 
-    const user =
-      await this.userService.getUserWithPasswordByIdentifier(identifier);
+    const user = await this.userService.getUserWithPasswordByIdentifier(
+      identifier,
+      platform,
+    );
 
     if (!user) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
@@ -150,7 +154,7 @@ export class AuthService {
     if (user.platform.name != platform) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
-    console.log(user.password);
+    console.log(`user password ${user.password}`);
 
     const isPasswordValid = await this.comparePassword(password, user.password);
     if (!isPasswordValid) {
@@ -200,9 +204,12 @@ export class AuthService {
   async validateUser(
     emailOrPhone: string,
     password: string,
+    platform: PlatformEnum,
   ): Promise<UserEntity> {
-    const user =
-      await this.userService.getUserWithPasswordByIdentifier(emailOrPhone);
+    const user = await this.userService.getUserWithPasswordByIdentifier(
+      emailOrPhone,
+      platform,
+    );
     if (!user) {
       throw new HttpException(
         AuthErrorLocale[AuthErrorCode.UserNotExist],
