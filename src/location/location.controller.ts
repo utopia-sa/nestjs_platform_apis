@@ -107,6 +107,12 @@ export class LocationController {
 
   @Post('toggle-enable-city')
   @ApiBody({ type: CityWithStateDto })
+  enableToggleCity(@Body() cityWithState: CityWithStateDto) {
+    return this.locationService.enableToggleCity(cityWithState);
+  }
+
+  @Post('enable-city')
+  @ApiBody({ type: CityWithStateDto })
   enableCity(@Body() cityWithState: CityWithStateDto) {
     return this.locationService.enableCity(cityWithState);
   }

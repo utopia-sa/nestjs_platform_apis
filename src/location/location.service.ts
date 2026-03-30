@@ -127,6 +127,10 @@ export class LocationService {
     return this.cityService.enableCity(cityWithState);
   }
 
+  enableToggleCity(cityWithState: CityWithStateDto) {
+    return this.cityService.enableToggleCity(cityWithState);
+  }
+
   getEnabledCitiesOfCountry(
     countryId: string,
     queryParams: PaginationSearchDto,

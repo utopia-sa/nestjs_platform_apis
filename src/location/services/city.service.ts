@@ -262,7 +262,7 @@ export class CityService {
     );
   }
 
-  async enableCity(cityWithState: CityWithStateDto) {
+  async enableToggleCity(cityWithState: CityWithStateDto) {
     const { countryId, stateCode, cityName } = cityWithState;
 
     const countryRecord = await this.countryRepository.findOne({
@@ -322,6 +322,88 @@ export class CityService {
       state: stateRecord ?? undefined,
       country: countryRecord,
       isEnable: true,
+    } as Partial<CityEntity>);
+
+    await this.cityRepository.save(cityRecord);
+    return cityRecord;
+  }
+
+  async enableCity(cityWithState: CityWithStateDto) {
+    const { countryId, stateCode, cityName } = cityWithState;
+
+    const countryRecord = await this.countryRepository.findOne({
+      where: { id: countryId },
+    });
+
+    if (!countryRecord) {
+      throw new HttpException('Country does not exist', HttpStatus.BAD_REQUEST);
+    }
+
+    const countryCode = countryRecord.isoCode;
+
+    const existingCity = await this.cityRepository.findOne({
+      where: {
+        name: cityName,
+        country: { id: countryId },
+        state: stateCode ? { isoCode: stateCode } : undefined,
+      },
+      relations: ['country', 'state'],
+    });
+
+    // If city already exists, just enable it
+    if (existingCity) {
+      if (!existingCity.isEnabled) {
+        existingCity.isEnabled = true;
+        await this.cityRepository.save(existingCity);
+      }
+
+      return existingCity;
+    }
+
+    let stateRecord: StateEntity | null = null;
+
+    if (stateCode) {
+      stateRecord = await this.stateRepository.findOne({
+        where: { isoCode: stateCode, country: { id: countryId } },
+        relations: ['country'],
+      });
+
+      if (!stateRecord) {
+        const matchingState = State.getStateByCode(stateCode);
+
+        if (!matchingState) {
+          throw new HttpException(
+            'State not found for provided code/name',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
+        stateRecord = await this.stateService.createStateRecord(
+          matchingState,
+          countryId,
+        );
+      }
+    }
+
+    const cities = City.getCitiesOfState(countryCode, stateCode);
+    const city = cities.find(
+      (c) => c.name.toLowerCase() === cityName.toLowerCase(),
+    );
+
+    if (!city) {
+      throw new HttpException(
+        'City not found in provided state',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const cityRecord = this.cityRepository.create({
+      name: city.name,
+      latitude: city.latitude,
+      longitude: city.longitude,
+      state: stateRecord ?? undefined,
+      country: countryRecord,
+      isEnabled: true,
     } as Partial<CityEntity>);
 
     await this.cityRepository.save(cityRecord);
