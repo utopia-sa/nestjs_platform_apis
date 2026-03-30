@@ -154,7 +154,6 @@ export class AuthService {
     if (user.platform.name != platform) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
-    console.log(`user password ${user.password}`);
 
     const isPasswordValid = await this.comparePassword(password, user.password);
     if (!isPasswordValid) {
