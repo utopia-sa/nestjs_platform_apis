@@ -13,6 +13,7 @@ import { ErrorLocaleDto } from '../../common/dto/error-locale.dto';
 import { AuthErrorCode } from '../errors/auth-errors.enum';
 import { AuthErrorLocale } from '../errors/auth-errors.locale';
 import { OtpPurposeEnum } from '../../otp/otp-purpose.enum';
+import { OtpFlowService } from './otp-flow.service';
 
 /**
  * Handles the password reset flow:
@@ -27,31 +28,37 @@ export class PasswordResetService {
     private readonly mailService: MailService,
     private readonly smsService: SmsService,
     private readonly configService: ConfigService,
+    private readonly otpFlowService: OtpFlowService,
   ) {}
 
   async resetIdentifier(resetIdentifierDto: ResetIdentifierDto) {
-    const { identifier, platform } = resetIdentifierDto;
+    const { identifier, platform, lang } = resetIdentifierDto;
     const user = await this.userService.getUserByIdentifierAndPlatform(
       identifier,
       platform,
     );
 
     if (user) {
-      const otpCode = this.otpService.generateOtp();
+      // const otpCode = this.otpService.generateOtp();
 
-      if (user.type === UserIdentifierTypeEnum.Email) {
-        await this.mailService.sendMail(
-          { to: identifier, subject: 'Reset Password OTP', text: otpCode },
-          MailProviderTypeEnum.GMAIL,
-        );
-      }
+      // if (user.type === UserIdentifierTypeEnum.Email) {
+      //   await this.mailService.sendMail(
+      //     { to: identifier, subject: 'Reset Password OTP', text: otpCode },
+      //     MailProviderTypeEnum.GMAIL,
+      //   );
+      // }
 
-      if (user.type === UserIdentifierTypeEnum.Phone) {
-        await this.smsService.send(
-          { to: [user.identifier], text: otpCode },
-          SmsProvidersEnum.MSEGAT,
-        );
-      }
+      // if (user.type === UserIdentifierTypeEnum.Phone) {
+      //   await this.smsService.send(
+      //     { to: [user.identifier], text: otpCode },
+      //     SmsProvidersEnum.MSEGAT,
+      //   );
+      // }
+      const otpCode = await this.otpFlowService.generateAndSendOtp(
+        user.type,
+        identifier,
+        lang,
+      );
 
       await this.otpService.createOtpRecordForUser(
         user,
@@ -59,6 +66,12 @@ export class PasswordResetService {
         OtpPurposeEnum.PASSWORD_RESET,
       );
     }
+
+    //   const otpCode = await this.otpFlowService.generateAndSendOtp(
+    //   identifierType,
+    //   identifier,
+    //   lang,
+    // );
 
     return { message: `OTP SENT TO ${identifier}` };
   }

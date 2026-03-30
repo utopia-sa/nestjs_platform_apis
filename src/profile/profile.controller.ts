@@ -24,10 +24,7 @@ export class ProfileController {
   @Get()
   @UseGuards(JwtAuthGuard)
   getProfile(@User() user: JwtPayload) {
-    const strategy = this.profileService.getStrategy(
-      user.platform as PlatformEnum,
-    );
-    return strategy.getProfile(user.id);
+    return this.profileService.getProfile(user);
   }
 
   @Patch()

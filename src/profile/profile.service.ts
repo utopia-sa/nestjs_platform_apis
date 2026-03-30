@@ -33,4 +33,9 @@ export class ProfileService {
     const strategy = this.getStrategy(user.platform as PlatformEnum);
     return strategy.updateProfile(user, updateData);
   }
+
+  async getProfile(user: JwtPayload) {
+    const strategy = this.getStrategy(user.platform as PlatformEnum);
+    return strategy.getProfile(user.id);
+  }
 }

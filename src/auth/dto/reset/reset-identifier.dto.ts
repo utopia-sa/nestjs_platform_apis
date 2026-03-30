@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
 import { PlatformEnum } from 'src/auth/platform.enum';
+import { platformLanguageEnum } from 'src/utils/lang.enum';
 
 export class ResetIdentifierDto {
   @IsString()
@@ -19,4 +20,11 @@ export class ResetIdentifierDto {
   @IsEnum(PlatformEnum)
   @IsNotEmpty()
   platform: PlatformEnum;
+
+  @ApiProperty({ enum: platformLanguageEnum })
+  @IsEnum(platformLanguageEnum, {
+    message: 'platform lang must be sent',
+  })
+  @IsNotEmpty()
+  lang: platformLanguageEnum;
 }
