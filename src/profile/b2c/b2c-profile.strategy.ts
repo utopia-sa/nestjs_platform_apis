@@ -23,7 +23,7 @@ export class B2CProfileStrategy implements ProfileStrategy {
   async getProfile(userId: string) {
     return await this.b2cProfileRepository.findOne({
       where: { user: { id: userId } },
-      relations: { user: true },
+      relations: { user: true, country: true, city: true },
     });
   }
 

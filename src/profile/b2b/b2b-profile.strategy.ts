@@ -43,7 +43,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
   async getProfile(userId: string) {
     return await this.businessProfileRepository.findOne({
       where: { user: { id: userId } },
-      relations: { user: true },
+      relations: { user: true, companyCountry: true, companyCity: true },
     });
   }
 
