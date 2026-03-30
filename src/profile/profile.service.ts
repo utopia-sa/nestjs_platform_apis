@@ -38,4 +38,17 @@ export class ProfileService {
     const strategy = this.getStrategy(user.platform as PlatformEnum);
     return strategy.getProfile(user.id);
   }
+
+  uploadCompanyCertificates(file: Express.Multer.File, user: JwtPayload) {
+    const strategy = this.getStrategy(user.platform as PlatformEnum);
+
+    if (!strategy.uploadCompanyCertificates) {
+      throw new HttpException(
+        `Company certificates upload not supported for this platform`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    return strategy.uploadCompanyCertificates(file, user);
+  }
 }

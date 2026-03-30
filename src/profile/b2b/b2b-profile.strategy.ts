@@ -8,6 +8,7 @@ import { ProfileStrategy } from '../profile-strategy.interface';
 import { CreateBusinessProfileDto } from './dto/create-b2b-profile.dto';
 import { UpdateBusinessProfileDto } from './dto/update-b2b-profile.dto';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
+import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 
 @Injectable()
 export class B2BProfileStrategy implements ProfileStrategy {
@@ -15,6 +16,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     @InjectRepository(BusinessProfileEntity)
     private businessProfileRepository: Repository<BusinessProfileEntity>,
 
+    private uploadAsset: UploadAssetsService,
     private userService: UserService,
   ) {}
 
@@ -66,7 +68,13 @@ export class B2BProfileStrategy implements ProfileStrategy {
       existingProfile.id,
       {
         ...updateProfileDto,
-      },
+        companyCity: updateProfileDto.companyCity
+          ? { id: updateProfileDto.companyCity }
+          : undefined,
+        companyCountry: updateProfileDto.companyCountry
+          ? { id: updateProfileDto.companyCountry }
+          : undefined,
+      } as Partial<BusinessProfileEntity>,
       entityManager,
     );
 
@@ -98,7 +106,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
   async updateUserBusinessProfileRecord(
     recordId: string,
-    updateData: UpdateBusinessProfileDto,
+    updatedData: Partial<BusinessProfileEntity>,
     manager?: EntityManager,
   ) {
     const profileRepo = manager
@@ -107,15 +115,22 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
     const updatingEntity = profileRepo.create({
       id: recordId,
-      ...updateData,
-      companyCity: updateData.companyCity
-        ? { id: updateData.companyCity }
-        : undefined,
-      companyCountry: updateData.companyCountry
-        ? { id: updateData.companyCountry }
-        : undefined,
+      ...updatedData,
     });
 
     return await profileRepo.save(updatingEntity);
+  }
+
+  async uploadCompanyCertificates(file: Express.Multer.File, user: JwtPayload) {
+    const userId = user.id;
+    const uploadedAsset = await this.uploadAsset.uploadCompanyCertificates(
+      file,
+      userId,
+    );
+    const existingProfile = await this.getUserBusinessProfileRecord(userId);
+    return await this.updateUserBusinessProfileRecord(existingProfile.id, {
+      certificate: uploadedAsset,
+      certificateUrl: uploadedAsset.url,
+    });
   }
 }

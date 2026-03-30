@@ -22,4 +22,9 @@ export interface ProfileStrategy {
     file: Express.Multer.File,
     user: JwtPayload,
   ): Promise<ProfileTypes>;
+
+  uploadCompanyCertificates?(
+    file: Express.Multer.File,
+    user: JwtPayload,
+  ): Promise<ProfileTypes>;
 }

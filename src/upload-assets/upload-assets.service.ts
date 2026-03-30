@@ -66,6 +66,36 @@ export class UploadAssetsService {
     );
   }
 
+  async uploadCompanyCertificates(file: Express.Multer.File, userId: string) {
+    const assetTypeRecord = await this.getAssetTypeByName(
+      AssetTypeEnum.COMPANY_CERTIFICATES,
+    );
+    // this.isAssetTypeNull(assetType);
+    if (!assetTypeRecord) {
+      throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
+    }
+
+    const path = this.renderPathWithPlaceHolder(
+      AssetPathEnum.COMPANY_CERTIFICATES,
+      placeHolderEnum.COMPANY_ID,
+      userId,
+    );
+
+    const lastAsset = await this.assetRepo.findOne({
+      order: { sortableKey: 'DESC' },
+    });
+    const lastSortableKey =
+      lastAsset?.sortableKey ?? LexoRank.middle().toString();
+
+    return await this.assetProvider.main(
+      file,
+      path,
+      assetTypeRecord.id,
+      userId,
+      lastSortableKey,
+    );
+  }
+
   async uploadInstituteLogo(file: Express.Multer.File, instituteName: string) {
     const assetTypeRecord = await this.getAssetTypeByName(
       AssetTypeEnum.INSTITUTE,

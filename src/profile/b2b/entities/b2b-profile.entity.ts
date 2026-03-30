@@ -43,9 +43,12 @@ export class BusinessProfileEntity extends BaseEntity {
   @JoinColumn()
   approvedBy: UserEntity;
 
+  @Column({ nullable: true })
+  certificateUrl: string;
+
   @ManyToOne(() => AssetEntity, { nullable: true })
   @JoinColumn()
-  commercialRegisterExtract: AssetEntity;
+  certificate: AssetEntity;
 
   @OneToOne(() => UserEntity, (user) => user.businessProfile)
   @JoinColumn()

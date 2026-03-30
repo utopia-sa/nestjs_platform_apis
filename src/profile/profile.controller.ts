@@ -52,4 +52,20 @@ export class ProfileController {
     }
     return { message: 'Avatar upload not supported for this platform' };
   }
+
+  @Post('company-certificates')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(FileInterceptor('file'))
+  uploadCompanyCertificates(
+    @User() user: JwtPayload,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    // const strategy = this.profileService.getStrategy(
+    //   user.platform as PlatformEnum,
+    // );
+    // if (strategy.uploadAvatar) {
+    //   return strategy.uploadAvatar(file, user);
+    // }
+    // return { message: 'Avatar upload not supported for this platform' };
+  }
 }
