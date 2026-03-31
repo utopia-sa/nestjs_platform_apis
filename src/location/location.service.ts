@@ -107,21 +107,21 @@ export class LocationService {
     );
   }
 
-  getCitiesOfState(
-    countryId: string,
-    stateCode: string,
-    limit: number,
-    offset: number,
-    searchString?: string,
-  ) {
-    return this.cityService.getCitiesOfState(
-      countryId,
-      stateCode,
-      limit,
-      offset,
-      searchString,
-    );
-  }
+  // getCitiesOfState(
+  //   countryId: string,
+  //   stateCode: string,
+  //   limit: number,
+  //   offset: number,
+  //   searchString?: string,
+  // ) {
+  //   return this.cityService.getCitiesOfState(
+  //     countryId,
+  //     stateCode,
+  //     limit,
+  //     offset,
+  //     searchString,
+  //   );
+  // }
 
   enableCity(cityWithState: CityWithStateDto) {
     return this.cityService.enableCity(cityWithState);

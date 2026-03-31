@@ -36,4 +36,9 @@ export class CityWithStateDto {
   @IsNotEmpty()
   @ApiProperty()
   isEnabled: boolean;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  compositeKey: string;
 }

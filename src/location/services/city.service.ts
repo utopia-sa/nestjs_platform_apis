@@ -148,6 +148,7 @@ export class CityService {
           isEnabled: city.isEnabled,
           nameAr: city.nameAr,
           name: city.name,
+          compositeKey: city.compositeKey,
         },
       ]),
     );
@@ -159,16 +160,18 @@ export class CityService {
     states.forEach((state) => {
       const cities = City.getCitiesOfState(countryCode, state.isoCode);
       cities.forEach((city) => {
+        const cityFromDb = dbCitiesMap.get(city.name.toLowerCase());
         cityStatePairs.push({
           countryId,
           cityName: city.name,
-          cityNameAr:
-            dbCitiesMap.get(city.name.toLowerCase())?.nameAr ?? undefined,
+          cityNameAr: cityFromDb?.nameAr ?? undefined,
           stateName: state.name,
           stateCode: state.isoCode,
-          cityId: dbCitiesMap.get(city.name.toLowerCase())?.id ?? undefined,
-          isEnabled:
-            dbCitiesMap.get(city.name.toLowerCase())?.isEnabled ?? false,
+          cityId: cityFromDb?.id ?? undefined,
+          isEnabled: cityFromDb?.isEnabled ?? false,
+          compositeKey:
+            cityFromDb?.compositeKey ??
+            `${countryRecord.name.toLowerCase()}_${city.name.toLowerCase()}`,
         });
       });
     });
@@ -194,73 +197,73 @@ export class CityService {
     );
   }
 
-  async getCitiesOfState(
-    countryId: string,
-    stateCode: string,
-    limit: number,
-    offset: number,
-    searchString?: string,
-  ) {
-    if (offset === 0) {
-      throw new HttpException(
-        'offset must be positive',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+  // async getCitiesOfState(
+  //   countryId: string,
+  //   stateCode: string,
+  //   limit: number,
+  //   offset: number,
+  //   searchString?: string,
+  // ) {
+  //   if (offset === 0) {
+  //     throw new HttpException(
+  //       'offset must be positive',
+  //       HttpStatus.BAD_REQUEST,
+  //     );
+  //   }
 
-    const countryRecord = await this.countryRepository.findOne({
-      where: { id: countryId },
-    });
+  //   const countryRecord = await this.countryRepository.findOne({
+  //     where: { id: countryId },
+  //   });
 
-    if (!countryRecord) {
-      throw new HttpException('Country Is Not Exist', HttpStatus.BAD_REQUEST);
-    }
+  //   if (!countryRecord) {
+  //     throw new HttpException('Country Is Not Exist', HttpStatus.BAD_REQUEST);
+  //   }
 
-    const state = State.getStateByCode(stateCode);
-    if (!state) {
-      throw new HttpException('State Is Not Exist', HttpStatus.BAD_REQUEST);
-    }
+  //   const state = State.getStateByCode(stateCode);
+  //   if (!state) {
+  //     throw new HttpException('State Is Not Exist', HttpStatus.BAD_REQUEST);
+  //   }
 
-    const allowedCities = await this.cityRepository.find({
-      where: { country: { id: countryId }, state: { isoCode: stateCode } },
-    });
+  //   const allowedCities = await this.cityRepository.find({
+  //     where: { country: { id: countryId }, state: { isoCode: stateCode } },
+  //   });
 
-    const dbCitiesMap = new Map(
-      allowedCities.map((city) => [city.name.toLowerCase(), city.isEnabled]),
-    );
+  //   const dbCitiesMap = new Map(
+  //     allowedCities.map((city) => [city.name.toLowerCase(), city.isEnabled]),
+  //   );
 
-    const countryCode = countryRecord.isoCode;
+  //   const countryCode = countryRecord.isoCode;
 
-    let cityStatePairs: CityWithStateDto[] = [];
-    const cities = City.getCitiesOfState(countryCode, stateCode);
-    cities.forEach((city) => {
-      cityStatePairs.push({
-        countryId,
-        cityName: city.name,
-        stateName: state.name,
-        stateCode: state.isoCode,
-        isEnabled: dbCitiesMap.get(city.name.toLowerCase()) ?? false,
-      });
-    });
+  //   let cityStatePairs: CityWithStateDto[] = [];
+  //   const cities = City.getCitiesOfState(countryCode, stateCode);
+  //   cities.forEach((city) => {
+  //     cityStatePairs.push({
+  //       countryId,
+  //       cityName: city.name,
+  //       stateName: state.name,
+  //       stateCode: state.isoCode,
+  //       isEnabled: dbCitiesMap.get(city.name.toLowerCase()) ?? false,
+  //     });
+  //   });
 
-    cityStatePairs.sort((a, b) => a.cityName.localeCompare(b.cityName));
+  //   cityStatePairs.sort((a, b) => a.cityName.localeCompare(b.cityName));
 
-    if (searchString) {
-      const lowerSearch = searchString.toLowerCase();
-      cityStatePairs = cityStatePairs.filter((s) =>
-        s.cityName.toLowerCase().includes(lowerSearch),
-      );
-    }
+  //   if (searchString) {
+  //     const lowerSearch = searchString.toLowerCase();
+  //     cityStatePairs = cityStatePairs.filter((s) =>
+  //       s.cityName.toLowerCase().includes(lowerSearch),
+  //     );
+  //   }
 
-    cityStatePairs = cityStatePairs.slice(offset, offset + limit);
+  //   cityStatePairs = cityStatePairs.slice(offset, offset + limit);
 
-    return new PaginationResponseDto(
-      cityStatePairs,
-      cityStatePairs.length,
-      cityStatePairs.length,
-      offset,
-    );
-  }
+  //   return new PaginationResponseDto(
+  //     cityStatePairs,
+  //     cityStatePairs.length,
+  //     cityStatePairs.length,
+  //     offset,
+  //   );
+  // }
 
   async enableToggleCity(cityWithState: CityWithStateDto) {
     const { countryId, stateCode, cityName } = cityWithState;
