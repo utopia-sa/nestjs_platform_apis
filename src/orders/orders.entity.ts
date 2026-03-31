@@ -1,4 +1,4 @@
-import { Column, Entity, JoinTable, ManyToMany, ManyToOne } from 'typeorm';
+import { Column, Entity, JoinTable, ManyToMany, ManyToOne, OneToOne, JoinColumn } from 'typeorm';
 import { PackageEntity } from '../package/entities/package.entity';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from '../user/entities/user.entity';
@@ -14,6 +14,7 @@ import { CurrencyEntity } from '../finance/currency.entity';
 import { DiscountBranchEntity } from '../institute-branch-fee/discount/discount-branch.entity';
 import { AccommodationUnderAgeFeeEntity } from '../accommodation/accommodation-under-age-fee.entity';
 import { CurrencyExchangeRateEntity } from '../finance/exchange-rate.entity';
+import { QuotationEntity } from '../quotations/quotation.entity';
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
@@ -318,4 +319,8 @@ export class OrderEntity extends BaseEntity {
 
   @ManyToOne(() => CurrencyExchangeRateEntity, { nullable: true })
   rate: CurrencyExchangeRateEntity;
+
+  @OneToOne(() => QuotationEntity, (quotation) => quotation.order, { nullable: true })
+  @JoinColumn()
+  quotation?: QuotationEntity;
 }
