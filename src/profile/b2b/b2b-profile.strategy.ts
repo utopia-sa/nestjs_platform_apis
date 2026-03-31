@@ -65,6 +65,13 @@ export class B2BProfileStrategy implements ProfileStrategy {
       entityManager,
     );
 
+    if (existingProfile.status != ProfileStatusEnum.Init) {
+      throw new HttpException(
+        'Profile already submitted',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const updatedProfile = await this.updateUserBusinessProfileRecord(
       existingProfile.id,
       {
@@ -75,6 +82,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
         companyCountry: updateProfileDto.companyCountry
           ? { id: updateProfileDto.companyCountry }
           : undefined,
+        status: ProfileStatusEnum.Pending,
       } as Partial<BusinessProfileEntity>,
       entityManager,
     );
