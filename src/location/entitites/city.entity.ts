@@ -24,7 +24,7 @@ export class CityEntity extends BaseEntity {
   @Column({ default: true })
   isEnabled: boolean;
 
-  @Column({ nullable: true })
+  @Column({ nullable: false, unique: true })
   compositeKey: string;
 
   @ManyToOne(() => StateEntity, (state) => state.id, {

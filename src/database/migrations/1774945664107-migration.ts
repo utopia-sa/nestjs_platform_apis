@@ -1,0 +1,16 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class Migration1774945664107 implements MigrationInterface {
+    name = 'Migration1774945664107'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "utopia_platform"."cities" ALTER COLUMN "composite_key" SET NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "utopia_platform"."cities" ADD CONSTRAINT "UQ_2e1d2772163f4e0da3db1214b01" UNIQUE ("composite_key")`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "utopia_platform"."cities" DROP CONSTRAINT "UQ_2e1d2772163f4e0da3db1214b01"`);
+        await queryRunner.query(`ALTER TABLE "utopia_platform"."cities" ALTER COLUMN "composite_key" DROP NOT NULL`);
+    }
+
+}
