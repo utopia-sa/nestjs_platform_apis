@@ -368,7 +368,7 @@ export class CityService {
     if (stateCode) {
       stateRecord = await this.stateRepository.findOne({
         where: { isoCode: stateCode, country: { id: countryId } },
-        relations: ['country'],
+        // relations: { country: true },
       });
 
       if (!stateRecord) {
