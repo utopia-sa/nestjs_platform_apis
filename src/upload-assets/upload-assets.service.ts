@@ -75,14 +75,20 @@ export class UploadAssetsService {
       throw new HttpException(`Can't Get Asset Type`, HttpStatus.CONFLICT);
     }
 
+    console.log(assetTypeRecord);
+
     const path = this.renderPathWithPlaceHolder(
       AssetPathEnum.COMPANY_CERTIFICATES,
       placeHolderEnum.COMPANY_ID,
       userId,
     );
 
-    const lastAsset = await this.assetRepo.findOne({
+    // const lastAsset = await this.assetRepo.findOne({
+    //   order: { sortableKey: 'DESC' },
+    // });
+    const [lastAsset] = await this.assetRepo.find({
       order: { sortableKey: 'DESC' },
+      take: 1,
     });
     const lastSortableKey =
       lastAsset?.sortableKey ?? LexoRank.middle().toString();
