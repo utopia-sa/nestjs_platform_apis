@@ -9,6 +9,7 @@ import { CreateBusinessProfileDto } from './dto/create-b2b-profile.dto';
 import { UpdateBusinessProfileDto } from './dto/update-b2b-profile.dto';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
+import { ProfileStatusEnum } from './profile-status.enum';
 
 @Injectable()
 export class B2BProfileStrategy implements ProfileStrategy {
@@ -80,7 +81,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
     await this.userService.updateUser(
       userId,
-      { isProfileCompleted: true },
+      { b2bProfileStatus: ProfileStatusEnum.Pending },
       entityManager,
     );
 

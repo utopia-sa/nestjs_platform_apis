@@ -18,6 +18,7 @@ import { BusinessProfileEntity } from '../../profile/b2b/entities/b2b-profile.en
 import { OtpEntity } from '../../otp/otp.entity';
 import { FavoriteEntity } from '../../favorite/favorite.entity';
 import { OrderEntity } from '../../orders/orders.entity';
+import { ProfileStatusEnum } from 'src/profile/b2b/profile-status.enum';
 
 @Entity('users')
 @Index('IDX_UNIQUE_IDENTIFIER_PLATFORM', ['identifier', 'platform'], {
@@ -73,6 +74,6 @@ export class UserEntity extends BaseEntity {
   @Column({ default: false })
   isActive: boolean;
 
-  @Column({ default: false })
-  isProfileCompleted: boolean;
+  @Column({ default: null, nullable: true })
+  b2bProfileStatus: ProfileStatusEnum | null;
 }

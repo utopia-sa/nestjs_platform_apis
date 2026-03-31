@@ -72,11 +72,11 @@ export class B2CProfileStrategy implements ProfileStrategy {
       entityManager,
     );
 
-    await this.userService.updateUser(
-      userId,
-      { isProfileCompleted: true },
-      entityManager,
-    );
+    // await this.userService.updateUser(
+    //   userId,
+    //   { b2bProfileStatus: ProfileStatusEnum.Completed },
+    //   entityManager,
+    // );
 
     return updatedProfile;
   }

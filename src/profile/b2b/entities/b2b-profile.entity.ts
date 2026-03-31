@@ -4,6 +4,7 @@ import { UserEntity } from '../../../user/entities/user.entity';
 import { AssetEntity } from '../../../upload-assets/assets.entity';
 import { CountryEntity } from 'src/location/entitites/country.entity';
 import { CityEntity } from 'src/location/entitites/city.entity';
+import { ProfileStatusEnum } from '../profile-status.enum';
 
 @Entity('business_profiles')
 export class BusinessProfileEntity extends BaseEntity {
@@ -53,4 +54,11 @@ export class BusinessProfileEntity extends BaseEntity {
   @OneToOne(() => UserEntity, (user) => user.businessProfile)
   @JoinColumn()
   user: UserEntity;
+
+  @Column({
+    type: 'enum',
+    enum: ProfileStatusEnum,
+    default: ProfileStatusEnum.Init,
+  })
+  status: ProfileStatusEnum;
 }

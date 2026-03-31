@@ -1,3 +1,5 @@
+import { ProfileStatusEnum } from 'src/profile/b2b/profile-status.enum';
+
 export class JwtPayload {
   id: string;
   identifier: string;
@@ -6,5 +8,5 @@ export class JwtPayload {
   name: string | undefined;
   role: string;
   platform: string;
-  isProfileCompleted: boolean;
+  b2bProfileStatus: ProfileStatusEnum | null;
 }

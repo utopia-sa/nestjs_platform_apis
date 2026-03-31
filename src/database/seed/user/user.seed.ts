@@ -74,7 +74,6 @@ export async function seedUsers(dataSource: DataSource) {
       adminUser,
       RoleEnum.ADMIN,
       PlatformEnum.B2C,
-      true,
     );
     const adminEntity = await userService.findUserByIdentifier(adminIdentifier);
     if (adminEntity) {
@@ -101,7 +100,6 @@ export async function seedUsers(dataSource: DataSource) {
       modUser,
       RoleEnum.MODERATOR,
       PlatformEnum.B2C,
-      true,
     );
     const modEntity = await userService.findUserByIdentifier(modIdentifier);
     if (modEntity) {

@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { RoleEnum } from '../../role.enum';
+import { ProfileStatusEnum } from 'src/profile/b2b/profile-status.enum';
 
 export class UserResponseDto {
   @ApiProperty()
@@ -23,6 +24,6 @@ export class UserResponseDto {
   @ApiProperty()
   platform: string;
 
-  @ApiProperty()
-  isProfileCompleted: boolean;
+  @ApiProperty({ required: false })
+  b2bProfileStatus: ProfileStatusEnum | null;
 }

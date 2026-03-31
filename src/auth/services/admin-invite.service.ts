@@ -19,6 +19,7 @@ import { ConvertToAdminDto } from '../dto/convert-to-admin';
 import { InviteTokenEntity } from '../../user/entities/invite-tokens.entity';
 import { getIdentifierType } from '../../utils/identifier-type.util';
 import { PlatformEnum } from '../platform.enum';
+import { ProfileStatusEnum } from '../../profile/b2b/profile-status.enum';
 
 /**
  * Handles admin invitation and role conversion flows:
@@ -133,13 +134,16 @@ export class AdminInviteService {
         { identifier, type: identifierType, password: encryptedPassword },
         role,
         platform,
-        platform === PlatformEnum.B2C ? true : false,
         manager,
       );
 
-      await manager.getRepository(InviteTokenEntity).delete({ id: inviteRecord.id });
+      await manager
+        .getRepository(InviteTokenEntity)
+        .delete({ id: inviteRecord.id });
 
-      const strategy = this.profileService.getStrategy(platform as PlatformEnum);
+      const strategy = this.profileService.getStrategy(
+        platform as PlatformEnum,
+      );
       return strategy.createProfile({}, user.id, manager);
     });
   }

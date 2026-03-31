@@ -25,6 +25,7 @@ import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
 import { getIdentifierType } from '../utils/identifier-type.util';
 import { UserIdentifierTypeEnum } from '../user/user-identifier-type.enum';
+import { ProfileStatusEnum } from '../profile/b2b/profile-status.enum';
 
 /**
  * Core authentication service.
@@ -112,7 +113,7 @@ export class AuthService {
       { identifier, type: identifierType, password: encryptedPassword },
       RoleEnum.USER,
       platform,
-      platform === PlatformEnum.B2C ? true : false,
+      // platform === PlatformEnum.B2C ? true : false,
       manager,
     );
 
@@ -236,7 +237,7 @@ export class AuthService {
       role: user.role,
       name: user.name,
       platform: platform,
-      isProfileCompleted: user.isProfileCompleted,
+      b2bProfileStatus: user.b2bProfileStatus,
     };
     return this.jwtService.sign(payload);
   }

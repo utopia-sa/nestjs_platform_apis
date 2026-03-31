@@ -11,6 +11,7 @@ import { PlatformEnum } from '../auth/platform.enum';
 import { CreateB2CProfileDto } from '../profile/b2c/dto/create-b2c-profile.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { isEmail, isPhoneNumber } from 'class-validator';
+import { ProfileStatusEnum } from '../profile/b2b/profile-status.enum';
 
 @Injectable()
 export class UserService {
@@ -51,7 +52,8 @@ export class UserService {
     user: CreateUserDto,
     roleName: RoleEnum = RoleEnum.USER,
     platformName: string,
-    isActive: boolean,
+    // isActive: boolean,
+    // b2bProfileStatus?: ProfileStatusEnum | null,
     manager?: EntityManager,
   ) {
     const roleRepo = manager
@@ -77,7 +79,9 @@ export class UserService {
       ...user,
       role,
       platform,
-      isActive: isActive,
+      isActive: platform.name === PlatformEnum.B2C ? true : false,
+      b2bProfileStatus:
+        platform.name === PlatformEnum.B2B ? ProfileStatusEnum.Init : null,
     });
     return await userRepo.save(userEntity);
   }
@@ -152,6 +156,7 @@ export class UserService {
         password: true,
         role: true,
         platform: true,
+        b2bProfileStatus: true,
       },
       where: { identifier: identifier, platform: { name: platform } },
       relations: { platform: true },
@@ -256,7 +261,7 @@ export class UserService {
 
     userResponse.role = (user.role?.name as RoleEnum) || RoleEnum.USER;
     userResponse.platform = user.platform.name;
-    userResponse.isProfileCompleted = user.isProfileCompleted;
+    userResponse.b2bProfileStatus = user.b2bProfileStatus;
 
     return userResponse;
   }
