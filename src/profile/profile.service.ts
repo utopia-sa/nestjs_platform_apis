@@ -51,4 +51,7 @@ export class ProfileService {
 
     return strategy.uploadCompanyCertificates(file, user);
   }
+
+
+  
 }

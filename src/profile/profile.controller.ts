@@ -15,7 +15,12 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ProfileService } from './profile.service';
 import { PlatformEnum } from '../auth/platform.enum';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+} from '@nestjs/swagger';
 
 @Controller('profile')
 export class ProfileController {
@@ -54,18 +59,28 @@ export class ProfileController {
   }
 
   @Post('company-certificates')
+  @ApiOperation({ summary: 'Upload company certificate file' })
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'Company certificate file',
+        },
+      },
+      required: ['file'],
+    },
+  })
   uploadCompanyCertificates(
     @User() user: JwtPayload,
     @UploadedFile() file: Express.Multer.File,
   ) {
-    // const strategy = this.profileService.getStrategy(
-    //   user.platform as PlatformEnum,
-    // );
-    // if (strategy.uploadAvatar) {
-    //   return strategy.uploadAvatar(file, user);
-    // }
-    // return { message: 'Avatar upload not supported for this platform' };
+    return this.profileService.uploadCompanyCertificates(file, user);
   }
 }
