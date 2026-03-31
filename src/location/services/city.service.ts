@@ -350,7 +350,7 @@ export class CityService {
         country: { id: countryId },
         state: stateCode ? { isoCode: stateCode } : undefined,
       },
-      relations: ['country', 'state'],
+      relations: { country: true, state: true },
     });
 
     // If city already exists, just enable it
@@ -407,6 +407,7 @@ export class CityService {
       state: stateRecord ?? undefined,
       country: countryRecord,
       isEnabled: true,
+      compositeKey: `${countryRecord.name.toLowerCase()}_${city.name.toLowerCase()}`,
     } as Partial<CityEntity>);
 
     await this.cityRepository.save(cityRecord);
