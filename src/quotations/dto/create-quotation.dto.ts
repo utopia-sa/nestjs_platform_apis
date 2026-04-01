@@ -27,7 +27,8 @@ export class CreateQuotationDto {
 
   @ApiProperty()
   @IsString()
-  clientEmail: string;
+  @IsOptional()
+  clientEmail?: string;
 
   @ApiProperty()
   @IsString()
