@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
+  IsString,
   IsUUID,
   ValidateNested,
 } from 'class-validator';
@@ -20,17 +21,17 @@ import { CustomPackageDiscountInfoDto } from '../../orders/dto/custom-package/cp
 import { CustomPackageUnderAgeAccommodationInfoDto } from '../../orders/dto/custom-package/cp-underAge-info.dto';
 
 export class CreateQuotationDto {
-  @IsOptional()
   @ApiProperty()
-  clientFullName?: string;
+  @IsString()
+  clientFullName: string;
 
-  @IsOptional()
   @ApiProperty()
-  clientEmail?: string;
+  @IsString()
+  clientEmail: string;
 
-  @IsOptional()
   @ApiProperty()
-  clientPhone?: string;
+  @IsString()
+  clientPhone: string;
 
   @ApiProperty()
   @ValidateNested()

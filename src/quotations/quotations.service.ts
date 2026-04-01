@@ -20,21 +20,21 @@ export class QuotationsService {
     userInfo: JwtPayload,
     createQuotationDto: CreateQuotationDto,
   ): Promise<QuotationEntity> {
-    if (userInfo) {
-      createQuotationDto.clientFullName = userInfo.name;
-      createQuotationDto.clientEmail = userInfo.email ?? undefined;
-      createQuotationDto.clientPhone = userInfo.phone ?? undefined;
-    } else {
-      if (
-        !createQuotationDto.clientFullName ||
-        !createQuotationDto.clientPhone
-      ) {
-        throw new HttpException(
-          'Invalid Client Information',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
-    }
+    // if (userInfo) {
+    //   createQuotationDto.clientFullName = userInfo.name;
+    //   createQuotationDto.clientEmail = userInfo.email;
+    //   createQuotationDto.clientPhone = userInfo.phone;
+    // } else {
+    //   if (
+    //     !createQuotationDto.clientFullName ||
+    //     !createQuotationDto.clientPhone
+    //   ) {
+    //     throw new HttpException(
+    //       'Invalid Client Information',
+    //       HttpStatus.BAD_REQUEST,
+    //     );
+    //   }
+    // }
 
     const quotationData = this.mapDtoToEntityProperties(
       userInfo,
@@ -47,14 +47,28 @@ export class QuotationsService {
 
   async findAll(): Promise<QuotationEntity[]> {
     return this.quotationRepo.find({
-      relations: ['user', 'course', 'package', 'fromCurrency', 'toCurrency', 'order'],
+      relations: [
+        'user',
+        'course',
+        'package',
+        'fromCurrency',
+        'toCurrency',
+        'order',
+      ],
     });
   }
 
   async findOne(id: string): Promise<QuotationEntity> {
     const quotation = await this.quotationRepo.findOne({
       where: { id },
-      relations: ['user', 'course', 'package', 'fromCurrency', 'toCurrency', 'order'],
+      relations: [
+        'user',
+        'course',
+        'package',
+        'fromCurrency',
+        'toCurrency',
+        'order',
+      ],
     });
     if (!quotation) {
       throw new HttpException('Quotation not found', HttpStatus.NOT_FOUND);
