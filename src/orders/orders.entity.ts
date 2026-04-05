@@ -1,4 +1,4 @@
-import { Column, Entity, JoinTable, ManyToMany, ManyToOne, OneToOne, JoinColumn } from 'typeorm';
+import { Column, Entity, JoinTable, ManyToMany, ManyToOne, OneToOne, JoinColumn, OneToMany } from 'typeorm';
 import { PackageEntity } from '../package/entities/package.entity';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from '../user/entities/user.entity';
@@ -15,6 +15,8 @@ import { DiscountBranchEntity } from '../institute-branch-fee/discount/discount-
 import { AccommodationUnderAgeFeeEntity } from '../accommodation/accommodation-under-age-fee.entity';
 import { CurrencyExchangeRateEntity } from '../finance/exchange-rate.entity';
 import { QuotationEntity } from '../quotations/quotation.entity';
+import { MoneyDetail, DiscountDetail, InstituteDiscountDetail } from '../finance/money-detail.embedded';
+import { OrderDetailEntity } from './order-detail.entity';
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
@@ -33,270 +35,32 @@ export class OrderEntity extends BaseEntity {
   @ManyToOne(() => PackageEntity, { nullable: true })
   package?: PackageEntity;
 
-  //START COURSE
-  @ManyToOne(() => CourseEntity, { nullable: false })
-  course: CourseEntity;
-
-  @ManyToOne(() => CourseFeeEntity, { nullable: false })
-  courseFee: CourseFeeEntity;
-
-  // @Column({ nullable: false })
-  // courseFeeAmount: number;
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
-  courseFeeAmount: number;
-
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
-  convertedCourseFeeAmount: number;
-
-  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
-  multipliedCourseFeeAmount: number;
-  //END COURSE
-
-  // //START duration
-  // @ManyToOne(() => PackageDurationEntity, { nullable: false })
-  // packageDuration: PackageDurationEntity;
+  /**
+   * Hierarchical link to individual order line items (Course, Acc, Fees, etc.).
+   */
+  @OneToMany(() => OrderDetailEntity, (detail) => detail.order, {
+    cascade: true,
+  })
+  details: OrderDetailEntity[];
 
   @Column({ nullable: false })
   durationNumberOfWeeks: number;
-  //END duration
-
-  //START ACCOMMODATION
-  @ManyToOne(() => AccommodationEntity, { nullable: true })
-  accommodation?: AccommodationEntity;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  accommodationFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  convertedAccommodationFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  multipliedAccommodationFeeAmount?: number;
-  //END ACCOMMODATION
-
-  //START Under Age ACCOMMODATION
-  @ManyToOne(() => AccommodationUnderAgeFeeEntity, { nullable: true })
-  underAgeAccommodation?: AccommodationUnderAgeFeeEntity;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  underAgeAccommodationFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  convertedUnderAgeAccommodationFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  multipliedUnderAgeAccommodationFeeAmount?: number;
-  //END Under Age ACCOMMODATION
-
-  //START airportFee
-  @ManyToOne(() => AirportTransferFeeEntity, { nullable: true })
-  airportFee?: AirportTransferFeeEntity;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  airportFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  convertedAirportFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  multipliedAirportFeeAmount?: number;
-  //END airportFee
-
-  //START travelInsuranceFee
-  @ManyToOne(() => TravelInsuranceEntity, (ti) => ti.orders, { nullable: true })
-  travelInsurance?: TravelInsuranceEntity;
-
-  @ManyToOne(() => TravelInsuranceFeeEntity, { nullable: true })
-  travelInsuranceFee?: TravelInsuranceFeeEntity;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  travelInsuranceFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  convertedTravelInsuranceFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  multipliedTravelInsuranceFeeAmount?: number;
-  //END travelInsuranceFee
-
-  //START sessionalFee
-  // @ManyToOne(() => SessionalFeeEntity, { nullable: false })
-  @ManyToMany(() => SessionalFeeEntity, (sessionalFee) => sessionalFee.orders)
-  @JoinTable()
-  sessionalFees?: SessionalFeeEntity[];
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  sessionalFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  convertedSessionalFeeAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  multipliedSessionalFeeAmount?: number;
-  //END sessionalFee
-
-  //START one time fee
-  @ManyToMany(() => OneTimeFeeEntity, (onetimeFee) => onetimeFee.orders)
-  @JoinTable()
-  oneTimeFees?: OneTimeFeeEntity[];
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  oneTimeFeesTotalAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  convertedOneTimeFeesTotalAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  multipliedOneTimeFeesTotalAmount?: number;
-  //END one time fee
 
   // START DISCOUNT
   @ManyToOne(() => DiscountBranchEntity, { nullable: true })
   discount?: DiscountBranchEntity;
 
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  instituteDiscountPercentage?: number;
+  /**
+   * Discount details provided by the institute.
+   */
+  @Column(() => InstituteDiscountDetail, { prefix: 'institute_discount_' })
+  instituteDiscount: InstituteDiscountDetail;
 
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  instituteDiscountAmount?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  agentDiscountPercentage?: number;
-
-  @Column({
-    default: 0,
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  agentDiscountAmount?: number;
+  /**
+   * Discount details provided by the agent.
+   */
+  @Column(() => DiscountDetail, { prefix: 'agent_discount_' })
+  agentDiscount: DiscountDetail;
   // END DISCOUNT
 
   @Column({ default: false })
@@ -311,32 +75,11 @@ export class OrderEntity extends BaseEntity {
   @Column({ type: 'date', nullable: false })
   startingDate: Date;
 
-  // @Column({ nullable: false })
-  @Column({
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-    default: 0,
-  })
-  totalInBase: number;
-
-  @Column({
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-    default: 0,
-  })
-  totalConverted: number;
-
-  @Column({
-    type: 'decimal',
-    precision: 10,
-    scale: 2,
-    nullable: false,
-  })
-  totalPrice: number;
+  /**
+   * The final total price for the entire order, grouped for clarity.
+   */
+  @Column(() => MoneyDetail, { prefix: 'final_total_price_' })
+  finalTotal: MoneyDetail;
 
   @ManyToOne(() => CurrencyEntity, { nullable: false })
   fromCurrency: CurrencyEntity;

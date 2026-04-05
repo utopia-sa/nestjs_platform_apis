@@ -5,12 +5,12 @@ import {
   CreateDateColumn,
   Entity,
   Index,
-  ManyToMany,
   ManyToOne,
+  OneToMany,
 } from 'typeorm';
 import { SessionalTypeEntity } from './sessional-type.entity';
 import { InstituteBranchesEntity } from '../../../institute-branch/institute-branch.entity';
-import { OrderEntity } from '../../../orders/orders.entity';
+import { OrderDetailEntity } from '../../../orders/order-detail.entity';
 
 @Entity('ib_sessional_fee')
 // @Unique(['type', 'instituteBranch', 'deletedDate'])
@@ -40,8 +40,8 @@ export class SessionalFeeEntity extends BaseEntity {
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;
 
-  @ManyToMany(() => OrderEntity, (order) => order.oneTimeFees)
-  orders: OrderEntity[];
+  @OneToMany(() => OrderDetailEntity, (detail) => detail.sessionalFee)
+  orderDetails: OrderDetailEntity[];
 
   @ManyToOne(() => SessionalTypeEntity, (type) => type.sessionalFees, {
     nullable: true,

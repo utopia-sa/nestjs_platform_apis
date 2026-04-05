@@ -1,9 +1,9 @@
 import { BaseEntity } from '../../../database/base-entity';
-import { Column, Entity, ManyToMany, ManyToOne } from 'typeorm';
+import { Column, Entity, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
 import { OneTimeFeeTypeEntity } from './one-time-fee-type.entity';
 import { CurrencyEntity } from '../../../finance/currency.entity';
 import { InstituteBranchesEntity } from '../../../institute-branch/institute-branch.entity';
-import { OrderEntity } from '../../../orders/orders.entity';
+import { OrderDetailEntity } from '../../../orders/order-detail.entity';
 
 @Entity('ib_one_time_fees')
 export class OneTimeFeeEntity extends BaseEntity {
@@ -22,6 +22,6 @@ export class OneTimeFeeEntity extends BaseEntity {
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;
 
-  @ManyToMany(() => OrderEntity, (order) => order.oneTimeFees)
-  orders: OrderEntity[];
+  @OneToMany(() => OrderDetailEntity, (detail) => detail.oneTimeFee)
+  orderDetails: OrderDetailEntity[];
 }

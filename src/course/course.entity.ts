@@ -10,7 +10,7 @@ import { SubCategoryEntity } from '../sub-category/sub-category.entity';
 import { PackageEntity } from '../package/entities/package.entity';
 import { CourseFeeEntity } from './course-fee.entity';
 import { CascadeSoftDelete } from '../utils/typeorm/cascade-soft-delete.decorator';
-import { OrderEntity } from '../orders/orders.entity';
+import { OrderDetailEntity } from '../orders/order-detail.entity';
 
 @Entity('courses')
 @AIQueryable()
@@ -59,8 +59,8 @@ export class CourseEntity extends BaseEntity {
   // owner: UserEntity;
 
   // currency:
-  @OneToMany(() => OrderEntity, (order) => order.course)
-  orders: OrderEntity[];
+  @OneToMany(() => OrderDetailEntity, (detail) => detail.course)
+  orderDetails: OrderDetailEntity[];
 
   @OneToMany(() => CourseFeeEntity, (fee) => fee.course, {
     cascade: true,

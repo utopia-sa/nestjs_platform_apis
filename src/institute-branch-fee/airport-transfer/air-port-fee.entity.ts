@@ -4,7 +4,7 @@ import { AirportTransferFeeTypeEntity } from './air-port-transfer-fee-type.entit
 import { CurrencyEntity } from '../../finance/currency.entity';
 import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
 import { AirportEntity } from '../../airport/airport.entity';
-import { OrderEntity } from '../../orders/orders.entity';
+import { OrderDetailEntity } from '../../orders/order-detail.entity';
 
 @Entity('ib_airport_transfer_fee')
 // @Unique(['type', 'airport', 'instituteBranch'])
@@ -33,6 +33,6 @@ export class AirportTransferFeeEntity extends BaseEntity {
   })
   instituteBranch: InstituteBranchesEntity;
 
-  @OneToMany(() => OrderEntity, (order) => order.course)
-  orders: OrderEntity[];
+  @OneToMany(() => OrderDetailEntity, (detail) => detail.airportFee)
+  orderDetails: OrderDetailEntity[];
 }

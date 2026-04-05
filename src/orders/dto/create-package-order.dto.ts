@@ -18,6 +18,7 @@ import { CustomPackageSessionalFeeInfoDto } from './custom-package/cp-sessional-
 import { CustomPackageOneTimeFeeInfoDto } from './custom-package/cp-one-time-fee-info.dto';
 import { CustomPackageDiscountInfoDto } from './custom-package/cp-discount-info.dto';
 import { CustomPackageUnderAgeAccommodationInfoDto } from './custom-package/cp-underAge-info.dto';
+import { MoneyDetailDto } from '../../finance/dto/money-detail.dto';
 
 export class CreatePackageOrderDto {
   // @Column()
@@ -41,10 +42,15 @@ export class CreatePackageOrderDto {
   @IsNotEmpty()
   course: CustomPackageCourseInfoDto;
 
-  @ApiProperty()
-  @ValidateNested()
-  @Type(() => CustomPackageDurationInfoDto)
-  duration: CustomPackageDurationInfoDto;
+  // @ApiProperty()
+  // @ValidateNested()
+  // @Type(() => CustomPackageDurationInfoDto)
+  // duration: CustomPackageDurationInfoDto;
+
+  @ApiProperty({ nullable: false })
+  @IsNumber()
+  @IsNotEmpty()
+  durationNumberOfWeeks: number;
 
   @ApiProperty({ default: 0 })
   @IsNumber()
@@ -59,19 +65,10 @@ export class CreatePackageOrderDto {
   startingDate: Date;
 
   @ApiProperty()
-  @IsNumber()
-  @IsNotEmpty()
-  totalInBase: number;
-
-  @ApiProperty()
-  @IsNumber()
-  @IsNotEmpty()
-  totalConverted: number;
-
-  @ApiProperty()
-  @IsNumber()
-  @IsNotEmpty()
-  totalPrice: number;
+  @ValidateNested()
+  @Type(() => MoneyDetailDto)
+  @IsOptional()
+  finalTotal?: MoneyDetailDto;
 
   @ApiProperty()
   @ValidateNested()

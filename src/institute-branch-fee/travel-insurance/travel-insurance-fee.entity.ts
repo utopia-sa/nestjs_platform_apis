@@ -1,4 +1,5 @@
-import { Entity, Column, ManyToOne } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
+import { OrderDetailEntity } from '../../orders/order-detail.entity';
 
 import { BaseEntity } from '../../database/base-entity';
 import { CurrencyEntity } from '../../finance/currency.entity';
@@ -23,4 +24,7 @@ export class TravelInsuranceFeeEntity extends BaseEntity {
     onDelete: 'CASCADE',
   })
   travelInsurance: TravelInsuranceEntity;
+
+  @OneToMany(() => OrderDetailEntity, (detail) => detail.travelInsuranceFee)
+  orderDetails: OrderDetailEntity[];
 }

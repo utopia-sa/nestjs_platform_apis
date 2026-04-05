@@ -3,7 +3,7 @@ import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { CurrencyEntity } from '../finance/currency.entity';
 import { CourseEntity } from './course.entity';
-import { OrderEntity } from '../orders/orders.entity';
+import { OrderDetailEntity } from '../orders/order-detail.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('course_fees')
@@ -29,8 +29,8 @@ export class CourseFeeEntity extends BaseEntity {
 
   // @Column()
   // isCalcPerWeek: boolean;
-  @OneToMany(() => OrderEntity, (order) => order.courseFee)
-  orders: OrderEntity[];
+  @OneToMany(() => OrderDetailEntity, (detail) => detail.courseFee)
+  orderDetails: OrderDetailEntity[];
 
   @ManyToOne(() => CourseEntity, {
     nullable: false,

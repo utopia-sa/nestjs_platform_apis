@@ -1,24 +1,36 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsUUID, IsNumber } from 'class-validator';
+import { IsUUID, IsOptional, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class DiscountPriceInfoDto {
+  @ApiProperty()
+  @IsOptional()
+  percentage?: number;
+
+  @ApiProperty()
+  @IsOptional()
+  foreignAmount?: number;
+
+  @ApiProperty()
+  @IsOptional()
+  sarAmount?: number;
+}
 
 export class CustomPackageDiscountInfoDto {
   @ApiProperty({ nullable: true })
   @IsUUID()
+  @IsOptional()
   discountId?: string;
 
-  @ApiProperty({ nullable: true })
-  @IsNumber()
-  instituteDiscountPercentage?: number;
+  @ApiProperty({ type: () => DiscountPriceInfoDto })
+  @ValidateNested()
+  @Type(() => DiscountPriceInfoDto)
+  @IsOptional()
+  institute?: DiscountPriceInfoDto;
 
-  @ApiProperty({ nullable: true })
-  @IsNumber()
-  instituteDiscountAmount?: number;
-
-  @ApiProperty({ nullable: true })
-  @IsNumber()
-  agentDiscountPercentage?: number;
-
-  @ApiProperty({ nullable: true })
-  @IsNumber()
-  agentDiscountAmount?: number;
+  @ApiProperty({ type: () => DiscountPriceInfoDto })
+  @ValidateNested()
+  @Type(() => DiscountPriceInfoDto)
+  @IsOptional()
+  agent?: DiscountPriceInfoDto;
 }
