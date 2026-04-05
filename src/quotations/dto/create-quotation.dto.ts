@@ -14,7 +14,7 @@ import { MoneyDetailDto } from '../../finance/dto/money-detail.dto';
 import { CustomPackageAccommodationInfoDto } from '../../orders/dto/custom-package/cp-accommodation-info.dto';
 import { CustomPackageTravelInsuranceInfoDto } from '../../orders/dto/custom-package/cp-travel-insurance-info.dto';
 import { CustomPackageAirportInfoDto } from '../../orders/dto/custom-package/cp-airport-fee-info.dto';
-import { CustomPackageInfoDto } from '../../orders/dto/custom-package/cp-package-info.dto';
+// import { CustomPackageInfoDto } from '../../orders/dto/custom-package/cp-package-info.dto';
 import { CustomPackageSessionalFeeInfoDto } from '../../orders/dto/custom-package/cp-sessional-fee-info.dto';
 import { CustomPackageOneTimeFeeInfoDto } from '../../orders/dto/custom-package/cp-one-time-fee-info.dto';
 import { CustomPackageDiscountInfoDto } from '../../orders/dto/custom-package/cp-discount-info.dto';
@@ -63,11 +63,11 @@ export class CreateQuotationDto {
   @IsNotEmpty()
   finalTotal: MoneyDetailDto;
 
-  @ApiProperty()
-  @ValidateNested()
-  @Type(() => CustomPackageInfoDto)
-  @IsOptional()
-  packageContainer?: CustomPackageInfoDto;
+  // @ApiProperty()
+  // @ValidateNested()
+  // @Type(() => CustomPackageInfoDto)
+  // @IsOptional()
+  // packageContainer?: CustomPackageInfoDto;
 
   @ApiProperty({ required: false })
   @ValidateNested()

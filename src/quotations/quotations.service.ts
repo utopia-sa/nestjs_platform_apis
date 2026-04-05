@@ -167,7 +167,7 @@ export class QuotationsService {
     dto: CreateQuotationDto,
   ): Partial<QuotationEntity> {
     const {
-      packageContainer,
+      // packageContainer,
       course,
       durationNumberOfWeeks,
       accommodation,
@@ -313,9 +313,9 @@ export class QuotationsService {
     const mapped: Partial<QuotationEntity> = {
       isUser: !!userInfo,
       user: userInfo ? ({ id: userInfo.id } as any) : undefined,
-      package: packageContainer?.packageId
-        ? ({ id: packageContainer.packageId } as any)
-        : undefined,
+      // package: packageContainer?.packageId
+      //   ? ({ id: packageContainer.packageId } as any)
+      //   : undefined,
       fromCurrency: { id: fromCurrency } as any,
       toCurrency: { id: toCurrency } as any,
       rate: { id: rateId } as any,

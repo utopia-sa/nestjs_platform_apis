@@ -37,8 +37,8 @@ export class QuotationEntity extends BaseEntity {
   @Column({ nullable: false })
   durationNumberOfWeeks: number;
 
-  @ManyToOne(() => PackageEntity, { nullable: true })
-  package?: PackageEntity;
+  // @ManyToOne(() => PackageEntity, { nullable: true })
+  // package?: PackageEntity;
 
   @Column({ default: false })
   isUser: boolean;
