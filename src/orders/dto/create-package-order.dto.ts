@@ -19,6 +19,7 @@ import { CustomPackageOneTimeFeeInfoDto } from './custom-package/cp-one-time-fee
 import { CustomPackageDiscountInfoDto } from './custom-package/cp-discount-info.dto';
 import { CustomPackageUnderAgeAccommodationInfoDto } from './custom-package/cp-underAge-info.dto';
 import { MoneyDetailDto } from '../../finance/dto/money-detail.dto';
+import { MoneyTotalDetailDto } from 'src/finance/dto/money-total-detail.dto';
 
 export class CreatePackageOrderDto {
   // @Column()
@@ -66,9 +67,9 @@ export class CreatePackageOrderDto {
 
   @ApiProperty()
   @ValidateNested()
-  @Type(() => MoneyDetailDto)
+  @Type(() => MoneyTotalDetailDto)
   @IsOptional()
-  finalTotal?: MoneyDetailDto;
+  finalTotal?: MoneyTotalDetailDto;
 
   @ApiProperty()
   @ValidateNested()

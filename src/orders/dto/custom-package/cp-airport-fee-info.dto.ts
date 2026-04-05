@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsUUID, IsOptional, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
-import { MoneyDetailDto } from '../../../finance/dto/money-detail.dto';
+import { MoneyTotalDetailDto } from '../../../finance/dto/money-total-detail.dto';
 
 export class CustomPackageAirportInfoDto {
   @ApiProperty({ nullable: false })
@@ -11,7 +11,7 @@ export class CustomPackageAirportInfoDto {
 
   @ApiProperty()
   @ValidateNested()
-  @Type(() => MoneyDetailDto)
+  @Type(() => MoneyTotalDetailDto)
   @IsOptional()
-  price?: MoneyDetailDto;
+  price?: MoneyTotalDetailDto;
 }

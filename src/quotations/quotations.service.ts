@@ -261,18 +261,18 @@ export class QuotationsService {
             price: sessional.price
               ? {
                   ...sessional.price,
-                  foreignAmount:
-                    sessional.price.foreignAmount /
-                    sessional.sessionalFeeIds!.length,
-                  sarAmount:
-                    sessional.price.sarAmount /
-                    sessional.sessionalFeeIds!.length,
-                  totalForeignAmount:
-                    sessional.price.totalForeignAmount /
-                    sessional.sessionalFeeIds!.length,
-                  totalSarAmount:
-                    sessional.price.totalSarAmount /
-                    sessional.sessionalFeeIds!.length,
+                  // foreignAmount:
+                  //   sessional.price.totalForeignAmount /
+                  //   sessional.sessionalFeeIds!.length,
+                  // sarAmount:
+                  //   sessional.price.totalSarAmount /
+                  //   sessional.sessionalFeeIds!.length,
+                  // totalForeignAmount:
+                  //   sessional.price.totalForeignAmount /
+                  //   sessional.sessionalFeeIds!.length,
+                  // totalSarAmount:
+                  //   sessional.price.totalSarAmount /
+                  //   sessional.sessionalFeeIds!.length,
                 }
               : undefined,
           }),
@@ -291,18 +291,18 @@ export class QuotationsService {
             price: oneTime.price
               ? {
                   ...oneTime.price,
-                  foreignAmount:
-                    oneTime.price.foreignAmount /
-                    oneTime.oneTimeFeeIds!.length,
-                  sarAmount:
-                    oneTime.price.sarAmount /
-                    oneTime.oneTimeFeeIds!.length,
-                  totalForeignAmount:
-                    oneTime.price.totalForeignAmount /
-                    oneTime.oneTimeFeeIds!.length,
-                  totalSarAmount:
-                    oneTime.price.totalSarAmount /
-                    oneTime.oneTimeFeeIds!.length,
+                  // foreignAmount:
+                  //   oneTime.price.foreignAmount /
+                  //   oneTime.oneTimeFeeIds!.length,
+                  // sarAmount:
+                  //   oneTime.price.sarAmount /
+                  //   oneTime.oneTimeFeeIds!.length,
+                  // totalForeignAmount:
+                  //   oneTime.price.totalForeignAmount /
+                  //   oneTime.oneTimeFeeIds!.length,
+                  // totalSarAmount:
+                  //   oneTime.price.totalSarAmount /
+                  //   oneTime.oneTimeFeeIds!.length,
                 }
               : undefined,
           }),
