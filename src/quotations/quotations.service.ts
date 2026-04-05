@@ -36,7 +36,7 @@ export class QuotationsService {
     return this.quotationRepo.find({
       relations: {
         user: true,
-        package: true,
+        // package: true,
         details: true,
         fromCurrency: true,
         toCurrency: true,
@@ -50,7 +50,7 @@ export class QuotationsService {
       where: { id },
       relations: {
         user: true,
-        package: true,
+        // package: true,
         details: {
           course: true,
           courseFee: true,
@@ -119,7 +119,7 @@ export class QuotationsService {
       age: orderData.age,
       startingDate: orderData.startingDate,
       durationNumberOfWeeks: orderData.durationNumberOfWeeks,
-      package: orderData.package,
+      // package: orderData.package,
       isUser: orderData.isUser,
       user: orderData.user,
       instituteDiscount: {
