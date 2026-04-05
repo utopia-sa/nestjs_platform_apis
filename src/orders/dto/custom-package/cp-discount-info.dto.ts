@@ -8,13 +8,17 @@ export class CustomPackageDiscountInfoDto {
 
   @ApiProperty({ nullable: true })
   @IsNumber()
-  discountPercentage?: number;
+  instituteDiscountPercentage?: number;
 
   @ApiProperty({ nullable: true })
   @IsNumber()
-  totalAmountBeforeDiscount?: number;
+  instituteDiscountAmount?: number;
 
   @ApiProperty({ nullable: true })
   @IsNumber()
-  totalAmountAfterDiscount?: number;
+  agentDiscountPercentage?: number;
+
+  @ApiProperty({ nullable: true })
+  @IsNumber()
+  agentDiscountAmount?: number;
 }

@@ -269,7 +269,7 @@ export class OrderEntity extends BaseEntity {
     scale: 2,
     nullable: false,
   })
-  discountPercentage?: number;
+  instituteDiscountPercentage?: number;
 
   @Column({
     default: 0,
@@ -278,7 +278,7 @@ export class OrderEntity extends BaseEntity {
     scale: 2,
     nullable: false,
   })
-  totalAmountBeforeDiscount?: number;
+  instituteDiscountAmount?: number;
 
   @Column({
     default: 0,
@@ -287,7 +287,16 @@ export class OrderEntity extends BaseEntity {
     scale: 2,
     nullable: false,
   })
-  totalAmountAfterDiscount?: number;
+  agentDiscountPercentage?: number;
+
+  @Column({
+    default: 0,
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+  })
+  agentDiscountAmount?: number;
   // END DISCOUNT
 
   @Column({ default: false })
