@@ -7,6 +7,7 @@ import { CreateQuotationDto } from './dto/create-quotation.dto';
 import { UpdateQuotationDto } from './dto/update-quotation.dto';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { QuotationDetailEntity, QuotationDetailType } from './quotation-detail.entity';
+import { QuotationsDetailsService } from './quotation-details.service';
 
 @Injectable()
 export class QuotationsService {
@@ -17,6 +18,8 @@ export class QuotationsService {
     private readonly quotationDetailRepo: Repository<QuotationDetailEntity>,
     @InjectRepository(OrderEntity)
     private readonly orderRepo: Repository<OrderEntity>,
+
+    private quotationsDetailsService:QuotationsDetailsService
   ) {}
 
   async create(
@@ -167,15 +170,14 @@ export class QuotationsService {
     dto: CreateQuotationDto,
   ): Partial<QuotationEntity> {
     const {
-      // packageContainer,
       course,
       durationNumberOfWeeks,
       accommodation,
       underAgeAccommodation,
       travelInsurance,
       airport,
-      sessional,
-      oneTime,
+      sessionalArray,
+      oneTimeArray,
       discount,
       fromCurrency,
       toCurrency,
@@ -189,125 +191,50 @@ export class QuotationsService {
     // 1. Course
     if (course) {
       details.push(
-        this.quotationDetailRepo.create({
-          type: QuotationDetailType.COURSE,
-          course: { id: course.courseId } as any,
-          courseFee: { id: course.courseFeeId } as any,
-          quantity: durationNumberOfWeeks,
-          price: course.price,
-        }),
+        this.quotationsDetailsService.createCourseQuotationDetail(course,durationNumberOfWeeks),
       );
     }
 
     // 2. Accommodation
     if (accommodation) {
       details.push(
-        this.quotationDetailRepo.create({
-          type: QuotationDetailType.ACCOMMODATION,
-          accommodation: { id: accommodation.accommodationId } as any,
-          quantity: durationNumberOfWeeks,
-          price: accommodation.price,
-        }),
+        this.quotationsDetailsService.createAccommodationQuotationDetail(accommodation,durationNumberOfWeeks),
       );
     }
 
     // 3. UnderAge Accommodation
     if (underAgeAccommodation) {
       details.push(
-        this.quotationDetailRepo.create({
-          type: QuotationDetailType.UNDER_AGE_ACC,
-          underAgeAccommodation: {
-            id: underAgeAccommodation.underAgeAccommodationId,
-          } as any,
-          quantity: durationNumberOfWeeks,
-          price: underAgeAccommodation.price,
-        }),
+        this.quotationsDetailsService.createUnderAgeAccommodationQuotationDetail(underAgeAccommodation),
       );
     }
 
     // 4. Airport Fee
     if (airport) {
       details.push(
-        this.quotationDetailRepo.create({
-          type: QuotationDetailType.AIRPORT,
-          airportFee: { id: airport.airportFeeId } as any,
-          quantity: 1,
-          price: airport.price,
-        }),
+        this.quotationsDetailsService.createAirportQuotationDetail(airport),
       );
     }
 
     // 5. Travel Insurance
     if (travelInsurance) {
       details.push(
-        this.quotationDetailRepo.create({
-          type: QuotationDetailType.TRAVEL_INSURANCE,
-          travelInsurance: { id: travelInsurance.travelInsuranceId } as any,
-          travelInsuranceFee: { id: travelInsurance.travelInsuranceFeeId } as any,
-          quantity: durationNumberOfWeeks,
-          price: travelInsurance.price,
-        }),
+        this.quotationsDetailsService.createTravelInsuranceQuotationDetail(travelInsurance,durationNumberOfWeeks),
       );
     }
 
     // 6. Sessional Fee
-    if (sessional?.sessionalFeeIds?.length) {
-      sessional.sessionalFeeIds.forEach((id: string) => {
-        details.push(
-          this.quotationDetailRepo.create({
-            type: QuotationDetailType.SESSIONAL,
-            sessionalFee: { id } as any,
-            quantity: 1,
-            price: sessional.price
-              ? {
-                  ...sessional.price,
-                  // foreignAmount:
-                  //   sessional.price.totalForeignAmount /
-                  //   sessional.sessionalFeeIds!.length,
-                  // sarAmount:
-                  //   sessional.price.totalSarAmount /
-                  //   sessional.sessionalFeeIds!.length,
-                  // totalForeignAmount:
-                  //   sessional.price.totalForeignAmount /
-                  //   sessional.sessionalFeeIds!.length,
-                  // totalSarAmount:
-                  //   sessional.price.totalSarAmount /
-                  //   sessional.sessionalFeeIds!.length,
-                }
-              : undefined,
-          }),
-        );
-      });
+    if (sessionalArray?.length) {
+      details.push(
+        ...this.quotationsDetailsService.createSessionalQuotationDetail(sessionalArray)
+      )
     }
 
     // 7. One Time Fee
-    if (oneTime?.oneTimeFeeIds?.length) {
-      oneTime.oneTimeFeeIds.forEach((id: string) => {
-        details.push(
-          this.quotationDetailRepo.create({
-            type: QuotationDetailType.ONE_TIME,
-            oneTimeFee: { id } as any,
-            quantity: 1,
-            price: oneTime.price
-              ? {
-                  ...oneTime.price,
-                  // foreignAmount:
-                  //   oneTime.price.foreignAmount /
-                  //   oneTime.oneTimeFeeIds!.length,
-                  // sarAmount:
-                  //   oneTime.price.sarAmount /
-                  //   oneTime.oneTimeFeeIds!.length,
-                  // totalForeignAmount:
-                  //   oneTime.price.totalForeignAmount /
-                  //   oneTime.oneTimeFeeIds!.length,
-                  // totalSarAmount:
-                  //   oneTime.price.totalSarAmount /
-                  //   oneTime.oneTimeFeeIds!.length,
-                }
-              : undefined,
-          }),
-        );
-      });
+    if (oneTimeArray) {
+      details.push(
+        ...this.quotationsDetailsService.createOneTimeQuotationDetail(oneTimeArray),
+      );
     }
 
     const mapped: Partial<QuotationEntity> = {

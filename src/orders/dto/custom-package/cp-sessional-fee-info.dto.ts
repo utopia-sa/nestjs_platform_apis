@@ -8,11 +8,10 @@ export class CustomPackageSessionalFeeInfoDto {
   @ApiProperty({ type: [String], nullable: true })
   @IsUUID('all', { each: true })
   @IsOptional()
-  sessionalFeeIds?: string[];
+  sessionalFeeId: string;
 
   @ApiProperty()
   @ValidateNested()
   @Type(() => MoneyTotalDetailDto)
-  @IsOptional()
-  price?: MoneyTotalDetailDto;
+  price: MoneyTotalDetailDto;
 }

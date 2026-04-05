@@ -59,8 +59,8 @@ export class OrderCreationService {
       underAgeAccommodation,
       travelInsurance,
       airport,
-      sessional,
-      oneTime,
+      sessionalArray,
+      oneTimeArray,
       discount,
       fromCurrency,
       toCurrency,
@@ -93,8 +93,8 @@ export class OrderCreationService {
     this.mapUnderAgeAccommodation(mapped, underAgeAccommodation);
     this.mapTravelInsurance(mapped, travelInsurance);
     this.mapAirport(mapped, airport);
-    this.mapSessionalFees(mapped, sessional);
-    this.mapOneTimeFees(mapped, oneTime);
+    this.mapSessionalFees(mapped, sessionalArray);
+    this.mapOneTimeFees(mapped, oneTimeArray);
     this.mapDiscount(mapped, discount);
 
     return mapped;

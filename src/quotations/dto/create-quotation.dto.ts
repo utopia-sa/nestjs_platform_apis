@@ -95,11 +95,11 @@ export class CreateQuotationDto {
 
   @ApiProperty({ required: false, type: CustomPackageOneTimeFeeInfoDto })
   @IsOptional()
-  oneTime?: CustomPackageOneTimeFeeInfoDto;
+  oneTimeArray?: CustomPackageOneTimeFeeInfoDto[];
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, type: CustomPackageSessionalFeeInfoDto })
   @IsOptional()
-  sessional?: CustomPackageSessionalFeeInfoDto;
+  sessionalArray?: CustomPackageSessionalFeeInfoDto[];
 
   @ApiProperty({ required: false })
   @ValidateNested()

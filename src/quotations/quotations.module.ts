@@ -5,6 +5,7 @@ import { QuotationDetailEntity } from './quotation-detail.entity';
 import { OrderEntity } from '../orders/orders.entity';
 import { QuotationsController } from './quotations.controller';
 import { QuotationsService } from './quotations.service';
+import { QuotationsDetailsService } from './quotation-details.service';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { QuotationsService } from './quotations.service';
     ]),
   ],
   controllers: [QuotationsController],
-  providers: [QuotationsService],
+  providers: [QuotationsService,QuotationsDetailsService],
   exports: [QuotationsService],
 })
 export class QuotationsModule {}

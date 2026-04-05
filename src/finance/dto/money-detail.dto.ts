@@ -1,28 +1,8 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional } from 'class-validator';
+import { IntersectionType } from '@nestjs/swagger';
 import { MoneyTotalDetailDto } from './money-total-detail.dto';
+import { MoneyUnitDto } from './money-unit.dto';
 
-/**
- * A DTO to match the MoneyDetail embedded entity structure.
- */
-export class MoneyDetailDto extends MoneyTotalDetailDto {
-  @ApiProperty({ default: 0 })
-  @IsNumber()
-  @IsOptional()
-  foreignAmount: number = 0;
-
-  @ApiProperty({ default: 0 })
-  @IsNumber()
-  @IsOptional()
-  sarAmount: number = 0;
-
-  // @ApiProperty({ default: 0 })
-  // @IsNumber()
-  // @IsOptional()
-  // totalForeignAmount: number = 0;
-
-  // @ApiProperty({ default: 0 })
-  // @IsNumber()
-  // @IsOptional()
-  // totalSarAmount: number = 0;
-}
+export class MoneyDetailDto extends IntersectionType(
+  MoneyUnitDto,
+  MoneyTotalDetailDto,
+) {}

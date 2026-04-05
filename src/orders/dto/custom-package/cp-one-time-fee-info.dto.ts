@@ -4,14 +4,12 @@ import { Type } from 'class-transformer';
 import { MoneyTotalDetailDto } from '../../../finance/dto/money-total-detail.dto';
 
 export class CustomPackageOneTimeFeeInfoDto {
-  @ApiProperty({ type: [String], nullable: true })
-  @IsUUID('all', { each: true })
-  @IsOptional()
-  oneTimeFeeIds?: string[];
+  @ApiProperty({ type: String, nullable: false })
+  @IsUUID()
+  oneTimeFeeId: string;
 
   @ApiProperty()
   @ValidateNested()
   @Type(() => MoneyTotalDetailDto)
-  @IsOptional()
-  price?: MoneyTotalDetailDto;
+  price: MoneyTotalDetailDto;
 }

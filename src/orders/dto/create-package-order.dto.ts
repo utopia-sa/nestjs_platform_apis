@@ -108,13 +108,11 @@ export class CreatePackageOrderDto {
 
   @ApiProperty({ required: false, type: CustomPackageOneTimeFeeInfoDto })
   @IsOptional()
-  oneTime?: CustomPackageOneTimeFeeInfoDto;
+  oneTimeArray?: CustomPackageOneTimeFeeInfoDto[];
 
-  @ApiProperty({ required: false })
-  // @ValidateNested()
-  // @Type(() => CustomPackageSessionalFeeInfoDto)
+  @ApiProperty({ required: false, type: CustomPackageSessionalFeeInfoDto })
   @IsOptional()
-  sessional?: CustomPackageSessionalFeeInfoDto;
+  sessionalArray?: CustomPackageSessionalFeeInfoDto[];
 
   @ApiProperty({ required: false })
   @ValidateNested()
