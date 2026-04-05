@@ -60,6 +60,16 @@ export class CreateQuotationDto {
   @ApiProperty()
   @IsNumber()
   @IsNotEmpty()
+  totalInBase: number;
+
+  @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
+  totalConverted: number;
+
+  @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
   totalPrice: number;
 
   @ApiProperty()

@@ -317,6 +317,24 @@ export class OrderEntity extends BaseEntity {
     precision: 10,
     scale: 2,
     nullable: false,
+    default: 0,
+  })
+  totalInBase: number;
+
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
+    default: 0,
+  })
+  totalConverted: number;
+
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: false,
   })
   totalPrice: number;
 
