@@ -11,6 +11,7 @@ import {
 import { SessionalTypeEntity } from './sessional-type.entity';
 import { InstituteBranchesEntity } from '../../../institute-branch/institute-branch.entity';
 import { OrderDetailEntity } from '../../../orders/order-detail.entity';
+import { QuotationDetailEntity } from '../../../quotations/quotation-detail.entity';
 
 @Entity('ib_sessional_fee')
 // @Unique(['type', 'instituteBranch', 'deletedDate'])
@@ -42,6 +43,9 @@ export class SessionalFeeEntity extends BaseEntity {
 
   @OneToMany(() => OrderDetailEntity, (detail) => detail.sessionalFee)
   orderDetails: OrderDetailEntity[];
+
+  @OneToMany(() => QuotationDetailEntity, (detail) => detail.sessionalFee)
+  quotationDetails: QuotationDetailEntity[];
 
   @ManyToOne(() => SessionalTypeEntity, (type) => type.sessionalFees, {
     nullable: true,

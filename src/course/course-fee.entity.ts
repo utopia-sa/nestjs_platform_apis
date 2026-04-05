@@ -4,6 +4,7 @@ import { BaseEntity } from '../database/base-entity';
 import { CurrencyEntity } from '../finance/currency.entity';
 import { CourseEntity } from './course.entity';
 import { OrderDetailEntity } from '../orders/order-detail.entity';
+import { QuotationDetailEntity } from '../quotations/quotation-detail.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('course_fees')
@@ -31,6 +32,9 @@ export class CourseFeeEntity extends BaseEntity {
   // isCalcPerWeek: boolean;
   @OneToMany(() => OrderDetailEntity, (detail) => detail.courseFee)
   orderDetails: OrderDetailEntity[];
+
+  @OneToMany(() => QuotationDetailEntity, (detail) => detail.courseFee)
+  quotationDetails: QuotationDetailEntity[];
 
   @ManyToOne(() => CourseEntity, {
     nullable: false,

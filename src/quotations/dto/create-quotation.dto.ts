@@ -10,7 +10,7 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { CustomPackageCourseInfoDto } from '../../orders/dto/custom-package/cp-course-info.dto';
-import { CustomPackageDurationInfoDto } from '../../orders/dto/custom-package/cp-duration-info.dto';
+import { MoneyDetailDto } from '../../finance/dto/money-detail.dto';
 import { CustomPackageAccommodationInfoDto } from '../../orders/dto/custom-package/cp-accommodation-info.dto';
 import { CustomPackageTravelInsuranceInfoDto } from '../../orders/dto/custom-package/cp-travel-insurance-info.dto';
 import { CustomPackageAirportInfoDto } from '../../orders/dto/custom-package/cp-airport-fee-info.dto';
@@ -41,9 +41,9 @@ export class CreateQuotationDto {
   course: CustomPackageCourseInfoDto;
 
   @ApiProperty()
-  @ValidateNested()
-  @Type(() => CustomPackageDurationInfoDto)
-  duration: CustomPackageDurationInfoDto;
+  @IsNumber()
+  @IsNotEmpty()
+  durationNumberOfWeeks: number;
 
   @ApiProperty({ default: 0 })
   @IsNumber()
@@ -58,19 +58,10 @@ export class CreateQuotationDto {
   startingDate: Date;
 
   @ApiProperty()
-  @IsNumber()
+  @ValidateNested()
+  @Type(() => MoneyDetailDto)
   @IsNotEmpty()
-  totalInBase: number;
-
-  @ApiProperty()
-  @IsNumber()
-  @IsNotEmpty()
-  totalConverted: number;
-
-  @ApiProperty()
-  @IsNumber()
-  @IsNotEmpty()
-  totalPrice: number;
+  finalTotal: MoneyDetailDto;
 
   @ApiProperty()
   @ValidateNested()

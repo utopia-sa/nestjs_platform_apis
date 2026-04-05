@@ -4,6 +4,7 @@ import { OneTimeFeeTypeEntity } from './one-time-fee-type.entity';
 import { CurrencyEntity } from '../../../finance/currency.entity';
 import { InstituteBranchesEntity } from '../../../institute-branch/institute-branch.entity';
 import { OrderDetailEntity } from '../../../orders/order-detail.entity';
+import { QuotationDetailEntity } from '../../../quotations/quotation-detail.entity';
 
 @Entity('ib_one_time_fees')
 export class OneTimeFeeEntity extends BaseEntity {
@@ -24,4 +25,7 @@ export class OneTimeFeeEntity extends BaseEntity {
 
   @OneToMany(() => OrderDetailEntity, (detail) => detail.oneTimeFee)
   orderDetails: OrderDetailEntity[];
+
+  @OneToMany(() => QuotationDetailEntity, (detail) => detail.oneTimeFee)
+  quotationDetails: QuotationDetailEntity[];
 }

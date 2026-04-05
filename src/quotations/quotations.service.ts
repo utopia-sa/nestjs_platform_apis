@@ -6,12 +6,15 @@ import { OrderEntity } from '../orders/orders.entity';
 import { CreateQuotationDto } from './dto/create-quotation.dto';
 import { UpdateQuotationDto } from './dto/update-quotation.dto';
 import { JwtPayload } from '../auth/payload/jwt.payload';
+import { QuotationDetailEntity, QuotationDetailType } from './quotation-detail.entity';
 
 @Injectable()
 export class QuotationsService {
   constructor(
     @InjectRepository(QuotationEntity)
     private readonly quotationRepo: Repository<QuotationEntity>,
+    @InjectRepository(QuotationDetailEntity)
+    private readonly quotationDetailRepo: Repository<QuotationDetailEntity>,
     @InjectRepository(OrderEntity)
     private readonly orderRepo: Repository<OrderEntity>,
   ) {}
@@ -20,22 +23,6 @@ export class QuotationsService {
     userInfo: JwtPayload,
     createQuotationDto: CreateQuotationDto,
   ): Promise<QuotationEntity> {
-    // if (userInfo) {
-    //   createQuotationDto.clientFullName = userInfo.name;
-    //   createQuotationDto.clientEmail = userInfo.email;
-    //   createQuotationDto.clientPhone = userInfo.phone;
-    // } else {
-    //   if (
-    //     !createQuotationDto.clientFullName ||
-    //     !createQuotationDto.clientPhone
-    //   ) {
-    //     throw new HttpException(
-    //       'Invalid Client Information',
-    //       HttpStatus.BAD_REQUEST,
-    //     );
-    //   }
-    // }
-
     const quotationData = this.mapDtoToEntityProperties(
       userInfo,
       createQuotationDto,
@@ -47,28 +34,38 @@ export class QuotationsService {
 
   async findAll(): Promise<QuotationEntity[]> {
     return this.quotationRepo.find({
-      relations: [
-        'user',
-        'course',
-        'package',
-        'fromCurrency',
-        'toCurrency',
-        'order',
-      ],
+      relations: {
+        user: true,
+        package: true,
+        details: true,
+        fromCurrency: true,
+        toCurrency: true,
+        order: true,
+      },
     });
   }
 
   async findOne(id: string): Promise<QuotationEntity> {
     const quotation = await this.quotationRepo.findOne({
       where: { id },
-      relations: [
-        'user',
-        'course',
-        'package',
-        'fromCurrency',
-        'toCurrency',
-        'order',
-      ],
+      relations: {
+        user: true,
+        package: true,
+        details: {
+          course: true,
+          courseFee: true,
+          accommodation: true,
+          underAgeAccommodation: true,
+          airportFee: true,
+          travelInsurance: true,
+          travelInsuranceFee: true,
+          sessionalFee: true,
+          oneTimeFee: true,
+        },
+        fromCurrency: true,
+        toCurrency: true,
+        rate: true,
+      },
     });
     if (!quotation) {
       throw new HttpException('Quotation not found', HttpStatus.NOT_FOUND);
@@ -81,7 +78,6 @@ export class QuotationsService {
     updateQuotationDto: UpdateQuotationDto,
   ): Promise<QuotationEntity> {
     const quotation = await this.findOne(id);
-    // Simple update logic, ideally handles complex relations similarly to mapDtoToEntityProperties
     Object.assign(quotation, updateQuotationDto);
     return this.quotationRepo.save(quotation);
   }
@@ -91,31 +87,11 @@ export class QuotationsService {
     await this.quotationRepo.remove(quotation);
   }
 
+  /**
+   * Converts a quotation to an order by mapping the hierarchical detail structures.
+   */
   async convertToOrder(id: string): Promise<OrderEntity> {
-    const quotation = await this.quotationRepo.findOne({
-      where: { id },
-      relations: [
-        'user',
-        'package',
-        'course',
-        'courseFee',
-        'accommodation',
-        'underAgeAccommodation',
-        'airportFee',
-        'travelInsurance',
-        'travelInsuranceFee',
-        'sessionalFees',
-        'oneTimeFees',
-        'discount',
-        'fromCurrency',
-        'toCurrency',
-        'rate',
-      ],
-    });
-
-    if (!quotation) {
-      throw new HttpException('Quotation not found', HttpStatus.NOT_FOUND);
-    }
+    const quotation = await this.findOne(id);
 
     if (quotation.order) {
       throw new HttpException(
@@ -125,21 +101,57 @@ export class QuotationsService {
     }
 
     // Map quotation fields to a new order
-    // We omit fields like id, quotationNumber, createdDate, etc.
     const {
       id: qId,
       quotationNumber: qNum,
       createdDate,
       updatedDate,
       deletedDate,
-      order, // current order (should be null)
+      order,
+      details: qDetails,
       ...orderData
     } = quotation;
 
     const newOrder = this.orderRepo.create({
-      ...orderData,
-      quotation: { id: quotation.id },
-    } as any) as unknown as OrderEntity;
+      clientFullName: orderData.clientFullName,
+      clientEmail: orderData.clientEmail,
+      clientPhone: orderData.clientPhone,
+      age: orderData.age,
+      startingDate: orderData.startingDate,
+      durationNumberOfWeeks: orderData.durationNumberOfWeeks,
+      package: orderData.package,
+      isUser: orderData.isUser,
+      user: orderData.user,
+      instituteDiscount: {
+        percentage: orderData.instituteDiscount?.percentage ?? 0,
+        foreignAmount: orderData.instituteDiscount?.foreignAmount ?? 0,
+        sarAmount: orderData.instituteDiscount?.sarAmount ?? 0,
+      },
+      agentDiscount: {
+        percentage: orderData.agentDiscount?.percentage ?? 0,
+        foreignAmount: orderData.agentDiscount?.foreignAmount ?? 0,
+        sarAmount: orderData.agentDiscount?.sarAmount ?? 0,
+      },
+      finalTotal: orderData.finalTotal,
+      fromCurrency: orderData.fromCurrency,
+      toCurrency: orderData.toCurrency,
+      rate: orderData.rate,
+      quotation: { id: quotation.id } as any,
+      details: qDetails.map((qDetail) => ({
+        type: qDetail.type as any, // Cast to any to avoid OrderDetailType vs QuotationDetailType conflict if any
+        quantity: qDetail.quantity,
+        price: qDetail.price,
+        course: qDetail.course,
+        courseFee: qDetail.courseFee,
+        accommodation: qDetail.accommodation,
+        underAgeAccommodation: qDetail.underAgeAccommodation,
+        airportFee: qDetail.airportFee,
+        travelInsurance: qDetail.travelInsurance,
+        travelInsuranceFee: qDetail.travelInsuranceFee,
+        sessionalFee: qDetail.sessionalFee,
+        oneTimeFee: qDetail.oneTimeFee,
+      })),
+    });
 
     const savedOrder = await this.orderRepo.save(newOrder);
 
@@ -157,7 +169,7 @@ export class QuotationsService {
     const {
       packageContainer,
       course,
-      duration,
+      durationNumberOfWeeks,
       accommodation,
       underAgeAccommodation,
       travelInsurance,
@@ -168,105 +180,161 @@ export class QuotationsService {
       fromCurrency,
       toCurrency,
       rateId,
+      finalTotal,
       ...directInfo
     } = dto;
 
-    const mapped: any = {
+    const details: QuotationDetailEntity[] = [];
+
+    // 1. Course
+    if (course) {
+      details.push(
+        this.quotationDetailRepo.create({
+          type: QuotationDetailType.COURSE,
+          course: { id: course.courseId } as any,
+          courseFee: { id: course.courseFeeId } as any,
+          quantity: durationNumberOfWeeks,
+          price: course.price,
+        }),
+      );
+    }
+
+    // 2. Accommodation
+    if (accommodation) {
+      details.push(
+        this.quotationDetailRepo.create({
+          type: QuotationDetailType.ACCOMMODATION,
+          accommodation: { id: accommodation.accommodationId } as any,
+          quantity: durationNumberOfWeeks,
+          price: accommodation.price,
+        }),
+      );
+    }
+
+    // 3. UnderAge Accommodation
+    if (underAgeAccommodation) {
+      details.push(
+        this.quotationDetailRepo.create({
+          type: QuotationDetailType.UNDER_AGE_ACC,
+          underAgeAccommodation: {
+            id: underAgeAccommodation.underAgeAccommodationId,
+          } as any,
+          quantity: durationNumberOfWeeks,
+          price: underAgeAccommodation.price,
+        }),
+      );
+    }
+
+    // 4. Airport Fee
+    if (airport) {
+      details.push(
+        this.quotationDetailRepo.create({
+          type: QuotationDetailType.AIRPORT,
+          airportFee: { id: airport.airportFeeId } as any,
+          quantity: 1,
+          price: airport.price,
+        }),
+      );
+    }
+
+    // 5. Travel Insurance
+    if (travelInsurance) {
+      details.push(
+        this.quotationDetailRepo.create({
+          type: QuotationDetailType.TRAVEL_INSURANCE,
+          travelInsurance: { id: travelInsurance.travelInsuranceId } as any,
+          travelInsuranceFee: { id: travelInsurance.travelInsuranceFeeId } as any,
+          quantity: durationNumberOfWeeks,
+          price: travelInsurance.price,
+        }),
+      );
+    }
+
+    // 6. Sessional Fee
+    if (sessional?.sessionalFeeIds?.length) {
+      sessional.sessionalFeeIds.forEach((id: string) => {
+        details.push(
+          this.quotationDetailRepo.create({
+            type: QuotationDetailType.SESSIONAL,
+            sessionalFee: { id } as any,
+            quantity: 1,
+            price: sessional.price
+              ? {
+                  ...sessional.price,
+                  foreignAmount:
+                    sessional.price.foreignAmount /
+                    sessional.sessionalFeeIds!.length,
+                  sarAmount:
+                    sessional.price.sarAmount /
+                    sessional.sessionalFeeIds!.length,
+                  totalForeignAmount:
+                    sessional.price.totalForeignAmount /
+                    sessional.sessionalFeeIds!.length,
+                  totalSarAmount:
+                    sessional.price.totalSarAmount /
+                    sessional.sessionalFeeIds!.length,
+                }
+              : undefined,
+          }),
+        );
+      });
+    }
+
+    // 7. One Time Fee
+    if (oneTime?.oneTimeFeeIds?.length) {
+      oneTime.oneTimeFeeIds.forEach((id: string) => {
+        details.push(
+          this.quotationDetailRepo.create({
+            type: QuotationDetailType.ONE_TIME,
+            oneTimeFee: { id } as any,
+            quantity: 1,
+            price: oneTime.price
+              ? {
+                  ...oneTime.price,
+                  foreignAmount:
+                    oneTime.price.foreignAmount /
+                    oneTime.oneTimeFeeIds!.length,
+                  sarAmount:
+                    oneTime.price.sarAmount /
+                    oneTime.oneTimeFeeIds!.length,
+                  totalForeignAmount:
+                    oneTime.price.totalForeignAmount /
+                    oneTime.oneTimeFeeIds!.length,
+                  totalSarAmount:
+                    oneTime.price.totalSarAmount /
+                    oneTime.oneTimeFeeIds!.length,
+                }
+              : undefined,
+          }),
+        );
+      });
+    }
+
+    const mapped: Partial<QuotationEntity> = {
       isUser: !!userInfo,
-      user: userInfo ? { id: userInfo.id } : undefined,
+      user: userInfo ? ({ id: userInfo.id } as any) : undefined,
       package: packageContainer?.packageId
-        ? { id: packageContainer.packageId }
+        ? ({ id: packageContainer.packageId } as any)
         : undefined,
-      fromCurrency: { id: fromCurrency },
-      toCurrency: { id: toCurrency },
-      rate: { id: rateId },
+      fromCurrency: { id: fromCurrency } as any,
+      toCurrency: { id: toCurrency } as any,
+      rate: { id: rateId } as any,
+      durationNumberOfWeeks,
       ...directInfo,
-      ...duration,
+      details,
+      finalTotal,
+      instituteDiscount: {
+        percentage: discount?.institute?.percentage ?? 0,
+        foreignAmount: discount?.institute?.foreignAmount ?? 0,
+        sarAmount: discount?.institute?.sarAmount ?? 0,
+      },
+      agentDiscount: {
+        percentage: discount?.agent?.percentage ?? 0,
+        foreignAmount: discount?.agent?.foreignAmount ?? 0,
+        sarAmount: discount?.agent?.sarAmount ?? 0,
+      },
     };
 
-    this.mapCourse(mapped, course);
-    this.mapAccommodation(mapped, accommodation);
-    this.mapUnderAgeAccommodation(mapped, underAgeAccommodation);
-    this.mapTravelInsurance(mapped, travelInsurance);
-    this.mapAirport(mapped, airport);
-    this.mapSessionalFees(mapped, sessional);
-    this.mapOneTimeFees(mapped, oneTime);
-    this.mapDiscount(mapped, discount);
-
     return mapped;
-  }
-
-  private mapCourse(target: any, course: any) {
-    if (course) {
-      const { courseId, courseFeeId, ...courseInfo } = course;
-      target.course = { id: courseId };
-      target.courseFee = { id: courseFeeId };
-      Object.assign(target, courseInfo);
-    }
-  }
-
-  private mapAccommodation(target: any, accommodation: any) {
-    if (accommodation) {
-      const { accommodationId, ...accommodationInfo } = accommodation;
-      target.accommodation = accommodationId
-        ? { id: accommodationId }
-        : undefined;
-      Object.assign(target, accommodationInfo);
-    }
-  }
-
-  private mapUnderAgeAccommodation(target: any, underAgeAccommodation: any) {
-    if (underAgeAccommodation) {
-      target.underAgeAccommodation =
-        underAgeAccommodation.underAgeAccommodationId
-          ? { id: underAgeAccommodation.underAgeAccommodationId }
-          : undefined;
-      Object.assign(target, underAgeAccommodation);
-    }
-  }
-
-  private mapTravelInsurance(target: any, travelInsurance: any) {
-    if (travelInsurance) {
-      const { travelInsuranceFeeId, ...travelInsuranceInfo } = travelInsurance;
-      target.travelInsurance = travelInsurance.travelInsuranceId
-        ? { id: travelInsurance.travelInsuranceId }
-        : undefined;
-      target.travelInsuranceFee = travelInsuranceFeeId
-        ? { id: travelInsuranceFeeId }
-        : undefined;
-      Object.assign(target, travelInsuranceInfo);
-    }
-  }
-
-  private mapAirport(target: any, airport: any) {
-    if (airport) {
-      const { airportFeeId, ...airportInfo } = airport;
-      target.airportFee = airportFeeId ? { id: airportFeeId } : undefined;
-      Object.assign(target, airportInfo);
-    }
-  }
-
-  private mapSessionalFees(target: any, sessional: any) {
-    if (sessional) {
-      const { sessionalFeeIds, ...sessionalInfo } = sessional;
-      target.sessionalFees = sessionalFeeIds?.map((id: string) => ({ id }));
-      Object.assign(target, sessionalInfo);
-    }
-  }
-
-  private mapOneTimeFees(target: any, oneTime: any) {
-    if (oneTime) {
-      const { oneTimeFeeIds, ...oneTimeInfo } = oneTime;
-      target.oneTimeFees = oneTimeFeeIds?.map((id: string) => ({ id }));
-      Object.assign(target, oneTimeInfo);
-    }
-  }
-
-  private mapDiscount(target: any, discount: any) {
-    if (discount) {
-      const { discountId, ...discountInfo } = discount;
-      target.discount = discountId ? { id: discountId } : undefined;
-      Object.assign(target, discountInfo);
-    }
   }
 }

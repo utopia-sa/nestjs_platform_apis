@@ -1,5 +1,6 @@
 import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
 import { OrderDetailEntity } from '../../orders/order-detail.entity';
+import { QuotationDetailEntity } from '../../quotations/quotation-detail.entity';
 
 import { BaseEntity } from '../../database/base-entity';
 import { CurrencyEntity } from '../../finance/currency.entity';
@@ -27,4 +28,7 @@ export class TravelInsuranceFeeEntity extends BaseEntity {
 
   @OneToMany(() => OrderDetailEntity, (detail) => detail.travelInsuranceFee)
   orderDetails: OrderDetailEntity[];
+
+  @OneToMany(() => QuotationDetailEntity, (detail) => detail.travelInsuranceFee)
+  quotationDetails: QuotationDetailEntity[];
 }

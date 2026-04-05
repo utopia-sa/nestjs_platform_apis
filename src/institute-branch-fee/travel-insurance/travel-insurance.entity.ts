@@ -12,6 +12,7 @@ import { BaseEntity } from '../../database/base-entity';
 import { InstituteBranchesEntity } from '../../institute-branch/institute-branch.entity';
 import { TravelInsuranceFeeEntity } from './travel-insurance-fee.entity';
 import { OrderDetailEntity } from '../../orders/order-detail.entity';
+import { QuotationDetailEntity } from '../../quotations/quotation-detail.entity';
 
 @Entity('ib_travel_insurance')
 @Index('IDX_UNIQUE_TRAVEL_INSURANCE', ['instituteBranch'], {
@@ -46,4 +47,7 @@ export class TravelInsuranceEntity extends BaseEntity {
 
   @OneToMany(() => OrderDetailEntity, (detail) => detail.travelInsurance)
   orderDetails: OrderDetailEntity[];
+
+  @OneToMany(() => QuotationDetailEntity, (detail) => detail.travelInsurance)
+  quotationDetails: QuotationDetailEntity[];
 }

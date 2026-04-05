@@ -19,6 +19,7 @@ import { PackageEntity } from '../package/entities/package.entity';
 import { AccommodationDepositFeeEntity } from './accommodation-refundable-deposite-fee.entity';
 import { AccommodationUnderAgeFeeEntity } from './accommodation-under-age-fee.entity';
 import { OrderDetailEntity } from '../orders/order-detail.entity';
+import { QuotationDetailEntity } from '../quotations/quotation-detail.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('accommodations')
@@ -87,4 +88,7 @@ export class AccommodationEntity extends BaseEntity {
 
   @OneToMany(() => OrderDetailEntity, (detail) => detail.accommodation)
   orderDetails: OrderDetailEntity[];
+
+  @OneToMany(() => QuotationDetailEntity, (detail) => detail.accommodation)
+  quotationDetails: QuotationDetailEntity[];
 }
