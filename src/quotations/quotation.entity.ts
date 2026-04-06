@@ -113,14 +113,14 @@ export class QuotationEntity extends BaseEntity {
 
   // ── Currencies ───────────────────────────────────────────────────
 
-  // @ManyToOne(() => CurrencyEntity, { nullable: false })
-  // fromCurrency: CurrencyEntity;
-  //
-  // @ManyToOne(() => CurrencyEntity, { nullable: false })
-  // toCurrency: CurrencyEntity;
-  //
-  // @ManyToOne(() => CurrencyExchangeRateEntity, { nullable: true })
-  // rate: CurrencyExchangeRateEntity;
+  @ManyToOne(() => CurrencyEntity, { nullable: false })
+  fromCurrency: CurrencyEntity;
+
+  @ManyToOne(() => CurrencyEntity, { nullable: false })
+  toCurrency: CurrencyEntity;
+
+  @ManyToOne(() => CurrencyExchangeRateEntity, { nullable: true })
+  rate: CurrencyExchangeRateEntity;
 
   @OneToOne(() => OrderEntity, (order) => order.quotation, { nullable: true })
   order?: OrderEntity;

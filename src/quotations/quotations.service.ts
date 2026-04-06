@@ -52,8 +52,8 @@ export class QuotationsService {
         travelInsDetail: true,
         sessionalDetails: true,
         oneTimeDetails: true,
-        // fromCurrency: true,
-        // toCurrency: true,
+        fromCurrency: true,
+        toCurrency: true,
         order: true,
       },
     });
@@ -87,9 +87,9 @@ export class QuotationsService {
         oneTimeDetails: {
           oneTimeFee: true,
         },
-        // fromCurrency: true,
-        // toCurrency: true,
-        // rate: true,
+        fromCurrency: true,
+        toCurrency: true,
+        rate: true,
       },
     });
     if (!quotation) {
@@ -145,9 +145,9 @@ export class QuotationsService {
         sarAmount: quotation.agentDiscount?.sarAmount ?? 0,
       },
       finalTotal: quotation.finalTotal,
-      // fromCurrency: quotation.fromCurrency,
-      // toCurrency: quotation.toCurrency,
-      // rate: quotation.rate,
+      fromCurrency: quotation.fromCurrency,
+      toCurrency: quotation.toCurrency,
+      rate: quotation.rate,
       quotation: { id: quotation.id } as any,
 
       // ── Map type-specific details ───────────────────────────────
@@ -230,9 +230,9 @@ export class QuotationsService {
       sessionalArray,
       oneTimeArray,
       discount,
-      // fromCurrency,
-      // toCurrency,
-      // rateId,
+      fromCurrency,
+      toCurrency,
+      rateId,
       finalTotal,
       ...directInfo
     } = dto;
@@ -240,9 +240,9 @@ export class QuotationsService {
     const mapped: Partial<QuotationEntity> = {
       isUser: !!userInfo,
       user: userInfo ? ({ id: userInfo.id } as any) : undefined,
-      // fromCurrency: { id: fromCurrency } as any,
-      // toCurrency: { id: toCurrency } as any,
-      // rate: { id: rateId } as any,
+      fromCurrency: { id: fromCurrency } as any,
+      toCurrency: { id: toCurrency } as any,
+      rate: { id: rateId } as any,
       durationNumberOfWeeks,
       ...directInfo,
       finalTotal,
@@ -261,10 +261,11 @@ export class QuotationsService {
     // ── Build type-specific details ─────────────────────────────────
 
     if (course) {
-      mapped.courseDetail = this.quotationsDetailsService.createCourseDetail(
-        course,
-        durationNumberOfWeeks,
-      );
+      mapped.courseDetail =
+        this.quotationsDetailsService.createCourseDetail(
+          course,
+          durationNumberOfWeeks,
+        );
     }
 
     if (accommodation) {
