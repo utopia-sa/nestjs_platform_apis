@@ -1,22 +1,21 @@
-import { Column, Entity, JoinTable, ManyToMany, ManyToOne, OneToOne, JoinColumn, OneToMany } from 'typeorm';
+import { Column, Entity, ManyToOne, OneToOne, OneToMany, JoinColumn } from 'typeorm';
 import { PackageEntity } from '../package/entities/package.entity';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from '../user/entities/user.entity';
-import { CourseEntity } from '../course/course.entity';
-import { CourseFeeEntity } from '../course/course-fee.entity';
-import { AccommodationEntity } from '../accommodation/accommodation.entity';
-import { AirportTransferFeeEntity } from '../institute-branch-fee/airport-transfer/air-port-fee.entity';
-import { SessionalFeeEntity } from '../institute-branch-fee/sessional/entity/sessional-fee.entity';
-import { OneTimeFeeEntity } from '../institute-branch-fee/oneTime/entity/one-time-fee.entity';
-import { TravelInsuranceFeeEntity } from '../institute-branch-fee/travel-insurance/travel-insurance-fee.entity';
-import { TravelInsuranceEntity } from '../institute-branch-fee/travel-insurance/travel-insurance.entity';
 import { CurrencyEntity } from '../finance/currency.entity';
 import { DiscountBranchEntity } from '../institute-branch-fee/discount/discount-branch.entity';
-import { AccommodationUnderAgeFeeEntity } from '../accommodation/accommodation-under-age-fee.entity';
 import { CurrencyExchangeRateEntity } from '../finance/exchange-rate.entity';
 import { QuotationEntity } from '../quotations/quotation.entity';
 import { MoneyDetail, DiscountDetail, InstituteDiscountDetail } from '../finance/money-detail.embedded';
-import { OrderDetailEntity } from './order-detail.entity';
+
+// ── Intermediate detail entities ────────────────────────────────────
+import { OrderCourseDetailEntity } from './entities/order-course-detail.entity';
+import { OrderAccommodationDetailEntity } from './entities/order-accommodation-detail.entity';
+import { OrderUnderAgeAccDetailEntity } from './entities/order-under-age-acc-detail.entity';
+import { OrderAirportDetailEntity } from './entities/order-airport-detail.entity';
+import { OrderTravelInsDetailEntity } from './entities/order-travel-ins-detail.entity';
+import { OrderSessionalDetailEntity } from './entities/order-sessional-detail.entity';
+import { OrderOneTimeDetailEntity } from './entities/order-one-time-detail.entity';
 
 @Entity('orders')
 export class OrderEntity extends BaseEntity {
@@ -35,13 +34,54 @@ export class OrderEntity extends BaseEntity {
   @ManyToOne(() => PackageEntity, { nullable: true })
   package?: PackageEntity;
 
-  /**
-   * Hierarchical link to individual order line items (Course, Acc, Fees, etc.).
-   */
-  @OneToMany(() => OrderDetailEntity, (detail) => detail.order, {
+  // ── Type-specific detail relationships ─────────────────────────────
+
+  @OneToOne(() => OrderCourseDetailEntity, (d) => d.order, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  courseDetail?: OrderCourseDetailEntity;
+
+  @OneToOne(() => OrderAccommodationDetailEntity, (d) => d.order, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  accommodationDetail?: OrderAccommodationDetailEntity;
+
+  @OneToOne(() => OrderUnderAgeAccDetailEntity, (d) => d.order, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  underAgeAccDetail?: OrderUnderAgeAccDetailEntity;
+
+  @OneToOne(() => OrderAirportDetailEntity, (d) => d.order, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  airportDetail?: OrderAirportDetailEntity;
+
+  @OneToOne(() => OrderTravelInsDetailEntity, (d) => d.order, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  travelInsDetail?: OrderTravelInsDetailEntity;
+
+  @OneToMany(() => OrderSessionalDetailEntity, (d) => d.order, {
     cascade: true,
   })
-  details: OrderDetailEntity[];
+  sessionalDetails: OrderSessionalDetailEntity[];
+
+  @OneToMany(() => OrderOneTimeDetailEntity, (d) => d.order, {
+    cascade: true,
+  })
+  oneTimeDetails: OrderOneTimeDetailEntity[];
+
+  // ── Other fields ──────────────────────────────────────────────────
 
   @Column({ nullable: false })
   durationNumberOfWeeks: number;

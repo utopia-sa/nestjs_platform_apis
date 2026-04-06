@@ -3,8 +3,8 @@ import { Column, Entity, ManyToMany, ManyToOne, OneToMany } from 'typeorm';
 import { OneTimeFeeTypeEntity } from './one-time-fee-type.entity';
 import { CurrencyEntity } from '../../../finance/currency.entity';
 import { InstituteBranchesEntity } from '../../../institute-branch/institute-branch.entity';
-import { OrderDetailEntity } from '../../../orders/order-detail.entity';
-import { QuotationDetailEntity } from '../../../quotations/quotation-detail.entity';
+import { OrderOneTimeDetailEntity } from '../../../orders/entities/order-one-time-detail.entity';
+import { QuotationOneTimeDetailEntity } from '../../../quotations/entities/quotation-one-time-detail.entity';
 
 @Entity('ib_one_time_fees')
 export class OneTimeFeeEntity extends BaseEntity {
@@ -23,9 +23,9 @@ export class OneTimeFeeEntity extends BaseEntity {
   @ManyToOne(() => InstituteBranchesEntity, { nullable: false })
   instituteBranch: InstituteBranchesEntity;
 
-  @OneToMany(() => OrderDetailEntity, (detail) => detail.oneTimeFee)
-  orderDetails: OrderDetailEntity[];
+  @OneToMany(() => OrderOneTimeDetailEntity, (detail) => detail.oneTimeFee)
+  orderDetails: OrderOneTimeDetailEntity[];
 
-  @OneToMany(() => QuotationDetailEntity, (detail) => detail.oneTimeFee)
-  quotationDetails: QuotationDetailEntity[];
+  @OneToMany(() => QuotationOneTimeDetailEntity, (detail) => detail.oneTimeFee)
+  quotationDetails: QuotationOneTimeDetailEntity[];
 }

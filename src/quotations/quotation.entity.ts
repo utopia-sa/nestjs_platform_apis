@@ -1,18 +1,23 @@
-import {
-  Column,
-  Entity,
-  ManyToOne,
-  OneToOne,
-  OneToMany,
-} from 'typeorm';
-import { PackageEntity } from '../package/entities/package.entity';
+import { Column, Entity, ManyToOne, OneToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { UserEntity } from '../user/entities/user.entity';
 import { CurrencyEntity } from '../finance/currency.entity';
 import { CurrencyExchangeRateEntity } from '../finance/exchange-rate.entity';
 import { OrderEntity } from '../orders/orders.entity';
-import { MoneyDetail, DiscountDetail, InstituteDiscountDetail } from '../finance/money-detail.embedded';
-import { QuotationDetailEntity } from './quotation-detail.entity';
+import {
+  MoneyDetail,
+  DiscountDetail,
+  InstituteDiscountDetail,
+} from '../finance/money-detail.embedded';
+
+// ── Intermediate detail entities ────────────────────────────────────
+import { QuotationCourseDetailEntity } from './entities/quotation-course-detail.entity';
+import { QuotationAccommodationDetailEntity } from './entities/quotation-accommodation-detail.entity';
+import { QuotationUnderAgeAccDetailEntity } from './entities/quotation-under-age-acc-detail.entity';
+import { QuotationAirportDetailEntity } from './entities/quotation-airport-detail.entity';
+import { QuotationTravelInsDetailEntity } from './entities/quotation-travel-ins-detail.entity';
+import { QuotationSessionalDetailEntity } from './entities/quotation-sessional-detail.entity';
+import { QuotationOneTimeDetailEntity } from './entities/quotation-one-time-detail.entity';
 
 @Entity('quotations')
 export class QuotationEntity extends BaseEntity {
@@ -37,21 +42,60 @@ export class QuotationEntity extends BaseEntity {
   @Column({ nullable: false })
   durationNumberOfWeeks: number;
 
-  // @ManyToOne(() => PackageEntity, { nullable: true })
-  // package?: PackageEntity;
-
   @Column({ default: false })
   isUser: boolean;
 
   @ManyToOne(() => UserEntity, { nullable: true })
   user: UserEntity;
 
-  // ── Hierarchy Relationship ──────────────────────────────────────────
+  // ── Type-specific detail relationships ─────────────────────────────
 
-  @OneToMany(() => QuotationDetailEntity, (detail) => detail.quotation, {
+  @OneToOne(() => QuotationCourseDetailEntity, (d) => d.quotation, {
     cascade: true,
+    nullable: true,
+    eager: false,
   })
-  details: QuotationDetailEntity[];
+  courseDetail?: QuotationCourseDetailEntity;
+
+  @OneToOne(() => QuotationAccommodationDetailEntity, (d) => d.quotation, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  accommodationDetail?: QuotationAccommodationDetailEntity;
+
+  @OneToOne(() => QuotationUnderAgeAccDetailEntity, (d) => d.quotation, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  underAgeAccDetail?: QuotationUnderAgeAccDetailEntity;
+
+  @OneToOne(() => QuotationAirportDetailEntity, (d) => d.quotation, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  airportDetail?: QuotationAirportDetailEntity;
+
+  @OneToOne(() => QuotationTravelInsDetailEntity, (d) => d.quotation, {
+    cascade: true,
+    nullable: true,
+    eager: false,
+  })
+  travelInsDetail?: QuotationTravelInsDetailEntity;
+
+  @OneToMany(() => QuotationSessionalDetailEntity, (d) => d.quotation, {
+    cascade: true,
+    nullable: true,
+  })
+  sessionalDetails: QuotationSessionalDetailEntity[];
+
+  @OneToMany(() => QuotationOneTimeDetailEntity, (d) => d.quotation, {
+    cascade: true,
+    nullable: true,
+  })
+  oneTimeDetails: QuotationOneTimeDetailEntity[];
 
   // ── Pricing & Totals ──────────────────────────────────────────────
 
@@ -69,14 +113,14 @@ export class QuotationEntity extends BaseEntity {
 
   // ── Currencies ───────────────────────────────────────────────────
 
-  @ManyToOne(() => CurrencyEntity, { nullable: false })
-  fromCurrency: CurrencyEntity;
-
-  @ManyToOne(() => CurrencyEntity, { nullable: false })
-  toCurrency: CurrencyEntity;
-
-  @ManyToOne(() => CurrencyExchangeRateEntity, { nullable: true })
-  rate: CurrencyExchangeRateEntity;
+  // @ManyToOne(() => CurrencyEntity, { nullable: false })
+  // fromCurrency: CurrencyEntity;
+  //
+  // @ManyToOne(() => CurrencyEntity, { nullable: false })
+  // toCurrency: CurrencyEntity;
+  //
+  // @ManyToOne(() => CurrencyExchangeRateEntity, { nullable: true })
+  // rate: CurrencyExchangeRateEntity;
 
   @OneToOne(() => OrderEntity, (order) => order.quotation, { nullable: true })
   order?: OrderEntity;

@@ -18,8 +18,8 @@ import { AccommodationFeeEntity } from './accommodation-fee.entity';
 import { PackageEntity } from '../package/entities/package.entity';
 import { AccommodationDepositFeeEntity } from './accommodation-refundable-deposite-fee.entity';
 import { AccommodationUnderAgeFeeEntity } from './accommodation-under-age-fee.entity';
-import { OrderDetailEntity } from '../orders/order-detail.entity';
-import { QuotationDetailEntity } from '../quotations/quotation-detail.entity';
+import { OrderAccommodationDetailEntity } from '../orders/entities/order-accommodation-detail.entity';
+import { QuotationAccommodationDetailEntity } from '../quotations/entities/quotation-accommodation-detail.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('accommodations')
@@ -86,9 +86,9 @@ export class AccommodationEntity extends BaseEntity {
   @OneToMany(() => PackageEntity, (packages) => packages.accommodation)
   packages: PackageEntity[];
 
-  @OneToMany(() => OrderDetailEntity, (detail) => detail.accommodation)
-  orderDetails: OrderDetailEntity[];
+  @OneToMany(() => OrderAccommodationDetailEntity, (detail) => detail.accommodation)
+  orderDetails: OrderAccommodationDetailEntity[];
 
-  @OneToMany(() => QuotationDetailEntity, (detail) => detail.accommodation)
-  quotationDetails: QuotationDetailEntity[];
+  @OneToMany(() => QuotationAccommodationDetailEntity, (detail) => detail.accommodation)
+  quotationDetails: QuotationAccommodationDetailEntity[];
 }

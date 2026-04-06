@@ -107,18 +107,18 @@ export class CreateQuotationDto {
   @IsOptional()
   discount?: CustomPackageDiscountInfoDto;
 
-  @ApiProperty()
-  @IsNotEmpty()
-  @IsUUID()
-  fromCurrency: string;
+  // @ApiProperty()
+  // @IsNotEmpty()
+  // @IsUUID()
+  // fromCurrency: string;
 
-  @ApiProperty()
-  @IsNotEmpty()
-  @IsUUID()
-  toCurrency: string;
+  // @ApiProperty()
+  // @IsNotEmpty()
+  // @IsUUID()
+  // toCurrency: string;
 
-  @ApiProperty()
-  @IsNotEmpty()
-  @IsUUID()
-  rateId: string;
+  // @ApiProperty()
+  // @IsNotEmpty()
+  // @IsUUID()
+  // rateId: string;
 }

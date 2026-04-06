@@ -3,8 +3,8 @@ import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '../database/base-entity';
 import { CurrencyEntity } from '../finance/currency.entity';
 import { CourseEntity } from './course.entity';
-import { OrderDetailEntity } from '../orders/order-detail.entity';
-import { QuotationDetailEntity } from '../quotations/quotation-detail.entity';
+import { OrderCourseDetailEntity } from '../orders/entities/order-course-detail.entity';
+import { QuotationCourseDetailEntity } from '../quotations/entities/quotation-course-detail.entity';
 import { AIQueryable } from '../utils/decorator/ai.decorator';
 
 @Entity('course_fees')
@@ -30,11 +30,11 @@ export class CourseFeeEntity extends BaseEntity {
 
   // @Column()
   // isCalcPerWeek: boolean;
-  @OneToMany(() => OrderDetailEntity, (detail) => detail.courseFee)
-  orderDetails: OrderDetailEntity[];
+  @OneToMany(() => OrderCourseDetailEntity, (detail) => detail.courseFee)
+  orderDetails: OrderCourseDetailEntity[];
 
-  @OneToMany(() => QuotationDetailEntity, (detail) => detail.courseFee)
-  quotationDetails: QuotationDetailEntity[];
+  @OneToMany(() => QuotationCourseDetailEntity, (detail) => detail.courseFee)
+  quotationDetails: QuotationCourseDetailEntity[];
 
   @ManyToOne(() => CourseEntity, {
     nullable: false,

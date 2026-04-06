@@ -22,18 +22,32 @@ export class OrdersService {
         package: true,
         user: true,
         rate: true,
-        details: {
+        courseDetail: {
           course: { instituteBranch: { city: true } },
           courseFee: true,
+        },
+        accommodationDetail: {
           accommodation: {
             accommodationType: true,
             dietType: true,
             roomType: true,
             bathroomType: true,
           },
+        },
+        underAgeAccDetail: {
+          underAgeAccommodation: true,
+        },
+        airportDetail: {
           airportFee: { type: true, airport: true },
-          travelInsuranceFee: { travelInsurance: true },
+        },
+        travelInsDetail: {
+          travelInsurance: true,
+          travelInsuranceFee: true,
+        },
+        sessionalDetails: {
           sessionalFee: { type: true },
+        },
+        oneTimeDetails: {
           oneTimeFee: { type: true },
         },
       },
@@ -52,7 +66,13 @@ export class OrdersService {
           : undefined,
       },
       relations: {
-        details: true,
+        courseDetail: true,
+        accommodationDetail: true,
+        underAgeAccDetail: true,
+        airportDetail: true,
+        travelInsDetail: true,
+        sessionalDetails: true,
+        oneTimeDetails: true,
       },
       order: {
         createdDate: 'DESC',
@@ -74,12 +94,16 @@ export class OrdersService {
         clientFullName: searchString
           ? ILike(`%${searchString.toLowerCase().trim()}%`)
           : undefined,
-        // Searching by branch ID now requires joins on details. 
-        // For now, I'll search by client name to avoid compilation errors.
       },
       relations: {
         package: true,
-        details: true,
+        courseDetail: true,
+        accommodationDetail: true,
+        underAgeAccDetail: true,
+        airportDetail: true,
+        travelInsDetail: true,
+        sessionalDetails: true,
+        oneTimeDetails: true,
       },
       order: {
         createdDate: 'DESC',

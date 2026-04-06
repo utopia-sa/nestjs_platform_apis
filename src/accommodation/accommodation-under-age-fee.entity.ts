@@ -1,6 +1,6 @@
 import { Entity, Column, ManyToOne, OneToOne, OneToMany } from 'typeorm';
-import { OrderDetailEntity } from '../orders/order-detail.entity';
-import { QuotationDetailEntity } from '../quotations/quotation-detail.entity';
+import { OrderUnderAgeAccDetailEntity } from '../orders/entities/order-under-age-acc-detail.entity';
+import { QuotationUnderAgeAccDetailEntity } from '../quotations/entities/quotation-under-age-acc-detail.entity';
 
 import { CurrencyEntity } from '../finance/currency.entity';
 import { BaseEntity } from '../database/base-entity';
@@ -24,9 +24,9 @@ export class AccommodationUnderAgeFeeEntity extends BaseEntity {
   })
   accommodation: AccommodationEntity;
 
-  @OneToMany(() => OrderDetailEntity, (detail) => detail.underAgeAccommodation)
-  orderDetails: OrderDetailEntity[];
+  @OneToMany(() => OrderUnderAgeAccDetailEntity, (detail) => detail.underAgeAccommodation)
+  orderDetails: OrderUnderAgeAccDetailEntity[];
 
-  @OneToMany(() => QuotationDetailEntity, (detail) => detail.underAgeAccommodation)
-  quotationDetails: QuotationDetailEntity[];
+  @OneToMany(() => QuotationUnderAgeAccDetailEntity, (detail) => detail.underAgeAccommodation)
+  quotationDetails: QuotationUnderAgeAccDetailEntity[];
 }

@@ -1,6 +1,6 @@
 import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
-import { OrderDetailEntity } from '../../orders/order-detail.entity';
-import { QuotationDetailEntity } from '../../quotations/quotation-detail.entity';
+import { OrderTravelInsDetailEntity } from '../../orders/entities/order-travel-ins-detail.entity';
+import { QuotationTravelInsDetailEntity } from '../../quotations/entities/quotation-travel-ins-detail.entity';
 
 import { BaseEntity } from '../../database/base-entity';
 import { CurrencyEntity } from '../../finance/currency.entity';
@@ -26,9 +26,9 @@ export class TravelInsuranceFeeEntity extends BaseEntity {
   })
   travelInsurance: TravelInsuranceEntity;
 
-  @OneToMany(() => OrderDetailEntity, (detail) => detail.travelInsuranceFee)
-  orderDetails: OrderDetailEntity[];
+  @OneToMany(() => OrderTravelInsDetailEntity, (detail) => detail.travelInsuranceFee)
+  orderDetails: OrderTravelInsDetailEntity[];
 
-  @OneToMany(() => QuotationDetailEntity, (detail) => detail.travelInsuranceFee)
-  quotationDetails: QuotationDetailEntity[];
+  @OneToMany(() => QuotationTravelInsDetailEntity, (detail) => detail.travelInsuranceFee)
+  quotationDetails: QuotationTravelInsDetailEntity[];
 }

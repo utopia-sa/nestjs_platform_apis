@@ -2,7 +2,6 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OrderEntity } from '../orders.entity';
-import { OrderDetailEntity, OrderDetailType } from '../order-detail.entity';
 import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { CreatePackageOrderDto } from '../dto/create-package-order.dto';
 
@@ -85,13 +84,13 @@ export class OrderCreationService {
         totalForeignAmount: 0,
         totalSarAmount: 0,
       },
-      details: [],
     };
 
-    this.mapCourse(mapped, course);
-    this.mapAccommodation(mapped, accommodation);
-    this.mapUnderAgeAccommodation(mapped, underAgeAccommodation);
-    this.mapTravelInsurance(mapped, travelInsurance);
+    // ── Type-specific details ─────────────────────────────────
+    this.mapCourse(mapped, course, durationNumberOfWeeks);
+    this.mapAccommodation(mapped, accommodation, durationNumberOfWeeks);
+    this.mapUnderAgeAccommodation(mapped, underAgeAccommodation, durationNumberOfWeeks);
+    this.mapTravelInsurance(mapped, travelInsurance, durationNumberOfWeeks);
     this.mapAirport(mapped, airport);
     this.mapSessionalFees(mapped, sessionalArray);
     this.mapOneTimeFees(mapped, oneTimeArray);
@@ -100,81 +99,76 @@ export class OrderCreationService {
     return mapped;
   }
 
-  private mapCourse(target: any, course: any) {
+  private mapCourse(target: any, course: any, durationNumberOfWeeks: number) {
     if (course) {
       const { courseId, courseFeeId, price } = course;
-      target.details.push({
-        type: OrderDetailType.COURSE,
+      target.courseDetail = {
         course: { id: courseId },
         courseFee: { id: courseFeeId },
-        quantity: target.durationNumberOfWeeks || 1,
+        quantity: durationNumberOfWeeks || 1,
         price: price || {
           foreignAmount: 0,
           sarAmount: 0,
           totalForeignAmount: 0,
           totalSarAmount: 0,
         },
-      });
+      };
     }
   }
 
-  private mapAccommodation(target: any, accommodation: any) {
+  private mapAccommodation(target: any, accommodation: any, durationNumberOfWeeks: number) {
     if (accommodation) {
       const { accommodationId, price } = accommodation;
-      target.details.push({
-        type: OrderDetailType.ACCOMMODATION,
+      target.accommodationDetail = {
         accommodation: { id: accommodationId },
-        quantity: target.durationNumberOfWeeks || 1, // Assuming same duration
+        quantity: durationNumberOfWeeks || 1,
         price: price || {
           foreignAmount: 0,
           sarAmount: 0,
           totalForeignAmount: 0,
           totalSarAmount: 0,
         },
-      });
+      };
     }
   }
 
-  private mapUnderAgeAccommodation(target: any, underAgeAccommodation: any) {
+  private mapUnderAgeAccommodation(target: any, underAgeAccommodation: any, durationNumberOfWeeks: number) {
     if (underAgeAccommodation) {
       const { underAgeAccommodationId, price } = underAgeAccommodation;
-      target.details.push({
-        type: OrderDetailType.UNDER_AGE_ACC,
+      target.underAgeAccDetail = {
         underAgeAccommodation: { id: underAgeAccommodationId },
-        quantity: target.durationNumberOfWeeks || 1,
+        quantity: durationNumberOfWeeks || 1,
         price: price || {
           foreignAmount: 0,
           sarAmount: 0,
           totalForeignAmount: 0,
           totalSarAmount: 0,
         },
-      });
+      };
     }
   }
 
-  private mapTravelInsurance(target: any, travelInsurance: any) {
+  private mapTravelInsurance(target: any, travelInsurance: any, durationNumberOfWeeks: number) {
     if (travelInsurance) {
       const { travelInsuranceId, travelInsuranceFeeId, price } = travelInsurance;
-      target.details.push({
-        type: OrderDetailType.TRAVEL_INSURANCE,
+      target.travelInsDetail = {
         travelInsurance: { id: travelInsuranceId },
         travelInsuranceFee: { id: travelInsuranceFeeId },
-        quantity: target.durationNumberOfWeeks || 1,
+        quantity: durationNumberOfWeeks || 1,
         price: price || {
           foreignAmount: 0,
           sarAmount: 0,
           totalForeignAmount: 0,
           totalSarAmount: 0,
         },
-      });
+      };
     }
   }
 
   private mapAirport(target: any, airport: any) {
     if (airport) {
       const { airportFeeId, price } = airport;
-      target.details.push({
-        type: OrderDetailType.AIRPORT,
+      target.airportDetail = {
         airportFee: { id: airportFeeId },
         quantity: 1,
         price: price || {
@@ -183,7 +177,7 @@ export class OrderCreationService {
           totalForeignAmount: 0,
           totalSarAmount: 0,
         },
-      });
+      };
     }
   }
 
@@ -191,18 +185,16 @@ export class OrderCreationService {
     if (sessional) {
       const { sessionalFeeIds, price } = sessional;
       if (sessionalFeeIds) {
-        sessionalFeeIds.forEach((id: string) => {
-          target.details.push({
-            type: OrderDetailType.SESSIONAL,
-            sessionalFee: { id },
-            price: price || {
-              foreignAmount: 0,
-              sarAmount: 0,
-              totalForeignAmount: 0,
-              totalSarAmount: 0,
-            },
-          });
-        });
+        target.sessionalDetails = sessionalFeeIds.map((id: string) => ({
+          sessionalFee: { id },
+          quantity: 1,
+          price: price || {
+            foreignAmount: 0,
+            sarAmount: 0,
+            totalForeignAmount: 0,
+            totalSarAmount: 0,
+          },
+        }));
       }
     }
   }
@@ -211,18 +203,16 @@ export class OrderCreationService {
     if (oneTime) {
       const { oneTimeFeeIds, price } = oneTime;
       if (oneTimeFeeIds) {
-        oneTimeFeeIds.forEach((id: string) => {
-          target.details.push({
-            type: OrderDetailType.ONE_TIME,
-            oneTimeFee: { id },
-            price: price || {
-              foreignAmount: 0,
-              sarAmount: 0,
-              totalForeignAmount: 0,
-              totalSarAmount: 0,
-            },
-          });
-        });
+        target.oneTimeDetails = oneTimeFeeIds.map((id: string) => ({
+          oneTimeFee: { id },
+          quantity: 1,
+          price: price || {
+            foreignAmount: 0,
+            sarAmount: 0,
+            totalForeignAmount: 0,
+            totalSarAmount: 0,
+          },
+        }));
       }
     }
   }
