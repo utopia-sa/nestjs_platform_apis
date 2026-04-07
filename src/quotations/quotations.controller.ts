@@ -34,7 +34,7 @@ export class QuotationsController {
   // @Roles(RoleEnum.ADMIN)
   // @Public()
   // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Roles(RoleEnum.ADMIN, RoleEnum.AGENT)
   create(
     @User() userInfo: JwtPayload,
     @Body() createQuotationDto: CreateQuotationDto,

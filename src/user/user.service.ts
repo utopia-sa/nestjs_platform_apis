@@ -50,10 +50,8 @@ export class UserService {
 
   async createUserWithPlatform(
     user: CreateUserDto,
-    roleName: RoleEnum = RoleEnum.USER,
+    roleName: RoleEnum,
     platformName: string,
-    // isActive: boolean,
-    // b2bProfileStatus?: ProfileStatusEnum | null,
     manager?: EntityManager,
   ) {
     const roleRepo = manager
@@ -66,7 +64,10 @@ export class UserService {
       ? manager.getRepository(UserEntity)
       : this.userRepository;
 
-    const role = await roleRepo.findOneBy({ name: roleName });
+    const role = await roleRepo.findOneBy({
+      name: roleName,
+      platform: platformName,
+    });
     if (!role) throw new Error(`Role ${roleName} not found`);
 
     const platform = await platformRepo.findOneBy({

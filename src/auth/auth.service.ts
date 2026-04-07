@@ -111,7 +111,7 @@ export class AuthService {
     // await this.dataSource.transaction(async (manager) => {
     user = await this.userService.createUserWithPlatform(
       { identifier, type: identifierType, password: encryptedPassword },
-      RoleEnum.USER,
+      platform === PlatformEnum.B2C ? RoleEnum.USER : RoleEnum.AGENT,
       platform,
       // platform === PlatformEnum.B2C ? true : false,
       manager,
