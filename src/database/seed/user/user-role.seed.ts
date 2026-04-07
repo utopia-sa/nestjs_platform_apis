@@ -7,7 +7,7 @@ export async function seedUserRoles(dataSource: DataSource) {
   const roleRepo = dataSource.getRepository(UserRoleEntity);
 
   const exisitngB2bRoles = await roleRepo.find({
-    where: { name: In(Object.values(B2B_ROLES)) },
+    where: { name: In(Object.values(B2B_ROLES)), platform: PlatformEnum.B2B },
   });
 
   const b2bRolesEntities: UserRoleEntity[] = [];
@@ -24,7 +24,7 @@ export async function seedUserRoles(dataSource: DataSource) {
   }
 
   const exisitngB2cRoles = await roleRepo.find({
-    where: { name: In(Object.values(B2C_ROLES)) },
+    where: { name: In(Object.values(B2C_ROLES)), platform: PlatformEnum.B2C },
   });
 
   const b2cRolesEntities: UserRoleEntity[] = [];
