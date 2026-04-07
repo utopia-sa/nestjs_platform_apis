@@ -32,7 +32,9 @@ export class QuotationsController {
   @ApiBody({ type: CreateQuotationDto })
   // @UseGuards(OptionalAuthGuard)
   // @Roles(RoleEnum.ADMIN)
-  @Public()
+  // @Public()
+  // @UseGuards(JwtAuthGuard, RolesGuard)
+  // @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
   create(
     @User() userInfo: JwtPayload,
     @Body() createQuotationDto: CreateQuotationDto,
