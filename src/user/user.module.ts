@@ -5,6 +5,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserController } from './user.controller';
 import { UserRoleEntity } from './entities/user-role.entity';
 import { PlatformEntity } from './entities/platform.entity';
+import { B2CUserStrategy } from './stratigies/b2c-user.strategy';
+import { B2BUserStrategy } from './stratigies/b2b-user.strategy';
 
 @Module({
   imports: [
@@ -15,7 +17,7 @@ import { PlatformEntity } from './entities/platform.entity';
     ]),
   ],
   controllers: [UserController],
-  providers: [UserService],
+  providers: [UserService, B2CUserStrategy, B2BUserStrategy],
   exports: [UserService],
 })
 export class UserModule {}

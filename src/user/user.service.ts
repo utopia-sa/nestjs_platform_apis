@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { EntityManager, ILike, Repository } from 'typeorm';
 import { UserEntity } from './entities/user.entity';
 import { PlatformEntity } from './entities/platform.entity';
@@ -12,9 +12,14 @@ import { CreateB2CProfileDto } from '../profile/b2c/dto/create-b2c-profile.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { isEmail, isPhoneNumber } from 'class-validator';
 import { ProfileStatusEnum } from '../profile/b2b/profile-status.enum';
+import { UserStrategy } from './user-strategy.interface';
+import { B2CUserStrategy } from './stratigies/b2c-user.strategy';
+import { B2BUserStrategy } from './stratigies/b2b-user.strategy';
 
 @Injectable()
 export class UserService {
+  private strategies = new Map<PlatformEnum, UserStrategy>();
+
   constructor(
     @InjectRepository(UserEntity)
     private userRepository: Repository<UserEntity>,
@@ -24,7 +29,13 @@ export class UserService {
 
     @InjectRepository(PlatformEntity)
     private platformRepository: Repository<PlatformEntity>,
-  ) {}
+
+    private readonly b2cUserStrategy: B2CUserStrategy,
+    private readonly b2bUserStrategy: B2BUserStrategy,
+  ) {
+    this.strategies.set(PlatformEnum.B2C, this.b2cUserStrategy);
+    this.strategies.set(PlatformEnum.B2B, this.b2bUserStrategy);
+  }
 
   async createUser(
     user: CreateUserDto,
@@ -265,5 +276,16 @@ export class UserService {
     userResponse.b2bProfileStatus = user.b2bProfileStatus;
 
     return userResponse;
+  }
+
+  getStrategy(platform: PlatformEnum): UserStrategy {
+    const strategy = this.strategies.get(platform);
+    if (!strategy) {
+      throw new HttpException(
+        `User strategy for platform ${platform} not found`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+    return strategy;
   }
 }

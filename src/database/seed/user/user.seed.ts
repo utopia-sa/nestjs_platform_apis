@@ -13,6 +13,8 @@ import { PlatformEntity } from '../../../user/entities/platform.entity';
 import { seedUserRoles } from './user-role.seed';
 import { PlatformEnum } from '../../../auth/platform.enum';
 import { CreateB2CProfileDto } from 'src/profile/b2c/dto/create-b2c-profile.dto';
+import { B2CUserStrategy } from 'src/user/stratigies/b2c-user.strategy';
+import { B2BUserStrategy } from 'src/user/stratigies/b2b-user.strategy';
 
 // ... existing code for countries seeding ...
 
@@ -21,7 +23,16 @@ export async function seedUsers(dataSource: DataSource) {
   const roleRepo = dataSource.getRepository(UserRoleEntity);
   const platformRepo = dataSource.getRepository(PlatformEntity);
 
-  const userService = new UserService(userRepo, roleRepo, platformRepo);
+  const b2cUserStrategy = new B2CUserStrategy(roleRepo, platformRepo, userRepo);
+  const b2bUserStrategy = new B2BUserStrategy(roleRepo, platformRepo, userRepo);
+
+  const userService = new UserService(
+    userRepo,
+    roleRepo,
+    platformRepo,
+    b2cUserStrategy,
+    b2bUserStrategy,
+  );
 
   // Seed Roles if missing (already called in seed.ts, but good to ensure)
   await seedUserRoles(dataSource);

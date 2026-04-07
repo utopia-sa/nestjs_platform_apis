@@ -108,19 +108,20 @@ export class AuthService {
 
     let user: UserEntity;
     const manager = this.dataSource.manager;
+
+    const userStrategy = this.userService.getStrategy(platform);
     // await this.dataSource.transaction(async (manager) => {
-    user = await this.userService.createUserWithPlatform(
+    user = await userStrategy.createUserWithPlatform(
       { identifier, type: identifierType, password: encryptedPassword },
-      platform === PlatformEnum.B2C ? RoleEnum.USER : RoleEnum.AGENT,
-      platform,
-      // platform === PlatformEnum.B2C ? true : false,
       manager,
     );
 
     await this.otpFlowService.deleteRegistrationOtp(verifiedOtp.id, manager);
 
-    const strategy = this.profileService.getStrategy(platform as PlatformEnum);
-    await strategy.createProfile(
+    const profileStrategy = this.profileService.getStrategy(
+      platform as PlatformEnum,
+    );
+    await profileStrategy.createProfile(
       {
         email:
           identifierType === UserIdentifierTypeEnum.Email
