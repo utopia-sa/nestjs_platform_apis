@@ -30,8 +30,9 @@ export class QuotationsController {
 
   @Post()
   @ApiBody({ type: CreateQuotationDto })
+  // @UseGuards(OptionalAuthGuard)
+  // @Roles(RoleEnum.ADMIN)
   @Public()
-  @UseGuards(OptionalAuthGuard)
   create(
     @User() userInfo: JwtPayload,
     @Body() createQuotationDto: CreateQuotationDto,
@@ -40,12 +41,12 @@ export class QuotationsController {
   }
 
   @Get()
-  @Roles(RoleEnum.ADMIN) // Assuming admin can see all
   findAll() {
     return this.quotationsService.findAll();
   }
 
   @Get(':id')
+  @Public()
   findOne(@Param('id') id: string) {
     return this.quotationsService.findOne(id);
   }
