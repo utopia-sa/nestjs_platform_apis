@@ -78,7 +78,7 @@ export class QuotationsService {
 
         underAgeAccDetail: true,
         airportDetail: {
-          airportFee: { airport: true },
+          airportFee: { type: true, airport: true },
         },
         travelInsDetail: {
           travelInsurance: true,
