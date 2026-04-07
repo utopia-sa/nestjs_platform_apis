@@ -85,7 +85,7 @@ export class QuotationsService {
           travelInsuranceFee: true,
         },
         sessionalDetails: {
-          sessionalFee: true,
+          sessionalFee: { type: true },
         },
         oneTimeDetails: {
           oneTimeFee: { type: true },
