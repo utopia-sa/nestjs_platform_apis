@@ -45,6 +45,12 @@ export class QuotationEntity extends BaseEntity {
   @Column({ default: false })
   isUser: boolean;
 
+  @Column({ nullable: false })
+  referenceNumber: string;
+
+  @Column({ nullable: false })
+  passCode: number;
+
   @ManyToOne(() => UserEntity, { nullable: true })
   user: UserEntity;
 

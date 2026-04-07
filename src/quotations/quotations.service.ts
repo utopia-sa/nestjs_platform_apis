@@ -16,6 +16,7 @@ import { QuotationAirportDetailEntity } from './entities/quotation-airport-detai
 import { QuotationTravelInsDetailEntity } from './entities/quotation-travel-ins-detail.entity';
 import { QuotationSessionalDetailEntity } from './entities/quotation-sessional-detail.entity';
 import { QuotationOneTimeDetailEntity } from './entities/quotation-one-time-detail.entity';
+import { generateReference } from 'src/utils/ref-number.util';
 
 @Injectable()
 export class QuotationsService {
@@ -259,6 +260,8 @@ export class QuotationsService {
         foreignAmount: discount?.agent?.foreignAmount ?? 0,
         sarAmount: discount?.agent?.sarAmount ?? 0,
       },
+      referenceNumber: generateReference('UTQ'),
+      passCode: Math.floor(1000 + Math.random() * 9000),
     };
 
     // ── Build type-specific details ─────────────────────────────────
