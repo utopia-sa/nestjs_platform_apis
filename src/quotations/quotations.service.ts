@@ -66,16 +66,19 @@ export class QuotationsService {
         user: true,
         courseDetail: {
           course: true,
-          courseFee: true,
         },
         accommodationDetail: {
-          accommodation: true,
+          accommodation: {
+            accommodationType: true,
+            roomType: true,
+            dietType: true,
+            bathroomType: true,
+          },
         },
-        underAgeAccDetail: {
-          underAgeAccommodation: true,
-        },
+
+        underAgeAccDetail: true,
         airportDetail: {
-          airportFee: true,
+          airportFee: { airport: true },
         },
         travelInsDetail: {
           travelInsurance: true,
@@ -85,7 +88,7 @@ export class QuotationsService {
           sessionalFee: true,
         },
         oneTimeDetails: {
-          oneTimeFee: true,
+          oneTimeFee: { type: true },
         },
         fromCurrency: true,
         toCurrency: true,
@@ -261,11 +264,10 @@ export class QuotationsService {
     // ── Build type-specific details ─────────────────────────────────
 
     if (course) {
-      mapped.courseDetail =
-        this.quotationsDetailsService.createCourseDetail(
-          course,
-          durationNumberOfWeeks,
-        );
+      mapped.courseDetail = this.quotationsDetailsService.createCourseDetail(
+        course,
+        durationNumberOfWeeks,
+      );
     }
 
     if (accommodation) {
