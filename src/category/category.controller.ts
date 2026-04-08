@@ -25,7 +25,7 @@ export class CategoryController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Roles(RoleEnum.ADMIN)
   createCategory(
     @Body() categoryDto: CreateCategoryDto,
     @User() user: JwtPayload,
@@ -43,7 +43,7 @@ export class CategoryController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Roles(RoleEnum.ADMIN)
   updateCategory(
     @Param('id') id: string,
     @Body() categoryDto: Partial<CreateCategoryDto>,

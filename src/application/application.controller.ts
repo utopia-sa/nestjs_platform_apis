@@ -20,14 +20,14 @@ export class ApplicationController {
 
   @Get('all')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Roles(RoleEnum.ADMIN)
   getApplications() {
     return this.applicationService.getAllApplications();
   }
 
   @Get('pending')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Roles(RoleEnum.ADMIN)
   getPendingApplications() {
     return this.applicationService.getPendingApplications();
   }

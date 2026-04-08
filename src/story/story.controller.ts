@@ -19,7 +19,7 @@ import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('stories')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+@Roles(RoleEnum.ADMIN)
 export class StoryController {
   constructor(private storyService: StoryService) {}
 

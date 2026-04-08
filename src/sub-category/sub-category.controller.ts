@@ -24,7 +24,7 @@ import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 
 @Controller('subCategory')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+@Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
 export class subCategoryController {
   constructor(private subCategoryService: SubCategoryService) {}

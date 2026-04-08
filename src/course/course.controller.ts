@@ -28,7 +28,7 @@ import { Public } from '../auth/decorators/public.decorator';
 @Controller('courses')
 @ApiBearerAuth('Authorization')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+@Roles(RoleEnum.ADMIN)
 export class CourseController {
   constructor(private courseService: CourseService) {}
   @Post()

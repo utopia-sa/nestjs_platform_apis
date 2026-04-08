@@ -107,16 +107,16 @@ export async function seedUsers(dataSource: DataSource) {
       email: modIdentifier,
     };
 
-    await userService.createUserWithPlatform(
-      modUser,
-      RoleEnum.MODERATOR,
-      PlatformEnum.B2C,
-    );
-    const modEntity = await userService.findUserByIdentifier(modIdentifier);
-    if (modEntity) {
-      await userService.updateUserRole(modEntity.id, RoleEnum.MODERATOR);
-      await userRepo.update({ id: modEntity.id }, { profile: modProfile });
-    }
+    // await userService.createUserWithPlatform(
+    //   modUser,
+    //   RoleEnum.MODERATOR,
+    //   PlatformEnum.B2C,
+    // );
+    // const modEntity = await userService.findUserByIdentifier(modIdentifier);
+    // if (modEntity) {
+    //   await userService.updateUserRole(modEntity.id, RoleEnum.MODERATOR);
+    //   await userRepo.update({ id: modEntity.id }, { profile: modProfile });
+    // }
   }
 }
 

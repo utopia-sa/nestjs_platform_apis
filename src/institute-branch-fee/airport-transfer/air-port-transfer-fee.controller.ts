@@ -37,7 +37,7 @@ import { boolean } from 'zod';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(RoleEnum.ADMIN)
 export class AirportTransferFeeController {
-  constructor(private readonly airportService: AirportTransferFeeService) { }
+  constructor(private readonly airportService: AirportTransferFeeService) {}
 
   ////// airport fee types endpoints //////
 
@@ -102,7 +102,6 @@ export class AirportTransferFeeController {
     type: Boolean,
     description: 'Filter airport fees by visibility',
     example: true,
-
   })
   async findAllFeesByInstituteBranch(
     @Param('instituteBranchId') instituteBranchId: string,
@@ -114,7 +113,7 @@ export class AirportTransferFeeController {
       instituteBranchId,
       limit,
       offset,
-      visibility
+      visibility,
     );
   }
 
@@ -148,7 +147,7 @@ export class AirportTransferFeeController {
 
   @Post(':id/toggle-visibility')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Roles(RoleEnum.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,

@@ -28,7 +28,7 @@ import { JwtPayload } from '../auth/payload/jwt.payload';
 
 @Controller('Consultation')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+@Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
 export class ConsultationController {
   constructor(private readonly consultationService: ConsultationService) {}

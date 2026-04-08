@@ -128,7 +128,7 @@ export class OneTimeFeeController {
 
   @Post(':id/toggle-visibility')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN, RoleEnum.MODERATOR)
+  @Roles(RoleEnum.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,
