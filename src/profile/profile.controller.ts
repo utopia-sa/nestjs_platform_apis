@@ -21,6 +21,9 @@ import {
   ApiConsumes,
   ApiOperation,
 } from '@nestjs/swagger';
+import { PLATFORM_ROLES } from 'src/user/role.enum';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { RolesGuard } from 'src/auth/guards/role.guard';
 
 @Controller('profile')
 export class ProfileController {
@@ -82,5 +85,12 @@ export class ProfileController {
     @UploadedFile() file: Express.Multer.File,
   ) {
     return this.profileService.uploadCompanyCertificates(file, user);
+  }
+
+  @Get('agents-profiles')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(PLATFORM_ROLES.B2B.ADMIN)
+  getAgentsProfiles() {
+    return this.profileService.getAgentsProfiles();
   }
 }

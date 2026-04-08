@@ -52,6 +52,7 @@ export class ProfileService {
     return strategy.uploadCompanyCertificates(file, user);
   }
 
-
-  
+  getAgentsProfiles() {
+    return this.b2bStrategy.getAgentsProfiles();
+  }
 }

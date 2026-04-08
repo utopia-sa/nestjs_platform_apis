@@ -142,4 +142,17 @@ export class B2BProfileStrategy implements ProfileStrategy {
       certificateUrl: uploadedAsset.url,
     });
   }
+
+  getAgentsProfiles() {
+    return this.businessProfileRepository.find({
+      select: {
+        name: true,
+        companyName: true,
+        companyCountry: true,
+        companyCity: true,
+        isApproved: true,
+      },
+      relations: { user: true, companyCountry: true, companyCity: true },
+    });
+  }
 }
