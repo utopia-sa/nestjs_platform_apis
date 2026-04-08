@@ -28,14 +28,14 @@ import {
 import { CreateSessionalFeeDto } from '../sessional/dto/create-sessional-fee.dto';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
 import { Roles } from '../../auth/decorators/role.decorator';
-import { RoleEnum } from '../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../../user/role.enum';
 import { RolesGuard } from '../../auth/guards/role.guard';
 
 @ApiTags('InstituteBranches/oneTimeFees')
 @Controller('institute-branches/one-time-fee')
 @ApiBearerAuth('Authorization')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN)
+@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
 export class OneTimeFeeController {
   constructor(private oneTimeService: OneTimeFeeService) {}
 
@@ -128,7 +128,7 @@ export class OneTimeFeeController {
 
   @Post(':id/toggle-visibility')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
+  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,

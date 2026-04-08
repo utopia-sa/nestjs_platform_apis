@@ -3,7 +3,7 @@ import { UserService } from './user.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { UserEntity } from './entities/user.entity';
 import { PendingUserEntity } from './pending-user.entity';
-import { RoleEnum } from './role.enum';
+import { B2C_ROLES, B2B_ROLES } from './role.enum';
 import { PaginationResponseDto } from 'src/common/dto/pagination-response.dto';
 
 describe('UserService', () => {
@@ -62,7 +62,7 @@ describe('UserService', () => {
     it('should create and save a new user with a profile', async () => {
       const mockUserDto: any = { identifier: 'test@example.com' };
       const mockProfileDto: any = { name: 'Test User' };
-      const role = RoleEnum.USER;
+      const role = B2C_ROLES.USER;
 
       const mockedCreatedEntity = {
         ...mockUserDto,
@@ -120,18 +120,18 @@ describe('UserService', () => {
     it('should update the users role', async () => {
       userRepository.update.mockResolvedValue({ affected: 1 });
 
-      await service.updateUserRole('user-1', RoleEnum.ADMIN);
+      await service.updateUserRole('user-1', B2C_ROLES.ADMIN);
 
       expect(userRepository.update).toHaveBeenCalledWith(
         { id: 'user-1' },
-        { role: RoleEnum.ADMIN },
+        { role: B2C_ROLES.ADMIN },
       );
     });
   });
 
   describe('getStudents', () => {
     it('should return a pagination response of students', async () => {
-      const mockUsers = [{ id: '1', role: RoleEnum.USER }];
+      const mockUsers = [{ id: '1', role: B2C_ROLES.USER }];
       const mockTotal = 1;
 
       userRepository.findAndCount.mockResolvedValue([mockUsers, mockTotal]);

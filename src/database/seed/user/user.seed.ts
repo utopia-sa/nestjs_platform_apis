@@ -7,7 +7,7 @@ import { CreateUserDto } from '../../../user/dto/create-user.dto';
 import { UserEntity } from '../../../user/entities/user.entity';
 import { UserService } from '../../../user/user.service';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
-import { RoleEnum } from '../../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../../../user/role.enum';
 import { UserRoleEntity } from '../../../user/entities/user-role.entity';
 import { PlatformEntity } from '../../../user/entities/platform.entity';
 import { seedUserRoles } from './user-role.seed';
@@ -41,7 +41,7 @@ export async function seedUsers(dataSource: DataSource) {
   const allUsers = await userRepo.find({
     relations: { role: true, platform: true },
   });
-  const defaultRole = await roleRepo.findOneBy({ name: RoleEnum.USER });
+  const defaultRole = await roleRepo.findOneBy({ name: B2C_ROLES.USER });
   const b2cPlatform = await platformRepo.findOneBy({ name: PlatformEnum.B2C });
 
   for (const user of allUsers) {
@@ -83,12 +83,12 @@ export async function seedUsers(dataSource: DataSource) {
 
     await userService.createUserWithPlatform(
       adminUser,
-      RoleEnum.ADMIN,
+      B2C_ROLES.ADMIN,
       PlatformEnum.B2C,
     );
     const adminEntity = await userService.findUserByIdentifier(adminIdentifier);
     if (adminEntity) {
-      await userService.updateUserRole(adminEntity.id, RoleEnum.ADMIN);
+      await userService.updateUserRole(adminEntity.id, B2C_ROLES.ADMIN);
       await userRepo.update({ id: adminEntity.id }, { profile: adminProfile });
     }
   }

@@ -1,5 +1,5 @@
 import { DataSource, In } from 'typeorm';
-import { B2B_ROLES, B2C_ROLES, RoleEnum } from '../../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../../../user/role.enum';
 import { UserRoleEntity } from '../../../user/entities/user-role.entity';
 import { PlatformEnum } from 'src/auth/platform.enum';
 

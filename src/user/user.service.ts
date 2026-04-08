@@ -4,7 +4,7 @@ import { UserEntity } from './entities/user.entity';
 import { PlatformEntity } from './entities/platform.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
-import { RoleEnum } from './role.enum';
+import { B2C_ROLES, B2B_ROLES } from './role.enum';
 import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
 import { UserRoleEntity } from './entities/user-role.entity';
 import { PlatformEnum } from '../auth/platform.enum';
@@ -40,10 +40,10 @@ export class UserService {
   async createUser(
     user: CreateUserDto,
     profile: CreateB2CProfileDto,
-    roleName?: RoleEnum,
+    roleName?: B2C_ROLES | B2B_ROLES,
   ) {
     const role = await this.roleRepository.findOneBy({
-      name: roleName || RoleEnum.USER,
+      name: roleName || B2C_ROLES.USER,
     });
     if (!role) throw new Error(`Role ${roleName} not found`);
 
@@ -61,7 +61,7 @@ export class UserService {
 
   async createUserWithPlatform(
     user: CreateUserDto,
-    roleName: RoleEnum,
+    roleName: B2C_ROLES | B2B_ROLES,
     platformName: string,
     manager?: EntityManager,
   ) {
@@ -179,7 +179,7 @@ export class UserService {
     await this.userRepository.update({ id: userId }, { password: password });
   }
 
-  async updateUserRole(userId: string, roleName: RoleEnum) {
+  async updateUserRole(userId: string, roleName: B2C_ROLES | B2B_ROLES) {
     const role = await this.roleRepository.findOneBy({ name: roleName });
     if (!role) throw new Error(`Role ${roleName} not found`);
     await this.userRepository.update({ id: userId }, { role: role });
@@ -193,7 +193,7 @@ export class UserService {
     phoneSearchString?: string,
   ) {
     return this.getUsersByRole(
-      RoleEnum.USER,
+      B2C_ROLES.USER,
       limit,
       offset,
       nameSearchString,
@@ -210,7 +210,7 @@ export class UserService {
     phoneSearchString?: string,
   ) {
     return this.getUsersByRole(
-      RoleEnum.ADMIN,
+      B2C_ROLES.ADMIN,
       limit,
       offset,
       nameSearchString,
@@ -220,7 +220,7 @@ export class UserService {
   }
 
   private async getUsersByRole(
-    role: RoleEnum,
+    role: B2C_ROLES | B2B_ROLES,
     limit: number,
     offset: number,
     nameSearchString?: string,
@@ -271,7 +271,7 @@ export class UserService {
       ? user.identifier
       : null;
 
-    userResponse.role = (user.role?.name as RoleEnum) || RoleEnum.USER;
+    userResponse.role = (user.role?.name as B2C_ROLES | B2B_ROLES) || B2C_ROLES.USER;
     userResponse.platform = user.platform.name;
     userResponse.b2bProfileStatus = user.b2bProfileStatus;
 

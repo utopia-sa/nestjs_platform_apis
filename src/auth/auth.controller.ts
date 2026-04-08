@@ -15,7 +15,7 @@ import { ResetIdentifierDto } from './dto/reset/reset-identifier.dto';
 import { ResetPasswordDto } from './dto/reset/reset-password.dto';
 import { JwtPayload } from './payload/jwt.payload';
 import { Roles } from './decorators/role.decorator';
-import { RoleEnum } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
 import { RolesGuard } from './guards/role.guard';
 import { ConvertToAdminDto } from './dto/convert-to-admin';
 import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
@@ -72,7 +72,7 @@ export class AuthController {
   @Post('invite-admin')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
+  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
   inviteAdmin(
     @User() user: JwtPayload,
     @Body() adminInviteDto: RegisterAdminIdentifierDto,
@@ -88,7 +88,7 @@ export class AuthController {
   @Post('convert-to-admin')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
+  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
   convertToAdmin(
     @User() user: JwtPayload,
     @Body() createAdminDto: ConvertToAdminDto,

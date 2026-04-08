@@ -1,6 +1,6 @@
 import { Entity, Column, OneToMany, Index } from 'typeorm';
 import { BaseEntity } from '../../database/base-entity';
-import { RoleEnum } from '../role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../role.enum';
 import { UserEntity } from './user.entity';
 
 @Entity('user_roles')

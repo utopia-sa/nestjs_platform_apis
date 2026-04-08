@@ -25,13 +25,13 @@ import { UpdateDiscountBranchDto } from './dto/update-discount-branch.dto';
 import { Roles } from '../../auth/decorators/role.decorator';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
 import { RolesGuard } from '../../auth/guards/role.guard';
-import { RoleEnum } from '../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../../user/role.enum';
 
 @Controller('institute-branches/discount-fees')
 @ApiTags('InstituteBranches/DiscountFee')
 @ApiBearerAuth('Authorization')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN)
+@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
 export class DiscountBranchController {
   constructor(private readonly discountService: DiscountBranchService) {}
 
@@ -78,7 +78,7 @@ export class DiscountBranchController {
 
   @Post(':id/toggle-visibility')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
+  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,

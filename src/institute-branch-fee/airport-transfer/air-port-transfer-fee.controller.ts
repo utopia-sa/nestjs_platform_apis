@@ -27,7 +27,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
 import { RolesGuard } from '../../auth/guards/role.guard';
-import { RoleEnum } from '../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../../user/role.enum';
 import { Roles } from '../../auth/decorators/role.decorator';
 import { boolean } from 'zod';
 
@@ -35,7 +35,7 @@ import { boolean } from 'zod';
 @ApiTags('InstituteBranches/AirportFees')
 @ApiBearerAuth('Authorization')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN)
+@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
 export class AirportTransferFeeController {
   constructor(private readonly airportService: AirportTransferFeeService) {}
 
@@ -147,7 +147,7 @@ export class AirportTransferFeeController {
 
   @Post(':id/toggle-visibility')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
+  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,

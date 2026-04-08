@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { RoleEnum } from '../../role.enum';
+import { B2C_ROLES, B2B_ROLES, ALL_ROLES } from '../../role.enum';
 import { ProfileStatusEnum } from 'src/profile/b2b/profile-status.enum';
 
 export class UserResponseDto {
@@ -18,8 +18,8 @@ export class UserResponseDto {
   @ApiProperty({ required: false })
   name?: string;
 
-  @ApiProperty({ enum: RoleEnum })
-  role: RoleEnum;
+  @ApiProperty({ enum: ALL_ROLES })
+  role: B2C_ROLES | B2B_ROLES;
 
   @ApiProperty()
   platform: string;

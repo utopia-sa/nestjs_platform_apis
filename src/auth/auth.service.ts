@@ -20,7 +20,7 @@ import { RegisterInfoDto } from './dto/register-password.dto';
 import { ErrorLocaleDto } from '../common/dto/error-locale.dto';
 import { AuthErrorCode } from './errors/auth-errors.enum';
 import { AuthErrorLocale } from './errors/auth-errors.locale';
-import { RoleEnum } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
 import { getIdentifierType } from '../utils/identifier-type.util';

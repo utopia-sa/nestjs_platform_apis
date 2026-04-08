@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsOptional } from 'class-validator';
 import { IsEmailOrPhone } from '../../utils/decorator/email-or-phone.decorator';
-import { RoleEnum } from '../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../../user/role.enum';
 import { platformLanguageEnum } from '../../utils/lang.enum';
 import { PlatformEnum } from '../platform.enum';
 

@@ -18,7 +18,7 @@ import { CreatePackageDto } from './dto/create-package.dto';
 import { Roles } from '../auth/decorators/role.decorator';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
-import { RoleEnum } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
 import { ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { UpdatePackageDto } from './dto/update-package.dto';
 import { Public } from '../auth/decorators/public.decorator';
@@ -28,7 +28,7 @@ import { User } from '../auth/decorators/user.decorator';
 @Controller('packages')
 @ApiBearerAuth('Authorization')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN)
+@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
 export class PackageController {
   constructor(private readonly packageService: PackageService) {}
 

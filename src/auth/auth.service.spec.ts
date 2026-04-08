@@ -10,7 +10,7 @@ import {
   HttpStatus,
   UnauthorizedException,
 } from '@nestjs/common';
-import { RoleEnum } from 'src/user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from 'src/user/role.enum';
 import { AuthErrorCode } from '../errors/auth-errors.enum';
 import { AuthErrorLocale } from '../errors/auth-errors.locale';
 
@@ -92,7 +92,7 @@ describe('AuthService', () => {
         type: 'email',
         lang: 'en',
       };
-      const jwtPayload: any = { role: RoleEnum.USER };
+      const jwtPayload: any = { role: B2C_ROLES.USER };
 
       await expect(
         authService.registerIdentifier(userIdentifier, jwtPayload),
@@ -148,7 +148,7 @@ describe('AuthService', () => {
 
       expect(userService.createPendingUser).toHaveBeenCalledWith({
         ...userIdentifier,
-        role: RoleEnum.USER, // Auto-assigned
+        role: B2C_ROLES.USER, // Auto-assigned
       });
       expect(otpFlowService.generateAndSendOtp).toHaveBeenCalledWith(
         'email',

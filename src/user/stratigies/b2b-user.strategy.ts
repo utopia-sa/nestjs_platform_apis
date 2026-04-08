@@ -7,7 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { PlatformEntity } from '../entities/platform.entity';
 import { UserEntity } from '../entities/user.entity';
 import { PlatformEnum } from 'src/auth/platform.enum';
-import { RoleEnum } from '../role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../role.enum';
 import { ProfileStatusEnum } from 'src/profile/b2b/profile-status.enum';
 
 @Injectable()
@@ -28,7 +28,7 @@ export class B2BUserStrategy implements UserStrategy {
 
   async createUserWithPlatform(
     user: CreateUserDto,
-    // roleName: RoleEnum,
+    // roleName: B2C_ROLES | B2B_ROLES,
     // platformName: string,
     manager?: EntityManager,
   ) {
@@ -43,10 +43,10 @@ export class B2BUserStrategy implements UserStrategy {
       : this.userRepository;
 
     const role = await roleRepo.findOneBy({
-      name: RoleEnum.AGENT,
+      name: B2B_ROLES.AGENT,
       platform: PlatformEnum.B2B,
     });
-    if (!role) throw new Error(`Role ${RoleEnum.AGENT} not found`);
+    if (!role) throw new Error(`Role ${B2B_ROLES.AGENT} not found`);
 
     const platform = await platformRepo.findOneBy({
       name: PlatformEnum.B2B,

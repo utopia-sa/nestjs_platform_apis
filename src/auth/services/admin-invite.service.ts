@@ -10,7 +10,7 @@ import { ProfileService } from '../../profile/profile.service';
 import { JwtPayload } from '../payload/jwt.payload';
 import { RegisterAdminIdentifierDto } from '../dto/register-admin-invite.dto';
 import { RegisterByInviteDto } from '../dto/register-by-invite.dto';
-import { RoleEnum } from '../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES } from '../../user/role.enum';
 import { FrontendRouteEnum } from '../../config/sections/app/front-end-routes.enum';
 import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
 import { AuthErrorCode } from '../errors/auth-errors.enum';
@@ -42,7 +42,7 @@ export class AdminInviteService {
     adminInviteDto: RegisterAdminIdentifierDto,
     inviter: JwtPayload,
   ) {
-    if (!inviter || inviter.role !== RoleEnum.ADMIN) {
+    if (!inviter || (inviter.role !== B2C_ROLES.ADMIN && inviter.role !== B2B_ROLES.ADMIN)) {
       throw new HttpException(
         'Only admins can invite other admins',
         HttpStatus.FORBIDDEN,
@@ -67,7 +67,7 @@ export class AdminInviteService {
     await this.inviteTokenRepository.delete({ identifier });
 
     const token = this.jwtService.sign(
-      { identifier, role: RoleEnum.ADMIN, platform },
+      { identifier, role: platform === PlatformEnum.B2B ? B2B_ROLES.ADMIN : B2C_ROLES.ADMIN, platform },
       { expiresIn: '24h' },
     );
 
@@ -90,7 +90,7 @@ export class AdminInviteService {
   async registerByInvite(dto: RegisterByInviteDto) {
     const { token, password } = dto;
 
-    let payload: { identifier: string; role: RoleEnum; platform: PlatformEnum };
+    let payload: { identifier: string; role: B2C_ROLES | B2B_ROLES; platform: PlatformEnum };
     try {
       payload = this.jwtService.verify(token);
     } catch {
@@ -165,10 +165,11 @@ export class AdminInviteService {
       throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
     }
 
-    if (userRecord.role.name === RoleEnum.ADMIN) {
+    if (userRecord.role.name === B2C_ROLES.ADMIN || userRecord.role.name === B2B_ROLES.ADMIN) {
       throw new HttpException('User Already Is Admin', HttpStatus.BAD_REQUEST);
     }
 
-    await this.userService.updateUserRole(userId, RoleEnum.ADMIN);
+    const roleToAssign = userRecord.platform.name === PlatformEnum.B2B ? B2B_ROLES.ADMIN : B2C_ROLES.ADMIN;
+    await this.userService.updateUserRole(userId, roleToAssign);
   }
 }
