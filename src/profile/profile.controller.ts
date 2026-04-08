@@ -88,6 +88,7 @@ export class ProfileController {
   }
 
   @Get('agents-profiles')
+  @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(PLATFORM_ROLES.B2B.ADMIN)
   getAgentsProfiles() {
