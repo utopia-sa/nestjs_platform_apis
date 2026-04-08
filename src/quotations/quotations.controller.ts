@@ -34,7 +34,7 @@ export class QuotationsController {
   // @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
   // @Public()
   // @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN, B2B_ROLES.AGENT)
+  @Roles(B2B_ROLES.ADMIN, B2B_ROLES.AGENT)
   create(
     @User() userInfo: JwtPayload,
     @Body() createQuotationDto: CreateQuotationDto,
