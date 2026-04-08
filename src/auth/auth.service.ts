@@ -149,11 +149,17 @@ export class AuthService {
       platform,
     );
 
+    console.log(user);
+
     if (!user) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
 
     if (user.platform.name != platform) {
+      throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
+    }
+
+    if (!user.role) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
 
@@ -173,6 +179,7 @@ export class AuthService {
   }
 
   auth(user: UserEntity, platform: PlatformEnum) {
+    console.log(user);
     const userResponse = this.userService.toUserResponse(user);
     const token = this.generateJwt(userResponse, platform);
 

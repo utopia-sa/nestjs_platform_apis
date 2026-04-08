@@ -166,12 +166,15 @@ export class UserService {
         id: true,
         identifier: true,
         password: true,
-        role: true,
-        platform: true,
+        role: { name: true },
+        platform: { name: true },
         b2bProfileStatus: true,
       },
-      where: { identifier: identifier, platform: { name: platform } },
-      relations: { platform: true },
+      where: {
+        identifier: identifier,
+        platform: { name: platform },
+      },
+      relations: { platform: true, role: true },
     });
   }
 
@@ -271,7 +274,7 @@ export class UserService {
       ? user.identifier
       : null;
 
-    userResponse.role = (user.role?.name as B2C_ROLES | B2B_ROLES) || B2C_ROLES.USER;
+    userResponse.role = user.role?.name as B2C_ROLES | B2B_ROLES;
     userResponse.platform = user.platform.name;
     userResponse.b2bProfileStatus = user.b2bProfileStatus;
 

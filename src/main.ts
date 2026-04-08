@@ -83,5 +83,7 @@ async function bootstrap() {
   Logger.log(
     'App is running on http://localhost:' + (process.env.PORT ?? 3000),
   );
+
+  // Logger.log(platformRoles.B2B.ADMIN);
 }
 void bootstrap();
