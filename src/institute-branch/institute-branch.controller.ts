@@ -24,7 +24,7 @@ import { Public } from '../auth/decorators/public.decorator';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { User } from '../auth/decorators/user.decorator';
 import { RolesGuard } from '../auth/guards/role.guard';
-import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
+import { PLATFORM_ROLES } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 import { UploadVideoArrayDto } from './dto/upload-videos-array.dto';
 import { EditVideoDto } from './dto/edit-video.dto';
@@ -34,7 +34,7 @@ import { PaginationSearchVisibilityDto } from '../common/dto/pagination-search-v
 
 @Controller('i-branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+@Roles(PLATFORM_ROLES.B2C.ADMIN, PLATFORM_ROLES.B2B.ADMIN)
 @ApiBearerAuth('Authorization')
 export class InstituteBranchesController {
   constructor(
@@ -167,7 +167,6 @@ export class InstituteBranchesController {
 
   @Post(':id/toggle-visibility')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,
