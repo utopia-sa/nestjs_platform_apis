@@ -54,7 +54,7 @@ export class StoryService {
       where: { visible: true },
       order: { score: 'DESC', createdDate: 'DESC' },
       take: limit,
-      relations: { user: { profile: true } },
+      relations: { user: { userPlatforms: { profile: true, platform: true } } },
     });
   }
 

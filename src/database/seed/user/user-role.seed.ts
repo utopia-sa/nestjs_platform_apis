@@ -1,5 +1,5 @@
 import { DataSource, In } from 'typeorm';
-import { B2C_ROLES, B2B_ROLES } from '../../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, DASHBOARD_ROLES } from '../../../user/role.enum';
 import { UserRoleEntity } from '../../../user/entities/user-role.entity';
 import { PlatformEnum } from 'src/auth/platform.enum';
 
@@ -40,7 +40,24 @@ export async function seedUserRoles(dataSource: DataSource) {
     );
   }
 
-  await roleRepo.save([...b2bRolesEntities, ...b2cRolesEntities]);
+  const exisitngDashboardRoles = await roleRepo.find({
+    where: { name: In(Object.values(DASHBOARD_ROLES)), platform: PlatformEnum.DASHBOARD },
+  });
+
+  const dashboardRolesEntities: UserRoleEntity[] = [];
+  for (const roleName of Object.values(DASHBOARD_ROLES)) {
+    const roleExist = exisitngDashboardRoles.find((role) => role.name === roleName);
+
+    dashboardRolesEntities.push(
+      roleRepo.create({
+        ...roleExist,
+        platform: PlatformEnum.DASHBOARD,
+        name: roleName,
+      }),
+    );
+  }
+
+  await roleRepo.save([...b2bRolesEntities, ...b2cRolesEntities, ...dashboardRolesEntities]);
 
   // for (const roleName of Object.values(B2B_ROLES)) {
   //   const roleExist = exisitngB2bRoles.find((role) => role.name === roleName);
@@ -54,10 +71,4 @@ export async function seedUserRoles(dataSource: DataSource) {
   //   }
   // }
 
-  // for (const roleName of Object.values(RoleEnum)) {
-  //   const roleExist = await roleRepo.findOneBy({ name: roleName as string });
-  //   if (!roleExist) {
-  //     await roleRepo.save(roleRepo.create({ name: roleName as string }));
-  //   }
-  // }
 }

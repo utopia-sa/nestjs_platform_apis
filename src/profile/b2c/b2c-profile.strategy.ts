@@ -9,6 +9,7 @@ import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { UserService } from '../../user/user.service';
 import { ProfileStrategy } from '../profile-strategy.interface';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
+import { PlatformEnum } from '../../auth/platform.enum';
 
 @Injectable()
 export class B2CProfileStrategy implements ProfileStrategy {
@@ -22,8 +23,8 @@ export class B2CProfileStrategy implements ProfileStrategy {
 
   async getProfile(userId: string) {
     return await this.b2cProfileRepository.findOne({
-      where: { user: { id: userId } },
-      relations: { user: true, country: true, city: true },
+      where: { userPlatform: { user: { id: userId }, platform: { name: PlatformEnum.B2C } } },
+      relations: { userPlatform: { user: true }, country: true, city: true },
     });
   }
 
@@ -38,7 +39,10 @@ export class B2CProfileStrategy implements ProfileStrategy {
 
     const ProfileEntityToSave = profileRepo.create({
       ...profile,
-      user: { id: userId },
+      userPlatform: { 
+        user: { id: userId }, 
+        platform: { name: PlatformEnum.B2C } 
+      } as any,
     });
     return await profileRepo.save(ProfileEntityToSave);
   }
@@ -100,7 +104,7 @@ export class B2CProfileStrategy implements ProfileStrategy {
       : this.b2cProfileRepository;
 
     const existingProfile = await profileRepo.findOne({
-      where: { user: { id: userId } },
+      where: { userPlatform: { user: { id: userId }, platform: { name: PlatformEnum.B2C } } },
     });
     if (!existingProfile) {
       throw new HttpException(
@@ -137,17 +141,19 @@ export class B2CProfileStrategy implements ProfileStrategy {
         email: true,
         avatarUrl: true,
 
-        user: {
-          id: true,
-          identifier: true,
-          password: true,
-          type: true,
+        userPlatform: {
+          user: {
+            id: true,
+            identifier: true,
+            password: true,
+            type: true,
+          },
           role: { name: true },
           platform: { name: true },
         },
       },
-      where: { user: { identifier: identifier } },
-      relations: { user: { role: true, platform: true } },
+      where: { userPlatform: { user: { identifier: identifier }, platform: { name: PlatformEnum.B2C } } },
+      relations: { userPlatform: { user: true, role: true, platform: true } },
     });
   }
 

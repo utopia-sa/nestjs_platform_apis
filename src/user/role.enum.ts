@@ -1,20 +1,21 @@
 import { PlatformEnum } from 'src/auth/platform.enum';
 
 export enum B2C_ROLES {
-  ADMIN = 'ADMIN',
   USER = 'USER',
+  ADMIN = 'ADMIN',
 }
 
 export enum B2B_ROLES {
-  ADMIN = 'ADMIN',
   AGENT = 'AGENT',
+  ADMIN = 'ADMIN',
 }
 
-// export const ALL_ROLES = Array.from(
-//   new Set([...Object.values(B2C_ROLES), ...Object.values(B2B_ROLES)]),
-// );
+export enum DASHBOARD_ROLES {
+  ADMIN = 'ADMIN',
+}
 
 export const PLATFORM_ROLES = {
   [PlatformEnum.B2C]: B2C_ROLES,
   [PlatformEnum.B2B]: B2B_ROLES,
+  [PlatformEnum.DASHBOARD]: DASHBOARD_ROLES,
 };

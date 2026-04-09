@@ -8,6 +8,7 @@ export async function seedPlatforms(dataSource: DataSource) {
   const platforms = [
     { name: PlatformEnum.B2B, description: 'Business to Business Platform' },
     { name: PlatformEnum.B2C, description: 'Business to Consumer Platform' },
+    { name: PlatformEnum.DASHBOARD, description: 'Admin Dashboard Platform' },
   ];
 
   for (const p of platforms) {

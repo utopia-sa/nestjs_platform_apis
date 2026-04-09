@@ -155,24 +155,9 @@ export class AuthService {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
 
-    if (user.platform.name != platform) {
-      throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
-    }
-
-    if (!user.role) {
-      throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
-    }
-
     const isPasswordValid = await this.comparePassword(password, user.password);
     if (!isPasswordValid) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
-    }
-
-    const hasPlatformAccess = user.platform?.name === platform;
-    if (!hasPlatformAccess) {
-      throw new UnauthorizedException(
-        `You do not have access to the ${platform} platform.`,
-      );
     }
 
     return this.auth(user, platform);
@@ -180,7 +165,7 @@ export class AuthService {
 
   auth(user: UserEntity, platform: PlatformEnum) {
     console.log(user);
-    const userResponse = this.userService.toUserResponse(user);
+    const userResponse = this.userService.toUserResponse(user, platform);
     const token = this.generateJwt(userResponse, platform);
 
     const result = new LoginResponseDto();
@@ -199,14 +184,7 @@ export class AuthService {
       throw new UnauthorizedException('You are not authenticated');
     }
 
-    const hasPlatformAccess = user.platform?.name === platform;
-    if (!hasPlatformAccess) {
-      throw new UnauthorizedException(
-        `You do not have access to the ${platform} platform.`,
-      );
-    }
-
-    return this.userService.toUserResponse(user);
+    return this.userService.toUserResponse(user, platform as PlatformEnum);
   }
 
   async validateUser(

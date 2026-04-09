@@ -10,6 +10,8 @@ import { PlatformEnum } from 'src/auth/platform.enum';
 import { B2C_ROLES, B2B_ROLES } from '../role.enum';
 import { ProfileStatusEnum } from 'src/profile/b2b/profile-status.enum';
 
+import { UserPlatformEntity } from '../entities/user-platform.entity';
+
 @Injectable()
 export class B2BUserStrategy implements UserStrategy {
   constructor(
@@ -22,25 +24,15 @@ export class B2BUserStrategy implements UserStrategy {
     @InjectRepository(UserEntity)
     private userRepository: Repository<UserEntity>,
 
-    // private uploadAsset: UploadAssetsService,
-    // private userService: UserService,
+    @InjectRepository(UserPlatformEntity)
+    private userPlatformRepository: Repository<UserPlatformEntity>,
   ) {}
 
-  async createUserWithPlatform(
-    user: CreateUserDto,
-    // roleName: B2C_ROLES | B2B_ROLES,
-    // platformName: string,
-    manager?: EntityManager,
-  ) {
-    const roleRepo = manager
-      ? manager.getRepository(UserRoleEntity)
-      : this.roleRepository;
-    const platformRepo = manager
-      ? manager.getRepository(PlatformEntity)
-      : this.platformRepository;
-    const userRepo = manager
-      ? manager.getRepository(UserEntity)
-      : this.userRepository;
+  async createUserWithPlatform(user: CreateUserDto, manager?: EntityManager) {
+    const roleRepo = manager ? manager.getRepository(UserRoleEntity) : this.roleRepository;
+    const platformRepo = manager ? manager.getRepository(PlatformEntity) : this.platformRepository;
+    const userRepo = manager ? manager.getRepository(UserEntity) : this.userRepository;
+    const userPlatformRepo = manager ? manager.getRepository(UserPlatformEntity) : this.userPlatformRepository;
 
     const role = await roleRepo.findOneBy({
       name: B2B_ROLES.AGENT,
@@ -51,16 +43,25 @@ export class B2BUserStrategy implements UserStrategy {
     const platform = await platformRepo.findOneBy({
       name: PlatformEnum.B2B,
     });
-
     if (!platform) throw new Error(`Platform ${PlatformEnum.B2B} not found`);
 
-    const userEntity = userRepo.create({
-      ...user,
-      role,
-      platform,
+    let userEntity = await userRepo.findOneBy({ identifier: user.identifier });
+
+    if (!userEntity) {
+      userEntity = userRepo.create(user);
+      userEntity = await userRepo.save(userEntity);
+    }
+
+    const userPlatform = userPlatformRepo.create({
+      user: userEntity,
+      platform: platform!,
+      role: role!,
       isActive: false,
       b2bProfileStatus: ProfileStatusEnum.Init,
     });
-    return await userRepo.save(userEntity);
+
+    await userPlatformRepo.save(userPlatform);
+
+    return userEntity;
   }
 }

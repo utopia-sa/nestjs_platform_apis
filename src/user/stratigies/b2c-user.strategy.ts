@@ -9,6 +9,8 @@ import { UserEntity } from '../entities/user.entity';
 import { PlatformEnum } from '../../auth/platform.enum';
 import { B2C_ROLES, B2B_ROLES } from '../role.enum';
 
+import { UserPlatformEntity } from '../entities/user-platform.entity';
+
 @Injectable()
 export class B2CUserStrategy implements UserStrategy {
   constructor(
@@ -20,18 +22,16 @@ export class B2CUserStrategy implements UserStrategy {
 
     @InjectRepository(UserEntity)
     private userRepository: Repository<UserEntity>,
+
+    @InjectRepository(UserPlatformEntity)
+    private userPlatformRepository: Repository<UserPlatformEntity>,
   ) {}
 
   async createUserWithPlatform(user: CreateUserDto, manager?: EntityManager) {
-    const roleRepo = manager
-      ? manager.getRepository(UserRoleEntity)
-      : this.roleRepository;
-    const platformRepo = manager
-      ? manager.getRepository(PlatformEntity)
-      : this.platformRepository;
-    const userRepo = manager
-      ? manager.getRepository(UserEntity)
-      : this.userRepository;
+    const roleRepo = manager ? manager.getRepository(UserRoleEntity) : this.roleRepository;
+    const platformRepo = manager ? manager.getRepository(PlatformEntity) : this.platformRepository;
+    const userRepo = manager ? manager.getRepository(UserEntity) : this.userRepository;
+    const userPlatformRepo = manager ? manager.getRepository(UserPlatformEntity) : this.userPlatformRepository;
 
     const role = await roleRepo.findOneBy({
       name: B2C_ROLES.USER,
@@ -44,13 +44,23 @@ export class B2CUserStrategy implements UserStrategy {
     });
     if (!platform) throw new Error(`Platform ${PlatformEnum.B2C} not found`);
 
-    const userEntity = userRepo.create({
-      ...user,
-      role,
-      platform,
+    let userEntity = await userRepo.findOneBy({ identifier: user.identifier });
+
+    if (!userEntity) {
+      userEntity = userRepo.create(user);
+      userEntity = await userRepo.save(userEntity);
+    }
+
+    const userPlatform = userPlatformRepo.create({
+      user: userEntity,
+      platform: platform!,
+      role: role!,
       isActive: true,
       b2bProfileStatus: null,
     });
-    return await userRepo.save(userEntity);
+
+    await userPlatformRepo.save(userPlatform);
+
+    return userEntity;
   }
 }

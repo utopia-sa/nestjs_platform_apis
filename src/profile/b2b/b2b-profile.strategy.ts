@@ -4,6 +4,8 @@ import { EntityManager, Repository } from 'typeorm';
 import { BusinessProfileEntity } from './entities/b2b-profile.entity';
 import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { UserService } from '../../user/user.service';
+import { PlatformEnum } from '../../auth/platform.enum';
+import { UserPlatformEntity } from '../../user/entities/user-platform.entity';
 import { ProfileStrategy } from '../profile-strategy.interface';
 import { CreateBusinessProfileDto } from './dto/create-b2b-profile.dto';
 import { UpdateBusinessProfileDto } from './dto/update-b2b-profile.dto';
@@ -32,7 +34,10 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
     const ProfileEntityToSave = profileRepo.create({
       ...profile,
-      user: { id: userId },
+      userPlatform: { 
+        user: { id: userId }, 
+        platform: { name: PlatformEnum.B2B } 
+      } as any, // Cast because we are using nested lookup in create
       companyCity: profile.companyCity
         ? { id: profile.companyCity }
         : undefined,
@@ -45,8 +50,8 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
   async getProfile(userId: string) {
     return await this.businessProfileRepository.findOne({
-      where: { user: { id: userId } },
-      relations: { user: true, companyCountry: true, companyCity: true },
+      where: { userPlatform: { user: { id: userId }, platform: { name: PlatformEnum.B2B } } },
+      relations: { userPlatform: { user: true }, companyCountry: true, companyCity: true },
     });
   }
 
@@ -87,11 +92,15 @@ export class B2BProfileStrategy implements ProfileStrategy {
       entityManager,
     );
 
-    await this.userService.updateUser(
-      userId,
-      { b2bProfileStatus: ProfileStatusEnum.Pending },
-      entityManager,
-    );
+    const userPlatformRepo = entityManager.getRepository(UserPlatformEntity);
+    const userPlatform = await userPlatformRepo.findOneBy({ 
+      user: { id: userId }, 
+      platform: { name: PlatformEnum.B2B } 
+    });
+    
+    if (userPlatform) {
+      await userPlatformRepo.update({ id: userPlatform.id }, { b2bProfileStatus: ProfileStatusEnum.Pending });
+    }
 
     return updatedProfile;
   }
@@ -102,7 +111,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
       : this.businessProfileRepository;
 
     const existingProfile = await profileRepo.findOne({
-      where: { user: { id: userId } },
+      where: { userPlatform: { user: { id: userId }, platform: { name: PlatformEnum.B2B } } },
     });
     if (!existingProfile) {
       throw new HttpException(
@@ -152,7 +161,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
         companyCity: true,
         isApproved: true,
       },
-      relations: { user: true, companyCountry: true, companyCity: true },
+      relations: { userPlatform: { user: true }, companyCountry: true, companyCity: true },
     });
   }
 }
