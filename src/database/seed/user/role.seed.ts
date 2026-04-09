@@ -10,7 +10,7 @@ export async function seedUserRoles(dataSource: DataSource) {
   const platformRepo = dataSource.getRepository(PlatformEntity);
 
   // Ensure platforms exist first
-  await seedPlatforms(dataSource);
+  // await seedPlatforms(dataSource);
 
   const allPlatforms = await platformRepo.find();
 

@@ -23,8 +23,8 @@ async function runSeed() {
   await dataSource.initialize();
 
   // USERS
-  await seedUserRoles(dataSource);
   await seedPlatforms(dataSource);
+  await seedUserRoles(dataSource);
   await seedUsers(dataSource);
   // USERS
 
