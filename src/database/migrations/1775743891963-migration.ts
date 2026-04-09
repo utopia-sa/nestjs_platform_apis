@@ -19,9 +19,8 @@ export class Migration1775743891963 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "utopia_platform"."roles" ADD CONSTRAINT "UQ_648e3f5447f725579d7d4ffdfb7" UNIQUE ("name")`);
         await queryRunner.query(`ALTER TABLE "utopia_platform"."profiles" ADD CONSTRAINT "UQ_9e432b7df0d182f8d292902d1a2" UNIQUE ("user_id")`);
         await queryRunner.query(`ALTER TYPE "utopia_platform"."business_profiles_status_enum" RENAME TO "business_profiles_status_enum_old"`);
-        await queryRunner.query(`CREATE TYPE "utopia_platform"."profile_status_enum" AS ENUM('init', 'updated', 'approved', 'rejected')`);
         await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ALTER COLUMN "status" DROP DEFAULT`);
-        await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ALTER COLUMN "status" TYPE "utopia_platform"."profile_status_enum" USING "status"::"text"::"utopia_platform"."profile_status_enum"`);
+        await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ALTER COLUMN "status" TYPE "utopia_platform"."profile_status_enum" USING (CASE WHEN "status"::"text" = 'pending' THEN 'updated' ELSE "status"::"text" END)::"utopia_platform"."profile_status_enum"`);
         await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ALTER COLUMN "status" SET DEFAULT 'init'`);
         await queryRunner.query(`DROP TYPE "utopia_platform"."business_profiles_status_enum_old"`);
         await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ADD CONSTRAINT "UQ_1ceee77c549695cfc7c246224ef" UNIQUE ("user_id")`);
@@ -49,9 +48,8 @@ export class Migration1775743891963 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" DROP CONSTRAINT "UQ_1ceee77c549695cfc7c246224ef"`);
         await queryRunner.query(`CREATE TYPE "utopia_platform"."business_profiles_status_enum_old" AS ENUM('init', 'pending', 'approved', 'rejected')`);
         await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ALTER COLUMN "status" DROP DEFAULT`);
-        await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ALTER COLUMN "status" TYPE "utopia_platform"."business_profiles_status_enum_old" USING "status"::"text"::"utopia_platform"."business_profiles_status_enum_old"`);
+        await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ALTER COLUMN "status" TYPE "utopia_platform"."business_profiles_status_enum_old" USING (CASE WHEN "status"::"text" = 'updated' THEN 'pending' ELSE "status"::"text" END)::"utopia_platform"."business_profiles_status_enum_old"`);
         await queryRunner.query(`ALTER TABLE "utopia_platform"."business_profiles" ALTER COLUMN "status" SET DEFAULT 'init'`);
-        await queryRunner.query(`DROP TYPE "utopia_platform"."profile_status_enum"`);
         await queryRunner.query(`ALTER TYPE "utopia_platform"."business_profiles_status_enum_old" RENAME TO "business_profiles_status_enum"`);
         await queryRunner.query(`ALTER TABLE "utopia_platform"."profiles" DROP CONSTRAINT "UQ_9e432b7df0d182f8d292902d1a2"`);
         await queryRunner.query(`ALTER TABLE "utopia_platform"."roles" DROP CONSTRAINT "UQ_648e3f5447f725579d7d4ffdfb7"`);
