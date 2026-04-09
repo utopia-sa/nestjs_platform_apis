@@ -5,6 +5,7 @@ import {
   Patch,
   Post,
   Query,
+  Param,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -95,5 +96,13 @@ export class ProfileController {
   @Roles(RoleEnum.ADMIN)
   getAgentsProfiles(@Query() queryParams: PaginationQueryDto) {
     return this.profileService.getAgentsProfiles(queryParams);
+  }
+
+  @Get('agents-profiles/:id')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  getAgentProfileById(@Param('id') id: string) {
+    return this.profileService.getAgentProfileById(id);
   }
 }

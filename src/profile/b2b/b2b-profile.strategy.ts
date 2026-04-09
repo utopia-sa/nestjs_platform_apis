@@ -161,4 +161,23 @@ export class B2BProfileStrategy implements ProfileStrategy {
     });
     return new PaginationResponseDto(items, total, items.length, offset);
   }
+
+  async getAgentProfileById(id: string) {
+    const profile = await this.businessProfileRepository.findOne({
+      where: { id },
+      relations: {
+        user: true,
+        companyCountry: true,
+        companyCity: true,
+        certificate: true,
+        approvedBy: true,
+      },
+    });
+
+    if (!profile) {
+      throw new HttpException('Agent profile not found', HttpStatus.NOT_FOUND);
+    }
+
+    return profile;
+  }
 }
