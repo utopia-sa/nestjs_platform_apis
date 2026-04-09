@@ -10,7 +10,12 @@ import { ProfileService } from '../../profile/profile.service';
 import { JwtPayload } from '../payload/jwt.payload';
 import { RegisterAdminIdentifierDto } from '../dto/register-admin-invite.dto';
 import { RegisterByInviteDto } from '../dto/register-by-invite.dto';
-import { B2C_ROLES, B2B_ROLES, DASHBOARD_ROLES } from '../../user/role.enum';
+import {
+  B2C_ROLES,
+  B2B_ROLES,
+  DASHBOARD_ROLES,
+  PLATFORM_ROLES,
+} from '../../user/role.enum';
 import { FrontendRouteEnum } from '../../config/sections/app/front-end-routes.enum';
 import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
 import { AuthErrorCode } from '../errors/auth-errors.enum';
@@ -42,10 +47,7 @@ export class AdminInviteService {
     adminInviteDto: RegisterAdminIdentifierDto,
     inviter: JwtPayload,
   ) {
-    if (
-      !inviter ||
-      (inviter.role !== B2C_ROLES.ADMIN && inviter.role !== B2B_ROLES.ADMIN)
-    ) {
+    if (!inviter || inviter.role !== PLATFORM_ROLES.DASHBOARD.ADMIN) {
       throw new HttpException(
         'Only admins can invite other admins',
         HttpStatus.FORBIDDEN,
@@ -72,7 +74,7 @@ export class AdminInviteService {
     const token = this.jwtService.sign(
       {
         identifier,
-        role: platform === PlatformEnum.B2B ? B2B_ROLES.ADMIN : B2C_ROLES.ADMIN,
+        role: PLATFORM_ROLES.DASHBOARD.ADMIN,
         platform,
       },
       { expiresIn: '24h' },
@@ -189,8 +191,8 @@ export class AdminInviteService {
     }
 
     if (
-      userPlatform.role.name === B2C_ROLES.ADMIN ||
-      userPlatform.role.name === B2B_ROLES.ADMIN
+      userPlatform.role.name === PLATFORM_ROLES.DASHBOARD.ADMIN
+      // userPlatform.role.name === PLATFORM_ROLES.B2B.ADMIN
     ) {
       throw new HttpException(
         'User Already Is Admin on this platform',
@@ -198,8 +200,8 @@ export class AdminInviteService {
       );
     }
 
-    const roleToAssign =
-      platformName === PlatformEnum.B2B ? B2B_ROLES.ADMIN : B2C_ROLES.ADMIN;
+    const roleToAssign = PLATFORM_ROLES.DASHBOARD.ADMIN;
+    // platformName === PlatformEnum.B2B ? B2B_ROLES.ADMIN : B2C_ROLES.ADMIN;
     await this.userService.updateUserRole(userId, platformName, roleToAssign);
   }
 }

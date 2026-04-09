@@ -2,7 +2,7 @@ import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ApplicationService } from './application.service';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
-import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 import { CreateApplicationDto } from './dto/create-application.dto';
 
@@ -20,14 +20,14 @@ export class ApplicationController {
 
   @Get('all')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   getApplications() {
     return this.applicationService.getAllApplications();
   }
 
   @Get('pending')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   getPendingApplications() {
     return this.applicationService.getPendingApplications();
   }

@@ -31,10 +31,10 @@ export class QuotationsController {
   @Post()
   @ApiBody({ type: CreateQuotationDto })
   // @UseGuards(OptionalAuthGuard)
-  // @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  // @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   // @Public()
   // @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(PLATFORM_ROLES.B2B.ADMIN, PLATFORM_ROLES.B2B.AGENT)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   create(
     @User() userInfo: JwtPayload,
     @Body() createQuotationDto: CreateQuotationDto,

@@ -31,13 +31,13 @@ import { UpdateSessionalFeeDto } from './dto/update-sessional-fee.dto';
 import { Roles } from '../../auth/decorators/role.decorator';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
 import { RolesGuard } from '../../auth/guards/role.guard';
-import { B2C_ROLES, B2B_ROLES } from '../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../../user/role.enum';
 
 @ApiTags('InstituteBranches/SessionalFees')
 @Controller('institute-branches/sessional-fee')
 @ApiBearerAuth('Authorization')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
 export class SessionalFeeController {
   constructor(private sessionalService: SessionalFeeService) {}
 

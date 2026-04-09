@@ -2,12 +2,12 @@ import { PlatformEnum } from 'src/auth/platform.enum';
 
 export enum B2C_ROLES {
   USER = 'USER',
-  ADMIN = 'ADMIN',
+  // ADMIN = 'ADMIN',
 }
 
 export enum B2B_ROLES {
   AGENT = 'AGENT',
-  ADMIN = 'ADMIN',
+  // ADMIN = 'ADMIN',
 }
 
 export enum DASHBOARD_ROLES {

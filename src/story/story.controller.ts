@@ -10,7 +10,7 @@ import {
 import { CreateStoryDto } from './dto/create-story.dto';
 import { StoryService } from './story.service';
 import { Roles } from '../auth/decorators/role.decorator';
-import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../user/role.enum';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { JwtPayload } from '../auth/payload/jwt.payload';
@@ -19,7 +19,7 @@ import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('stories')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
 export class StoryController {
   constructor(private storyService: StoryService) {}
 

@@ -34,7 +34,7 @@ import { PaginationSearchVisibilityDto } from '../common/dto/pagination-search-v
 
 @Controller('i-branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(PLATFORM_ROLES.B2C.ADMIN, PLATFORM_ROLES.B2B.ADMIN)
+@Roles(PLATFORM_ROLES.B2C.USER, PLATFORM_ROLES.B2B.AGENT)
 @ApiBearerAuth('Authorization')
 export class InstituteBranchesController {
   constructor(

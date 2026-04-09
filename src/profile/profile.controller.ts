@@ -92,7 +92,7 @@ export class ProfileController {
   @Get('agents-profiles')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(PLATFORM_ROLES.B2B.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   getAgentsProfiles(@Query() queryParams: PaginationQueryDto) {
     return this.profileService.getAgentsProfiles(queryParams);
   }

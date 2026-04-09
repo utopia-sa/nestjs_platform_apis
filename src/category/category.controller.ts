@@ -13,7 +13,7 @@ import { CacheInterceptor } from '@nestjs/cache-manager';
 import { CategoryService } from './category.service';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
-import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { User } from '../auth/decorators/user.decorator';
@@ -25,7 +25,7 @@ export class CategoryController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   createCategory(
     @Body() categoryDto: CreateCategoryDto,
     @User() user: JwtPayload,
@@ -35,7 +35,7 @@ export class CategoryController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   deleteCategory(@Param('id') id: string) {
     // // console.log(id);
     return this.categoryService.deleteCategory(id);
@@ -43,7 +43,7 @@ export class CategoryController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   updateCategory(
     @Param('id') id: string,
     @Body() categoryDto: Partial<CreateCategoryDto>,

@@ -27,7 +27,7 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { Roles } from '../auth/decorators/role.decorator';
-import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../user/role.enum';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { PlatformsGuard } from '../auth/guards/platforms.guard';
@@ -37,7 +37,7 @@ import { UpdateAccommodationDto } from './dto/update-accommodation.dto';
 
 @Controller('accommodation')
 @UseGuards(JwtAuthGuard, RolesGuard, PlatformsGuard)
-@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
 @Platforms(PlatformEnum.B2C)
 @ApiBearerAuth('Authorization')
 export class AccommodationController {
@@ -111,7 +111,7 @@ export class AccommodationController {
 
   @Post(':id/toggle-visibility')
   @UseGuards(JwtAuthGuard, RolesGuard, PlatformsGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,
@@ -168,7 +168,7 @@ export class AccommodationController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard, PlatformsGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   @ApiBody({ type: UpdateAccommodationDto })
   updateAccommodation(
     @Param('id') id: string,
@@ -179,7 +179,7 @@ export class AccommodationController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard, PlatformsGuard)
-  @Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   @ApiParam({
     name: 'id',
     required: true,

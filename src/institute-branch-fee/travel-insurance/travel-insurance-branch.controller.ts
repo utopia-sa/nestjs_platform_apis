@@ -25,14 +25,14 @@ import {
 import { Roles } from '../../auth/decorators/role.decorator';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
 import { RolesGuard } from '../../auth/guards/role.guard';
-import { B2C_ROLES, B2B_ROLES } from '../../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../../user/role.enum';
 import { UpdateTravelInsuranceDto } from './dto/update-travel-insurance.dto';
 
 @ApiTags('InstituteBranches/TravelInsuranceFees')
 @Controller('institute-branches/travel-insurance')
 @ApiBearerAuth('Authorization')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
 export class TravelInsuranceController {
   constructor(
     private readonly travelInsuranceService: TravelInsuranceService,

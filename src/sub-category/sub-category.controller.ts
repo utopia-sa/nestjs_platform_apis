@@ -12,7 +12,7 @@ import {
 import { User } from '../auth/decorators/user.decorator';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { RolesGuard } from '../auth/guards/role.guard';
-import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../user/role.enum';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { Roles } from '../auth/decorators/role.decorator';
 import { SubCategoryService } from './sub-category.service';
@@ -24,7 +24,7 @@ import { ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 
 @Controller('subCategory')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
 @ApiBearerAuth('Authorization')
 export class subCategoryController {
   constructor(private subCategoryService: SubCategoryService) {}

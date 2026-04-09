@@ -18,7 +18,7 @@ import { InstituteService } from './institute.service';
 import { User } from '../auth/decorators/user.decorator';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
-import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
+import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { DeleteInstitutesDto } from './dto/delete-multiple-institute.dto';
@@ -36,7 +36,7 @@ import { CacheInterceptor } from '@nestjs/cache-manager';
 
 @Controller('institute')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(B2C_ROLES.ADMIN, B2B_ROLES.ADMIN)
+@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
 @ApiBearerAuth('Authorization')
 @ApiExtraModels(CreateInstituteDto)
 export class InstituteController {
