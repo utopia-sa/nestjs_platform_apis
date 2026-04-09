@@ -14,7 +14,7 @@ import { loadOneTimeFeeTypes } from './one-time-fee/one-time-fee-type.seed';
 import { seedPackageDuration } from './package-duration/package-duration.seed';
 import { loadSessionalFeeTypes } from './sessional-fee/one-time-fee-type.seed';
 import { seedLanguageServices } from './sub-categories/sub-categories.seed';
-import { seedUserRoles } from './user/user-role.seed';
+import { seedUserRoles } from './user/role.seed';
 import { seedPlatforms } from './user/platform.seed';
 import { seedUsers } from './user/user.seed';
 async function runSeed() {

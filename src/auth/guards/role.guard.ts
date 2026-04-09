@@ -1,6 +1,6 @@
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { B2C_ROLES, B2B_ROLES, DASHBOARD_ROLES } from '../../user/role.enum';
+import { RoleEnum } from '../../user/role.enum';
 import { JwtPayload } from '../payload/jwt.payload';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
@@ -18,9 +18,10 @@ export class RolesGuard implements CanActivate {
       return true;
     }
 
-    const roles = this.reflector.getAllAndOverride<
-      Array<B2C_ROLES | B2B_ROLES | DASHBOARD_ROLES>
-    >('roles', [context.getHandler(), context.getClass()]);
+    const roles = this.reflector.getAllAndOverride<RoleEnum[]>('roles', [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
     if (!roles) {
       return true;
@@ -28,6 +29,7 @@ export class RolesGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const user: JwtPayload = request.user;
 
-    return roles.some((role) => user?.role?.includes(role));
+    // Use exact match since user.role is now a single RoleEnum
+    return roles.includes(user?.role);
   }
 }

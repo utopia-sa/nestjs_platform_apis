@@ -1,48 +1,30 @@
 import * as bcrypt from 'bcrypt';
 import { DataSource } from 'typeorm';
 
-import { CreateUserDto } from '../../../user/dto/create-user.dto';
 import { UserEntity } from '../../../user/entities/user.entity';
 import { UserService } from '../../../user/user.service';
 import { UserIdentifierTypeEnum } from '../../../user/user-identifier-type.enum';
-import {
-  B2C_ROLES,
-  B2B_ROLES,
-  DASHBOARD_ROLES,
-  PLATFORM_ROLES,
-} from '../../../user/role.enum';
-import { UserRoleEntity } from '../../../user/entities/user-role.entity';
+// import { B2C_ROLES, B2B_ROLES, DASHBOARD_ROLES } from '../../../user/role.enum';
+import { RoleEntity } from '../../../user/entities/role.entity';
 import { PlatformEntity } from '../../../user/entities/platform.entity';
-import { UserPlatformEntity } from '../../../user/entities/user-platform.entity';
-import { seedUserRoles } from './user-role.seed';
+import { seedUserRoles } from './role.seed';
 import { PlatformEnum } from '../../../auth/platform.enum';
 import { B2CUserStrategy } from 'src/user/stratigies/b2c-user.strategy';
 import { B2BUserStrategy } from 'src/user/stratigies/b2b-user.strategy';
+import { RoleEnum } from 'src/user/role.enum';
 
 export async function seedUsers(dataSource: DataSource) {
   const userRepo = dataSource.getRepository(UserEntity);
-  const roleRepo = dataSource.getRepository(UserRoleEntity);
+  const roleRepo = dataSource.getRepository(RoleEntity);
   const platformRepo = dataSource.getRepository(PlatformEntity);
-  const userPlatformRepo = dataSource.getRepository(UserPlatformEntity);
 
-  const b2cUserStrategy = new B2CUserStrategy(
-    roleRepo,
-    platformRepo,
-    userRepo,
-    userPlatformRepo,
-  );
-  const b2bUserStrategy = new B2BUserStrategy(
-    roleRepo,
-    platformRepo,
-    userRepo,
-    userPlatformRepo,
-  );
+  const b2cUserStrategy = new B2CUserStrategy(roleRepo, userRepo);
+  const b2bUserStrategy = new B2BUserStrategy(roleRepo, userRepo);
 
   const userService = new UserService(
     userRepo,
     roleRepo,
     platformRepo,
-    userPlatformRepo,
     b2cUserStrategy,
     b2bUserStrategy,
   );
@@ -66,7 +48,7 @@ export async function seedUsers(dataSource: DataSource) {
         type: UserIdentifierTypeEnum.Email,
         password: hashedSuperPass,
       },
-      DASHBOARD_ROLES.ADMIN,
+      RoleEnum.ADMIN,
       PlatformEnum.DASHBOARD,
     );
   }
@@ -85,12 +67,10 @@ export async function seedUsers(dataSource: DataSource) {
         type: UserIdentifierTypeEnum.Email,
         password: hashedSuperPass,
       },
-      PLATFORM_ROLES.B2C.USER,
+      RoleEnum.USER,
       PlatformEnum.B2C,
     );
   }
-
-  // 2. Seed Dashboard Admin
 
   // 3. Seed B2B Agent
   const b2bAgentIdentifier = 'agent@utopia.sa';
@@ -106,7 +86,7 @@ export async function seedUsers(dataSource: DataSource) {
         type: UserIdentifierTypeEnum.Email,
         password: hashedSuperPass,
       },
-      B2B_ROLES.AGENT,
+      RoleEnum.AGENT,
       PlatformEnum.B2B,
     );
   }

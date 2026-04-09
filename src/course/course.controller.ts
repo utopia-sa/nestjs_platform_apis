@@ -16,7 +16,7 @@ import { JwtPayload } from '../auth/payload/jwt.payload';
 import { User } from '../auth/decorators/user.decorator';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
-import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../user/role.enum';
+import { RoleEnum } from '../user/role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 import { CourseService } from './course.service';
 import { CreateCourseDto } from './dto/create-course.dto';
@@ -28,7 +28,7 @@ import { Public } from '../auth/decorators/public.decorator';
 @Controller('courses')
 @ApiBearerAuth('Authorization')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
+@Roles(RoleEnum.ADMIN)
 export class CourseController {
   constructor(private courseService: CourseService) {}
   @Post()

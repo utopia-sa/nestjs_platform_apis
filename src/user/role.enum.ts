@@ -1,21 +1,17 @@
-import { PlatformEnum } from 'src/auth/platform.enum';
+import { PlatformEnum } from '../auth/platform.enum';
 
-export enum B2C_ROLES {
-  USER = 'USER',
-  // ADMIN = 'ADMIN',
+export enum RoleEnum {
+  ADMIN = 'Admin',
+  USER = 'User',
+  AGENT = 'Agent',
 }
 
-export enum B2B_ROLES {
-  AGENT = 'AGENT',
-  // ADMIN = 'ADMIN',
-}
-
-export enum DASHBOARD_ROLES {
-  ADMIN = 'ADMIN',
-}
-
-export const PLATFORM_ROLES = {
-  [PlatformEnum.B2C]: B2C_ROLES,
-  [PlatformEnum.B2B]: B2B_ROLES,
-  [PlatformEnum.DASHBOARD]: DASHBOARD_ROLES,
+export const ROLE_PLATFORM_ACCESS: Record<RoleEnum, PlatformEnum[]> = {
+  [RoleEnum.ADMIN]: [
+    PlatformEnum.DASHBOARD,
+    PlatformEnum.B2B,
+    PlatformEnum.B2C,
+  ],
+  [RoleEnum.USER]: [PlatformEnum.B2C],
+  [RoleEnum.AGENT]: [PlatformEnum.B2B],
 };

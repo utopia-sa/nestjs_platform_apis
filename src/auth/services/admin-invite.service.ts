@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { UserService } from '../../user/user.service';
 import { MailService } from '../../mail/mail.service';
 import { ConfigService } from '../../config/config.service';
@@ -10,12 +10,7 @@ import { ProfileService } from '../../profile/profile.service';
 import { JwtPayload } from '../payload/jwt.payload';
 import { RegisterAdminIdentifierDto } from '../dto/register-admin-invite.dto';
 import { RegisterByInviteDto } from '../dto/register-by-invite.dto';
-import {
-  B2C_ROLES,
-  B2B_ROLES,
-  DASHBOARD_ROLES,
-  PLATFORM_ROLES,
-} from '../../user/role.enum';
+import { RoleEnum } from '../../user/role.enum';
 import { FrontendRouteEnum } from '../../config/sections/app/front-end-routes.enum';
 import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
 import { AuthErrorCode } from '../errors/auth-errors.enum';
@@ -24,7 +19,6 @@ import { ConvertToAdminDto } from '../dto/convert-to-admin';
 import { InviteTokenEntity } from '../../user/entities/invite-tokens.entity';
 import { getIdentifierType } from '../../utils/identifier-type.util';
 import { PlatformEnum } from '../platform.enum';
-import { ProfileStatusEnum } from '../../profile/b2b/profile-status.enum';
 
 /**
  * Handles admin invitation and role conversion flows:
@@ -47,7 +41,7 @@ export class AdminInviteService {
     adminInviteDto: RegisterAdminIdentifierDto,
     inviter: JwtPayload,
   ) {
-    if (!inviter || inviter.role !== PLATFORM_ROLES.DASHBOARD.ADMIN) {
+    if (!inviter || inviter.role !== RoleEnum.ADMIN) {
       throw new HttpException(
         'Only admins can invite other admins',
         HttpStatus.FORBIDDEN,
@@ -74,7 +68,7 @@ export class AdminInviteService {
     const token = this.jwtService.sign(
       {
         identifier,
-        role: PLATFORM_ROLES.DASHBOARD.ADMIN,
+        role: RoleEnum.ADMIN,
         platform,
       },
       { expiresIn: '24h' },
@@ -101,7 +95,7 @@ export class AdminInviteService {
 
     let payload: {
       identifier: string;
-      role: B2C_ROLES | B2B_ROLES | DASHBOARD_ROLES;
+      role: RoleEnum;
       platform: PlatformEnum;
     };
     try {
@@ -179,29 +173,15 @@ export class AdminInviteService {
     }
 
     const platformName = (signedInPlatform as PlatformEnum) || PlatformEnum.B2C;
-    const userPlatform = userRecord.userPlatforms?.find(
-      (up) => up.platform.name === platformName,
-    );
-
-    if (!userPlatform) {
+    
+    if (userRecord.role?.name === RoleEnum.ADMIN) {
       throw new HttpException(
-        `User does not belong to platform ${platformName}`,
+        'User Already Is Admin',
         HttpStatus.BAD_REQUEST,
       );
     }
 
-    if (
-      userPlatform.role.name === PLATFORM_ROLES.DASHBOARD.ADMIN
-      // userPlatform.role.name === PLATFORM_ROLES.B2B.ADMIN
-    ) {
-      throw new HttpException(
-        'User Already Is Admin on this platform',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
-    const roleToAssign = PLATFORM_ROLES.DASHBOARD.ADMIN;
-    // platformName === PlatformEnum.B2B ? B2B_ROLES.ADMIN : B2C_ROLES.ADMIN;
+    const roleToAssign = RoleEnum.ADMIN;
     await this.userService.updateUserRole(userId, platformName, roleToAssign);
   }
 }

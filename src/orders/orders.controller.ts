@@ -15,7 +15,7 @@ import { JwtPayload } from '../auth/payload/jwt.payload';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { Roles } from '../auth/decorators/role.decorator';
-import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from '../user/role.enum';
+import { RoleEnum } from '../user/role.enum';
 import { ApiBearerAuth, ApiBody, ApiParam } from '@nestjs/swagger';
 import { CreatePackageOrderDto } from './dto/create-package-order.dto';
 import { PaginationSearchDto } from '../common/dto/pagination-search.dto';
@@ -24,7 +24,7 @@ import { Public } from '../auth/decorators/public.decorator';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
+@Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
 export class OrdersController {
   constructor(

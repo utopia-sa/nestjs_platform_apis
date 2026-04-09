@@ -22,11 +22,11 @@ import { UpdateAirportDto } from './dto/update-airport.dto';
 import { Roles } from '../auth/decorators/role.decorator';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
-import { PLATFORM_ROLES } from '../user/role.enum';
+import { RoleEnum } from '../user/role.enum';
 
 @Controller('airport')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
+@Roles(RoleEnum.ADMIN)
 export class AirportController {
   constructor(private readonly airportService: AirportService) {}
 

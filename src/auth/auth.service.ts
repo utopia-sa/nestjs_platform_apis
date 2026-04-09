@@ -20,12 +20,11 @@ import { RegisterInfoDto } from './dto/register-password.dto';
 import { ErrorLocaleDto } from '../common/dto/error-locale.dto';
 import { AuthErrorCode } from './errors/auth-errors.enum';
 import { AuthErrorLocale } from './errors/auth-errors.locale';
-import { B2C_ROLES, B2B_ROLES } from '../user/role.enum';
+import { RoleEnum } from '../user/role.enum';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
 import { getIdentifierType } from '../utils/identifier-type.util';
 import { UserIdentifierTypeEnum } from '../user/user-identifier-type.enum';
-import { ProfileStatusEnum } from '../profile/b2b/profile-status.enum';
 
 /**
  * Core authentication service.
@@ -52,8 +51,6 @@ export class AuthService {
       identifier,
       platform,
     );
-
-    console.log(isUserExist);
 
     if (isUserExist) {
       throw new HttpException(
@@ -84,8 +81,6 @@ export class AuthService {
     );
 
     if (!verifiedOtp) {
-      console.log(verifiedOtp);
-      console.log('HI');
       throw new HttpException(
         AuthErrorLocale[AuthErrorCode.UserNotExist],
         HttpStatus.BAD_REQUEST,
@@ -110,7 +105,6 @@ export class AuthService {
     const manager = this.dataSource.manager;
 
     const userStrategy = this.userService.getStrategy(platform);
-    // await this.dataSource.transaction(async (manager) => {
     user = await userStrategy.createUserWithPlatform(
       { identifier, type: identifierType, password: encryptedPassword },
       manager,
@@ -149,8 +143,6 @@ export class AuthService {
       platform,
     );
 
-    console.log(user);
-
     if (!user) {
       throw new HttpException(errorMessage, HttpStatus.UNAUTHORIZED);
     }
@@ -164,7 +156,6 @@ export class AuthService {
   }
 
   auth(user: UserEntity, platform: PlatformEnum) {
-    console.log(user);
     const userResponse = this.userService.toUserResponse(user, platform);
     const token = this.generateJwt(userResponse, platform);
 
@@ -220,7 +211,7 @@ export class AuthService {
       identifier: user.identifier,
       email: user.email,
       phone: user.phone,
-      role: user.role,
+      role: user.role, // This is already a RoleEnum
       name: user.name,
       platform: platform,
       b2bProfileStatus: user.b2bProfileStatus,

@@ -1,6 +1,6 @@
 import { Entity, Column, OneToOne, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../database/base-entity';
-import { UserPlatformEntity } from '../../../user/entities/user-platform.entity';
+import { UserEntity } from '../../../user/entities/user.entity';
 import { AssetEntity } from '../../../upload-assets/assets.entity';
 import { CountryEntity } from 'src/location/entitites/country.entity';
 import { CityEntity } from 'src/location/entitites/city.entity';
@@ -46,7 +46,7 @@ export class B2CProfileEntity extends BaseEntity {
   @JoinColumn()
   avatar: AssetEntity;
 
-  @OneToOne(() => UserPlatformEntity, (userPlatform) => userPlatform.profile)
-  @JoinColumn()
-  userPlatform: UserPlatformEntity;
+  @OneToOne(() => UserEntity, (user) => user.profile)
+  @JoinColumn({ name: 'user_id' })
+  user: UserEntity;
 }

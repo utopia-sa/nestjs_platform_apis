@@ -22,7 +22,7 @@ import {
   ApiConsumes,
   ApiOperation,
 } from '@nestjs/swagger';
-import { PLATFORM_ROLES } from 'src/user/role.enum';
+import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { PaginationQueryDto } from 'src/common';
@@ -92,7 +92,7 @@ export class ProfileController {
   @Get('agents-profiles')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
+  @Roles(RoleEnum.ADMIN)
   getAgentsProfiles(@Query() queryParams: PaginationQueryDto) {
     return this.profileService.getAgentsProfiles(queryParams);
   }

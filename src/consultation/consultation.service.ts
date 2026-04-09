@@ -68,7 +68,7 @@ export class ConsultationService {
   async getById(id: string) {
     return await this.consultationRep.findOne({
       where: { id },
-      relations: { replies: { repliedBy: { userPlatforms: { profile: true, platform: true } } } },
+      relations: { replies: { repliedBy: { profile: true } } },
     });
   }
 }

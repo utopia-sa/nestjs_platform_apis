@@ -16,7 +16,7 @@ import { JwtPayload } from '../auth/payload/jwt.payload';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
 import { Roles } from '../auth/decorators/role.decorator';
-import { PLATFORM_ROLES } from '../user/role.enum';
+import { RoleEnum } from '../user/role.enum';
 import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { OptionalAuthGuard } from '../auth/guards/optional.guard';
 import { Public } from '../auth/decorators/public.decorator';
@@ -34,7 +34,7 @@ export class QuotationsController {
   // @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
   // @Public()
   // @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
+  @Roles(RoleEnum.ADMIN)
   create(
     @User() userInfo: JwtPayload,
     @Body() createQuotationDto: CreateQuotationDto,

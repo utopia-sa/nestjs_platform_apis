@@ -1,7 +1,6 @@
 import { Entity, Column, OneToOne, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../database/base-entity';
 import { UserEntity } from '../../../user/entities/user.entity';
-import { UserPlatformEntity } from '../../../user/entities/user-platform.entity';
 import { AssetEntity } from '../../../upload-assets/assets.entity';
 import { CountryEntity } from 'src/location/entitites/country.entity';
 import { CityEntity } from 'src/location/entitites/city.entity';
@@ -52,9 +51,9 @@ export class BusinessProfileEntity extends BaseEntity {
   @JoinColumn()
   certificate: AssetEntity;
 
-  @OneToOne(() => UserPlatformEntity, (userPlatform) => userPlatform.businessProfile)
-  @JoinColumn()
-  userPlatform: UserPlatformEntity;
+  @OneToOne(() => UserEntity, (user) => user.businessProfile)
+  @JoinColumn({ name: 'user_id' })
+  user: UserEntity;
 
   @Column({
     type: 'enum',

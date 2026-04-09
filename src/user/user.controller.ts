@@ -10,12 +10,12 @@ import { UserService } from './user.service';
 import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/role.guard';
-import { B2C_ROLES, B2B_ROLES, PLATFORM_ROLES } from './role.enum';
+import { RoleEnum } from './role.enum';
 import { Roles } from '../auth/decorators/role.decorator';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
+@Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
 export class UserController {
   constructor(private userService: UserService) {}

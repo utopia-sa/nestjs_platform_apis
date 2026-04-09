@@ -9,7 +9,6 @@ import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { UserService } from '../../user/user.service';
 import { ProfileStrategy } from '../profile-strategy.interface';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
-import { PlatformEnum } from '../../auth/platform.enum';
 
 @Injectable()
 export class B2CProfileStrategy implements ProfileStrategy {
@@ -23,13 +22,13 @@ export class B2CProfileStrategy implements ProfileStrategy {
 
   async getProfile(userId: string) {
     return await this.b2cProfileRepository.findOne({
-      where: { userPlatform: { user: { id: userId }, platform: { name: PlatformEnum.B2C } } },
-      relations: { userPlatform: { user: true }, country: true, city: true },
+      where: { user: { id: userId } },
+      relations: { user: true, country: true, city: true },
     });
   }
 
   async createProfile(
-    profile: Partial<CreateB2CProfileDto>,
+    profileData: { email?: string; phone?: string },
     userId: string,
     manager?: EntityManager,
   ) {
@@ -38,11 +37,8 @@ export class B2CProfileStrategy implements ProfileStrategy {
       : this.b2cProfileRepository;
 
     const ProfileEntityToSave = profileRepo.create({
-      ...profile,
-      userPlatform: { 
-        user: { id: userId }, 
-        platform: { name: PlatformEnum.B2C } 
-      } as any,
+      ...profileData,
+      user: { id: userId },
     });
     return await profileRepo.save(ProfileEntityToSave);
   }
@@ -76,12 +72,6 @@ export class B2CProfileStrategy implements ProfileStrategy {
       entityManager,
     );
 
-    // await this.userService.updateUser(
-    //   userId,
-    //   { b2bProfileStatus: ProfileStatusEnum.Completed },
-    //   entityManager,
-    // );
-
     return updatedProfile;
   }
 
@@ -104,7 +94,7 @@ export class B2CProfileStrategy implements ProfileStrategy {
       : this.b2cProfileRepository;
 
     const existingProfile = await profileRepo.findOne({
-      where: { userPlatform: { user: { id: userId }, platform: { name: PlatformEnum.B2C } } },
+      where: { user: { id: userId } },
     });
     if (!existingProfile) {
       throw new HttpException(
@@ -141,19 +131,16 @@ export class B2CProfileStrategy implements ProfileStrategy {
         email: true,
         avatarUrl: true,
 
-        userPlatform: {
-          user: {
-            id: true,
-            identifier: true,
-            password: true,
-            type: true,
-          },
+        user: {
+          id: true,
+          identifier: true,
+          password: true,
+          type: true,
           role: { name: true },
-          platform: { name: true },
         },
       },
-      where: { userPlatform: { user: { identifier: identifier }, platform: { name: PlatformEnum.B2C } } },
-      relations: { userPlatform: { user: true, role: true, platform: true } },
+      where: { user: { identifier: identifier } },
+      relations: { user: { role: true } },
     });
   }
 

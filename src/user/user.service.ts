@@ -1,27 +1,19 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { EntityManager, ILike, Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { UserEntity } from './entities/user.entity';
 import { PlatformEntity } from './entities/platform.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
-import {
-  B2C_ROLES,
-  B2B_ROLES,
-  DASHBOARD_ROLES,
-  PLATFORM_ROLES,
-} from './role.enum';
+import { RoleEnum } from './role.enum';
 import { PaginationResponseDto } from '../common/dto/pagination-response.dto';
-import { UserRoleEntity } from './entities/user-role.entity';
+import { RoleEntity } from './entities/role.entity';
 import { PlatformEnum } from '../auth/platform.enum';
 import { CreateB2CProfileDto } from '../profile/b2c/dto/create-b2c-profile.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { isEmail, isPhoneNumber } from 'class-validator';
-import { ProfileStatusEnum } from '../profile/b2b/profile-status.enum';
 import { UserStrategy } from './user-strategy.interface';
 import { B2CUserStrategy } from './stratigies/b2c-user.strategy';
 import { B2BUserStrategy } from './stratigies/b2b-user.strategy';
-
-import { UserPlatformEntity } from './entities/user-platform.entity';
 
 @Injectable()
 export class UserService {
@@ -31,14 +23,11 @@ export class UserService {
     @InjectRepository(UserEntity)
     private userRepository: Repository<UserEntity>,
 
-    @InjectRepository(UserRoleEntity)
-    private roleRepository: Repository<UserRoleEntity>,
+    @InjectRepository(RoleEntity)
+    private roleRepository: Repository<RoleEntity>,
 
     @InjectRepository(PlatformEntity)
     private platformRepository: Repository<PlatformEntity>,
-
-    @InjectRepository(UserPlatformEntity)
-    private userPlatformRepository: Repository<UserPlatformEntity>,
 
     private readonly b2cUserStrategy: B2CUserStrategy,
     private readonly b2bUserStrategy: B2BUserStrategy,
@@ -50,107 +39,80 @@ export class UserService {
   async createUser(
     user: CreateUserDto,
     profile: CreateB2CProfileDto,
-    roleName?: B2C_ROLES | B2B_ROLES | DASHBOARD_ROLES,
+    roleName?: RoleEnum,
   ) {
-    // This method seems legacy or for a specific use case.
-    // Updating it to use the new structure.
-    const platformName = PlatformEnum.B2C;
-    const role = await this.roleRepository.findOneBy({
-      name: roleName || B2C_ROLES.USER,
-      platform: platformName,
+    const role = await this.roleRepository.findOne({
+      where: { name: roleName || RoleEnum.USER },
+      relations: { allowedPlatforms: true },
     });
     if (!role) throw new Error(`Role ${roleName} not found`);
-
-    const platform = await this.platformRepository.findOneBy({
-      name: platformName,
-    });
 
     let userEntity = await this.userRepository.findOneBy({
       identifier: user.identifier,
     });
     if (!userEntity) {
-      userEntity = this.userRepository.create(user);
+      userEntity = this.userRepository.create({
+        ...user,
+        role: role,
+      });
       userEntity = await this.userRepository.save(userEntity);
+    } else {
+      userEntity.role = role;
+      await this.userRepository.save(userEntity);
     }
 
-    const userPlatform = this.userPlatformRepository.create({
-      user: userEntity,
-      platform: platform!,
-      role: role!,
-      isActive: true,
-      profile: {
-        ...profile,
-        country: profile.countryId ? { id: profile.countryId } : undefined,
-        city: profile.cityId ? { id: profile.cityId } : undefined,
-      },
-    });
-    await this.userPlatformRepository.save(userPlatform);
     return userEntity;
   }
 
   async createUserWithPlatform(
     user: CreateUserDto,
-    roleName: B2C_ROLES | B2B_ROLES | DASHBOARD_ROLES,
+    roleName: RoleEnum,
     platformName: string,
     manager?: EntityManager,
   ) {
     const roleRepo = manager
-      ? manager.getRepository(UserRoleEntity)
+      ? manager.getRepository(RoleEntity)
       : this.roleRepository;
-    const platformRepo = manager
-      ? manager.getRepository(PlatformEntity)
-      : this.platformRepository;
     const userRepo = manager
       ? manager.getRepository(UserEntity)
       : this.userRepository;
-    const userPlatformRepo = manager
-      ? manager.getRepository(UserPlatformEntity)
-      : this.userPlatformRepository;
 
-    const role = await roleRepo.findOneBy({
-      name: roleName,
-      platform: platformName,
+    const role = await roleRepo.findOne({
+      where: { name: roleName },
+      relations: { allowedPlatforms: true },
     });
     if (!role) throw new Error(`Role ${roleName} not found`);
 
-    const platform = await platformRepo.findOneBy({
-      name: platformName,
-    });
-
-    if (!platform) throw new Error(`Platform ${platformName} not found`);
-
     let userEntity = await userRepo.findOneBy({ identifier: user.identifier });
     if (!userEntity) {
-      userEntity = userRepo.create(user);
+      userEntity = userRepo.create({
+        ...user,
+        role: role,
+      });
       userEntity = await userRepo.save(userEntity);
+    } else {
+      userEntity.role = role;
+      await userRepo.save(userEntity);
     }
 
-    const userPlatform = userPlatformRepo.create({
-      user: userEntity,
-      role: role!,
-      platform: platform!,
-      isActive:
-        platform.name === PlatformEnum.B2C ||
-        platform.name === PlatformEnum.DASHBOARD
-          ? true
-          : false,
-      b2bProfileStatus:
-        platform.name === PlatformEnum.B2B ? ProfileStatusEnum.Init : null,
-    });
-    await userPlatformRepo.save(userPlatform);
     return userEntity;
   }
 
   async findUserByIdentifier(identifier: string) {
     return await this.userRepository.findOne({
       where: { identifier: identifier },
+      relations: { role: { allowedPlatforms: true } },
     });
   }
 
   async findUserById(id: string) {
     return await this.userRepository.findOne({
       where: { id: id },
-      relations: { userPlatforms: { platform: true, role: true } },
+      relations: {
+        role: { allowedPlatforms: true },
+        profile: true,
+        businessProfile: true,
+      },
     });
   }
 
@@ -186,7 +148,7 @@ export class UserService {
   ): Promise<UserEntity | null> {
     return await this.userRepository.findOne({
       where: { identifier: identifier },
-      relations: { userPlatforms: { platform: true } },
+      relations: { role: { allowedPlatforms: true } },
     });
   }
 
@@ -197,9 +159,9 @@ export class UserService {
     return await this.userRepository.findOne({
       where: {
         identifier: identifier,
-        userPlatforms: { platform: { name: platform } },
+        role: { allowedPlatforms: { name: platform } },
       },
-      relations: { userPlatforms: { platform: true, role: true }, otps: true },
+      relations: { role: { allowedPlatforms: true }, otps: true },
     });
   }
 
@@ -207,12 +169,10 @@ export class UserService {
     identifier: string,
     platform: PlatformEnum,
   ): Promise<UserEntity | null> {
-    // Select password manually because it's excluded on the entity
     return await this.userRepository
       .createQueryBuilder('user')
-      .leftJoinAndSelect('user.userPlatforms', 'up')
-      .leftJoinAndSelect('up.platform', 'platform')
-      .leftJoinAndSelect('up.role', 'role')
+      .leftJoinAndSelect('user.role', 'role')
+      .leftJoinAndSelect('role.allowedPlatforms', 'platform')
       .addSelect('user.password')
       .where('user.identifier = :identifier', { identifier })
       .andWhere('platform.name = :platform', { platform })
@@ -226,27 +186,18 @@ export class UserService {
   async updateUserRole(
     userId: string,
     platformName: string,
-    roleName: B2C_ROLES | B2B_ROLES | DASHBOARD_ROLES,
+    roleName: RoleEnum,
   ) {
     const role = await this.roleRepository.findOneBy({
       name: roleName,
-      platform: platformName,
     });
     if (!role)
       throw new Error(
-        `Role ${roleName} for platform ${platformName} not found`,
+        `Role ${roleName} not found`,
       );
 
-    const userPlatform = await this.userPlatformRepository.findOneBy({
-      user: { id: userId },
-      platform: { name: platformName },
-    });
-
-    if (!userPlatform)
-      throw new Error(`User not found on platform ${platformName}`);
-
-    await this.userPlatformRepository.update(
-      { id: userPlatform.id },
+    await this.userRepository.update(
+      { id: userId },
       { role: role },
     );
   }
@@ -259,8 +210,7 @@ export class UserService {
     phoneSearchString?: string,
   ) {
     return this.getUsersByRole(
-      B2C_ROLES.USER,
-      PlatformEnum.B2C,
+      RoleEnum.USER,
       limit,
       offset,
       nameSearchString,
@@ -277,8 +227,7 @@ export class UserService {
     phoneSearchString?: string,
   ) {
     return this.getUsersByRole(
-      PLATFORM_ROLES.DASHBOARD.ADMIN,
-      PlatformEnum.DASHBOARD,
+      RoleEnum.ADMIN,
       limit,
       offset,
       nameSearchString,
@@ -288,34 +237,23 @@ export class UserService {
   }
 
   private async getUsersByRole(
-    role: B2C_ROLES | B2B_ROLES | DASHBOARD_ROLES,
-    platform: PlatformEnum,
+    role: RoleEnum,
     limit: number,
     offset: number,
     nameSearchString?: string,
     emailSearchString?: string,
     phoneSearchString?: string,
   ) {
-    // This needs to be joined correctly with profiles which are now on UserPlatform
-    const [items, total] = await this.userPlatformRepository.findAndCount({
+    const [items, total] = await this.userRepository.findAndCount({
       where: {
         role: { name: role },
-        platform: { name: platform },
-        // Add profile searches here if needed, but profiles are platform-specific
       },
       skip: (offset - 1) * limit,
       take: limit,
-      relations: { user: true, profile: true, businessProfile: true },
+      relations: { role: true, profile: true, businessProfile: true },
     });
 
-    // Map back to UserEntity structure for consistency if needed, or update response
-    const users = items.map((up) => {
-      const user = up.user;
-      // Temporarily link back for toUserResponse compatibility if needed
-      return user;
-    });
-
-    return new PaginationResponseDto(users, total, users.length, offset);
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 
   async checkUserExist(userId: string) {
@@ -334,11 +272,11 @@ export class UserService {
   }
 
   toUserResponse(user: UserEntity, platformName: PlatformEnum) {
-    const userPlatform = user.userPlatforms?.find(
-      (up) => up.platform.name === platformName,
+    const hasAccess = user.role?.allowedPlatforms?.some(
+      (p) => p.name === platformName,
     );
-    if (!userPlatform) {
-      throw new Error(`User does not belong to platform ${platformName}`);
+    if (!hasAccess) {
+      throw new Error(`User does not have access to platform ${platformName}`);
     }
 
     const userResponse = new UserResponseDto();
@@ -349,12 +287,9 @@ export class UserService {
       ? user.identifier
       : null;
 
-    userResponse.role = userPlatform.role?.name as
-      | B2C_ROLES
-      | B2B_ROLES
-      | DASHBOARD_ROLES;
+    userResponse.role = user.role?.name as RoleEnum;
     userResponse.platform = platformName;
-    userResponse.b2bProfileStatus = userPlatform.b2bProfileStatus;
+    userResponse.b2bProfileStatus = user.businessProfile?.status || null;
 
     return userResponse;
   }

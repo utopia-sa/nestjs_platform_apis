@@ -5,17 +5,29 @@ import { PlatformEnum } from '../../../auth/platform.enum';
 export async function seedPlatforms(dataSource: DataSource) {
   const platformRepo = dataSource.getRepository(PlatformEntity);
 
-  const platforms = [
-    { name: PlatformEnum.B2B, description: 'Business to Business Platform' },
-    { name: PlatformEnum.B2C, description: 'Business to Consumer Platform' },
-    { name: PlatformEnum.DASHBOARD, description: 'Admin Dashboard Platform' },
-  ];
+  const existingPlatforms = await platformRepo.find();
+  const enumValues = Object.values(PlatformEnum);
 
-  for (const p of platforms) {
-    const exists = await platformRepo.findOneBy({ name: p.name });
+  const platformsToSave: PlatformEntity[] = [];
+
+  // 1. Add missing platforms
+  for (const enumValue of enumValues) {
+    const exists = existingPlatforms.find((p) => p.name === enumValue);
     if (!exists) {
-      const platform = platformRepo.create(p);
-      await platformRepo.save(platform);
+      platformsToSave.push(platformRepo.create({ name: enumValue }));
     }
+  }
+
+  // 2. Mark platforms for deletion if they are no longer in the enum
+  const platformsToDelete: PlatformEntity[] = [];
+  for (const existing of existingPlatforms) {
+    if (!enumValues.includes(existing.name as any)) {
+      existing.deletedDate = new Date();
+      platformsToSave.push(existing);
+    }
+  }
+
+  if (platformsToSave.length > 0) {
+    await platformRepo.save(platformsToSave);
   }
 }

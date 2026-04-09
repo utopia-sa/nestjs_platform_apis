@@ -3,6 +3,9 @@ import {
   Column,
   OneToMany,
   Index,
+  ManyToOne,
+  JoinColumn,
+  OneToOne,
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
 
@@ -11,7 +14,9 @@ import { BaseEntity } from '../../database/base-entity';
 import { OtpEntity } from '../../otp/otp.entity';
 import { FavoriteEntity } from '../../favorite/favorite.entity';
 import { OrderEntity } from '../../orders/orders.entity';
-import { UserPlatformEntity } from './user-platform.entity';
+import { RoleEntity } from './role.entity';
+import { B2CProfileEntity } from '../../profile/b2c/entities/b2c-profile.entity';
+import { BusinessProfileEntity } from '../../profile/b2b/entities/b2b-profile.entity';
 
 @Entity('users')
 @Index('IDX_UNIQUE_IDENTIFIER', ['identifier'], {
@@ -29,8 +34,9 @@ export class UserEntity extends BaseEntity {
   })
   type: UserIdentifierTypeEnum;
 
-  @OneToMany(() => UserPlatformEntity, (userPlatform) => userPlatform.user)
-  userPlatforms: UserPlatformEntity[];
+  @ManyToOne(() => RoleEntity, (role) => role.users)
+  @JoinColumn({ name: 'role_id' })
+  role: RoleEntity;
 
   @OneToMany(() => OtpEntity, (otp) => otp.user)
   otps: OtpEntity[];
@@ -44,4 +50,10 @@ export class UserEntity extends BaseEntity {
 
   @OneToMany(() => OrderEntity, (order) => order.user)
   orders: OrderEntity[];
+
+  @OneToOne(() => B2CProfileEntity, (profile) => profile.user)
+  profile: B2CProfileEntity;
+
+  @OneToOne(() => BusinessProfileEntity, (profile) => profile.user)
+  businessProfile: BusinessProfileEntity;
 }
