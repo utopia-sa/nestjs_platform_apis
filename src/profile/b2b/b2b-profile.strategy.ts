@@ -173,7 +173,16 @@ export class B2BProfileStrategy implements ProfileStrategy {
   async getAgentsProfiles(queryParams: PaginationQueryDto) {
     const { limit, offset } = queryParams;
     const [items, total] = await this.businessProfileRepository.findAndCount({
+      // select: {
+      //   name: true,
+      //   companyName: true,
+      //   companyCountry: true,
+      //   companyCity: true,
+      //   isApproved: true,
+      // },
+
       select: {
+        id: true,
         name: true,
         companyName: true,
         companyCountry: true,

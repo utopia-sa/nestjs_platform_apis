@@ -28,12 +28,6 @@ export class B2CProfileEntity extends BaseEntity {
   @Column({ nullable: true })
   bio: string;
 
-  // @Column({ nullable: true })
-  // country: string;
-
-  // @Column({ nullable: true })
-  // city: string;
-
   @ManyToOne(() => CountryEntity, { nullable: true })
   @JoinColumn()
   country: CountryEntity;
