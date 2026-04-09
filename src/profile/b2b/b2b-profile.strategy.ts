@@ -12,6 +12,7 @@ import { UpdateBusinessProfileDto } from './dto/update-b2b-profile.dto';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { ProfileStatusEnum } from './profile-status.enum';
+import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
 
 @Injectable()
 export class B2BProfileStrategy implements ProfileStrategy {
@@ -34,9 +35,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
     const ProfileEntityToSave = profileRepo.create({
       ...profile,
-      userPlatform: { 
-        user: { id: userId }, 
-        platform: { name: PlatformEnum.B2B } 
+      userPlatform: {
+        user: { id: userId },
+        platform: { name: PlatformEnum.B2B },
       } as any, // Cast because we are using nested lookup in create
       companyCity: profile.companyCity
         ? { id: profile.companyCity }
@@ -50,8 +51,17 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
   async getProfile(userId: string) {
     return await this.businessProfileRepository.findOne({
-      where: { userPlatform: { user: { id: userId }, platform: { name: PlatformEnum.B2B } } },
-      relations: { userPlatform: { user: true }, companyCountry: true, companyCity: true },
+      where: {
+        userPlatform: {
+          user: { id: userId },
+          platform: { name: PlatformEnum.B2B },
+        },
+      },
+      relations: {
+        userPlatform: { user: true },
+        companyCountry: true,
+        companyCity: true,
+      },
     });
   }
 
@@ -93,13 +103,16 @@ export class B2BProfileStrategy implements ProfileStrategy {
     );
 
     const userPlatformRepo = entityManager.getRepository(UserPlatformEntity);
-    const userPlatform = await userPlatformRepo.findOneBy({ 
-      user: { id: userId }, 
-      platform: { name: PlatformEnum.B2B } 
+    const userPlatform = await userPlatformRepo.findOneBy({
+      user: { id: userId },
+      platform: { name: PlatformEnum.B2B },
     });
-    
+
     if (userPlatform) {
-      await userPlatformRepo.update({ id: userPlatform.id }, { b2bProfileStatus: ProfileStatusEnum.Pending });
+      await userPlatformRepo.update(
+        { id: userPlatform.id },
+        { b2bProfileStatus: ProfileStatusEnum.Pending },
+      );
     }
 
     return updatedProfile;
@@ -111,7 +124,12 @@ export class B2BProfileStrategy implements ProfileStrategy {
       : this.businessProfileRepository;
 
     const existingProfile = await profileRepo.findOne({
-      where: { userPlatform: { user: { id: userId }, platform: { name: PlatformEnum.B2B } } },
+      where: {
+        userPlatform: {
+          user: { id: userId },
+          platform: { name: PlatformEnum.B2B },
+        },
+      },
     });
     if (!existingProfile) {
       throw new HttpException(
@@ -152,8 +170,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
     });
   }
 
-  getAgentsProfiles() {
-    return this.businessProfileRepository.find({
+  async getAgentsProfiles(queryParams: PaginationQueryDto) {
+    const { limit, offset } = queryParams;
+    const [items, total] = await this.businessProfileRepository.findAndCount({
       select: {
         name: true,
         companyName: true,
@@ -161,7 +180,14 @@ export class B2BProfileStrategy implements ProfileStrategy {
         companyCity: true,
         isApproved: true,
       },
-      relations: { userPlatform: { user: true }, companyCountry: true, companyCity: true },
+      relations: {
+        userPlatform: { user: true },
+        companyCountry: true,
+        companyCity: true,
+      },
+      take: limit,
+      skip: (offset - 1) * limit,
     });
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 }

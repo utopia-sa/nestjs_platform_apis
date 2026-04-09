@@ -5,6 +5,7 @@ import { B2CProfileStrategy } from './b2c/b2c-profile.strategy';
 import { B2BProfileStrategy } from './b2b/b2b-profile.strategy';
 import { JwtPayload } from 'src/auth/payload/jwt.payload';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { PaginationQueryDto } from 'src/common';
 
 @Injectable()
 export class ProfileService {
@@ -52,7 +53,7 @@ export class ProfileService {
     return strategy.uploadCompanyCertificates(file, user);
   }
 
-  getAgentsProfiles() {
-    return this.b2bStrategy.getAgentsProfiles();
+  getAgentsProfiles(queryParams: PaginationQueryDto) {
+    return this.b2bStrategy.getAgentsProfiles(queryParams);
   }
 }

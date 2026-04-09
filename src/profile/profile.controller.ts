@@ -4,6 +4,7 @@ import {
   Get,
   Patch,
   Post,
+  Query,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -24,6 +25,7 @@ import {
 import { PLATFORM_ROLES } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RolesGuard } from 'src/auth/guards/role.guard';
+import { PaginationQueryDto } from 'src/common';
 
 @Controller('profile')
 export class ProfileController {
@@ -91,7 +93,7 @@ export class ProfileController {
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(PLATFORM_ROLES.B2B.ADMIN)
-  getAgentsProfiles() {
-    return this.profileService.getAgentsProfiles();
+  getAgentsProfiles(@Query() queryParams: PaginationQueryDto) {
+    return this.profileService.getAgentsProfiles(queryParams);
   }
 }
