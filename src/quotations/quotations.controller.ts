@@ -20,21 +20,20 @@ import { RoleEnum } from '../user/role.enum';
 import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { OptionalAuthGuard } from '../auth/guards/optional.guard';
 import { Public } from '../auth/decorators/public.decorator';
+import { DenyRoles } from 'src/auth/decorators/deny-roles.decorator';
 
 @ApiTags('quotations')
 @Controller('quotations')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth('Authorization')
+@Roles(RoleEnum.ADMIN)
 export class QuotationsController {
   constructor(private readonly quotationsService: QuotationsService) {}
 
   @Post()
   @ApiBody({ type: CreateQuotationDto })
-  // @UseGuards(OptionalAuthGuard)
-  // @Roles(PLATFORM_ROLES.DASHBOARD.ADMIN)
-  // @Public()
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ADMIN)
+  @Roles(RoleEnum.AGENT)
+  @DenyRoles(RoleEnum.ADMIN, RoleEnum.USER)
   create(
     @User() userInfo: JwtPayload,
     @Body() createQuotationDto: CreateQuotationDto,

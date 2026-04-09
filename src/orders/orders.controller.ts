@@ -21,11 +21,12 @@ import { CreatePackageOrderDto } from './dto/create-package-order.dto';
 import { PaginationSearchDto } from '../common/dto/pagination-search.dto';
 import { OptionalAuthGuard } from '../auth/guards/optional.guard';
 import { Public } from '../auth/decorators/public.decorator';
+import { DenyRoles } from '../auth/decorators/deny-roles.decorator';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleEnum.ADMIN)
 @ApiBearerAuth('Authorization')
+@Roles(RoleEnum.ADMIN)
 export class OrdersController {
   constructor(
     private readonly orderService: OrdersService,
@@ -35,6 +36,7 @@ export class OrdersController {
   @Post()
   @ApiBody({ type: CreatePackageOrderDto })
   @Public()
+  @DenyRoles(RoleEnum.ADMIN, RoleEnum.AGENT)
   @UseGuards(OptionalAuthGuard)
   createPackageOrder(
     @User() userInfo: JwtPayload,
@@ -47,6 +49,7 @@ export class OrdersController {
   }
 
   @Get('all')
+  // @Roles(RoleEnum.ADMIN)
   getOrdersOfInstituteBranch(@Query() query: PaginationSearchDto) {
     return this.orderService.getAllOrders(query);
   }
