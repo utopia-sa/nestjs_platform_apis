@@ -60,4 +60,16 @@ export class ProfileService {
   getAgentProfileById(id: string) {
     return this.b2bStrategy.getAgentProfileById(id);
   }
+
+  approveProfile(id: string, adminId: string) {
+    return this.b2bStrategy.approveProfile(id, adminId);
+  }
+
+  rejectProfile(id: string, reason: string) {
+    return this.b2bStrategy.rejectProfile(id, reason);
+  }
+
+  getProfileHistory(id: string) {
+    return this.b2bStrategy.getHistory(id);
+  }
 }

@@ -52,13 +52,20 @@ export class BusinessProfileEntity extends BaseEntity {
   certificate: AssetEntity;
 
   @OneToOne(() => UserEntity, (user) => user.businessProfile)
-  @JoinColumn({ name: 'user_id' })
+  @JoinColumn()
   user: UserEntity;
 
   @Column({
     type: 'enum',
     enum: ProfileStatusEnum,
-    default: ProfileStatusEnum.Init,
+    enumName: 'profile_status_enum',
+    default: ProfileStatusEnum.INIT,
   })
   status: ProfileStatusEnum;
+
+  @Column({ type: 'text', nullable: true })
+  rejectionReason: string | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  pendingData: any;
 }

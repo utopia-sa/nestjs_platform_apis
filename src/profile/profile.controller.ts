@@ -27,6 +27,7 @@ import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RolesGuard } from 'src/auth/guards/role.guard';
 import { PaginationQueryDto } from 'src/common';
+import { RejectProfileDto } from './b2b/dto/reject-profile.dto';
 
 @Controller('profile')
 export class ProfileController {
@@ -104,5 +105,35 @@ export class ProfileController {
   @Roles(RoleEnum.ADMIN)
   getAgentProfileById(@Param('id') id: string) {
     return this.profileService.getAgentProfileById(id);
+  }
+
+  @Patch('agents-profiles/:id/approve')
+  @ApiOperation({ summary: 'Approve an agent profile' })
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  approveProfile(@Param('id') id: string, @User() user: JwtPayload) {
+    return this.profileService.approveProfile(id, user.id);
+  }
+
+  @Patch('agents-profiles/:id/reject')
+  @ApiOperation({ summary: 'Reject an agent profile' })
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  rejectProfile(
+    @Param('id') id: string,
+    @Body() rejectProfileDto: RejectProfileDto,
+  ) {
+    return this.profileService.rejectProfile(id, rejectProfileDto.reason);
+  }
+
+  @Get('agents-profiles/:id/history')
+  @ApiOperation({ summary: 'Get history of agent profile actions' })
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  getProfileHistory(@Param('id') id: string) {
+    return this.profileService.getProfileHistory(id);
   }
 }

@@ -11,12 +11,16 @@ import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { ProfileStatusEnum } from './profile-status.enum';
 import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
+import { BusinessProfileHistoryEntity } from './entities/b2b-profile-history.entity';
 
 @Injectable()
 export class B2BProfileStrategy implements ProfileStrategy {
   constructor(
     @InjectRepository(BusinessProfileEntity)
     private businessProfileRepository: Repository<BusinessProfileEntity>,
+
+    @InjectRepository(BusinessProfileHistoryEntity)
+    private historyRepository: Repository<BusinessProfileHistoryEntity>,
 
     private uploadAsset: UploadAssetsService,
     private userService: UserService,
@@ -35,7 +39,21 @@ export class B2BProfileStrategy implements ProfileStrategy {
       ...profileData,
       user: { id: userId },
     });
-    return await profileRepo.save(ProfileEntityToSave);
+    const savedProfile = await profileRepo.save(ProfileEntityToSave);
+
+    await this.logHistory(
+      savedProfile,
+      ProfileStatusEnum.INIT,
+      userId,
+      'Initial profile creation',
+      undefined,
+      manager,
+      'account',
+      null,
+      'Profile created',
+    );
+
+    return savedProfile;
   }
 
   async getProfile(userId: string) {
@@ -66,29 +84,71 @@ export class B2BProfileStrategy implements ProfileStrategy {
       entityManager,
     );
 
-    if (existingProfile.status != ProfileStatusEnum.Init) {
+    if (
+      existingProfile.status !== ProfileStatusEnum.INIT &&
+      existingProfile.status !== ProfileStatusEnum.REJECTED
+    ) {
       throw new HttpException(
-        'Profile already submitted',
+        'Profile already submitted or approved',
         HttpStatus.BAD_REQUEST,
       );
     }
 
+    // Calculate dynamic diff between existing profile and incoming DTO
+    const diff = this.getDynamicDiff(existingProfile, updateProfileDto);
+
+    // If there's an existing pendingData, merge the new diff
+    const mergedPendingData = {
+      ...(existingProfile.pendingData || {}),
+      ...diff,
+    };
+
     const updatedProfile = await this.updateUserBusinessProfileRecord(
       existingProfile.id,
       {
-        ...updateProfileDto,
-        companyCity: updateProfileDto.companyCity
-          ? { id: updateProfileDto.companyCity }
-          : undefined,
-        companyCountry: updateProfileDto.companyCountry
-          ? { id: updateProfileDto.companyCountry }
-          : undefined,
-        status: ProfileStatusEnum.Pending,
+        status: ProfileStatusEnum.UPDATED,
+        pendingData: mergedPendingData,
+        rejectionReason: null,
       } as Partial<BusinessProfileEntity>,
       entityManager,
     );
 
+    await this.logHistory(
+      updatedProfile,
+      ProfileStatusEnum.UPDATED,
+      user.id,
+      'Submitted profile changes',
+      mergedPendingData,
+      entityManager,
+    );
+
     return updatedProfile;
+  }
+
+  private getDynamicDiff(existing: any, update: any): any {
+    const diff = {};
+    for (const key of Object.keys(update)) {
+      const newValue = update[key];
+      if (newValue === undefined) continue;
+
+      let oldValue: any;
+
+      // Handle relations (Entity has object with ID, DTO has UUID string)
+      if (
+        existing[key] &&
+        typeof existing[key] === 'object' &&
+        existing[key].id
+      ) {
+        oldValue = existing[key].id;
+      } else {
+        oldValue = existing[key];
+      }
+
+      if (oldValue !== newValue) {
+        diff[key] = newValue;
+      }
+    }
+    return diff;
   }
 
   async getUserBusinessProfileRecord(userId: string, manager?: EntityManager) {
@@ -99,6 +159,10 @@ export class B2BProfileStrategy implements ProfileStrategy {
     const existingProfile = await profileRepo.findOne({
       where: {
         user: { id: userId },
+      },
+      relations: {
+        companyCountry: true,
+        companyCity: true,
       },
     });
     if (!existingProfile) {
@@ -134,10 +198,28 @@ export class B2BProfileStrategy implements ProfileStrategy {
       userId,
     );
     const existingProfile = await this.getUserBusinessProfileRecord(userId);
-    return await this.updateUserBusinessProfileRecord(existingProfile.id, {
-      certificate: uploadedAsset,
-      certificateUrl: uploadedAsset.url,
-    });
+
+    const pendingData = existingProfile.pendingData || {};
+    pendingData.certificateId = uploadedAsset.id;
+    pendingData.certificateUrl = uploadedAsset.url;
+
+    const updatedProfile = await this.updateUserBusinessProfileRecord(
+      existingProfile.id,
+      {
+        pendingData,
+        status: ProfileStatusEnum.UPDATED,
+      },
+    );
+
+    await this.logHistory(
+      updatedProfile,
+      ProfileStatusEnum.UPDATED,
+      user.id,
+      'Uploaded new certificate',
+      pendingData,
+    );
+
+    return updatedProfile;
   }
 
   async getAgentsProfiles(queryParams: PaginationQueryDto) {
@@ -179,5 +261,180 @@ export class B2BProfileStrategy implements ProfileStrategy {
     }
 
     return profile;
+  }
+
+  async approveProfile(id: string, adminId: string) {
+    const profile = await this.businessProfileRepository.findOne({
+      where: { id },
+      relations: {
+        companyCity: true,
+        companyCountry: true,
+        certificate: true,
+      },
+    });
+
+    if (!profile) {
+      throw new HttpException('Profile not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (!profile.pendingData) {
+      throw new HttpException(
+        'No pending changes to approve',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const pendingData = profile.pendingData as any;
+
+    const updatedProfile = await this.businessProfileRepository.save({
+      ...profile,
+      ...pendingData,
+      id: profile.id, // Ensure ID is preserved
+      companyCity: pendingData.companyCity
+        ? ({ id: pendingData.companyCity } as any)
+        : profile.companyCity,
+      companyCountry: pendingData.companyCountry
+        ? ({ id: pendingData.companyCountry } as any)
+        : profile.companyCountry,
+      certificate: pendingData.certificateId
+        ? ({ id: pendingData.certificateId } as any)
+        : profile.certificate,
+      certificateUrl: pendingData.certificateUrl || profile.certificateUrl,
+      status: ProfileStatusEnum.APPROVED,
+      isApproved: true,
+      approvedBy: { id: adminId } as any,
+      rejectionReason: null,
+      pendingData: null,
+    } as any);
+
+    await this.detectAndLogChanges(profile, pendingData, adminId);
+
+    return updatedProfile;
+  }
+
+  private async detectAndLogChanges(
+    currentProfile: BusinessProfileEntity,
+    pendingData: any,
+    adminId: string,
+  ) {
+    const fieldNameMap = {
+      name: 'Full name',
+      phone: 'Phone',
+      email: 'Email',
+      jobTitle: 'Role',
+      companyName: 'Company Name',
+      companyAddress: 'Location',
+      companyPostalCode: 'Postal Code',
+      companyCountry: 'Country',
+      companyCity: 'City',
+      certificateId: 'Certificate',
+    };
+
+    for (const key of Object.keys(pendingData)) {
+      const newValue = pendingData[key];
+      const label = fieldNameMap[key] || key;
+
+      let oldValue: any;
+      let displayOldValue: any;
+      let displayNewValue: any = newValue;
+
+      // Check if it's a relation field (companyCountry, companyCity, certificateId)
+      const relationKey = key.replace('Id', '');
+      const isRelation =
+        currentProfile[relationKey] &&
+        typeof currentProfile[relationKey] === 'object';
+
+      if (isRelation) {
+        oldValue = currentProfile[relationKey]?.id || null;
+        // Try to get a display name if available, otherwise use ID
+        displayOldValue =
+          currentProfile[relationKey]?.name ||
+          currentProfile[relationKey]?.url ||
+          oldValue;
+      } else {
+        oldValue = currentProfile[key];
+        displayOldValue = oldValue;
+      }
+
+      if (oldValue !== newValue) {
+        await this.logHistory(
+          currentProfile,
+          ProfileStatusEnum.APPROVED,
+          adminId,
+          `${label} changed from ${displayOldValue} to ${displayNewValue}`,
+          undefined,
+          undefined,
+          label,
+          displayOldValue,
+          displayNewValue,
+        );
+      }
+    }
+  }
+
+  async rejectProfile(id: string, reason: string | null, adminId?: string) {
+    const profile = await this.businessProfileRepository.findOne({
+      where: { id },
+    });
+
+    if (!profile) {
+      throw new HttpException('Profile not found', HttpStatus.NOT_FOUND);
+    }
+
+    const updatedProfile = await this.businessProfileRepository.save({
+      ...profile,
+      status: ProfileStatusEnum.REJECTED,
+      isApproved: false,
+      rejectionReason: reason,
+    });
+
+    await this.logHistory(
+      updatedProfile,
+      ProfileStatusEnum.REJECTED,
+      adminId,
+      reason,
+      profile.pendingData,
+    );
+
+    return updatedProfile;
+  }
+
+  async getHistory(profileId: string) {
+    return await this.historyRepository.find({
+      where: { businessProfile: { id: profileId } },
+      relations: { performedBy: true },
+      order: { createdDate: 'DESC' },
+    });
+  }
+
+  private async logHistory(
+    profile: BusinessProfileEntity,
+    action: ProfileStatusEnum,
+    performedByUserId?: string,
+    reason?: string | null,
+    snapshot?: any,
+    manager?: EntityManager,
+    fieldName?: string,
+    oldValue?: any,
+    newValue?: any,
+  ) {
+    const historyRepo = manager
+      ? manager.getRepository(BusinessProfileHistoryEntity)
+      : this.historyRepository;
+
+    const historyRecord = historyRepo.create({
+      businessProfile: { id: profile.id } as any,
+      action,
+      performedBy: performedByUserId
+        ? ({ id: performedByUserId } as any)
+        : null,
+      reason,
+      snapshot,
+      fieldName,
+      oldValue,
+      newValue,
+    });
+
+    await historyRepo.save(historyRecord);
   }
 }

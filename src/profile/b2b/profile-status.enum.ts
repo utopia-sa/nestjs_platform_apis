@@ -1,6 +1,6 @@
 export enum ProfileStatusEnum {
-  Init = 'init',
-  Pending = 'pending',
-  Approved = 'approved',
-  Rejected = 'rejected',
+  INIT = 'init',
+  UPDATED = 'updated',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
 }
