@@ -91,6 +91,14 @@ export class ProfileController {
     return this.profileService.uploadCompanyCertificates(file, user);
   }
 
+  @Get('agents-profiles-updates')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ADMIN)
+  getAgentsProfilesUpdates(@Query() queryParams: PaginationQueryDto) {
+    return this.profileService.getAgentsProfilesUpdates(queryParams);
+  }
+
   @Get('agents-profiles')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)

@@ -237,6 +237,18 @@ export class B2BProfileStrategy implements ProfileStrategy {
     return new PaginationResponseDto(items, total, items.length, offset);
   }
 
+  async getAgentsProfilesUpdates(queryParams: PaginationQueryDto) {
+    const { limit, offset } = queryParams;
+    const [items, total] = await this.historyRepository.findAndCount({
+      relations: {
+        businessProfile: true,
+      },
+      take: limit,
+      skip: (offset - 1) * limit,
+    });
+    return new PaginationResponseDto(items, total, items.length, offset);
+  }
+
   async getAgentProfileById(id: string) {
     const profile = await this.businessProfileRepository.findOne({
       where: { id },
