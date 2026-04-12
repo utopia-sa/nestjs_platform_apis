@@ -116,6 +116,17 @@ export class UserService {
     });
   }
 
+  // async findUserByIdWithRejectionReason(id: string) {
+  //   return await this.userRepository.findOne({
+  //     where: { id: id },
+  //     relations: {
+  //       role: { allowedPlatforms: true },
+  //       profile: true,
+  //       businessProfile: true,
+  //     },
+  //   });
+  // }
+
   async findUserWithOtps(identifier: string) {
     return await this.userRepository.findOne({
       where: {
@@ -191,15 +202,9 @@ export class UserService {
     const role = await this.roleRepository.findOneBy({
       name: roleName,
     });
-    if (!role)
-      throw new Error(
-        `Role ${roleName} not found`,
-      );
+    if (!role) throw new Error(`Role ${roleName} not found`);
 
-    await this.userRepository.update(
-      { id: userId },
-      { role: role },
-    );
+    await this.userRepository.update({ id: userId }, { role: role });
   }
 
   async getStudents(
@@ -290,6 +295,8 @@ export class UserService {
     userResponse.role = user.role?.name as RoleEnum;
     userResponse.platform = platformName;
     userResponse.b2bProfileStatus = user.businessProfile?.status || null;
+    userResponse.rejectionResponse =
+      user.businessProfile?.rejectionReason || null;
 
     return userResponse;
   }
