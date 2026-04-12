@@ -1,10 +1,18 @@
-import { Entity, Column, OneToOne, JoinColumn, ManyToOne } from 'typeorm';
+import {
+  Entity,
+  Column,
+  OneToOne,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+} from 'typeorm';
 import { BaseEntity } from '../../../database/base-entity';
 import { UserEntity } from '../../../user/entities/user.entity';
 import { AssetEntity } from '../../../upload-assets/assets.entity';
 import { CountryEntity } from 'src/location/entitites/country.entity';
 import { CityEntity } from 'src/location/entitites/city.entity';
 import { ProfileStatusEnum } from '../profile-status.enum';
+import { BusinessProfileHistoryEntity } from './b2b-profile-history.entity';
 
 @Entity('business_profiles')
 export class BusinessProfileEntity extends BaseEntity {
@@ -68,4 +76,10 @@ export class BusinessProfileEntity extends BaseEntity {
 
   @Column({ type: 'jsonb', nullable: true })
   pendingData: any;
+
+  @OneToMany(
+    () => BusinessProfileHistoryEntity,
+    (history) => history.businessProfile,
+  )
+  history: BusinessProfileHistoryEntity[];
 }

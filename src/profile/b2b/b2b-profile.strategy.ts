@@ -229,6 +229,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
         user: true,
         companyCountry: true,
         companyCity: true,
+        history: true,
       },
       take: limit,
       skip: (offset - 1) * limit,
