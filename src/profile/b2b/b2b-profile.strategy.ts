@@ -243,6 +243,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
       relations: {
         businessProfile: true,
       },
+      where: { status: ProfileStatusEnum.UPDATED },
       take: limit,
       skip: (offset - 1) * limit,
     });
@@ -414,7 +415,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
   private async logHistory(
     profile: BusinessProfileEntity,
-    action: ProfileStatusEnum,
+    status: ProfileStatusEnum,
     performedByUserId?: string,
     reason?: string | null,
     snapshot?: any,
@@ -429,7 +430,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
     const historyRecord = historyRepo.create({
       businessProfile: { id: profile.id } as any,
-      action,
+      status,
       performedBy: performedByUserId
         ? ({ id: performedByUserId } as any)
         : null,

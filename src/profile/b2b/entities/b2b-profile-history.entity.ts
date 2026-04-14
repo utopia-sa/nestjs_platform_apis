@@ -18,7 +18,7 @@ export class BusinessProfileHistoryEntity extends BaseEntity {
     enum: ProfileStatusEnum,
     enumName: 'profile_status_enum',
   })
-  action: ProfileStatusEnum;
+  status: ProfileStatusEnum;
 
   @ManyToOne(() => UserEntity, { nullable: true })
   @JoinColumn()

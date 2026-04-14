@@ -277,6 +277,7 @@ export class UserService {
   }
 
   toUserResponse(user: UserEntity, platformName: PlatformEnum) {
+    console.log(user.role);
     const hasAccess = user.role?.allowedPlatforms?.some(
       (p) => p.name === platformName,
     );
