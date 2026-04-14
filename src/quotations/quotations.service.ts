@@ -18,6 +18,7 @@ import { QuotationSessionalDetailEntity } from './entities/quotation-sessional-d
 import { QuotationOneTimeDetailEntity } from './entities/quotation-one-time-detail.entity';
 import { generateReference } from 'src/utils/ref-number.util';
 import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
+import { QuotationStatusEnum } from './quptation-status.enum';
 
 @Injectable()
 export class QuotationsService {
@@ -246,6 +247,7 @@ export class QuotationsService {
 
     // Link the order back to the quotation
     quotation.order = savedOrder;
+    quotation.status = QuotationStatusEnum.Confirmed;
     await this.quotationRepo.save(quotation);
 
     return savedOrder;
