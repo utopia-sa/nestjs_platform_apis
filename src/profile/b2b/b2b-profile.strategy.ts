@@ -100,9 +100,15 @@ export class B2BProfileStrategy implements ProfileStrategy {
     const diff = this.getDynamicDiff(existingProfile, updateProfileDto);
 
     // If there's an existing pendingData, merge the new diff
+    // We only need the new values for pendingData
+    const diffValuesonly = Object.keys(diff).reduce((acc, key) => {
+      acc[key] = diff[key].newValue;
+      return acc;
+    }, {});
+
     const mergedPendingData = {
       ...(existingProfile.pendingData || {}),
-      ...diff,
+      ...diffValuesonly,
     };
 
     const updatedProfile = await this.updateUserBusinessProfileRecord(
@@ -115,12 +121,22 @@ export class B2BProfileStrategy implements ProfileStrategy {
       entityManager,
     );
 
+    // Initial summary log with snapshot
     await this.logHistory(
       updatedProfile,
       ProfileStatusEnum.UPDATED,
       user.id,
       'Submitted profile changes',
       mergedPendingData,
+      entityManager,
+    );
+
+    // Detailed field-level logs
+    await this.logFieldLevelChanges(
+      existingProfile,
+      diffValuesonly,
+      ProfileStatusEnum.UPDATED,
+      user.id,
       entityManager,
     );
 
@@ -147,7 +163,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
       }
 
       if (oldValue !== newValue) {
-        diff[key] = newValue;
+        diff[key] = { oldValue, newValue };
       }
     }
     return diff;
@@ -213,12 +229,21 @@ export class B2BProfileStrategy implements ProfileStrategy {
       },
     );
 
+    // Initial summary log
     await this.logHistory(
       updatedProfile,
       ProfileStatusEnum.UPDATED,
       user.id,
       'Uploaded new certificate',
       pendingData,
+    );
+
+    // Detailed log for the certificate change
+    await this.logFieldLevelChanges(
+      existingProfile,
+      { certificateId: uploadedAsset.id },
+      ProfileStatusEnum.UPDATED,
+      user.id,
     );
 
     return updatedProfile;
@@ -365,15 +390,22 @@ export class B2BProfileStrategy implements ProfileStrategy {
       pendingData: null,
     } as any);
 
-    await this.detectAndLogChanges(profile, pendingData, adminId);
+    await this.logFieldLevelChanges(
+      profile,
+      pendingData,
+      ProfileStatusEnum.APPROVED,
+      adminId,
+    );
 
     return updatedProfile;
   }
 
-  private async detectAndLogChanges(
+  private async logFieldLevelChanges(
     currentProfile: BusinessProfileEntity,
-    pendingData: any,
-    adminId: string,
+    changes: any,
+    status: ProfileStatusEnum,
+    performedByUserId: string,
+    manager?: EntityManager,
   ) {
     const fieldNameMap = {
       name: 'Full name',
@@ -388,8 +420,8 @@ export class B2BProfileStrategy implements ProfileStrategy {
       certificateId: 'Certificate',
     };
 
-    for (const key of Object.keys(pendingData)) {
-      const newValue = pendingData[key];
+    for (const key of Object.keys(changes)) {
+      const newValue = changes[key];
       const label = fieldNameMap[key] || key;
 
       let oldValue: any;
@@ -417,11 +449,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       if (oldValue !== newValue) {
         await this.logHistory(
           currentProfile,
-          ProfileStatusEnum.APPROVED,
-          adminId,
+          status,
+          performedByUserId,
           `${label} changed from ${displayOldValue} to ${displayNewValue}`,
           undefined,
-          undefined,
+          manager,
           label,
           displayOldValue,
           displayNewValue,
