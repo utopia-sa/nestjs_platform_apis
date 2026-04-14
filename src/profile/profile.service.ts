@@ -57,6 +57,10 @@ export class ProfileService {
     return this.b2bStrategy.getAgentsProfiles(queryParams);
   }
 
+  getAgentsProfilesUpdatesPreview(id: string) {
+    return this.b2bStrategy.getAgentsProfilesUpdatesPreview(id);
+  }
+
   getAgentsProfilesUpdates(queryParams: PaginationQueryDto) {
     return this.b2bStrategy.getAgentsProfilesUpdates(queryParams);
   }
