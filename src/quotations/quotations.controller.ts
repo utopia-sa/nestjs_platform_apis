@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { QuotationsService } from './quotations.service';
@@ -21,6 +22,7 @@ import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { OptionalAuthGuard } from '../auth/guards/optional.guard';
 import { Public } from '../auth/decorators/public.decorator';
 import { DenyRoles } from 'src/auth/decorators/deny-roles.decorator';
+import { PaginationQueryDto } from 'src/common';
 
 @ApiTags('quotations')
 @Controller('quotations')
@@ -44,6 +46,13 @@ export class QuotationsController {
   @Get()
   findAll() {
     return this.quotationsService.findAll();
+  }
+
+  @Get('user')
+  @Roles(RoleEnum.AGENT)
+  @DenyRoles(RoleEnum.ADMIN, RoleEnum.USER)
+  findAllByUser(@User() user: JwtPayload, @Query() query: PaginationQueryDto) {
+    return this.quotationsService.findAllByUserId(user.id, query);
   }
 
   @Get(':id')

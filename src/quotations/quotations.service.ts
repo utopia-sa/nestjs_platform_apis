@@ -17,6 +17,7 @@ import { QuotationTravelInsDetailEntity } from './entities/quotation-travel-ins-
 import { QuotationSessionalDetailEntity } from './entities/quotation-sessional-detail.entity';
 import { QuotationOneTimeDetailEntity } from './entities/quotation-one-time-detail.entity';
 import { generateReference } from 'src/utils/ref-number.util';
+import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
 
 @Injectable()
 export class QuotationsService {
@@ -58,6 +59,31 @@ export class QuotationsService {
         order: true,
       },
     });
+  }
+
+  async findAllByUserId(
+    userId: string,
+    query: PaginationQueryDto,
+  ): Promise<PaginationResponseDto<QuotationEntity>> {
+    const { limit = 10, offset = 0 } = query;
+    const [items, total] = await this.quotationRepo.findAndCount({
+      where: { user: { id: userId } },
+      relations: {
+        user: true,
+        courseDetail: true,
+        accommodationDetail: true,
+        underAgeAccDetail: true,
+        airportDetail: true,
+        travelInsDetail: true,
+        sessionalDetails: true,
+        oneTimeDetails: true,
+        fromCurrency: true,
+        toCurrency: true,
+        order: true,
+      },
+    });
+
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 
   async findOne(id: string): Promise<QuotationEntity> {
