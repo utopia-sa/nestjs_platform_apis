@@ -18,6 +18,7 @@ import { QuotationAirportDetailEntity } from './entities/quotation-airport-detai
 import { QuotationTravelInsDetailEntity } from './entities/quotation-travel-ins-detail.entity';
 import { QuotationSessionalDetailEntity } from './entities/quotation-sessional-detail.entity';
 import { QuotationOneTimeDetailEntity } from './entities/quotation-one-time-detail.entity';
+import { QuotationStatusEnum } from './quptation-status.enum';
 
 @Entity('quotations')
 export class QuotationEntity extends BaseEntity {
@@ -47,6 +48,9 @@ export class QuotationEntity extends BaseEntity {
 
   @Column({ nullable: false })
   referenceNumber: string;
+
+  @Column({ default: QuotationStatusEnum.Created })
+  status: QuotationStatusEnum;
 
   @Column({ nullable: false })
   passCode: number;

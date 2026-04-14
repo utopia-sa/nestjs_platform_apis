@@ -52,7 +52,7 @@ export class QuotationsController {
   @Roles(RoleEnum.AGENT)
   @DenyRoles(RoleEnum.ADMIN, RoleEnum.USER)
   findAllByUser(@User() user: JwtPayload, @Query() query: PaginationQueryDto) {
-    return this.quotationsService.findAllByUserId(user.id, query);
+    return this.quotationsService.findAllByUserId(user, query);
   }
 
   @Get(':id')

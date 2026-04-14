@@ -62,15 +62,20 @@ export class QuotationsService {
   }
 
   async findAllByUserId(
-    userId: string,
+    user: JwtPayload,
     query: PaginationQueryDto,
   ): Promise<PaginationResponseDto<QuotationEntity>> {
+    const userId = user.id;
+
     const { limit = 10, offset = 0 } = query;
+
     const [items, total] = await this.quotationRepo.findAndCount({
       where: { user: { id: userId } },
       relations: {
         user: true,
-        courseDetail: true,
+        courseDetail: {
+          course: { instituteBranch: { city: { country: true } } },
+        },
         accommodationDetail: true,
         underAgeAccDetail: true,
         airportDetail: true,
