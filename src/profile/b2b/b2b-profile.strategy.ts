@@ -12,6 +12,8 @@ import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { ProfileStatusEnum } from './profile-status.enum';
 import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
 import { BusinessProfileHistoryEntity } from './entities/b2b-profile-history.entity';
+import { AgentProfileUpdateDto } from './dto/responses/agent-profiles-updates.dto';
+import { mapAgentProfileUpdates } from './utils/map-agent-profile-update.util';
 
 @Injectable()
 export class B2BProfileStrategy implements ProfileStrategy {
@@ -241,13 +243,19 @@ export class B2BProfileStrategy implements ProfileStrategy {
     const { limit, offset } = queryParams;
     const [items, total] = await this.historyRepository.findAndCount({
       relations: {
-        businessProfile: true,
+        businessProfile: {
+          companyCity: true,
+          companyCountry: true,
+        },
       },
       where: { status: ProfileStatusEnum.UPDATED },
       take: limit,
       skip: (offset - 1) * limit,
     });
-    return new PaginationResponseDto(items, total, items.length, offset);
+
+    const mappedItems: AgentProfileUpdateDto[] = mapAgentProfileUpdates(items);
+
+    return new PaginationResponseDto(mappedItems, total, items.length, offset);
   }
 
   async getAgentProfileById(id: string) {
