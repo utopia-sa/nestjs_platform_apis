@@ -91,12 +91,12 @@ export class ProfileController {
     return this.profileService.uploadCompanyCertificates(file, user);
   }
 
-  @Get('agents-profiles-updates-preview/:id')
+  @Get('agents-profiles-updates-preview/:requestId')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN)
-  getAgentsProfilesUpdatesPreview(@Param('id') id: string) {
-    return this.profileService.getAgentsProfilesUpdatesPreview(id);
+  getAgentsProfilesUpdatesPreview(@Param('requestId') requestId: string) {
+    return this.profileService.getAgentsProfilesUpdatesPreview(requestId);
   }
 
   @Get('agents-profiles-updates')

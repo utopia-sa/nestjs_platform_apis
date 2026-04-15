@@ -246,9 +246,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
     return updatedProfile;
   }
 
-  async getAgentsProfilesUpdatesPreview(id: string) {
+  async getAgentsProfilesUpdatesPreview(requestId: string) {
     const request = await this.changeRequestRepository.findOne({
-      where: { id },
+      where: { id: requestId },
       relations: {
         businessProfile: {
           companyCity: true,
