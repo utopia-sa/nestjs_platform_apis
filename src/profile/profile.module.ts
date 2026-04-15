@@ -6,7 +6,8 @@ import { B2CProfileStrategy } from './b2c/b2c-profile.strategy';
 import { B2BProfileStrategy } from './b2b/b2b-profile.strategy';
 import { B2CProfileEntity } from './b2c/entities/b2c-profile.entity';
 import { BusinessProfileEntity } from './b2b/entities/b2b-profile.entity';
-import { BusinessProfileHistoryEntity } from './b2b/entities/b2b-profile-history.entity';
+import { ProfileChangeRequestEntity } from './b2b/entities/profile-change-request.entity';
+import { ProfileChangeFieldEntity } from './b2b/entities/profile-change-field.entity';
 import { ProfileController } from './profile.controller';
 import { UserModule } from '../user/user.module';
 
@@ -15,7 +16,8 @@ import { UserModule } from '../user/user.module';
     TypeOrmModule.forFeature([
       B2CProfileEntity,
       BusinessProfileEntity,
-      BusinessProfileHistoryEntity,
+      ProfileChangeRequestEntity,
+      ProfileChangeFieldEntity,
     ]),
     UploadAssetsModule,
     UserModule,

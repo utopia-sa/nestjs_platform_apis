@@ -11,7 +11,8 @@ import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { UploadAssetsService } from 'src/upload-assets/upload-assets.service';
 import { ProfileStatusEnum } from './profile-status.enum';
 import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
-import { BusinessProfileHistoryEntity } from './entities/b2b-profile-history.entity';
+import { ProfileChangeRequestEntity } from './entities/profile-change-request.entity';
+import { ProfileChangeFieldEntity } from './entities/profile-change-field.entity';
 import { AgentProfileUpdateDto } from './dto/responses/agent-profiles-updates.dto';
 import { mapAgentProfileUpdates } from './utils/map-agent-profile-update.util';
 
@@ -21,8 +22,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
     @InjectRepository(BusinessProfileEntity)
     private businessProfileRepository: Repository<BusinessProfileEntity>,
 
-    @InjectRepository(BusinessProfileHistoryEntity)
-    private historyRepository: Repository<BusinessProfileHistoryEntity>,
+    @InjectRepository(ProfileChangeRequestEntity)
+    private changeRequestRepository: Repository<ProfileChangeRequestEntity>,
+
+    @InjectRepository(ProfileChangeFieldEntity)
+    private changeFieldRepository: Repository<ProfileChangeFieldEntity>,
 
     private uploadAsset: UploadAssetsService,
     private userService: UserService,
@@ -50,9 +54,6 @@ export class B2BProfileStrategy implements ProfileStrategy {
       'Initial profile creation',
       undefined,
       manager,
-      'account',
-      null,
-      'Profile created',
     );
 
     return savedProfile;
@@ -122,7 +123,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     );
 
     // Initial summary log with snapshot
-    await this.logHistory(
+    const request = await this.logHistory(
       updatedProfile,
       ProfileStatusEnum.UPDATED,
       user.id,
@@ -133,10 +134,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
     // Detailed field-level logs
     await this.logFieldLevelChanges(
+      request,
       existingProfile,
       diffValuesonly,
-      ProfileStatusEnum.UPDATED,
-      user.id,
       entityManager,
     );
 
@@ -230,7 +230,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     );
 
     // Initial summary log
-    await this.logHistory(
+    const request = await this.logHistory(
       updatedProfile,
       ProfileStatusEnum.UPDATED,
       user.id,
@@ -239,18 +239,15 @@ export class B2BProfileStrategy implements ProfileStrategy {
     );
 
     // Detailed log for the certificate change
-    await this.logFieldLevelChanges(
-      existingProfile,
-      { certificateId: uploadedAsset.id },
-      ProfileStatusEnum.UPDATED,
-      user.id,
-    );
+    await this.logFieldLevelChanges(request, existingProfile, {
+      certificateId: uploadedAsset.id,
+    });
 
     return updatedProfile;
   }
 
   async getAgentsProfilesUpdatesPreview(id: string) {
-    const history = await this.historyRepository.findOne({
+    const request = await this.changeRequestRepository.findOne({
       where: { id },
       relations: {
         businessProfile: {
@@ -259,15 +256,19 @@ export class B2BProfileStrategy implements ProfileStrategy {
           certificate: true,
           user: true,
         },
+        fields: true,
       },
     });
 
-    if (!history) {
-      throw new HttpException('History record not found', HttpStatus.NOT_FOUND);
+    if (!request) {
+      throw new HttpException(
+        'Profile change request not found',
+        HttpStatus.NOT_FOUND,
+      );
     }
 
-    const profile = history.businessProfile;
-    const snapshot = history.snapshot;
+    const profile = request.businessProfile;
+    const snapshot = request.snapshot;
 
     if (!snapshot) {
       return profile;
@@ -300,7 +301,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
         user: true,
         companyCountry: true,
         companyCity: true,
-        history: true,
+        changeRequests: true,
       },
       take: limit,
       skip: (offset - 1) * limit,
@@ -310,7 +311,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
   async getAgentsProfilesUpdates(queryParams: PaginationQueryDto) {
     const { limit, offset } = queryParams;
-    const [items, total] = await this.historyRepository.findAndCount({
+    const [items, total] = await this.changeRequestRepository.findAndCount({
       relations: {
         businessProfile: {
           companyCity: true,
@@ -390,21 +391,22 @@ export class B2BProfileStrategy implements ProfileStrategy {
       pendingData: null,
     } as any);
 
-    await this.logFieldLevelChanges(
-      profile,
-      pendingData,
+    const request = await this.logHistory(
+      updatedProfile,
       ProfileStatusEnum.APPROVED,
       adminId,
+      'Profile approved',
     );
+
+    await this.logFieldLevelChanges(request, profile, pendingData);
 
     return updatedProfile;
   }
 
   private async logFieldLevelChanges(
+    request: ProfileChangeRequestEntity,
     currentProfile: BusinessProfileEntity,
     changes: any,
-    status: ProfileStatusEnum,
-    performedByUserId: string,
     manager?: EntityManager,
   ) {
     const fieldNameMap = {
@@ -419,6 +421,10 @@ export class B2BProfileStrategy implements ProfileStrategy {
       companyCity: 'City',
       certificateId: 'Certificate',
     };
+
+    const fieldRepo = manager
+      ? manager.getRepository(ProfileChangeFieldEntity)
+      : this.changeFieldRepository;
 
     for (const key of Object.keys(changes)) {
       const newValue = changes[key];
@@ -447,17 +453,13 @@ export class B2BProfileStrategy implements ProfileStrategy {
       }
 
       if (oldValue !== newValue) {
-        await this.logHistory(
-          currentProfile,
-          status,
-          performedByUserId,
-          `${label} changed from ${displayOldValue} to ${displayNewValue}`,
-          undefined,
-          manager,
-          label,
-          displayOldValue,
-          displayNewValue,
-        );
+        const fieldRecord = fieldRepo.create({
+          request,
+          fieldName: label,
+          oldValue: displayOldValue,
+          newValue: displayNewValue,
+        });
+        await fieldRepo.save(fieldRecord);
       }
     }
   }
@@ -490,9 +492,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
   }
 
   async getHistory(profileId: string) {
-    return await this.historyRepository.find({
+    return await this.changeRequestRepository.find({
       where: { businessProfile: { id: profileId } },
-      relations: { performedBy: true },
+      relations: { performedBy: true, fields: true },
       order: { createdDate: 'DESC' },
     });
   }
@@ -504,15 +506,12 @@ export class B2BProfileStrategy implements ProfileStrategy {
     reason?: string | null,
     snapshot?: any,
     manager?: EntityManager,
-    fieldName?: string,
-    oldValue?: any,
-    newValue?: any,
   ) {
-    const historyRepo = manager
-      ? manager.getRepository(BusinessProfileHistoryEntity)
-      : this.historyRepository;
+    const requestRepo = manager
+      ? manager.getRepository(ProfileChangeRequestEntity)
+      : this.changeRequestRepository;
 
-    const historyRecord = historyRepo.create({
+    const request = requestRepo.create({
       businessProfile: { id: profile.id } as any,
       status,
       performedBy: performedByUserId
@@ -520,11 +519,8 @@ export class B2BProfileStrategy implements ProfileStrategy {
         : null,
       reason,
       snapshot,
-      fieldName,
-      oldValue,
-      newValue,
     });
 
-    await historyRepo.save(historyRecord);
+    return await requestRepo.save(request);
   }
 }

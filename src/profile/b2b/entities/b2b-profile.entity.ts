@@ -12,7 +12,7 @@ import { AssetEntity } from '../../../upload-assets/assets.entity';
 import { CountryEntity } from 'src/location/entitites/country.entity';
 import { CityEntity } from 'src/location/entitites/city.entity';
 import { ProfileStatusEnum } from '../profile-status.enum';
-import { BusinessProfileHistoryEntity } from './b2b-profile-history.entity';
+import { ProfileChangeRequestEntity } from './profile-change-request.entity';
 
 @Entity('business_profiles')
 export class BusinessProfileEntity extends BaseEntity {
@@ -78,8 +78,8 @@ export class BusinessProfileEntity extends BaseEntity {
   pendingData: any;
 
   @OneToMany(
-    () => BusinessProfileHistoryEntity,
-    (history) => history.businessProfile,
+    () => ProfileChangeRequestEntity,
+    (request) => request.businessProfile,
   )
-  history: BusinessProfileHistoryEntity[];
+  changeRequests: ProfileChangeRequestEntity[];
 }

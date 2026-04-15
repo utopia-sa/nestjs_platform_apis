@@ -1,12 +1,13 @@
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { BaseEntity } from '../../../database/base-entity';
 import { BusinessProfileEntity } from './b2b-profile.entity';
 import { UserEntity } from '../../../user/entities/user.entity';
 import { ProfileStatusEnum } from '../profile-status.enum';
+import { ProfileChangeFieldEntity } from './profile-change-field.entity';
 
-@Entity('business_profile_history')
-export class BusinessProfileHistoryEntity extends BaseEntity {
-  @ManyToOne(() => BusinessProfileEntity, {
+@Entity('profile_change_requests')
+export class ProfileChangeRequestEntity extends BaseEntity {
+  @ManyToOne(() => BusinessProfileEntity, (profile) => profile.changeRequests, {
     nullable: false,
     onDelete: 'CASCADE',
   })
@@ -27,15 +28,9 @@ export class BusinessProfileHistoryEntity extends BaseEntity {
   @Column({ type: 'text', nullable: true })
   reason: string | null;
 
-  @Column({ nullable: true })
-  fieldName: string;
-
-  @Column({ type: 'jsonb', nullable: true })
-  oldValue: any;
-
-  @Column({ type: 'jsonb', nullable: true })
-  newValue: any;
-
   @Column({ type: 'jsonb', nullable: true })
   snapshot: any;
+
+  @OneToMany(() => ProfileChangeFieldEntity, (field) => field.request)
+  fields: ProfileChangeFieldEntity[];
 }
