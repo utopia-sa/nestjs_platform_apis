@@ -15,6 +15,7 @@ import { ProfileChangeRequestEntity } from './entities/profile-change-request.en
 import { ProfileChangeFieldEntity } from './entities/profile-change-field.entity';
 import { AgentProfileUpdateDto } from './dto/responses/agent-profiles-updates.dto';
 import { mapAgentProfileUpdates } from './utils/map-agent-profile-update.util';
+import { mapProfileUpdateRequestToProfileShape } from './utils/map-profile-update-request-to-profile.util';
 
 @Injectable()
 export class B2BProfileStrategy implements ProfileStrategy {
@@ -267,31 +268,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
       );
     }
 
-    const profile = request.businessProfile;
-    const snapshot = request.snapshot;
-
-    if (!snapshot) {
-      return profile;
-    }
-
-    // Map snapshot fields to profile, handling relations specially
-    const pendingData = snapshot as any;
-
-    return {
-      ...profile,
-      ...pendingData,
-      id: profile.id, // Ensure ID is preserved
-      companyCity: pendingData.companyCity
-        ? ({ id: pendingData.companyCity } as any)
-        : profile.companyCity,
-      companyCountry: pendingData.companyCountry
-        ? ({ id: pendingData.companyCountry } as any)
-        : profile.companyCountry,
-      certificate: pendingData.certificateId
-        ? ({ id: pendingData.certificateId } as any)
-        : profile.certificate,
-      certificateUrl: pendingData.certificateUrl || profile.certificateUrl,
-    } as BusinessProfileEntity;
+    return mapProfileUpdateRequestToProfileShape(request);
   }
 
   async getAgentsProfiles(queryParams: PaginationQueryDto) {
