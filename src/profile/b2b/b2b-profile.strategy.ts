@@ -316,6 +316,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
         businessProfile: {
           companyCity: true,
           companyCountry: true,
+          user: true,
         },
       },
       where: { status: ProfileStatusEnum.UPDATED },
@@ -323,7 +324,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       skip: (offset - 1) * limit,
     });
 
+    console.log(items);
+
     const mappedItems: AgentProfileUpdateDto[] = mapAgentProfileUpdates(items);
+
+    // console.log(mappedItems);
 
     return new PaginationResponseDto(mappedItems, total, items.length, offset);
   }

@@ -9,12 +9,14 @@ export function mapAgentProfileUpdates(
 
     return {
       id: item.id,
-      companyName: profile?.companyName,
-      clientName: profile?.name,
-      country: profile?.companyCountry?.name,
-      city: profile?.companyCity?.name,
+      companyName: profile?.companyName ?? item.snapshot?.companyName,
+      clientName: profile?.name ?? item.snapshot?.name,
+      country: profile?.companyCountry?.name ?? item.snapshot?.companyCountry,
+      city: profile?.companyCity?.name ?? item.snapshot?.companyCity,
       createdAt: item.createdDate,
-      status: profile?.status,
+      status: item.status,
+      reason: item.reason,
+      identifier: profile?.user?.identifier,
     };
   });
 }
