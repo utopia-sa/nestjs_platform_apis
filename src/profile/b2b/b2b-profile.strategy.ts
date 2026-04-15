@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, Repository, In } from 'typeorm';
 import { BusinessProfileEntity } from './entities/b2b-profile.entity';
 import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { UserService } from '../../user/user.service';
@@ -493,15 +493,36 @@ export class B2BProfileStrategy implements ProfileStrategy {
       ? manager.getRepository(ProfileChangeRequestEntity)
       : this.changeRequestRepository;
 
-    const request = requestRepo.create({
-      businessProfile: { id: profile.id } as any,
-      status,
-      performedBy: performedByUserId
-        ? ({ id: performedByUserId } as any)
-        : null,
-      reason,
-      snapshot,
+    let request = await requestRepo.findOne({
+      where: {
+        businessProfile: { id: profile.id },
+        status: In([ProfileStatusEnum.INIT, ProfileStatusEnum.UPDATED]),
+      },
+      order: { createdDate: 'DESC' },
     });
+
+    if (request) {
+      request.status = status;
+      if (performedByUserId) {
+        request.performedBy = { id: performedByUserId } as any;
+      }
+      if (reason !== undefined) {
+        request.reason = reason;
+      }
+      if (snapshot !== undefined) {
+        request.snapshot = snapshot;
+      }
+    } else {
+      request = requestRepo.create({
+        businessProfile: { id: profile.id } as any,
+        status,
+        performedBy: performedByUserId
+          ? ({ id: performedByUserId } as any)
+          : null,
+        reason,
+        snapshot,
+      });
+    }
 
     return await requestRepo.save(request);
   }
