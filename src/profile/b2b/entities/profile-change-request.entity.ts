@@ -4,6 +4,7 @@ import { BusinessProfileEntity } from './b2b-profile.entity';
 import { UserEntity } from '../../../user/entities/user.entity';
 import { ProfileStatusEnum } from '../profile-status.enum';
 import { ProfileChangeFieldEntity } from './profile-change-field.entity';
+import { UpdateBusinessProfileDto } from '../dto/update-b2b-profile.dto';
 
 @Entity('profile_change_requests')
 export class ProfileChangeRequestEntity extends BaseEntity {
@@ -29,7 +30,7 @@ export class ProfileChangeRequestEntity extends BaseEntity {
   reason: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  snapshot: any;
+  snapshot: UpdateBusinessProfileDto;
 
   @OneToMany(() => ProfileChangeFieldEntity, (field) => field.request)
   fields: ProfileChangeFieldEntity[];
