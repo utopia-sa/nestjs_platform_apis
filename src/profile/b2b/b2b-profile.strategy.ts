@@ -460,22 +460,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       throw new HttpException('request not found', HttpStatus.NOT_FOUND);
     }
 
-    // const updatedProfile = await this.businessProfileRepository.save({
-    //   ...profile,
-    //   status: ProfileStatusEnum.REJECTED,
-    //   isApproved: false,
-    //   rejectionReason: reason,
-    // });
-
-    await this.logHistory(
-      request.businessProfile,
-      ProfileStatusEnum.REJECTED,
-      adminId,
-      reason,
-      request.snapshot,
-    );
-
-    return request;
+    return await this.changeRequestRepository.update(requestId, {
+      status: ProfileStatusEnum.REJECTED,
+      performingComment: reason ?? undefined,
+      performedBy: { id: adminId },
+    });
   }
 
   async getHistory(profileId: string) {

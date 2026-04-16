@@ -26,6 +26,9 @@ export class ProfileChangeRequestEntity extends BaseEntity {
   @JoinColumn()
   performedBy: UserEntity;
 
+  @Column({ nullable: true })
+  performingComment: string;
+
   @Column({ type: 'text', nullable: true })
   reason: string | null;
 
