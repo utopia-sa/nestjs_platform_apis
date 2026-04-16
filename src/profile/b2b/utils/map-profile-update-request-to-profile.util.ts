@@ -23,7 +23,7 @@ export function mapProfileUpdateRequestToProfileShape(
   return {
     ...profile,
     ...pendingData,
-    id: profile.id, // Ensure ID is preserved
+    id: item.id, // Ensure ID is preserved
 
     // Map relation IDs back to dummy objects for consistent shape
     companyCity: pendingData.companyCity
