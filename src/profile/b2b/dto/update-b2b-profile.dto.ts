@@ -19,7 +19,9 @@ export class UpdateBusinessProfileDto extends PartialType(
   @IsNotEmpty()
   companyCityName?: string;
 
+  @IsOptional()
   certificateUrl?: string;
 
+  @IsOptional()
   certificateId?: string;
 }
