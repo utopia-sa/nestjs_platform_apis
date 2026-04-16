@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository, In } from 'typeorm';
+import { EntityManager, Repository, In, Not } from 'typeorm';
 import { BusinessProfileEntity } from './entities/b2b-profile.entity';
 import { JwtPayload } from '../../auth/payload/jwt.payload';
 import { UserService } from '../../user/user.service';
@@ -296,7 +296,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
           user: true,
         },
       },
-      where: { status: ProfileStatusEnum.UPDATED },
+      where: { status: Not(ProfileStatusEnum.INIT) },
       take: limit,
       skip: (offset - 1) * limit,
     });
