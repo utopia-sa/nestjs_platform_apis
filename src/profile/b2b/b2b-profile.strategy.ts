@@ -501,7 +501,10 @@ export class B2BProfileStrategy implements ProfileStrategy {
         request.reason = reason;
       }
       if (snapshot !== undefined) {
-        request.snapshot = snapshot;
+        request.snapshot = {
+          ...(request.snapshot || {}),
+          ...snapshot,
+        } as UpdateBusinessProfileDto;
       }
     } else {
       request = requestRepo.create({
