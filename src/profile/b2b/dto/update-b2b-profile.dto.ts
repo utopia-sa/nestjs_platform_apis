@@ -18,4 +18,8 @@ export class UpdateBusinessProfileDto extends PartialType(
   @ValidateIf((o) => !!o.companyCity)
   @IsNotEmpty()
   companyCityName?: string;
+
+  certificateUrl?: string;
+
+  certificateId?: string;
 }

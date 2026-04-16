@@ -346,7 +346,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     }
 
     const profile = request.businessProfile;
-    const pendingData = (request.snapshot || profile.pendingData) as any;
+    const pendingData: UpdateBusinessProfileDto = request.snapshot;
 
     if (!pendingData) {
       throw new HttpException(
@@ -360,28 +360,25 @@ export class B2BProfileStrategy implements ProfileStrategy {
       ...pendingData,
       id: profile.id, // Ensure ID is preserved
       companyCity: pendingData.companyCity
-        ? ({ id: pendingData.companyCity } as any)
+        ? { id: pendingData.companyCity }
         : profile.companyCity,
       companyCountry: pendingData.companyCountry
-        ? ({ id: pendingData.companyCountry } as any)
+        ? { id: pendingData.companyCountry }
         : profile.companyCountry,
       certificate: pendingData.certificateId
-        ? ({ id: pendingData.certificateId } as any)
+        ? { id: pendingData.certificateId }
         : profile.certificate,
       certificateUrl: pendingData.certificateUrl || profile.certificateUrl,
       status: ProfileStatusEnum.APPROVED,
       isApproved: true,
-      approvedBy: { id: adminId } as any,
+      approvedBy: { id: adminId },
       rejectionReason: null,
       pendingData: null,
-    } as any);
+    });
 
-    await this.logHistory(
-      updatedProfile,
-      ProfileStatusEnum.APPROVED,
-      adminId,
-      'Profile approved',
-    );
+    await this.changeRequestRepository.update(requestId, {
+      status: ProfileStatusEnum.APPROVED,
+    });
 
     return updatedProfile;
   }
@@ -480,7 +477,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     status: ProfileStatusEnum,
     performedByUserId?: string,
     reason?: string | null,
-    snapshot?: any,
+    snapshot?: UpdateBusinessProfileDto,
     manager?: EntityManager,
   ) {
     const requestRepo = manager
@@ -508,11 +505,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
       }
     } else {
       request = requestRepo.create({
-        businessProfile: { id: profile.id } as any,
+        businessProfile: { id: profile.id },
         status,
-        performedBy: performedByUserId
-          ? ({ id: performedByUserId } as any)
-          : null,
+        performedBy: performedByUserId ? { id: performedByUserId } : undefined,
         reason,
         snapshot,
       });
