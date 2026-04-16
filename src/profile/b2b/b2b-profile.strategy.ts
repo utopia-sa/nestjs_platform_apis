@@ -329,28 +329,31 @@ export class B2BProfileStrategy implements ProfileStrategy {
     return profile;
   }
 
-  async approveProfile(id: string, adminId: string) {
-    const profile = await this.businessProfileRepository.findOne({
-      where: { id },
+  async approveProfileRequest(requestId: string, adminId: string) {
+    const request = await this.changeRequestRepository.findOne({
+      where: { id: requestId },
       relations: {
-        companyCity: true,
-        companyCountry: true,
-        certificate: true,
+        businessProfile: {
+          companyCity: true,
+          companyCountry: true,
+          certificate: true,
+        },
       },
     });
 
-    if (!profile) {
-      throw new HttpException('Profile not found', HttpStatus.NOT_FOUND);
+    if (!request) {
+      throw new HttpException('Request not found', HttpStatus.NOT_FOUND);
     }
 
-    if (!profile.pendingData) {
+    const profile = request.businessProfile;
+    const pendingData = (request.snapshot || profile.pendingData) as any;
+
+    if (!pendingData) {
       throw new HttpException(
         'No pending changes to approve',
         HttpStatus.BAD_REQUEST,
       );
     }
-
-    const pendingData = profile.pendingData as any;
 
     const updatedProfile = await this.businessProfileRepository.save({
       ...profile,
@@ -373,14 +376,12 @@ export class B2BProfileStrategy implements ProfileStrategy {
       pendingData: null,
     } as any);
 
-    const request = await this.logHistory(
+    await this.logHistory(
       updatedProfile,
       ProfileStatusEnum.APPROVED,
       adminId,
       'Profile approved',
     );
-
-    await this.logFieldLevelChanges(request, profile, pendingData);
 
     return updatedProfile;
   }
@@ -446,31 +447,35 @@ export class B2BProfileStrategy implements ProfileStrategy {
     }
   }
 
-  async rejectProfile(id: string, reason: string | null, adminId?: string) {
-    const profile = await this.businessProfileRepository.findOne({
-      where: { id },
+  async rejectProfileRequest(
+    requestId: string,
+    reason: string | null,
+    adminId?: string,
+  ) {
+    const request = await this.changeRequestRepository.findOne({
+      where: { id: requestId },
     });
 
-    if (!profile) {
-      throw new HttpException('Profile not found', HttpStatus.NOT_FOUND);
+    if (!request) {
+      throw new HttpException('request not found', HttpStatus.NOT_FOUND);
     }
 
-    const updatedProfile = await this.businessProfileRepository.save({
-      ...profile,
-      status: ProfileStatusEnum.REJECTED,
-      isApproved: false,
-      rejectionReason: reason,
-    });
+    // const updatedProfile = await this.businessProfileRepository.save({
+    //   ...profile,
+    //   status: ProfileStatusEnum.REJECTED,
+    //   isApproved: false,
+    //   rejectionReason: reason,
+    // });
 
     await this.logHistory(
-      updatedProfile,
+      request.businessProfile,
       ProfileStatusEnum.REJECTED,
       adminId,
       reason,
-      profile.pendingData,
+      request.snapshot,
     );
 
-    return updatedProfile;
+    return request;
   }
 
   async getHistory(profileId: string) {

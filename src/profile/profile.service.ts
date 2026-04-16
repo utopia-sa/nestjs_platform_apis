@@ -69,12 +69,12 @@ export class ProfileService {
     return this.b2bStrategy.getAgentProfileById(id);
   }
 
-  approveProfile(id: string, adminId: string) {
-    return this.b2bStrategy.approveProfile(id, adminId);
+  approveProfileRequest(requestId: string, adminId: string) {
+    return this.b2bStrategy.approveProfileRequest(requestId, adminId);
   }
 
-  rejectProfile(id: string, reason: string) {
-    return this.b2bStrategy.rejectProfile(id, reason);
+  rejectProfileRequest(requestId: string, reason: string) {
+    return this.b2bStrategy.rejectProfileRequest(requestId, reason);
   }
 
   getProfileHistory(id: string) {

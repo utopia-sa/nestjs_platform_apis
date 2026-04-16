@@ -129,7 +129,7 @@ export class ProfileController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.ADMIN)
   approveProfile(@Param('id') id: string, @User() user: JwtPayload) {
-    return this.profileService.approveProfile(id, user.id);
+    return this.profileService.approveProfileRequest(id, user.id);
   }
 
   @Patch('agents-profiles/:id/reject')
@@ -141,7 +141,10 @@ export class ProfileController {
     @Param('id') id: string,
     @Body() rejectProfileDto: RejectProfileDto,
   ) {
-    return this.profileService.rejectProfile(id, rejectProfileDto.reason);
+    return this.profileService.rejectProfileRequest(
+      id,
+      rejectProfileDto.reason,
+    );
   }
 
   @Get('agents-profiles/:id/history')
