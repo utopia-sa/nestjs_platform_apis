@@ -116,7 +116,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     const updatedProfile = await this.updateUserBusinessProfileRecord(
       existingProfile.id,
       {
-        status: ProfileStatusEnum.UPDATED,
+        status: ProfileStatusEnum.UPDATE,
         pendingData: mergedPendingData,
         rejectionReason: null,
       } as Partial<BusinessProfileEntity>,
@@ -126,7 +126,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     // Initial summary log with snapshot
     const request = await this.logHistory(
       updatedProfile,
-      ProfileStatusEnum.UPDATED,
+      ProfileStatusEnum.UPDATE,
       user.id,
       'Submitted profile changes',
       mergedPendingData,
@@ -226,14 +226,14 @@ export class B2BProfileStrategy implements ProfileStrategy {
       existingProfile.id,
       {
         pendingData,
-        status: ProfileStatusEnum.UPDATED,
+        status: ProfileStatusEnum.UPDATE,
       },
     );
 
     // Initial summary log
     const request = await this.logHistory(
       updatedProfile,
-      ProfileStatusEnum.UPDATED,
+      ProfileStatusEnum.UPDATE,
       user.id,
       'Uploaded new certificate',
       pendingData,
@@ -487,7 +487,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     let request = await requestRepo.findOne({
       where: {
         businessProfile: { id: profile.id },
-        status: In([ProfileStatusEnum.INIT, ProfileStatusEnum.UPDATED]),
+        status: In([ProfileStatusEnum.INIT, ProfileStatusEnum.UPDATE]),
       },
       order: { createdDate: 'DESC' },
     });
