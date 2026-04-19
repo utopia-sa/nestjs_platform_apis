@@ -19,6 +19,7 @@ export class ProfileChangeRequestEntity extends BaseEntity {
     type: 'enum',
     enum: ProfileStatusEnum,
     enumName: 'profile_status_enum',
+    nullable: true,
   })
   status: ProfileStatusEnum;
 

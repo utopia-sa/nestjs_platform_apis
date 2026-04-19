@@ -68,6 +68,7 @@ export class BusinessProfileEntity extends BaseEntity {
     enum: ProfileStatusEnum,
     enumName: 'profile_status_enum',
     default: ProfileStatusEnum.INIT,
+    nullable: true,
   })
   status: ProfileStatusEnum;
 
