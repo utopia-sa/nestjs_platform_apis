@@ -116,7 +116,10 @@ export class B2BProfileStrategy implements ProfileStrategy {
     const updatedProfile = await this.updateUserBusinessProfileRecord(
       existingProfile.id,
       {
-        status: ProfileStatusEnum.UPDATE,
+        status:
+          existingProfile.status === ProfileStatusEnum.INIT
+            ? ProfileStatusEnum.INIT_UPDATE
+            : ProfileStatusEnum.UPDATE,
         pendingData: mergedPendingData,
         rejectionReason: null,
       } as Partial<BusinessProfileEntity>,
@@ -126,7 +129,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
     // Initial summary log with snapshot
     const request = await this.logHistory(
       updatedProfile,
-      ProfileStatusEnum.UPDATE,
+      existingProfile.status === ProfileStatusEnum.INIT
+        ? ProfileStatusEnum.INIT_UPDATE
+        : ProfileStatusEnum.UPDATE,
       user.id,
       'Submitted profile changes',
       mergedPendingData,
