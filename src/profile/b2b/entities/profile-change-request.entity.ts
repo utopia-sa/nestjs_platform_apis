@@ -36,6 +36,9 @@ export class ProfileChangeRequestEntity extends BaseEntity {
   @Column({ type: 'jsonb', nullable: true })
   snapshot: UpdateBusinessProfileDto;
 
+  @Column({ type: 'jsonb', nullable: true })
+  prevSnapShot: UpdateBusinessProfileDto;
+
   @OneToMany(() => ProfileChangeFieldEntity, (field) => field.request)
   fields: ProfileChangeFieldEntity[];
 }

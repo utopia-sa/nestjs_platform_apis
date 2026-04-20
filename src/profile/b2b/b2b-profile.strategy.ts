@@ -55,6 +55,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
       'Initial profile creation',
       undefined,
       manager,
+      undefined,
     );
 
     return savedProfile;
@@ -136,6 +137,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
       'Submitted profile changes',
       mergedPendingData,
       entityManager,
+      this.extractProfileSnapshot(existingProfile),
     );
 
     // Detailed field-level logs
@@ -242,6 +244,8 @@ export class B2BProfileStrategy implements ProfileStrategy {
       user.id,
       'Uploaded new certificate',
       pendingData,
+      undefined,
+      this.extractProfileSnapshot(existingProfile),
     );
 
     // Detailed log for the certificate change
@@ -484,6 +488,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     reason?: string | null,
     snapshot?: UpdateBusinessProfileDto,
     manager?: EntityManager,
+    prevSnapShot?: UpdateBusinessProfileDto,
   ) {
     const requestRepo = manager
       ? manager.getRepository(ProfileChangeRequestEntity)
@@ -511,6 +516,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
           ...snapshot,
         } as UpdateBusinessProfileDto;
       }
+      if (prevSnapShot && !request.prevSnapShot) {
+        request.prevSnapShot = prevSnapShot;
+      }
     } else {
       request = requestRepo.create({
         businessProfile: { id: profile.id },
@@ -518,9 +526,27 @@ export class B2BProfileStrategy implements ProfileStrategy {
         performedBy: performedByUserId ? { id: performedByUserId } : undefined,
         reason,
         snapshot,
+        prevSnapShot,
       });
     }
 
     return await requestRepo.save(request);
+  }
+
+  private extractProfileSnapshot(
+    profile: BusinessProfileEntity,
+  ): UpdateBusinessProfileDto {
+    return {
+      name: profile.name,
+      phone: profile.phone,
+      jobTitle: profile.jobTitle,
+      companyName: profile.companyName,
+      companyCountry: profile.companyCountry?.id,
+      companyCity: profile.companyCity?.id,
+      companyPostalCode: profile.companyPostalCode,
+      companyAddress: profile.companyAddress,
+      certificateId: profile.certificate?.id,
+      certificateUrl: profile.certificateUrl,
+    };
   }
 }
