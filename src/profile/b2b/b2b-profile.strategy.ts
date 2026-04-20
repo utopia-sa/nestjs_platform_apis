@@ -89,11 +89,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
     );
 
     if (
-      existingProfile.status !== ProfileStatusEnum.INIT &&
-      existingProfile.status !== ProfileStatusEnum.REJECTED
+      existingProfile.status === ProfileStatusEnum.INIT_UPDATE ||
+      existingProfile.status === ProfileStatusEnum.UPDATE
     ) {
       throw new HttpException(
-        'Profile already submitted or approved',
+        'Profile already updating just wait for admin response ',
         HttpStatus.BAD_REQUEST,
       );
     }
