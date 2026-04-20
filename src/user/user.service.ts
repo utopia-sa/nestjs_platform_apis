@@ -277,12 +277,15 @@ export class UserService {
   }
 
   toUserResponse(user: UserEntity, platformName: PlatformEnum) {
-    console.log(user.role);
     const hasAccess = user.role?.allowedPlatforms?.some(
       (p) => p.name === platformName,
     );
+
     if (!hasAccess) {
-      throw new Error(`User does not have access to platform ${platformName}`);
+      throw new HttpException(
+        `User does not have access to platform ${platformName}`,
+        HttpStatus.FORBIDDEN,
+      );
     }
 
     const userResponse = new UserResponseDto();

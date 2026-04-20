@@ -25,24 +25,22 @@ export class B2BUserStrategy implements UserStrategy {
       ? manager.getRepository(UserEntity)
       : this.userRepository;
 
-    const role = await roleRepo.findOneBy({
-      name: RoleEnum.AGENT,
+    const role = await roleRepo.findOne({
+      where: { name: RoleEnum.AGENT },
+      relations: { allowedPlatforms: true },
     });
     if (!role) throw new Error(`Role ${RoleEnum.AGENT} not found`);
 
-    let userEntity = await userRepo.findOneBy({ identifier: user.identifier });
+    let userRecord = await userRepo.findOneBy({ identifier: user.identifier });
 
-    if (!userEntity) {
-      userEntity = userRepo.create({
+    if (!userRecord) {
+      userRecord = userRepo.create({
         ...user,
         role: role,
       });
-      userEntity = await userRepo.save(userEntity);
     } else {
-      userEntity.role = role;
-      await userRepo.save(userEntity);
+      userRecord.role = role;
     }
-
-    return userEntity;
+    return await userRepo.save(userRecord);
   }
 }
