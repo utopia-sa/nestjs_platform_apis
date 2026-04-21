@@ -71,6 +71,7 @@
     "libphonenumber-js": "^1.12.17",
     "multer": "^2.0.2",
     "nest-winston": "^1.10.2",
+    "nestjs-formdata-interceptor": "^1.7.0",
     "nodemailer": "^7.0.10",
     "openai": "^5.23.0",
     "passport": "^0.7.0",

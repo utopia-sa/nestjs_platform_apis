@@ -1,6 +1,7 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, ValidateIf } from 'class-validator';
 import { CreateBusinessProfileDto } from './create-b2b-profile.dto';
+import { IsFileData, FileData, HasMimeType } from 'nestjs-formdata-interceptor';
 
 export class UpdateBusinessProfileDto extends PartialType(
   CreateBusinessProfileDto,
@@ -24,4 +25,15 @@ export class UpdateBusinessProfileDto extends PartialType(
 
   @IsOptional()
   certificateId?: string;
+
+  @IsOptional()
+  @IsFileData()
+  // @HasMimeType(['application/pdf'])
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    description: 'Company certificate file (PDF only)',
+    required: false,
+  })
+  certificate?: FileData;
 }

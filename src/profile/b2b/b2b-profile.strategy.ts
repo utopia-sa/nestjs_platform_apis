@@ -99,6 +99,24 @@ export class B2BProfileStrategy implements ProfileStrategy {
       );
     }
 
+    if (updateProfileDto.certificate) {
+      const uploadedAsset = await this.uploadAsset.uploadCompanyCertificates(
+        {
+          buffer: updateProfileDto.certificate.buffer,
+          originalname: updateProfileDto.certificate.originalFileName,
+          mimetype: updateProfileDto.certificate.mimetype as string,
+          size: updateProfileDto.certificate.fileSize,
+          encoding: updateProfileDto.certificate.encoding,
+        } as Express.Multer.File,
+        userId,
+      );
+      updateProfileDto.certificateId = uploadedAsset.id;
+      updateProfileDto.certificateUrl = uploadedAsset.url;
+    }
+
+    // Delete the file object from DTO before calculating diff to avoid comparing it
+    delete (updateProfileDto as any).certificate;
+
     // Calculate dynamic diff between existing profile and incoming DTO
     const diff = this.getDynamicDiff(existingProfile, updateProfileDto);
 

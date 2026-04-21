@@ -10,6 +10,8 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { FormdataInterceptor } from 'nestjs-formdata-interceptor';
+import { NestedFormDataInterceptor } from 'src/common/interceptors/nested-form-data.interceptor';
 import { User } from '../auth/decorators/user.decorator';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
@@ -42,6 +44,43 @@ export class ProfileController {
   @Patch()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth('Authorization')
+  @UseInterceptors(new FormdataInterceptor(), NestedFormDataInterceptor)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        platform: { type: 'string', enum: ['B2B', 'B2C'] },
+        businessProfile: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            phone: { type: 'string' },
+            email: { type: 'string' },
+            jobTitle: { type: 'string' },
+            companyName: { type: 'string' },
+            companyCountry: { type: 'string' },
+            companyCity: { type: 'string' },
+            companyPostalCode: { type: 'string' },
+            companyAddress: { type: 'string' },
+            certificate: {
+              type: 'string',
+              format: 'binary',
+              description: 'Company certificate file (PDF only)',
+            },
+          },
+        },
+        personalProfile: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            phone: { type: 'string' },
+            email: { type: 'string' },
+          },
+        },
+      },
+    },
+  })
   updateProfile(
     @User() user: JwtPayload,
     @Body() updateProfileDto: UpdateProfileDto,

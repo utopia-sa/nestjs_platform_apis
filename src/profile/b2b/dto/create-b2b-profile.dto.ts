@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsOptional, IsNotEmpty, IsUUID } from 'class-validator';
+import { FileData, IsFileData } from 'nestjs-formdata-interceptor';
 
 export class CreateBusinessProfileDto {
   @IsString()
@@ -66,4 +67,8 @@ export class CreateBusinessProfileDto {
     example: '123 Main St',
   })
   companyAddress?: string;
+
+  // @IsFileData()
+  // @IsOptional()
+  // certificate?: FileData;
 }
