@@ -308,6 +308,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
       where: { status: Not(ProfileStatusEnum.INIT) },
       take: limit,
       skip: (offset - 1) * limit,
+      order: {
+        createdDate: 'DESC',
+      },
     });
 
     console.log(items);
