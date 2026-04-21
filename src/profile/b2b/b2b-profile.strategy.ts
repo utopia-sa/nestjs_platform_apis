@@ -460,11 +460,21 @@ export class B2BProfileStrategy implements ProfileStrategy {
   ) {
     const request = await this.changeRequestRepository.findOne({
       where: { id: requestId },
+      relations: { businessProfile: true },
     });
 
     if (!request) {
       throw new HttpException('request not found', HttpStatus.NOT_FOUND);
     }
+
+    const determineStatus =
+      request.businessProfile.status === ProfileStatusEnum.INIT_UPDATE
+        ? ProfileStatusEnum.REJECTED
+        : ProfileStatusEnum.APPROVED;
+
+    await this.businessProfileRepository.update(request.businessProfile.id, {
+      status: determineStatus,
+    });
 
     return await this.changeRequestRepository.update(requestId, {
       status: ProfileStatusEnum.REJECTED,
