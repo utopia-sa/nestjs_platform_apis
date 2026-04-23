@@ -77,7 +77,15 @@ export class QuotationsService {
         courseDetail: {
           course: { instituteBranch: { city: { country: true } } },
         },
-        accommodationDetail: { accommodation: true },
+        accommodationDetail: {
+          accommodation: {
+            accommodationType: true,
+            roomType: true,
+            bathroomType: true,
+            dietType: true,
+            instituteBranch: true,
+          },
+        },
         underAgeAccDetail: true,
         airportDetail: { airportFee: { airport: true } },
         travelInsDetail: { travelInsurance: true, travelInsuranceFee: true },
@@ -87,6 +95,9 @@ export class QuotationsService {
         toCurrency: true,
         order: true,
       },
+      order: { createdDate: 'DESC' },
+      take: limit,
+      skip: (offset - 1) * limit,
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
