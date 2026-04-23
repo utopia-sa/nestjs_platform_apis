@@ -87,7 +87,7 @@ export class QuotationsService {
           },
         },
         underAgeAccDetail: true,
-        airportDetail: { airportFee: { airport: true } },
+        airportDetail: { airportFee: { airport: true, type: true } },
         travelInsDetail: { travelInsurance: true, travelInsuranceFee: true },
         sessionalDetails: { sessionalFee: { type: true } },
         oneTimeDetails: { oneTimeFee: { type: true } },
