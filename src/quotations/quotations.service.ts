@@ -73,7 +73,7 @@ export class QuotationsService {
     const [items, total] = await this.quotationRepo.findAndCount({
       where: { user: { id: userId } },
       relations: {
-        user: true,
+        user: { profile: true, businessProfile: true },
         courseDetail: {
           course: { instituteBranch: { city: { country: true } } },
         },
