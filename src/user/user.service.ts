@@ -290,7 +290,9 @@ export class UserService {
 
     const userResponse = new UserResponseDto();
     userResponse.id = user.id;
-    userResponse.name = user.profile.name ?? user.businessProfile.name;
+    console.log(user.profile?.name);
+    console.log(user.businessProfile?.name);
+    userResponse.name = user.profile?.name ?? user.businessProfile?.name;
     userResponse.identifier = user.identifier;
     userResponse.email = isEmail(user.identifier) ? user.identifier : null;
     userResponse.phone = isPhoneNumber(user.identifier)
