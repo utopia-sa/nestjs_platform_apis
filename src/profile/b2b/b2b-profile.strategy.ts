@@ -223,6 +223,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
         companyCity: true,
       },
     });
+
     if (!existingProfile) {
       throw new HttpException(
         'No profile found for the current user',

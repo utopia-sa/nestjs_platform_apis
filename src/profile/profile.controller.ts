@@ -24,6 +24,7 @@ import {
   ApiBody,
   ApiConsumes,
   ApiOperation,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { RoleEnum } from 'src/user/role.enum';
 import { Roles } from 'src/auth/decorators/role.decorator';
@@ -138,13 +139,14 @@ export class ProfileController {
     return this.profileService.getAgentsProfilesUpdatesPreview(requestId);
   }
 
-  @Get('my-updates-preview/:requestId')
+  @Get('my-updates-preview')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(RoleEnum.AGENT)
+  @ApiQuery({ name: 'requestId', required: false, type: String })
   getMyUpdatesPreview(
     @User() user: JwtPayload,
-    @Param('requestId') requestId?: string,
+    @Query('requestId') requestId?: string,
   ) {
     return this.profileService.getMyProfileUpdateRequestPreview(
       user,
