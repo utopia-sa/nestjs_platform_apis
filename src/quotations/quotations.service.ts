@@ -110,6 +110,7 @@ export class QuotationsService {
         user: true,
         courseDetail: {
           course: true,
+          courseFee: true,
         },
         accommodationDetail: {
           accommodation: {
@@ -120,7 +121,9 @@ export class QuotationsService {
           },
         },
 
-        underAgeAccDetail: true,
+        underAgeAccDetail: {
+          underAgeAccommodation: true,
+        },
         airportDetail: {
           airportFee: { type: true, airport: true },
         },
@@ -171,6 +174,7 @@ export class QuotationsService {
         HttpStatus.BAD_REQUEST,
       );
     }
+    console.log(quotation.underAgeAccDetail);
 
     const newOrder = this.orderRepo.create({
       clientFullName: quotation.clientFullName,
