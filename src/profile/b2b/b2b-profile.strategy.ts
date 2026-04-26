@@ -297,6 +297,36 @@ export class B2BProfileStrategy implements ProfileStrategy {
     return mapProfileUpdateRequestToProfileShape(request);
   }
 
+  async getMyProfileUpdateRequestPreview(user: JwtPayload, requestId?: string) {
+    const { id } = user;
+
+    if (!requestId) {
+      return await this.getUserBusinessProfileRecord(id);
+    }
+
+    const request = await this.changeRequestRepository.findOne({
+      where: { id: requestId, businessProfile: { user: { id } } },
+      relations: {
+        businessProfile: {
+          companyCity: true,
+          companyCountry: true,
+          certificate: true,
+          user: true,
+        },
+        fields: true,
+      },
+    });
+
+    if (!request) {
+      throw new HttpException(
+        'Profile change request not found',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    return mapProfileUpdateRequestToProfileShape(request);
+  }
+
   async getAgentsProfiles(queryParams: PaginationQueryDto) {
     const { limit, offset } = queryParams;
     const [items, total] = await this.businessProfileRepository.findAndCount({

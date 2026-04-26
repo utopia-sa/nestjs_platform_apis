@@ -61,6 +61,10 @@ export class ProfileService {
     return this.b2bStrategy.getAgentsProfilesUpdatesPreview(requestId);
   }
 
+  getMyProfileUpdateRequestPreview(user: JwtPayload, requestId?: string) {
+    return this.b2bStrategy.getMyProfileUpdateRequestPreview(user, requestId);
+  }
+
   getAgentsProfilesUpdates(queryParams: PaginationQueryDto) {
     return this.b2bStrategy.getAgentsProfilesUpdates(queryParams);
   }

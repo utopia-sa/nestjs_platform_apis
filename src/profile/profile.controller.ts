@@ -138,6 +138,20 @@ export class ProfileController {
     return this.profileService.getAgentsProfilesUpdatesPreview(requestId);
   }
 
+  @Get('my-updates-preview/:requestId')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.AGENT)
+  getMyUpdatesPreview(
+    @User() user: JwtPayload,
+    @Param('requestId') requestId?: string,
+  ) {
+    return this.profileService.getMyProfileUpdateRequestPreview(
+      user,
+      requestId,
+    );
+  }
+
   @Get('agents-profiles-updates')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
