@@ -140,7 +140,6 @@ export class B2BProfileStrategy implements ProfileStrategy {
             ? ProfileStatusEnum.INIT_UPDATE
             : ProfileStatusEnum.UPDATE,
         pendingData: mergedPendingData,
-        rejectionReason: null,
       } as Partial<BusinessProfileEntity>,
       entityManager,
     );
@@ -402,7 +401,6 @@ export class B2BProfileStrategy implements ProfileStrategy {
       status: ProfileStatusEnum.APPROVED,
       isApproved: true,
       approvedBy: { id: adminId },
-      rejectionReason: null,
       pendingData: null,
     });
 

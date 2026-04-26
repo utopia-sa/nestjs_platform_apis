@@ -30,6 +30,5 @@ export function mapProfileUpdateRequestToProfileShape(
           name: pendingData.companyCountryName,
         } as CountryEntity)
       : profile.companyCountry,
-    rejectionReason: item.performingComment || undefined,
   } as BusinessProfileEntity;
 }
