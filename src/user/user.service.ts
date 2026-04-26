@@ -302,9 +302,6 @@ export class UserService {
     userResponse.role = user.role?.name as RoleEnum;
     userResponse.platform = platformName;
     userResponse.b2bProfileStatus = user.businessProfile?.status || null;
-    userResponse.rejectionResponse =
-      user.businessProfile?.rejectionReason || null;
-
     return userResponse;
   }
 

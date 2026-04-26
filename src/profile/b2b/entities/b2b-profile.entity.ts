@@ -72,8 +72,8 @@ export class BusinessProfileEntity extends BaseEntity {
   })
   status: ProfileStatusEnum;
 
-  @Column({ type: 'text', nullable: true })
-  rejectionReason: string | null;
+  // @Column({ type: 'text', nullable: true })
+  // rejectionReason: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
   pendingData: any;

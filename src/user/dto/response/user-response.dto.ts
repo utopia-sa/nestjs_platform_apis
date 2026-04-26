@@ -28,7 +28,4 @@ export class UserResponseDto {
 
   @ApiProperty({ required: false })
   b2bProfileStatus: ProfileStatusEnum | null;
-
-  @ApiProperty({ required: false })
-  rejectionResponse: string | null;
 }
