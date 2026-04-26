@@ -495,6 +495,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
 
     await this.businessProfileRepository.update(request.businessProfile.id, {
       status: determineStatus,
+      rejectionReason: reason ?? undefined,
     });
 
     return await this.changeRequestRepository.update(requestId, {
