@@ -258,7 +258,7 @@ export class QuotationsService {
 
     // Link the order back to the quotation
     quotation.order = savedOrder;
-    quotation.status = QuotationStatusEnum.Confirmed;
+    quotation.status = QuotationStatusEnum.Booked;
     await this.quotationRepo.save(quotation);
 
     return savedOrder;
@@ -273,14 +273,14 @@ export class QuotationsService {
       throw new HttpException('Quotation not found', HttpStatus.NOT_FOUND);
     }
 
-    if (quotation.status != QuotationStatusEnum.Created) {
+    if (quotation.status != QuotationStatusEnum.Quotation) {
       throw new HttpException(
         'Quotation already confirmed or rejected',
         HttpStatus.BAD_REQUEST,
       );
     }
 
-    quotation.status = QuotationStatusEnum.Rejected;
+    quotation.status = QuotationStatusEnum.Cancelled;
     await this.quotationRepo.save(quotation);
     return quotation;
   }

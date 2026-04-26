@@ -49,7 +49,7 @@ export class QuotationEntity extends BaseEntity {
   @Column({ nullable: false })
   referenceNumber: string;
 
-  @Column({ default: QuotationStatusEnum.Created })
+  @Column({ default: QuotationStatusEnum.Quotation })
   status: QuotationStatusEnum;
 
   @Column({ nullable: false })
