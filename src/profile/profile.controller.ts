@@ -194,4 +194,12 @@ export class ProfileController {
   getProfileHistory(@Param('id') id: string) {
     return this.profileService.getProfileHistory(id);
   }
+
+  @Get('my-requests')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.AGENT)
+  @ApiBearerAuth('Authorization')
+  getMyRequests(@User() user: JwtPayload) {
+    return this.profileService.getMyRequests(user);
+  }
 }

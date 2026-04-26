@@ -581,4 +581,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       certificateUrl: profile.certificateUrl,
     };
   }
+
+  async getMyRequests(userId: string) {
+    return await this.changeRequestRepository.find({
+      where: { businessProfile: { user: { id: userId } } },
+      order: { createdDate: 'DESC' },
+    });
+  }
 }

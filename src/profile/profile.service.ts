@@ -80,4 +80,9 @@ export class ProfileService {
   getProfileHistory(id: string) {
     return this.b2bStrategy.getHistory(id);
   }
+
+  getMyRequests(user: JwtPayload) {
+    const { id } = user;
+    return this.b2bStrategy.getMyRequests(id);
+  }
 }
