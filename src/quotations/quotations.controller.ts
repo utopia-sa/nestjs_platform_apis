@@ -78,4 +78,11 @@ export class QuotationsController {
   convertToOrder(@Param('id') id: string) {
     return this.quotationsService.convertToOrder(id);
   }
+
+  @Post(':id/cancel')
+  @Roles(RoleEnum.AGENT)
+  @DenyRoles(RoleEnum.ADMIN, RoleEnum.USER)
+  rejectQuotation(@User() user: JwtPayload, @Param('id') id: string) {
+    return this.quotationsService.rejectQuotation(user, id);
+  }
 }

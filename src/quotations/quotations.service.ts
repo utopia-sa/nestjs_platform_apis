@@ -264,6 +264,27 @@ export class QuotationsService {
     return savedOrder;
   }
 
+  async rejectQuotation(user: JwtPayload, quotationId: string) {
+    const { id } = user;
+    const quotation = await this.quotationRepo.findOne({
+      where: { id: quotationId, user: { id } },
+    });
+    if (!quotation) {
+      throw new HttpException('Quotation not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (quotation.status != QuotationStatusEnum.Created) {
+      throw new HttpException(
+        'Quotation already confirmed or rejected',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    quotation.status = QuotationStatusEnum.Rejected;
+    await this.quotationRepo.save(quotation);
+    return quotation;
+  }
+
   private mapDtoToEntityProperties(
     userInfo: JwtPayload,
     dto: CreateQuotationDto,
