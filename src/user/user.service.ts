@@ -290,18 +290,16 @@ export class UserService {
 
     const userResponse = new UserResponseDto();
     userResponse.id = user.id;
-    console.log(user.profile?.name);
-    console.log(user.businessProfile?.name);
     userResponse.name = user.profile?.name ?? user.businessProfile?.name;
     userResponse.identifier = user.identifier;
     userResponse.email = isEmail(user.identifier) ? user.identifier : null;
     userResponse.phone = isPhoneNumber(user.identifier)
       ? user.identifier
       : null;
-
     userResponse.role = user.role?.name as RoleEnum;
     userResponse.platform = platformName;
     userResponse.b2bProfileStatus = user.businessProfile?.status || null;
+    // refresh heroku
     return userResponse;
   }
 
