@@ -120,6 +120,26 @@ export class B2BProfileStrategy implements ProfileStrategy {
     // Calculate dynamic diff between existing profile and incoming DTO
     const diff = this.getDynamicDiff(existingProfile, updateProfileDto);
 
+    // Check if the user has ever had an approved request
+    // const hasBeenAccepted = await entityManager
+    //   .getRepository(ProfileChangeRequestEntity)
+    //   .exists({
+    //     where: {
+    //       businessProfile: { id: existingProfile.id },
+    //       status: ProfileStatusEnum.APPROVED,
+    //     },
+    //   });
+    const hasBeenAccepted = await this.changeRequestRepository.exists({
+      where: {
+        businessProfile: { id: existingProfile.id },
+        status: ProfileStatusEnum.APPROVED,
+      },
+    });
+
+    const targetStatus = hasBeenAccepted
+      ? ProfileStatusEnum.UPDATE
+      : ProfileStatusEnum.INIT_UPDATE;
+
     // If there's an existing pendingData, merge the new diff
     // We only need the new values for pendingData
     const diffValuesonly = Object.keys(diff).reduce((acc, key) => {
@@ -135,10 +155,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     const updatedProfile = await this.updateUserBusinessProfileRecord(
       existingProfile.id,
       {
-        status:
-          existingProfile.status === ProfileStatusEnum.INIT
-            ? ProfileStatusEnum.INIT_UPDATE
-            : ProfileStatusEnum.UPDATE,
+        status: targetStatus,
         pendingData: mergedPendingData,
       } as Partial<BusinessProfileEntity>,
       entityManager,
@@ -147,9 +164,7 @@ export class B2BProfileStrategy implements ProfileStrategy {
     // Initial summary log with snapshot
     const request = await this.logHistory(
       updatedProfile,
-      existingProfile.status === ProfileStatusEnum.INIT
-        ? ProfileStatusEnum.INIT_UPDATE
-        : ProfileStatusEnum.UPDATE,
+      targetStatus,
       user.id,
       'Submitted profile changes',
       mergedPendingData,
@@ -242,6 +257,18 @@ export class B2BProfileStrategy implements ProfileStrategy {
     );
     const existingProfile = await this.getUserBusinessProfileRecord(userId);
 
+    // Check if the user has ever had an approved request
+    const hasBeenAccepted = await this.changeRequestRepository.exists({
+      where: {
+        businessProfile: { id: existingProfile.id },
+        status: ProfileStatusEnum.APPROVED,
+      },
+    });
+
+    const targetStatus = hasBeenAccepted
+      ? ProfileStatusEnum.UPDATE
+      : ProfileStatusEnum.INIT_UPDATE;
+
     const pendingData = existingProfile.pendingData || {};
     pendingData.certificateId = uploadedAsset.id;
     pendingData.certificateUrl = uploadedAsset.url;
@@ -250,14 +277,14 @@ export class B2BProfileStrategy implements ProfileStrategy {
       existingProfile.id,
       {
         pendingData,
-        status: ProfileStatusEnum.UPDATE,
+        status: targetStatus,
       },
     );
 
     // Initial summary log
     const request = await this.logHistory(
       updatedProfile,
-      ProfileStatusEnum.UPDATE,
+      targetStatus,
       user.id,
       'Uploaded new certificate',
       pendingData,
