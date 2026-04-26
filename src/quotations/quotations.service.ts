@@ -19,6 +19,7 @@ import { QuotationOneTimeDetailEntity } from './entities/quotation-one-time-deta
 import { generateReference } from 'src/utils/ref-number.util';
 import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
 import { QuotationStatusEnum } from './quptation-status.enum';
+import { QuotationStatusFilterAndPaginationDto } from './dto/query/quotation-status-filter-and-pagination.dto';
 
 @Injectable()
 export class QuotationsService {
@@ -64,14 +65,14 @@ export class QuotationsService {
 
   async findAllByUserId(
     user: JwtPayload,
-    query: PaginationQueryDto,
+    query: QuotationStatusFilterAndPaginationDto,
   ): Promise<PaginationResponseDto<QuotationEntity>> {
     const userId = user.id;
 
-    const { limit = 10, offset = 0 } = query;
+    const { limit = 10, offset = 0, status } = query;
 
     const [items, total] = await this.quotationRepo.findAndCount({
-      where: { user: { id: userId } },
+      where: { user: { id: userId }, status: status },
       relations: {
         user: { profile: true, businessProfile: true },
         courseDetail: {

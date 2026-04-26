@@ -23,6 +23,7 @@ import { OptionalAuthGuard } from '../auth/guards/optional.guard';
 import { Public } from '../auth/decorators/public.decorator';
 import { DenyRoles } from 'src/auth/decorators/deny-roles.decorator';
 import { PaginationQueryDto } from 'src/common';
+import { QuotationStatusFilterAndPaginationDto } from './dto/query/quotation-status-filter-and-pagination.dto';
 
 @ApiTags('quotations')
 @Controller('quotations')
@@ -51,7 +52,10 @@ export class QuotationsController {
   @Get('user')
   @Roles(RoleEnum.AGENT)
   @DenyRoles(RoleEnum.ADMIN, RoleEnum.USER)
-  findAllByUser(@User() user: JwtPayload, @Query() query: PaginationQueryDto) {
+  findAllByUser(
+    @User() user: JwtPayload,
+    @Query() query: QuotationStatusFilterAndPaginationDto,
+  ) {
     return this.quotationsService.findAllByUserId(user, query);
   }
 
