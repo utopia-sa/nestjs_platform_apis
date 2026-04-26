@@ -75,6 +75,7 @@ export class QuotationsController {
   }
 
   @Post(':id/convert-to-order')
+  @Public()
   convertToOrder(@Param('id') id: string) {
     return this.quotationsService.convertToOrder(id);
   }
