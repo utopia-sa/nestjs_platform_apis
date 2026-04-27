@@ -56,4 +56,14 @@ export class UserEntity extends BaseEntity {
 
   @OneToOne(() => BusinessProfileEntity, (profile) => profile.user)
   businessProfile: BusinessProfileEntity;
+
+  @ManyToOne(() => UserEntity, (user) => user.createdUsers, { nullable: true })
+  @JoinColumn({ name: 'created_by_id' })
+  createdBy: UserEntity;
+
+  @OneToMany(() => UserEntity, (user) => user.createdBy)
+  createdUsers: UserEntity[];
+
+  @Column({ default: true })
+  isActive: boolean;
 }

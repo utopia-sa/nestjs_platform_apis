@@ -116,6 +116,17 @@ export class UserService {
     });
   }
 
+  async findUserByIdWithProfileAndCompany(id: string) {
+    return await this.userRepository.findOne({
+      where: { id: id },
+      relations: {
+        role: { allowedPlatforms: true },
+        profile: true,
+        businessProfile: true,
+      },
+    });
+  }
+
   async findUserByIdWithChangeRequests(id: string) {
     return await this.userRepository.findOne({
       where: { id: id },

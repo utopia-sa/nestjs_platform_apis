@@ -27,7 +27,10 @@ export class BusinessProfileEntity extends BaseEntity {
   email: string;
 
   @Column({ nullable: true })
-  jobTitle: string;
+  jobTitle?: string;
+
+  @Column({ nullable: true })
+  office?: string;
 
   @ManyToOne(() => CompanyEntity, (company) => company.profiles, {
     nullable: true,
