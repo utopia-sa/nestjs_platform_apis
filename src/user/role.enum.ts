@@ -1,10 +1,10 @@
 import { PlatformEnum } from '../auth/platform.enum';
 
 export enum RoleEnum {
-  ADMIN = 'Admin',
-  USER = 'User',
-  AGENT = 'Agent',
-  ORGANIZATION_ADMIN = 'OrganizationAdmin',
+  ADMIN = 'admin',
+  USER = 'user',
+  AGENT = 'agent',
+  ORGANIZATION_ADMIN = 'organization_admin',
 }
 
 export const ROLE_PLATFORM_ACCESS: Record<RoleEnum, PlatformEnum[]> = {
