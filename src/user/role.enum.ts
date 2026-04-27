@@ -4,6 +4,7 @@ export enum RoleEnum {
   ADMIN = 'Admin',
   USER = 'User',
   AGENT = 'Agent',
+  ORGANIZATION_ADMIN = 'OrganizationAdmin',
 }
 
 export const ROLE_PLATFORM_ACCESS: Record<RoleEnum, PlatformEnum[]> = {
@@ -14,4 +15,5 @@ export const ROLE_PLATFORM_ACCESS: Record<RoleEnum, PlatformEnum[]> = {
   ],
   [RoleEnum.USER]: [PlatformEnum.B2C],
   [RoleEnum.AGENT]: [PlatformEnum.B2B],
+  [RoleEnum.ORGANIZATION_ADMIN]: [PlatformEnum.B2B],
 };

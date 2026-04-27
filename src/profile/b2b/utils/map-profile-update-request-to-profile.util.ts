@@ -21,18 +21,25 @@ export function mapProfileUpdateRequestToProfileShape(
     ...pendingData,
     id: item.id,
     status: item.status,
-    companyCity: pendingData.companyCity
-      ? ({
-          id: pendingData.companyCity,
-          name: pendingData.companyCityName,
-        } as CityEntity)
-      : profile.companyCity,
-    companyCountry: pendingData.companyCountry
-      ? ({
-          id: pendingData.companyCountry,
-          name: pendingData.companyCountryName,
-        } as CountryEntity)
-      : profile.companyCountry,
+    company: {
+      ...profile.company,
+      city: pendingData.companyCity
+        ? ({
+            id: pendingData.companyCity,
+            name: pendingData.companyCityName,
+          } as CityEntity)
+        : profile.company?.city,
+      country: pendingData.companyCountry
+        ? ({
+            id: pendingData.companyCountry,
+            name: pendingData.companyCountryName,
+          } as CountryEntity)
+        : profile.company?.country,
+      name: pendingData.companyName || profile.company?.name,
+      address: pendingData.companyAddress || profile.company?.address,
+      postalCode: pendingData.companyPostalCode || profile.company?.postalCode,
+      certificateUrl: pendingData.certificateUrl || profile.company?.certificateUrl,
+    },
     rejectionReason: item.performingComment,
   } as BusinessProfileWithMeta;
 }

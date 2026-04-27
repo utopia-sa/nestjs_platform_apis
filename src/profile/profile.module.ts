@@ -8,6 +8,7 @@ import { B2CProfileEntity } from './b2c/entities/b2c-profile.entity';
 import { BusinessProfileEntity } from './b2b/entities/b2b-profile.entity';
 import { ProfileChangeRequestEntity } from './b2b/entities/profile-change-request.entity';
 import { ProfileChangeFieldEntity } from './b2b/entities/profile-change-field.entity';
+import { CompanyEntity } from './b2b/entities/company.entity';
 import { ProfileController } from './profile.controller';
 import { UserModule } from '../user/user.module';
 
@@ -18,6 +19,7 @@ import { UserModule } from '../user/user.module';
       BusinessProfileEntity,
       ProfileChangeRequestEntity,
       ProfileChangeFieldEntity,
+      CompanyEntity,
     ]),
     UploadAssetsModule,
     UserModule,

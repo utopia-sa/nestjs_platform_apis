@@ -13,6 +13,7 @@ import { CountryEntity } from 'src/location/entitites/country.entity';
 import { CityEntity } from 'src/location/entitites/city.entity';
 import { ProfileStatusEnum } from '../profile-status.enum';
 import { ProfileChangeRequestEntity } from './profile-change-request.entity';
+import { CompanyEntity } from './company.entity';
 
 @Entity('business_profiles')
 export class BusinessProfileEntity extends BaseEntity {
@@ -28,36 +29,18 @@ export class BusinessProfileEntity extends BaseEntity {
   @Column({ nullable: true })
   jobTitle: string;
 
-  @Column({ nullable: true })
-  companyName: string;
-
-  @Column({ nullable: true })
-  companyPostalCode: string;
-
-  @Column({ nullable: true })
-  companyAddress: string;
+  @ManyToOne(() => CompanyEntity, (company) => company.profiles, {
+    nullable: true,
+  })
+  @JoinColumn()
+  company: CompanyEntity;
 
   @Column({ nullable: false, default: false })
   isApproved: boolean;
 
-  @ManyToOne(() => CountryEntity, { nullable: true })
-  @JoinColumn()
-  companyCountry: CountryEntity;
-
-  @ManyToOne(() => CityEntity, { nullable: true })
-  @JoinColumn()
-  companyCity: CityEntity;
-
   @ManyToOne(() => UserEntity, { nullable: true })
   @JoinColumn()
   approvedBy: UserEntity;
-
-  @Column({ nullable: true })
-  certificateUrl: string;
-
-  @ManyToOne(() => AssetEntity, { nullable: true })
-  @JoinColumn()
-  certificate: AssetEntity;
 
   @OneToOne(() => UserEntity, (user) => user.businessProfile)
   @JoinColumn()

@@ -26,10 +26,10 @@ export class B2BUserStrategy implements UserStrategy {
       : this.userRepository;
 
     const role = await roleRepo.findOne({
-      where: { name: RoleEnum.AGENT },
+      where: { name: RoleEnum.ORGANIZATION_ADMIN },
       relations: { allowedPlatforms: true },
     });
-    if (!role) throw new Error(`Role ${RoleEnum.AGENT} not found`);
+    if (!role) throw new Error(`Role ${RoleEnum.ORGANIZATION_ADMIN} not found`);
 
     let userRecord = await userRepo.findOneBy({ identifier: user.identifier });
 

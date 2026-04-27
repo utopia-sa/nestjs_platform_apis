@@ -13,6 +13,7 @@ import { ProfileStatusEnum } from './profile-status.enum';
 import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
 import { ProfileChangeRequestEntity } from './entities/profile-change-request.entity';
 import { ProfileChangeFieldEntity } from './entities/profile-change-field.entity';
+import { CompanyEntity } from './entities/company.entity';
 import { AgentProfileUpdateDto } from './dto/responses/agent-profiles-updates.dto';
 import { mapAgentProfileUpdates } from './utils/map-agent-profile-update.util';
 import { mapProfileUpdateRequestToProfileShape } from './utils/map-profile-update-request-to-profile.util';
@@ -29,6 +30,9 @@ export class B2BProfileStrategy implements ProfileStrategy {
     @InjectRepository(ProfileChangeFieldEntity)
     private changeFieldRepository: Repository<ProfileChangeFieldEntity>,
 
+    @InjectRepository(CompanyEntity)
+    private companyRepository: Repository<CompanyEntity>,
+
     private uploadAsset: UploadAssetsService,
     private userService: UserService,
   ) {}
@@ -42,11 +46,19 @@ export class B2BProfileStrategy implements ProfileStrategy {
       ? manager.getRepository(BusinessProfileEntity)
       : this.businessProfileRepository;
 
+    const companyRepo = manager
+      ? manager.getRepository(CompanyEntity)
+      : this.companyRepository;
+
+    const company = await companyRepo.save(companyRepo.create({}));
+
     const ProfileEntityToSave = profileRepo.create({
       ...profileData,
       user: { id: userId },
+      company: { id: company.id },
     });
     const savedProfile = await profileRepo.save(ProfileEntityToSave);
+    savedProfile.company = company;
 
     await this.logHistory(
       savedProfile,
@@ -68,8 +80,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       },
       relations: {
         user: true,
-        companyCountry: true,
-        companyCity: true,
+        company: {
+          country: true,
+          city: true,
+          certificate: true,
+        },
       },
     });
   }
@@ -183,24 +198,15 @@ export class B2BProfileStrategy implements ProfileStrategy {
     return updatedProfile;
   }
 
-  private getDynamicDiff(existing: any, update: any): any {
+  private getDynamicDiff(existing: BusinessProfileEntity, update: any): any {
     const diff = {};
+    const existingFlat = this.extractProfileSnapshot(existing);
+
     for (const key of Object.keys(update)) {
       const newValue = update[key];
       if (newValue === undefined) continue;
 
-      let oldValue: any;
-
-      // Handle relations (Entity has object with ID, DTO has UUID string)
-      if (
-        existing[key] &&
-        typeof existing[key] === 'object' &&
-        existing[key].id
-      ) {
-        oldValue = existing[key].id;
-      } else {
-        oldValue = existing[key];
-      }
+      const oldValue = existingFlat[key];
 
       if (oldValue !== newValue) {
         diff[key] = { oldValue, newValue };
@@ -219,8 +225,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
         user: { id: userId },
       },
       relations: {
-        companyCountry: true,
-        companyCity: true,
+        company: {
+          country: true,
+          city: true,
+          certificate: true,
+        },
       },
     });
 
@@ -306,9 +315,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       where: { id: requestId },
       relations: {
         businessProfile: {
-          companyCity: true,
-          companyCountry: true,
-          certificate: true,
+          company: {
+            city: true,
+            country: true,
+            certificate: true,
+          },
           user: true,
         },
         fields: true,
@@ -336,9 +347,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       where: { id: requestId, businessProfile: { user: { id } } },
       relations: {
         businessProfile: {
-          companyCity: true,
-          companyCountry: true,
-          certificate: true,
+          company: {
+            city: true,
+            country: true,
+            certificate: true,
+          },
           user: true,
         },
         fields: true,
@@ -360,8 +373,10 @@ export class B2BProfileStrategy implements ProfileStrategy {
     const [items, total] = await this.businessProfileRepository.findAndCount({
       relations: {
         user: true,
-        companyCountry: true,
-        companyCity: true,
+        company: {
+          country: true,
+          city: true,
+        },
         changeRequests: true,
       },
       take: limit,
@@ -375,8 +390,10 @@ export class B2BProfileStrategy implements ProfileStrategy {
     const [items, total] = await this.changeRequestRepository.findAndCount({
       relations: {
         businessProfile: {
-          companyCity: true,
-          companyCountry: true,
+          company: {
+            city: true,
+            country: true,
+          },
           user: true,
         },
       },
@@ -402,9 +419,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       where: { id },
       relations: {
         user: true,
-        companyCountry: true,
-        companyCity: true,
-        certificate: true,
+        company: {
+          country: true,
+          city: true,
+          certificate: true,
+        },
         approvedBy: true,
       },
     });
@@ -421,9 +440,11 @@ export class B2BProfileStrategy implements ProfileStrategy {
       where: { id: requestId },
       relations: {
         businessProfile: {
-          companyCity: true,
-          companyCountry: true,
-          certificate: true,
+          company: {
+            city: true,
+            country: true,
+            certificate: true,
+          },
         },
       },
     });
@@ -442,20 +463,34 @@ export class B2BProfileStrategy implements ProfileStrategy {
       );
     }
 
+    const company = profile.company;
+
+    // Update Company
+    if (company) {
+      await this.companyRepository.save({
+        ...company,
+        name: pendingData.companyName || company.name,
+        address: pendingData.companyAddress || company.address,
+        postalCode: pendingData.companyPostalCode || company.postalCode,
+        country: pendingData.companyCountry
+          ? { id: pendingData.companyCountry }
+          : company.country,
+        city: pendingData.companyCity
+          ? { id: pendingData.companyCity }
+          : company.city,
+        certificate: pendingData.certificateId
+          ? { id: pendingData.certificateId }
+          : company.certificate,
+        certificateUrl: pendingData.certificateUrl || company.certificateUrl,
+      });
+    }
+
+    // Update Profile
     const updatedProfile = await this.businessProfileRepository.save({
       ...profile,
-      ...pendingData,
-      id: profile.id, // Ensure ID is preserved
-      companyCity: pendingData.companyCity
-        ? { id: pendingData.companyCity }
-        : profile.companyCity,
-      companyCountry: pendingData.companyCountry
-        ? { id: pendingData.companyCountry }
-        : profile.companyCountry,
-      certificate: pendingData.certificateId
-        ? { id: pendingData.certificateId }
-        : profile.certificate,
-      certificateUrl: pendingData.certificateUrl || profile.certificateUrl,
+      name: pendingData.name || profile.name,
+      phone: pendingData.phone || profile.phone,
+      jobTitle: pendingData.jobTitle || profile.jobTitle,
       status: ProfileStatusEnum.APPROVED,
       isApproved: true,
       approvedBy: { id: adminId },
@@ -492,36 +527,29 @@ export class B2BProfileStrategy implements ProfileStrategy {
       ? manager.getRepository(ProfileChangeFieldEntity)
       : this.changeFieldRepository;
 
+    const currentFlat = this.extractProfileSnapshot(currentProfile);
+
     for (const key of Object.keys(changes)) {
       const newValue = changes[key];
-      const label = fieldNameMap[key] || key;
-
-      let oldValue: any;
-      let displayOldValue: any;
-      let displayNewValue: any = newValue;
-
-      // Check if it's a relation field (companyCountry, companyCity, certificateId)
-      const relationKey = key.replace('Id', '');
-      const isRelation =
-        currentProfile[relationKey] &&
-        typeof currentProfile[relationKey] === 'object';
-
-      if (isRelation) {
-        oldValue = currentProfile[relationKey]?.id || null;
-        // Try to get a display name if available, otherwise use ID
-        displayOldValue =
-          currentProfile[relationKey]?.name ||
-          currentProfile[relationKey]?.url ||
-          oldValue;
-      } else {
-        oldValue = currentProfile[key];
-        displayOldValue = oldValue;
-      }
+      const oldValue = currentFlat[key];
 
       if (oldValue !== newValue) {
+        // For display purposes, we might want to get names instead of IDs for relations
+        // but for now keeping it consistent with the existing logic
+        let displayOldValue = oldValue;
+        let displayNewValue = newValue;
+
+        // Special handling for relation display names if available
+        if (key === 'companyCountry' || key === 'companyCity') {
+          const relationKey = key === 'companyCountry' ? 'country' : 'city';
+          displayOldValue = currentProfile.company?.[relationKey]?.name || oldValue;
+          // We don't easily have the new name here unless we fetch it, 
+          // so we'll stick to the ID for newValue if it's a UUID.
+        }
+
         const fieldRecord = fieldRepo.create({
           request,
-          fieldName: label,
+          fieldName: fieldNameMap[key] || key,
           oldValue: displayOldValue,
           newValue: displayNewValue,
         });
@@ -627,13 +655,13 @@ export class B2BProfileStrategy implements ProfileStrategy {
       name: profile.name,
       phone: profile.phone,
       jobTitle: profile.jobTitle,
-      companyName: profile.companyName,
-      companyCountry: profile.companyCountry?.id,
-      companyCity: profile.companyCity?.id,
-      companyPostalCode: profile.companyPostalCode,
-      companyAddress: profile.companyAddress,
-      certificateId: profile.certificate?.id,
-      certificateUrl: profile.certificateUrl,
+      companyName: profile.company?.name,
+      companyCountry: profile.company?.country?.id,
+      companyCity: profile.company?.city?.id,
+      companyPostalCode: profile.company?.postalCode,
+      companyAddress: profile.company?.address,
+      certificateId: profile.company?.certificate?.id,
+      certificateUrl: profile.company?.certificateUrl,
     };
   }
 

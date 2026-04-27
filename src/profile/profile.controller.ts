@@ -142,7 +142,7 @@ export class ProfileController {
   @Get('my-updates-preview')
   @ApiBearerAuth('Authorization')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.AGENT)
+  @Roles(RoleEnum.AGENT, RoleEnum.ORGANIZATION_ADMIN)
   @ApiQuery({ name: 'requestId', required: false, type: String })
   getMyUpdatesPreview(
     @User() user: JwtPayload,
@@ -213,7 +213,7 @@ export class ProfileController {
 
   @Get('my-requests')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.AGENT)
+  @Roles(RoleEnum.AGENT, RoleEnum.ORGANIZATION_ADMIN)
   @ApiBearerAuth('Authorization')
   getMyRequests(@User() user: JwtPayload) {
     return this.profileService.getMyRequests(user);
