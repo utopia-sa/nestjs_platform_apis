@@ -122,7 +122,7 @@ export class UserService {
       relations: {
         role: { allowedPlatforms: true },
         profile: true,
-        businessProfile: true,
+        businessProfile: { company: true },
       },
     });
   }

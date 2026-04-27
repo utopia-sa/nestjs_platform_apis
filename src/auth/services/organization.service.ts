@@ -38,7 +38,7 @@ export class OrganizationService {
         HttpStatus.FORBIDDEN,
       );
     }
-
+    console.log(admin.businessProfile.company);
     if (!admin.businessProfile?.company) {
       throw new HttpException(
         'Admin must have an associated company',
@@ -130,6 +130,7 @@ export class OrganizationService {
     return {
       message: 'Agent created successfully. Password sent to their email.',
       userId: result.user.id,
+      randomPassword: result.randomPassword,
     };
   }
 
