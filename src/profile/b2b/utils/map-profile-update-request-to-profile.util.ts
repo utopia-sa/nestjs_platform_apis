@@ -2,10 +2,13 @@ import { CityEntity } from 'src/location/entitites/city.entity';
 import { BusinessProfileEntity } from '../entities/b2b-profile.entity';
 import { ProfileChangeRequestEntity } from '../entities/profile-change-request.entity';
 import { CountryEntity } from 'src/location/entitites/country.entity';
+type BusinessProfileWithMeta = BusinessProfileEntity & {
+  rejectionReason?: string;
+};
 
 export function mapProfileUpdateRequestToProfileShape(
   item: ProfileChangeRequestEntity,
-): BusinessProfileEntity {
+): BusinessProfileWithMeta {
   const profile = item.businessProfile;
   const pendingData = item.snapshot;
 
@@ -30,5 +33,6 @@ export function mapProfileUpdateRequestToProfileShape(
           name: pendingData.companyCountryName,
         } as CountryEntity)
       : profile.companyCountry,
-  } as BusinessProfileEntity;
+    rejectionReason: item.performingComment,
+  } as BusinessProfileWithMeta;
 }
