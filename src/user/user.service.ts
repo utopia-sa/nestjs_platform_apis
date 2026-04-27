@@ -14,6 +14,7 @@ import { isEmail, isPhoneNumber } from 'class-validator';
 import { UserStrategy } from './user-strategy.interface';
 import { B2CUserStrategy } from './stratigies/b2c-user.strategy';
 import { B2BUserStrategy } from './stratigies/b2b-user.strategy';
+import { PaginationQueryDto } from 'src/common';
 
 @Injectable()
 export class UserService {
@@ -338,5 +339,26 @@ export class UserService {
       );
     }
     return strategy;
+  }
+
+  async getAgentsOfUser(userId: string, queryParams: PaginationQueryDto) {
+    const { limit, offset } = queryParams;
+
+    const [items, total] = await this.userRepository.findAndCount({
+      where: {
+        createdBy: { id: userId },
+      },
+      relations: {
+        businessProfile: true,
+        role: true,
+      },
+      take: limit,
+      skip: (offset - 1) * limit,
+      order: {
+        createdDate: 'DESC',
+      },
+    });
+
+    return new PaginationResponseDto(items, total, items.length, offset);
   }
 }

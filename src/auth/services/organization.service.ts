@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { UserService } from '../../user/user.service';
@@ -11,10 +11,9 @@ import { RoleEnum } from '../../user/role.enum';
 import { PlatformEnum } from '../platform.enum';
 import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
 import { UserIdentifierTypeEnum } from '../../user/user-identifier-type.enum';
-import { UserEntity } from '../../user/entities/user.entity';
 import { BusinessProfileEntity } from '../../profile/b2b/entities/b2b-profile.entity';
 import { ProfileStatusEnum } from '../../profile/b2b/profile-status.enum';
-import { PaginationQueryDto, PaginationResponseDto } from 'src/common';
+import { PaginationQueryDto } from 'src/common';
 
 @Injectable()
 export class OrganizationService {
@@ -135,25 +134,6 @@ export class OrganizationService {
   }
 
   async getAgents(adminPayload: JwtPayload, queryParams: PaginationQueryDto) {
-    const { id } = adminPayload;
-    const { limit, offset } = queryParams;
-
-    const [items, total] = await this.dataSource
-      .getRepository(UserEntity)
-      .findAndCount({
-        where: {
-          createdBy: { id },
-        },
-        relations: {
-          businessProfile: true,
-        },
-        take: limit,
-        skip: (offset - 1) * limit,
-        order: {
-          createdDate: 'DESC',
-        },
-      });
-
-    return new PaginationResponseDto(items, total, items.length, offset);
+    return this.userService.getAgentsOfUser(adminPayload.id, queryParams);
   }
 }
