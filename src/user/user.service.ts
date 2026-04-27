@@ -116,6 +116,18 @@ export class UserService {
     });
   }
 
+  async findUserByIdWithChangeRequests(id: string) {
+    return await this.userRepository.findOne({
+      where: { id: id },
+      relations: {
+        role: { allowedPlatforms: true },
+        profile: true,
+        businessProfile: { changeRequests: true },
+      },
+      order: { businessProfile: { changeRequests: { createdDate: 'ASC' } } },
+    });
+  }
+
   // async findUserByIdWithRejectionReason(id: string) {
   //   return await this.userRepository.findOne({
   //     where: { id: id },
@@ -290,7 +302,10 @@ export class UserService {
 
     const userResponse = new UserResponseDto();
     userResponse.id = user.id;
-    userResponse.name = user.profile?.name ?? user.businessProfile?.name;
+    userResponse.name =
+      user.profile?.name ??
+      user.businessProfile?.name ??
+      user.businessProfile?.changeRequests?.[0]?.snapshot?.name;
     userResponse.identifier = user.identifier;
     userResponse.email = isEmail(user.identifier) ? user.identifier : null;
     userResponse.phone = isPhoneNumber(user.identifier)

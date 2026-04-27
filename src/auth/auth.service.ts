@@ -169,7 +169,7 @@ export class AuthService {
 
   async getMe(payload: JwtPayload) {
     const { id, platform } = payload;
-    const user = await this.userService.findUserById(id);
+    const user = await this.userService.findUserByIdWithChangeRequests(id);
 
     if (!user) {
       throw new UnauthorizedException('You are not authenticated');
