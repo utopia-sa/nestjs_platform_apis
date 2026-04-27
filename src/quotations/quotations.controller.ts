@@ -35,7 +35,7 @@ export class QuotationsController {
 
   @Post()
   @ApiBody({ type: CreateQuotationDto })
-  @Roles(RoleEnum.AGENT)
+  @Roles(RoleEnum.AGENT, RoleEnum.ORGANIZATION_ADMIN)
   @DenyRoles(RoleEnum.ADMIN, RoleEnum.USER)
   create(
     @User() userInfo: JwtPayload,
@@ -50,7 +50,7 @@ export class QuotationsController {
   }
 
   @Get('user')
-  @Roles(RoleEnum.AGENT)
+  @Roles(RoleEnum.AGENT, RoleEnum.ORGANIZATION_ADMIN)
   @DenyRoles(RoleEnum.ADMIN, RoleEnum.USER)
   findAllByUser(
     @User() user: JwtPayload,
@@ -85,7 +85,7 @@ export class QuotationsController {
   }
 
   @Post(':id/cancel')
-  @Roles(RoleEnum.AGENT)
+  @Roles(RoleEnum.AGENT, RoleEnum.ORGANIZATION_ADMIN)
   @DenyRoles(RoleEnum.ADMIN, RoleEnum.USER)
   rejectQuotation(@User() user: JwtPayload, @Param('id') id: string) {
     return this.quotationsService.rejectQuotation(user, id);
