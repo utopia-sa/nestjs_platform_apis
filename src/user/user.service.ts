@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, Repository, ILike } from 'typeorm';
 import { UserEntity } from './entities/user.entity';
 import { PlatformEntity } from './entities/platform.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -14,7 +14,7 @@ import { isEmail, isPhoneNumber } from 'class-validator';
 import { UserStrategy } from './user-strategy.interface';
 import { B2CUserStrategy } from './stratigies/b2c-user.strategy';
 import { B2BUserStrategy } from './stratigies/b2b-user.strategy';
-import { PaginationQueryDto } from 'src/common';
+import { PaginationQueryDto, PaginationSearchDto } from 'src/common';
 
 @Injectable()
 export class UserService {
@@ -341,13 +341,25 @@ export class UserService {
     return strategy;
   }
 
-  async getAgentsOfUser(userId: string, queryParams: PaginationQueryDto) {
-    const { limit, offset } = queryParams;
+  async getAgentsOfUser(userId: string, queryParams: PaginationSearchDto) {
+    const { limit, offset, searchString } = queryParams;
+
+    const baseWhere = { createdBy: { id: userId } };
+    let whereCondition: any = baseWhere;
+
+    if (searchString) {
+      whereCondition = [
+        { ...baseWhere, identifier: ILike(`%${searchString}%`) },
+        { ...baseWhere, businessProfile: { name: ILike(`%${searchString}%`) } },
+        {
+          ...baseWhere,
+          businessProfile: { office: ILike(`%${searchString}%`) },
+        },
+      ];
+    }
 
     const [items, total] = await this.userRepository.findAndCount({
-      where: {
-        createdBy: { id: userId },
-      },
+      where: whereCondition,
       relations: {
         businessProfile: true,
         role: true,

@@ -20,7 +20,7 @@ import { RoleEnum } from '../user/role.enum';
 import { OrganizationService } from './organization.service';
 import { CreateAgentDto } from './dto/create-agent.dto';
 import { UpdateAgentDto } from './dto/update-agent.dto';
-import { PaginationQueryDto } from '../common';
+import { PaginationSearchDto } from '../common';
 
 @ApiTags('Organization')
 @Controller('organization')
@@ -41,7 +41,7 @@ export class OrganizationController {
   @Roles(RoleEnum.ORGANIZATION_ADMIN)
   getAgents(
     @User() user: JwtPayload,
-    @Query() queryParams: PaginationQueryDto,
+    @Query() queryParams: PaginationSearchDto,
   ) {
     return this.organizationService.getAgents(user, queryParams);
   }

@@ -15,7 +15,7 @@ import { MailProviderTypeEnum } from '../mail/providers/mail-providors.enum';
 import { UserIdentifierTypeEnum } from '../user/user-identifier-type.enum';
 import { BusinessProfileEntity } from '../profile/b2b/entities/b2b-profile.entity';
 import { ProfileStatusEnum } from '../profile/b2b/profile-status.enum';
-import { PaginationQueryDto } from 'src/common';
+import { PaginationSearchDto } from '../common';
 
 @Injectable()
 export class OrganizationService {
@@ -135,7 +135,7 @@ export class OrganizationService {
     };
   }
 
-  async getAgents(adminPayload: JwtPayload, queryParams: PaginationQueryDto) {
+  async getAgents(adminPayload: JwtPayload, queryParams: PaginationSearchDto) {
     return this.userService.getAgentsOfUser(adminPayload.id, queryParams);
   }
 
