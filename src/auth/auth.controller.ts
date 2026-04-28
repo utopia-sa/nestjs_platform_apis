@@ -24,6 +24,7 @@ import { UserResponseDto } from '../user/dto/response/user-response.dto';
 import { OrganizationService } from './services/organization.service';
 import { CreateAgentDto } from './dto/create-agent.dto';
 import { PaginationQueryDto } from 'src/common';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -130,5 +131,15 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   getMe(@User() user: JwtPayload): Promise<UserResponseDto> {
     return this.authService.getMe(user);
+  }
+
+  @Post('change-password')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard)
+  changePassword(
+    @User() user: JwtPayload,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(user, changePasswordDto);
   }
 }

@@ -1,5 +1,6 @@
 import { ProfileStatusEnum } from 'src/profile/b2b/profile-status.enum';
 import { RoleEnum } from 'src/user/role.enum';
+import { PlatformEnum } from '../platform.enum';
 
 export class JwtPayload {
   id: string;
@@ -8,6 +9,6 @@ export class JwtPayload {
   phone: string | null;
   name: string | undefined;
   role: RoleEnum;
-  platform: string;
+  platform: PlatformEnum;
   b2bProfileStatus: ProfileStatusEnum | null;
 }

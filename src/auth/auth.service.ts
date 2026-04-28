@@ -25,6 +25,7 @@ import { OtpFlowService } from './services/otp-flow.service';
 import { PlatformEnum } from './platform.enum';
 import { getIdentifierType } from '../utils/identifier-type.util';
 import { UserIdentifierTypeEnum } from '../user/user-identifier-type.enum';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 /**
  * Core authentication service.
@@ -176,6 +177,40 @@ export class AuthService {
     }
 
     return this.userService.toUserResponse(user, platform as PlatformEnum);
+  }
+
+  async changePassword(payload: JwtPayload, changePasswordDto: ChangePasswordDto) {
+    const { id, platform } = payload;
+    const { oldPassword, newPassword } = changePasswordDto;
+
+    const user = await this.userService.getUserWithPasswordByIdentifier(
+      payload.identifier,
+      platform,
+    );
+
+    if (!user) {
+      throw new HttpException(
+        AuthErrorLocale[AuthErrorCode.UserNotExist],
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const isPasswordValid = await this.comparePassword(oldPassword, user.password);
+    if (!isPasswordValid) {
+      throw new HttpException(
+        AuthErrorLocale[AuthErrorCode.PasswordNotMatch],
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const newHashedPassword = await this.hashPassword(newPassword);
+    
+    // We update the password using userService or repository directly.
+    // UserService should have an update method or we can save it.
+    // Let's use dataSource manager to save it or update it.
+    await this.dataSource.manager.update(UserEntity, id, { password: newHashedPassword });
+
+    return { message: 'Password changed successfully' };
   }
 
   async validateUser(
