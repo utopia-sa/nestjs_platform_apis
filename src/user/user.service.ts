@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { EntityManager, Repository, ILike } from 'typeorm';
+import { EntityManager, Repository, ILike, FindOptionsWhere } from 'typeorm';
 import { UserEntity } from './entities/user.entity';
 import { PlatformEntity } from './entities/platform.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -15,6 +15,9 @@ import { UserStrategy } from './user-strategy.interface';
 import { B2CUserStrategy } from './stratigies/b2c-user.strategy';
 import { B2BUserStrategy } from './stratigies/b2b-user.strategy';
 import { PaginationQueryDto, PaginationSearchDto } from 'src/common';
+import { AgentQueryParamDto } from 'src/organization/dto/agent-query-param.dto';
+import { StatusEnum } from 'src/application/status.enum';
+import { AgentStatus } from 'src/organization/agent-status.enum';
 
 @Injectable()
 export class UserService {
@@ -341,10 +344,13 @@ export class UserService {
     return strategy;
   }
 
-  async getAgentsOfUser(userId: string, queryParams: PaginationSearchDto) {
-    const { limit, offset, searchString } = queryParams;
+  async getAgentsOfUser(userId: string, queryParams: AgentQueryParamDto) {
+    const { limit, offset, searchString, status } = queryParams;
 
-    const baseWhere = { createdBy: { id: userId } };
+    const baseWhere: FindOptionsWhere<UserEntity> = {
+      createdBy: { id: userId },
+      isActive: status && status === AgentStatus.ACTIVE,
+    };
     let whereCondition: any = baseWhere;
 
     if (searchString) {

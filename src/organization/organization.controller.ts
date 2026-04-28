@@ -21,6 +21,7 @@ import { OrganizationService } from './organization.service';
 import { CreateAgentDto } from './dto/create-agent.dto';
 import { UpdateAgentDto } from './dto/update-agent.dto';
 import { PaginationSearchDto } from '../common';
+import { AgentQueryParamDto } from './dto/agent-query-param.dto';
 
 @ApiTags('Organization')
 @Controller('organization')
@@ -41,7 +42,7 @@ export class OrganizationController {
   @Roles(RoleEnum.ORGANIZATION_ADMIN)
   getAgents(
     @User() user: JwtPayload,
-    @Query() queryParams: PaginationSearchDto,
+    @Query() queryParams: AgentQueryParamDto,
   ) {
     return this.organizationService.getAgents(user, queryParams);
   }
