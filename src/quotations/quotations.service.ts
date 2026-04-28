@@ -69,7 +69,7 @@ export class QuotationsService {
   ): Promise<PaginationResponseDto<QuotationEntity>> {
     const userId = user.id;
 
-    const { limit = 10, offset = 0, status, searchString } = query;
+    const { limit, offset, status, searchString } = query;
 
     const [items, total] = await this.quotationRepo.findAndCount({
       where: searchString
@@ -122,24 +122,20 @@ export class QuotationsService {
       },
       order: {
         createdDate: 'DESC',
-        courseDetail: {
-          course: {
-            instituteBranch: {
-              assets: {
-                sortableKey: 'ASC',
-              },
-            },
-          },
-        },
       },
       take: limit,
       skip: (offset - 1) * limit,
     });
 
-    // Keep only the first asset ordered by sortableKey
+    // Sort assets by sortableKey and keep only the first one
     items.forEach((item) => {
       const assets = item.courseDetail?.course?.instituteBranch?.assets;
       if (assets && assets.length > 0) {
+        assets.sort((a, b) => {
+          if (!a.sortableKey) return 1;
+          if (!b.sortableKey) return -1;
+          return a.sortableKey.localeCompare(b.sortableKey);
+        });
         item.courseDetail!.course!.instituteBranch!.assets = [assets[0]];
       }
     });
