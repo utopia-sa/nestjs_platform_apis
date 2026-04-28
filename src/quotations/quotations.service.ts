@@ -72,18 +72,29 @@ export class QuotationsService {
     const { limit = 10, offset = 0, status, searchString } = query;
 
     const [items, total] = await this.quotationRepo.findAndCount({
-      where: {
-        user: { id: userId },
-        status: status,
-        clientFullName: ILike(`%${searchString}%`),
-        courseDetail: {
-          course: {
-            instituteBranch: {
-              name: ILike(`%${searchString}%`),
+      where: searchString
+        ? [
+            {
+              user: { id: userId },
+              status: status,
+              clientFullName: ILike(`%${searchString}%`),
             },
+            {
+              user: { id: userId },
+              status: status,
+              courseDetail: {
+                course: {
+                  instituteBranch: {
+                    name: ILike(`%${searchString}%`),
+                  },
+                },
+              },
+            },
+          ]
+        : {
+            user: { id: userId },
+            status: status,
           },
-        },
-      },
       relations: {
         user: { profile: true, businessProfile: true },
         courseDetail: {
