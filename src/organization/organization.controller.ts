@@ -1,4 +1,14 @@
-import { Controller, Post, Body, Get, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  UseGuards,
+  Query,
+  Param,
+  Delete,
+  Patch,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
@@ -9,6 +19,7 @@ import { JwtPayload } from '../auth/payload/jwt.payload';
 import { RoleEnum } from '../user/role.enum';
 import { OrganizationService } from './organization.service';
 import { CreateAgentDto } from './dto/create-agent.dto';
+import { UpdateAgentDto } from './dto/update-agent.dto';
 import { PaginationQueryDto } from '../common';
 
 @ApiTags('Organization')
@@ -33,5 +44,41 @@ export class OrganizationController {
     @Query() queryParams: PaginationQueryDto,
   ) {
     return this.organizationService.getAgents(user, queryParams);
+  }
+
+  @Get('agent/:id')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ORGANIZATION_ADMIN)
+  getAgentById(@User() user: JwtPayload, @Param('id') id: string) {
+    return this.organizationService.getAgentById(id, user);
+  }
+
+  @Patch('agent/:id')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ORGANIZATION_ADMIN)
+  updateAgent(
+    @User() user: JwtPayload,
+    @Param('id') id: string,
+    @Body() dto: UpdateAgentDto,
+  ) {
+    return this.organizationService.updateAgent(id, dto, user);
+  }
+
+  @Patch('agent/:id/status')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ORGANIZATION_ADMIN)
+  toggleAgentStatus(@User() user: JwtPayload, @Param('id') id: string) {
+    return this.organizationService.toggleAgentStatus(id, user);
+  }
+
+  @Delete('agent/:id')
+  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RoleEnum.ORGANIZATION_ADMIN)
+  deleteAgent(@User() user: JwtPayload, @Param('id') id: string) {
+    return this.organizationService.deleteAgent(id, user);
   }
 }

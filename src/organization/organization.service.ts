@@ -3,10 +3,12 @@ import { DataSource, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { UserService } from '../user/user.service';
+import { UserEntity } from '../user/entities/user.entity';
 import { MailService } from '../mail/mail.service';
 import { ProfileService } from '../profile/profile.service';
 import { JwtPayload } from '../auth/payload/jwt.payload';
 import { CreateAgentDto } from './dto/create-agent.dto';
+import { UpdateAgentDto } from './dto/update-agent.dto';
 import { RoleEnum } from '../user/role.enum';
 import { PlatformEnum } from '../auth/platform.enum';
 import { MailProviderTypeEnum } from '../mail/providers/mail-providors.enum';
@@ -135,5 +137,99 @@ export class OrganizationService {
 
   async getAgents(adminPayload: JwtPayload, queryParams: PaginationQueryDto) {
     return this.userService.getAgentsOfUser(adminPayload.id, queryParams);
+  }
+
+  async getAgentById(agentId: string, adminPayload: JwtPayload) {
+    const { id } = adminPayload;
+    const admin = await this.userService.findUserByIdWithProfileAndCompany(id);
+
+    if (!admin) {
+      throw new HttpException('Admin not found', HttpStatus.NOT_FOUND);
+    }
+
+    const agent =
+      await this.userService.findUserByIdWithProfileAndCompany(agentId);
+
+    if (!agent) {
+      throw new HttpException('Agent not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (
+      agent.businessProfile?.company?.id !== admin.businessProfile?.company?.id
+    ) {
+      throw new HttpException(
+        'You do not have permission to view this agent',
+        HttpStatus.FORBIDDEN,
+      );
+    }
+
+    return agent;
+  }
+
+  async updateAgent(
+    agentId: string,
+    dto: UpdateAgentDto,
+    adminPayload: JwtPayload,
+  ) {
+    const agent = await this.getAgentById(agentId, adminPayload);
+
+    await this.dataSource.transaction(async (manager) => {
+      // Update email/phone in UserEntity if provided
+      if (dto.email || dto.phone) {
+        if (dto.email && dto.email !== agent.identifier) {
+          const existingUser = await this.userService.findByEmailOrPhone(
+            dto.email,
+            dto.email,
+          );
+          if (existingUser && existingUser.id !== agent.id) {
+            throw new HttpException(
+              'A user with this email already exists',
+              HttpStatus.BAD_REQUEST,
+            );
+          }
+          agent.identifier = dto.email;
+        }
+        await manager.save(agent);
+      }
+
+      // Update BusinessProfileEntity fields
+      if (dto.fullName || dto.jobTitle || dto.office || dto.phone) {
+        const profile = agent.businessProfile;
+        if (dto.fullName) profile.name = dto.fullName;
+        if (dto.jobTitle) profile.jobTitle = dto.jobTitle;
+        if (dto.office) profile.office = dto.office;
+        if (dto.phone) profile.phone = dto.phone;
+        await manager.save(profile);
+      }
+    });
+
+    return { message: 'Agent updated successfully' };
+  }
+
+  async toggleAgentStatus(agentId: string, adminPayload: JwtPayload) {
+    const agent = await this.getAgentById(agentId, adminPayload);
+
+    agent.isActive = !agent.isActive;
+    await this.dataSource.getRepository(UserEntity).save(agent);
+
+    return {
+      message: `Agent status updated to ${agent.isActive ? 'active' : 'inactive'}`,
+    };
+  }
+
+  async deleteAgent(agentId: string, adminPayload: JwtPayload) {
+    const agent = await this.getAgentById(agentId, adminPayload);
+
+    await this.dataSource.transaction(async (manager) => {
+      if (agent.businessProfile) {
+        await manager.softDelete(
+          BusinessProfileEntity,
+          agent.businessProfile.id,
+        );
+      }
+      await manager.softDelete(UserEntity, agent.id);
+    });
+
+    return { message: 'Agent deleted successfully' };
   }
 }
