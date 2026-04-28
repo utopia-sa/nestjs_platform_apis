@@ -54,14 +54,14 @@ export class OrganizationService {
       );
     }
 
-    // 2. Check if user already exists
-    const existingUser = await this.userService.findByEmailOrPhone(
+    // 2. Check if user already exists on this platform
+    const existingUser = await this.userService.getUserByIdentifierAndPlatform(
       email,
-      email,
+      PlatformEnum.B2B,
     );
     if (existingUser) {
       throw new HttpException(
-        'A user with this email already exists',
+        'A user with this email already exists on this platform',
         HttpStatus.BAD_REQUEST,
       );
     }
