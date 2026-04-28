@@ -174,31 +174,31 @@ export class OrganizationService {
     const agent = await this.getAgentById(agentId, adminPayload);
 
     await this.dataSource.transaction(async (manager) => {
-      // Update email/phone in UserEntity if provided
-      if (dto.email || dto.phone) {
-        if (dto.email && dto.email !== agent.identifier) {
-          const existingUser = await this.userService.findByEmailOrPhone(
-            dto.email,
-            dto.email,
-          );
-          if (existingUser && existingUser.id !== agent.id) {
-            throw new HttpException(
-              'A user with this email already exists',
-              HttpStatus.BAD_REQUEST,
-            );
-          }
-          agent.identifier = dto.email;
-        }
+      let userUpdated = false;
+
+      if (dto.status) {
+        agent.isActive = dto.status === 'active';
+        userUpdated = true;
+      }
+
+      if (userUpdated) {
         await manager.save(agent);
       }
 
       // Update BusinessProfileEntity fields
-      if (dto.fullName || dto.jobTitle || dto.office || dto.phone) {
+      if (
+        dto.fullName ||
+        dto.jobTitle ||
+        dto.office ||
+        dto.phone ||
+        dto.email
+      ) {
         const profile = agent.businessProfile;
         if (dto.fullName) profile.name = dto.fullName;
         if (dto.jobTitle) profile.jobTitle = dto.jobTitle;
         if (dto.office) profile.office = dto.office;
         if (dto.phone) profile.phone = dto.phone;
+        if (dto.email) profile.email = dto.email;
         await manager.save(profile);
       }
     });
