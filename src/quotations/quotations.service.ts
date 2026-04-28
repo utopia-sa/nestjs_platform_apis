@@ -98,7 +98,9 @@ export class QuotationsService {
       relations: {
         user: { profile: true, businessProfile: true },
         courseDetail: {
-          course: { instituteBranch: { city: { country: true } } },
+          course: {
+            instituteBranch: { city: { country: true }, assets: true },
+          },
         },
         accommodationDetail: {
           accommodation: {
