@@ -7,7 +7,6 @@ import { AuthService } from './auth.service';
 import { OtpFlowService } from './services/otp-flow.service';
 import { PasswordResetService } from './services/password-reset.service';
 import { AdminInviteService } from './services/admin-invite.service';
-import { OrganizationService } from './services/organization.service';
 
 // Controller
 import { AuthController } from './auth.controller';
@@ -56,7 +55,6 @@ import { ProfileModule } from '../profile/profile.module';
     OtpFlowService,
     PasswordResetService,
     AdminInviteService,
-    OrganizationService,
     LocalStrategy,
     JwtStrategy,
     PlatformsGuard,

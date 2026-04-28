@@ -2,17 +2,17 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
-import { UserService } from '../../user/user.service';
-import { MailService } from '../../mail/mail.service';
-import { ProfileService } from '../../profile/profile.service';
-import { JwtPayload } from '../payload/jwt.payload';
-import { CreateAgentDto } from '../dto/create-agent.dto';
-import { RoleEnum } from '../../user/role.enum';
-import { PlatformEnum } from '../platform.enum';
-import { MailProviderTypeEnum } from '../../mail/providers/mail-providors.enum';
-import { UserIdentifierTypeEnum } from '../../user/user-identifier-type.enum';
-import { BusinessProfileEntity } from '../../profile/b2b/entities/b2b-profile.entity';
-import { ProfileStatusEnum } from '../../profile/b2b/profile-status.enum';
+import { UserService } from '../user/user.service';
+import { MailService } from '../mail/mail.service';
+import { ProfileService } from '../profile/profile.service';
+import { JwtPayload } from '../auth/payload/jwt.payload';
+import { CreateAgentDto } from './dto/create-agent.dto';
+import { RoleEnum } from '../user/role.enum';
+import { PlatformEnum } from '../auth/platform.enum';
+import { MailProviderTypeEnum } from '../mail/providers/mail-providors.enum';
+import { UserIdentifierTypeEnum } from '../user/user-identifier-type.enum';
+import { BusinessProfileEntity } from '../profile/b2b/entities/b2b-profile.entity';
+import { ProfileStatusEnum } from '../profile/b2b/profile-status.enum';
 import { PaginationQueryDto } from 'src/common';
 
 @Injectable()

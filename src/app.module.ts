@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module';
 import { AuthModule } from './auth/auth.module';
+import { OrganizationModule } from './organization/organization.module';
 import { DatabaseModule } from './database/database.module';
 import { UserModule } from './user/user.module';
 import { InstituteModule } from './institute/institute.module';
@@ -44,6 +45,7 @@ import { APP_FILTER } from '@nestjs/core';
     ConfigModule,
     DatabaseModule,
     AuthModule,
+    OrganizationModule,
     UserModule,
     InstituteModule,
     ZohoModule,

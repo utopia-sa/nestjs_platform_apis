@@ -21,8 +21,6 @@ import { ConvertToAdminDto } from './dto/convert-to-admin';
 import { RegisterAdminIdentifierDto } from './dto/register-admin-invite.dto';
 import { RegisterByInviteDto } from './dto/register-by-invite.dto';
 import { UserResponseDto } from '../user/dto/response/user-response.dto';
-import { OrganizationService } from './services/organization.service';
-import { CreateAgentDto } from './dto/create-agent.dto';
 import { PaginationQueryDto } from 'src/common';
 import { ChangePasswordDto } from './dto/change-password.dto';
 
@@ -33,7 +31,6 @@ export class AuthController {
     private readonly otpFlowService: OtpFlowService,
     private readonly passwordResetService: PasswordResetService,
     private readonly adminInviteService: AdminInviteService,
-    private readonly organizationService: OrganizationService,
   ) {}
 
   // ── Registration flow ───────────────────────────────────────
@@ -102,26 +99,6 @@ export class AuthController {
     return this.adminInviteService.convertToAdmin(user, createAdminDto);
   }
 
-  // ── Organization Admin operations ───────────────────────────
-
-  @Post('create-agent')
-  @ApiBearerAuth('Authorization')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ORGANIZATION_ADMIN)
-  createAgent(@User() user: JwtPayload, @Body() dto: CreateAgentDto) {
-    return this.organizationService.createAgent(dto, user);
-  }
-
-  @Get('get-agents')
-  @ApiBearerAuth('Authorization')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(RoleEnum.ORGANIZATION_ADMIN)
-  getAgents(
-    @User() user: JwtPayload,
-    @Query() queryParams: PaginationQueryDto,
-  ) {
-    return this.organizationService.getAgents(user, queryParams);
-  }
 
   // ── User info ───────────────────────────────────────────────
 
