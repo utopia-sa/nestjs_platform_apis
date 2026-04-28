@@ -120,9 +120,28 @@ export class QuotationsService {
         toCurrency: true,
         order: true,
       },
-      order: { createdDate: 'DESC' },
+      order: {
+        createdDate: 'DESC',
+        courseDetail: {
+          course: {
+            instituteBranch: {
+              assets: {
+                sortableKey: 'ASC',
+              },
+            },
+          },
+        },
+      },
       take: limit,
       skip: (offset - 1) * limit,
+    });
+
+    // Keep only the first asset ordered by sortableKey
+    items.forEach((item) => {
+      const assets = item.courseDetail?.course?.instituteBranch?.assets;
+      if (assets && assets.length > 0) {
+        item.courseDetail!.course!.instituteBranch!.assets = [assets[0]];
+      }
     });
 
     return new PaginationResponseDto(items, total, items.length, offset);
